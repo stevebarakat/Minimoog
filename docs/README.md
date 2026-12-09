@@ -13,6 +13,7 @@
 - [Noise Generators](noise-generators-readme.md) - Noise generation
 - [Node Pooling Implementation](node-pooling-implementation.md) - Node pooling
 - [Aux Output](aux-output.md) - Secondary output
+- [AI Control](ai-control.md) - Let an AI play the synth (MCP)
 - [Development Storage](development-storage.md) - Data storage
 
 ## Components

@@ -4,6 +4,7 @@ import { useMidiDeviceSetup } from "./useMidiDeviceSetup";
 import { useMidiMessageHandler } from "./useMidiMessageHandler";
 import { useMidiAnimationFrame } from "./useMidiAnimationFrame";
 import type { SimpleSynthObject } from "@/types";
+import { useAiBridge } from "@/aiBridge/useAiBridge";
 
 type MIDIValue = number;
 
@@ -58,6 +59,8 @@ export function useMidiHandling(
     currentMod,
     currentPitch,
   });
+
+  useAiBridge(handleMidiMessage);
 
   // Use extracted MIDI device setup (skip on mobile)
   const {
