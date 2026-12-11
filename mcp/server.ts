@@ -8,22 +8,37 @@ import {
   REPLACED_CLOSE_CODE,
   noteToMidi,
   validateParam,
-  type BridgeRequest,
-  type BridgeResponse,
 } from "../src/aiBridge/protocol.ts";
-
-type WithoutId<T> = T extends unknown ? Omit<T, "id"> : never;
-type Request = WithoutId<BridgeRequest>;
+import {
+  createBridge,
+  NO_PAGE_MESSAGE,
+  type PageRequest,
+} from "./bridge.ts";
+import { createUploadCollector } from "./upload.ts";
+import { playSequence } from "./sequence.ts";
+import { RECORDINGS_DIR } from "./recordings.ts";
+import {
+  MAX_SEQUENCE_MS,
+  noteStepsSchema,
+  playNotesRefusal,
+  registerRecordingTools,
+} from "./recordingTools.ts";
+import type { PlayNotesPage } from "./recordingTools.ts";
 
 const PORT = Number(process.env.MINIMOOG_AI_PORT) || DEFAULT_BRIDGE_PORT;
 const REQUEST_TIMEOUT_MS = 5000;
-const MAX_SEQUENCE_MS = 60000;
 const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 
 let page: WebSocket | null = null;
-let nextId = 1;
-let playGeneration = 0;
-const pending = new Map<number, (response: BridgeResponse) => void>();
+let startError: string | null = null;
+
+const collector = createUploadCollector();
+const bridge = createBridge({
+  getSocket: () => page,
+  getStartError: () => startError,
+  collector,
+  defaultTimeoutMs: REQUEST_TIMEOUT_MS,
+});
 
 const wss = new WebSocketServer({
   host: "127.0.0.1",
@@ -31,25 +46,52 @@ const wss = new WebSocketServer({
   verifyClient: ({ origin }: { origin?: string }) => LOCAL_ORIGIN.test(origin ?? ""),
 });
 
+const server = new McpServer({ name: "minimoog", version: "0.1.0" });
+
+const recordingTools = registerRecordingTools(
+  server,
+  {
+    start: (options) => bridge.startRecording(options),
+    begin: () => bridge.beginRecording(),
+    stop: () => bridge.stopRecording(),
+    playSequence: (steps, generation) =>
+      playSequence(steps, {
+        send: (request) => bridge.send(request),
+        sleep,
+        cancelled: () => bridge.isCancelled(generation),
+      }),
+    cancelSequence: () => bridge.cancelSequence(),
+    cancelPlayback: () => bridge.cancelPlayback(),
+    recorderStatus: () => bridge.recorderStatus(),
+    isConnected: () => bridge.isConnected(),
+    notifySaved: (id, path) => bridge.notifySaved(id, path),
+    notifySaveFailed: (id, error) => bridge.notifySaveFailed(id, error),
+  },
+  RECORDINGS_DIR
+);
+
 wss.on("connection", (socket) => {
-  page?.close(REPLACED_CLOSE_CODE);
-  page = socket;
+  if (page && page !== socket) {
+    const replaced = page;
+    bridge.handleClose(replaced);
+    page = socket;
+    replaced.close(REPLACED_CLOSE_CODE);
+    recordingTools.resetCurrent("page replaced");
+  } else {
+    page = socket;
+  }
   console.error("Minimoog page connected");
-  socket.on("message", (data) => {
-    try {
-      const response = JSON.parse(String(data)) as BridgeResponse;
-      pending.get(response.id)?.(response);
-      pending.delete(response.id);
-    } catch {
-      console.error("Ignored a bad message from the page");
-    }
+  socket.on("message", (data, isBinary) => {
+    bridge.handleMessage(socket, data, isBinary);
   });
   socket.on("close", () => {
-    if (page === socket) page = null;
+    bridge.handleClose(socket);
+    if (page === socket) {
+      page = null;
+      recordingTools.resetCurrent("page closed");
+    }
   });
 });
-
-let startError: string | null = null;
 
 wss.on("error", (error) => {
   startError = `Minimoog AI bridge could not start: ${error.message}. Is another copy running? Set MINIMOOG_AI_PORT to use another port.`;
@@ -60,47 +102,42 @@ wss.on("listening", () =>
   console.error(`Minimoog AI bridge on ws://127.0.0.1:${PORT}`)
 );
 
-function send(request: Request): Promise<unknown> {
-  const socket = page;
-  if (startError) return Promise.reject(new Error(startError));
-  if (!socket)
-    return Promise.reject(
-      new Error(
-        `No Minimoog page connected. Open the dev page with ?ai in the URL, e.g. http://localhost:5173/?ai`
-      )
-    );
-  const id = nextId++;
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      pending.delete(id);
-      reject(new Error("The page did not answer in time"));
-    }, REQUEST_TIMEOUT_MS);
-    pending.set(id, (response) => {
-      clearTimeout(timer);
-      if (response.ok) resolve(response.result);
-      else reject(new Error(response.error));
-    });
-    socket.send(JSON.stringify({ ...request, id }));
-  });
-}
-
-function sleep(ms: number) {
+function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function call(request: Request) {
+function text(message: string) {
+  return {
+    content: [{ type: "text" as const, text: message }],
+  };
+}
+
+function json(value: unknown) {
+  return {
+    content: [
+      { type: "text" as const, text: JSON.stringify(value, null, 2) },
+    ],
+  };
+}
+
+function failure(error: unknown) {
+  return {
+    isError: true,
+    content: [
+      {
+        type: "text" as const,
+        text: error instanceof Error ? error.message : String(error),
+      },
+    ],
+  };
+}
+
+async function call(request: PageRequest) {
   try {
-    const result = await send(request);
-    return {
-      content: [
-        { type: "text" as const, text: JSON.stringify(result ?? "ok", null, 2) },
-      ],
-    };
+    const result = await bridge.send(request);
+    return json(result ?? "ok");
   } catch (error) {
-    return {
-      isError: true,
-      content: [{ type: "text" as const, text: (error as Error).message }],
-    };
+    return failure(error);
   }
 }
 
@@ -115,8 +152,6 @@ function describeParams() {
     )
     .join("\n");
 }
-
-const server = new McpServer({ name: "minimoog", version: "0.1.0" });
 
 server.registerTool(
   "get_synth_state",
@@ -170,84 +205,61 @@ server.registerTool(
   {
     description:
       "Play a short monophonic sequence and wait until it ends. Each step is a note (name like C4, F#3, Bb2, or MIDI number) or null for a rest, with a length in ms. Max 60 s in total.",
-    inputSchema: {
-      steps: z
-        .array(
-          z.object({
-            note: z.union([z.string(), z.number(), z.null()]),
-            ms: z.number().min(10).max(10000),
-            gapMs: z
-              .number()
-              .min(0)
-              .max(2000)
-              .optional()
-              .describe("Silence after the note, default 20"),
-          })
-        )
-        .min(1)
-        .max(256),
-    },
+    inputSchema: { steps: noteStepsSchema },
   },
   async ({ steps }) => {
     let midiSteps;
     try {
       midiSteps = steps.map((step) => ({
-        ...step,
         midi: step.note === null ? null : noteToMidi(step.note),
+        ms: step.ms,
+        gapMs: step.gapMs,
       }));
     } catch (error) {
-      return {
-        isError: true,
-        content: [{ type: "text" as const, text: (error as Error).message }],
-      };
+      return failure(error);
     }
     const total = midiSteps.reduce(
       (sum, step) => sum + step.ms + (step.gapMs ?? 20),
       0
     );
     if (total > MAX_SEQUENCE_MS)
-      return {
-        isError: true,
-        content: [
-          { type: "text" as const, text: `Sequence is ${total} ms, max is ${MAX_SEQUENCE_MS}` },
-        ],
-      };
-    const generation = ++playGeneration;
-    await send({ type: "allNotesOff" }).catch(() => undefined);
+      return failure(`Sequence is ${total} ms, max is ${MAX_SEQUENCE_MS}`);
+
+    let pageStatus: PlayNotesPage;
     try {
-      for (const step of midiSteps) {
-        if (generation !== playGeneration) break;
-        if (step.midi !== null) await send({ type: "noteOn", midi: step.midi });
-        await sleep(step.ms);
-        if (generation !== playGeneration) break;
-        if (step.midi !== null) await send({ type: "noteOff", midi: step.midi });
-        await sleep(step.gapMs ?? 20);
-      }
+      pageStatus = await bridge.recorderStatus();
     } catch (error) {
-      await send({ type: "allNotesOff" }).catch(() => undefined);
-      return {
-        isError: true,
-        content: [{ type: "text" as const, text: (error as Error).message }],
-      };
+      return failure(error);
     }
-    const stopped = generation !== playGeneration;
-    return {
-      content: [
-        {
-          type: "text" as const,
-          text: stopped ? "Stopped early" : `Played ${steps.length} steps`,
-        },
-      ],
-    };
+    // Read the server-side state after the page round trip so a record_notes
+    // that started during it is not missed.
+    const busy = recordingTools.isBusy();
+    const refusal = playNotesRefusal(busy, pageStatus);
+    if (refusal) return failure(refusal);
+
+    const generation = await bridge.cancelSequence();
+    try {
+      const { played, stopped } = await playSequence(midiSteps, {
+        send: (request) => bridge.send(request),
+        sleep,
+        cancelled: () => bridge.isCancelled(generation),
+      });
+      return text(stopped ? "Stopped early" : `Played ${played} steps`);
+    } catch (error) {
+      await bridge.send({ type: "allNotesOff" }).catch(() => undefined);
+      return failure(error);
+    }
   }
 );
 
 server.registerTool(
   "stop_all_notes",
   { description: "Stop any playing sequence and silence every note." },
-  () => {
-    playGeneration++;
-    return call({ type: "allNotesOff" });
+  async () => {
+    if (startError) return failure(new Error(startError));
+    if (!bridge.isConnected()) return failure(new Error(NO_PAGE_MESSAGE));
+    await bridge.cancelSequence();
+    return json("ok");
   }
 );
 
