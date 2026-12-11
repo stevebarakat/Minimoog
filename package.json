@@ -17,7 +17,8 @@
     "build:filters": "bash scripts/build-filters.sh",
     "check:filters": "bash scripts/build-filters.sh --check",
     "test:filters": "node --test scripts/filter-runtime.check.mjs",
-    "mcp": "node mcp/server.ts"
+    "mcp": "node mcp/server.ts",
+    "check:recording": "node scripts/check-recording.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",

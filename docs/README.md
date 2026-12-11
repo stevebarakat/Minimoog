@@ -14,6 +14,7 @@
 - [Node Pooling Implementation](node-pooling-implementation.md) - Node pooling
 - [Aux Output](aux-output.md) - Secondary output
 - [AI Control](ai-control.md) - Let an AI play the synth (MCP)
+- [Recording](recording.md) - Save the synth's output as a WAV
 - [Development Storage](development-storage.md) - Data storage
 
 ## Components

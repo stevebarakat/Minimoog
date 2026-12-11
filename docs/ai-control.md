@@ -25,6 +25,13 @@ It is off by default and works only with the dev server on your own computer.
 | `load_preset`     | Load a preset by id                |
 | `play_notes`      | Play a short monophonic sequence   |
 | `stop_all_notes`  | Silence everything                 |
+| `start_recording` | Start saving the final mix as WAV  |
+| `stop_recording`  | Stop, save and return the WAV path |
+| `record_notes`    | Record a phrase and save it        |
+
+The three recording tools are explained in [Recording](recording.md). Recordings
+are written to the project's `recordings/` folder, or to an absolute `.wav` path
+the AI names. The page never chooses a path.
 
 ## Safety
 
@@ -32,3 +39,6 @@ It is off by default and works only with the dev server on your own computer.
 - The server listens on `127.0.0.1` only and accepts only localhost pages.
 - Any program on your computer can reach that port while the server runs.
 - Another port: set `MINIMOOG_AI_PORT` and open `/?ai=PORT`.
+- Recording tools write WAV files only. An explicit path must be absolute and
+  end in `.wav`; a relative path, a folder or another extension is refused
+  before the take starts.
