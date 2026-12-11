@@ -13,11 +13,61 @@ import {
   type BridgeResponse,
   type ParamValue,
 } from "./protocol";
+import {
+  abortAiTake,
+  confirmSaved,
+  handleRecordingRequest,
+  isRecordingRequest,
+  saveFailed,
+} from "./recordingBridge";
 
 type MidiHandler = (event: { data: Uint8Array }) => void;
 
 const RECONNECT_MS = 2000;
 const NOTE_ON = 0x90;
+const UPLOAD_CHUNK_BYTES = 256 * 1024;
+const UPLOAD_HIGH_WATER_BYTES = 4 * 1024 * 1024;
+const UPLOAD_DEADLINE_MS = 60_000;
+const SOCKET_OPEN = 1;
+
+type WavSocket = {
+  bufferedAmount: number;
+  readyState: number;
+  send: (data: Uint8Array) => void;
+};
+
+/**
+ * Sends the finished WAV as raw 256 KiB binary frames, waiting while the
+ * socket is backed up so a long take does not balloon browser memory. The
+ * JSON reply that follows is the server's end marker.
+ */
+export async function sendWavBytes(
+  ws: WavSocket,
+  bytes: Uint8Array
+): Promise<void> {
+  const deadline = Date.now() + UPLOAD_DEADLINE_MS;
+  for (
+    let offset = 0;
+    offset < bytes.length;
+    offset += UPLOAD_CHUNK_BYTES
+  ) {
+    while (ws.bufferedAmount > UPLOAD_HIGH_WATER_BYTES) {
+      if (ws.readyState !== SOCKET_OPEN)
+        throw new Error("The AI link closed while sending the recording.");
+      if (Date.now() > deadline)
+        throw new Error("The recording took too long to send.");
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    if (ws.readyState !== SOCKET_OPEN)
+      throw new Error("The AI link closed while sending the recording.");
+    ws.send(
+      bytes.subarray(
+        offset,
+        Math.min(offset + UPLOAD_CHUNK_BYTES, bytes.length)
+      )
+    );
+  }
+}
 
 export function applyParam(
   actions: SynthActions,
@@ -127,6 +177,10 @@ export function handleBridgeRequest(
       );
       return null;
     }
+    default:
+      throw new Error(
+        `"${(request as { type: string }).type}" is not a control request`
+      );
   }
 }
 
@@ -171,28 +225,61 @@ export function useAiBridge(handleMidiMessage: MidiHandler) {
     const notes = createNoteTracker((message) => midiRef.current(message));
 
     function connect() {
-      socket = new WebSocket(`ws://127.0.0.1:${port}`);
-      socket.onmessage = (event) => {
-        let request: BridgeRequest;
+      const ws = new WebSocket(`ws://127.0.0.1:${port}`);
+      socket = ws;
+
+      function sendJson(payload: BridgeResponse) {
         try {
-          request = JSON.parse(String(event.data));
+          ws.send(JSON.stringify(payload));
         } catch {
-          return;
+          // The page has gone; the server will time out on its own.
         }
-        let response: BridgeResponse;
+      }
+
+      async function respond(request: BridgeRequest) {
         try {
+          if (isRecordingRequest(request)) {
+            const reply = await handleRecordingRequest(request);
+            if ("wav" in reply) await sendWavBytes(ws, reply.wav);
+            sendJson({ id: request.id, ok: true, result: reply.result });
+            return;
+          }
           const result = handleBridgeRequest(request, notes.send);
-          response = { id: request.id, ok: true, result };
+          sendJson({ id: request.id, ok: true, result });
         } catch (error) {
-          response = {
+          sendJson({
             id: request.id,
             ok: false,
             error: error instanceof Error ? error.message : String(error),
-          };
+          });
         }
-        socket?.send(JSON.stringify(response));
+      }
+
+      ws.onmessage = (event) => {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(String(event.data));
+        } catch {
+          return;
+        }
+        const message = parsed as {
+          type?: string;
+          id?: number;
+          error?: string;
+        };
+        if (message.type === "recordingSaved") {
+          if (typeof message.id === "number") confirmSaved(message.id);
+          return;
+        }
+        if (message.type === "recordingSaveFailed") {
+          if (typeof message.id === "number")
+            saveFailed(message.id, message.error ?? "The recording did not save");
+          return;
+        }
+        void respond(parsed as BridgeRequest);
       };
-      socket.onclose = (event) => {
+      ws.onclose = (event) => {
+        abortAiTake("AI link closed");
         notes.release();
         if (event.code === REPLACED_CLOSE_CODE) return;
         if (!stopped) retry = setTimeout(connect, RECONNECT_MS);

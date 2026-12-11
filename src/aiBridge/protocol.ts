@@ -5,6 +5,23 @@ export type ParamSpec =
 
 export type ParamValue = number | boolean | string;
 
+export type RecordingChannelCount = 1 | 2;
+export type RecordingBitDepth = 16 | 24;
+
+export type BridgeRecordingRequest =
+  | {
+      id: number;
+      type: "startRecording";
+      options: {
+        channels: RecordingChannelCount;
+        bitDepth: RecordingBitDepth;
+        deferCapture?: boolean;
+      };
+    }
+  | { id: number; type: "stopRecording" }
+  | { id: number; type: "beginRecording" }
+  | { id: number; type: "recorderStatus" };
+
 export type BridgeRequest =
   | { id: number; type: "getState" }
   | { id: number; type: "setParams"; params: Record<string, ParamValue> }
@@ -12,11 +29,48 @@ export type BridgeRequest =
   | { id: number; type: "loadPreset"; presetId: string }
   | { id: number; type: "noteOn"; midi: number }
   | { id: number; type: "noteOff"; midi: number }
-  | { id: number; type: "allNotesOff" };
+  | { id: number; type: "allNotesOff" }
+  | BridgeRecordingRequest;
 
 export type BridgeResponse =
   | { id: number; ok: true; result?: unknown }
   | { id: number; ok: false; error: string };
+
+export type BridgeSaved = {
+  type: "recordingSaved";
+  id: number;
+  path: string;
+};
+
+export type BridgeSaveFailed = {
+  type: "recordingSaveFailed";
+  id: number;
+  error: string;
+};
+
+export type BridgeNotice = BridgeSaved | BridgeSaveFailed;
+
+export type BridgeRecorderStatus = {
+  attached: boolean;
+  status:
+    | "idle"
+    | "starting"
+    | "recording"
+    | "saving"
+    | "finished"
+    | "error";
+  owner: "button" | "ai" | null;
+};
+
+export type BridgeRecordingFile = {
+  fileName: string;
+  byteLength: number;
+  durationSeconds: number;
+  sampleRate: 48000;
+  channels: RecordingChannelCount;
+  bitsPerSample: RecordingBitDepth;
+};
+
 
 export const DEFAULT_BRIDGE_PORT = 7357;
 export const REPLACED_CLOSE_CODE = 4000;
