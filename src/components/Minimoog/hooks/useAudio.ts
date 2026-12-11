@@ -6,6 +6,7 @@ import { useModulationManager } from "./useModulationManager";
 import { useOscillatorFactory } from "@/components/OscillatorBank/hooks/useOscillatorFactory";
 import { getOscillatorFactory } from "@/components/OscillatorBank/oscillatorRegistry";
 import { useMidiHandling } from "@/components/Keyboard/hooks";
+import { useRecorderTap } from "@/recorder/useRecorderTap";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { useEffect, useMemo } from "react";
 
@@ -49,6 +50,9 @@ export function useAudio(audioContext: AudioContext | null) {
 
   // Set up noise, tuner, and aux output
   useNoiseAndAux(audioContext, mixerNode, masterGain);
+
+  // Point the recorder at the final mix; this only stores references.
+  useRecorderTap(audioContext, masterGain);
 
   // Set up global modulation manager
   const modulationManager = useModulationManager(audioContext);

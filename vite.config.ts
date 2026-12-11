@@ -5,7 +5,7 @@ import { securityPlugin } from "./vite-security-plugin";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [tsconfigPaths(), securityPlugin()],
+  plugins: [tsconfigPaths({ root: "." }), securityPlugin()],
   optimizeDeps: {
     exclude: ["lucide-react"],
   },
@@ -34,6 +34,10 @@ export default defineConfig({
     setupFiles: "./src/test/setup.ts", // optional setup file
   },
   server: {
+    // Saving a WAV into recordings/ must not reload the page mid-take.
+    watch: {
+      ignored: ["**/recordings/**"],
+    },
     headers: {
       // Security Headers (relaxed for local development)
       "X-Content-Type-Options": "nosniff",

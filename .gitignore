@@ -58,3 +58,6 @@ ehthumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Recorded WAVs
+recordings/
