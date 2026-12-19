@@ -4,7 +4,7 @@ import type { CustomDelayNode } from "@/types/audio";
 
 type DelayParametersProps = {
   audioContext: AudioContext | null;
-  delayNode: DelayNode | null;
+  delayNode: CustomDelayNode | DelayNode | null;
   delayMixGain: GainNode | null;
 };
 

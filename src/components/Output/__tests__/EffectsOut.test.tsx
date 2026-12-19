@@ -1,4 +1,4 @@
-import { screen, fireEvent } from "@testing-library/react";
+import { screen, fireEvent, act } from "@testing-library/react";
 import { vi, describe, it, beforeEach, expect } from "vitest";
 import EffectsOut from "../EffectsOut";
 import { useSynthStore } from "@/store/synthStore";
@@ -66,7 +66,7 @@ describe("EffectsOut", () => {
 
     const knob = screen.getByRole("slider");
     // Simulate keyboard event for accessibility (ArrowUp)
-    knob.focus();
+    act(() => knob.focus());
     fireEvent.keyDown(knob, { key: "ArrowUp" });
     // We can't guarantee the value, but we can check the callback was called
     expect(mockSetEffectsVolume).toHaveBeenCalled();

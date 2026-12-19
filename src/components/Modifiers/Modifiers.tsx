@@ -1,4 +1,3 @@
-import React from "react";
 import { LoudnessEnvelope, FilterEnvelope } from "@/components/Envelopes";
 import Title from "@/components/Title";
 import Filter from "@/components/Filter";

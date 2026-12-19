@@ -1,7 +1,7 @@
 import { createOscillator1 } from "./audio/oscillator1";
 import { createOscillator2 } from "./audio/oscillator2";
 import { createOscillator3 } from "./audio/oscillator3";
-import type { OscillatorInstance } from "./hooks/useOscillatorFactory";
+import type { OscillatorInstance } from "@/types";
 import {
   TriangleIcon,
   SawtoothIcon,

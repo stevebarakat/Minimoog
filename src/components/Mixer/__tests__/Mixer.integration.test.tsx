@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import userEvent from "@testing-library/user-event";
 import {
@@ -26,8 +26,8 @@ describe("Mixer - Integration Tests", () => {
   const mockSetOscillator3 = vi.fn();
   const mockSetMixerExternal = vi.fn();
   const mockSetMixerNoise = vi.fn();
-  const mockAudioContext = {} as AudioContext;
-  const mockMixerNode = {} as AudioNode;
+  const mockAudioContext = new AudioContext();
+  const mockMixerNode = mockAudioContext.createGain();
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -177,7 +177,7 @@ describe("Mixer - Integration Tests", () => {
     });
 
     // Test keyboard interaction
-    osc1Knob.focus();
+    act(() => osc1Knob.focus());
     await user.keyboard("{ArrowUp}");
     expect(mockSetOscillator1).toHaveBeenCalled();
 

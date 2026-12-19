@@ -15,7 +15,7 @@ function createMockAudioBuffer(
   length: number = 1024,
   channels: number = 1
 ): AudioBuffer {
-  const buffer = {
+  return {
     sampleRate,
     length,
     numberOfChannels: channels,
@@ -28,9 +28,9 @@ function createMockAudioBuffer(
       }
       return data;
     }),
-  } as AudioBuffer;
-
-  return buffer;
+    copyFromChannel: vi.fn(),
+    copyToChannel: vi.fn(),
+  } satisfies AudioBuffer;
 }
 
 // Mock OfflineAudioContext

@@ -30,7 +30,6 @@ export function useAudioNodes(audioContext: AudioContext | null): AudioNodes {
     audioContext,
     filterNode,
     delayNode,
-    reverbNode,
     reverbToneFilter,
     delayMixGain,
     reverbMixGain,

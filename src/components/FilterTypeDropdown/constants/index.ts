@@ -1,1 +1,0 @@
-export { getFilterTypeLabel } from "./getFilterTypeLabel";

@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import userEvent from "@testing-library/user-event";
 import ModulationSwitch from "../ModulationSwitch";
 import { useSynthStore } from "@/store/synthStore";
-import { renderWithProviders } from "@/test/testHelpers";
+import { createMockStore, renderWithProviders } from "@/test/testHelpers";
 
 // Mock the store
 const mockSetFilterModulationOn = vi.fn();
@@ -22,7 +22,7 @@ describe("ModulationSwitch", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(useSynthStore).mockImplementation((selector) => {
-      const state = {
+      const state = createMockStore({
         filterModulationOn: false,
         setFilterModulationOn: mockSetFilterModulationOn,
         audioContext: {
@@ -36,7 +36,7 @@ describe("ModulationSwitch", () => {
           magnifyKnobs: false,
           onboardingVisible: false,
         },
-      };
+      });
       return selector(state);
     });
   });
@@ -53,7 +53,7 @@ describe("ModulationSwitch", () => {
 
   it("displays as checked when filterModulationOn is true", () => {
     vi.mocked(useSynthStore).mockImplementation((selector) => {
-      const state = {
+      const state = createMockStore({
         filterModulationOn: true,
         setFilterModulationOn: mockSetFilterModulationOn,
         audioContext: {
@@ -67,7 +67,7 @@ describe("ModulationSwitch", () => {
           magnifyKnobs: false,
           onboardingVisible: false,
         },
-      };
+      });
       return selector(state);
     });
 
@@ -93,7 +93,7 @@ describe("ModulationSwitch", () => {
 
   it("toggles from on to off", async () => {
     vi.mocked(useSynthStore).mockImplementation((selector) => {
-      const state = {
+      const state = createMockStore({
         filterModulationOn: true,
         setFilterModulationOn: mockSetFilterModulationOn,
         audioContext: {
@@ -107,7 +107,7 @@ describe("ModulationSwitch", () => {
           magnifyKnobs: false,
           onboardingVisible: false,
         },
-      };
+      });
       return selector(state);
     });
 

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import userEvent from "@testing-library/user-event";
 import Knob from "../Knob";
@@ -27,8 +27,7 @@ describe("Knob - User Behavior Tests", () => {
     );
 
     const knob = screen.getByRole("slider");
-    knob.focus();
-
+    act(() => knob.focus());
     // User presses arrow up
     await user.keyboard("{ArrowUp}");
 
@@ -71,8 +70,7 @@ describe("Knob - User Behavior Tests", () => {
     );
 
     const knob = screen.getByRole("slider");
-    knob.focus();
-
+    act(() => knob.focus());
     // User tries to go below minimum
     await user.keyboard("{ArrowDown}");
 
@@ -158,7 +156,7 @@ describe("Knob - User Behavior Tests", () => {
     );
 
     const knob = screen.getByRole("slider");
-    knob.focus();
+    act(() => knob.focus());
     await user.keyboard("{ArrowUp}");
 
     // Focus should be maintained
@@ -180,8 +178,7 @@ describe("Knob - User Behavior Tests", () => {
     );
 
     const knob = screen.getByRole("slider");
-    knob.focus();
-
+    act(() => knob.focus());
     // Rapid keyboard interactions
     await user.keyboard("{ArrowUp}");
     await user.keyboard("{ArrowUp}");
@@ -211,7 +208,8 @@ describe("Knob - User Behavior Tests", () => {
     expect(knob).toHaveAttribute("aria-label", "Percentage");
   });
 
-  it("prevents interactions when disabled", () => {
+  it("prevents interactions when disabled", async () => {
+    const user = userEvent.setup();
     customRender(
       <Knob
         value={5}
@@ -226,13 +224,10 @@ describe("Knob - User Behavior Tests", () => {
     );
 
     const knob = screen.getByRole("slider");
+    act(() => knob.focus());
+    await user.keyboard("{ArrowUp}{ArrowDown}{ArrowRight}{ArrowLeft}");
 
-    // Check that the knob is rendered but functionally disabled
-    expect(knob).toBeInTheDocument();
-
-    // The disabled state is handled at the component level for pointer events
-    // Keyboard events are still handled by the hook, so we test the visual indication
-    expect(knob).toHaveAttribute("aria-valuenow");
+    expect(mockOnChange).not.toHaveBeenCalled();
   });
 
   describe("Push/Pull functionality", () => {
@@ -260,12 +255,35 @@ describe("Knob - User Behavior Tests", () => {
       );
 
       const knob = screen.getByRole("slider");
-      knob.focus();
-
+      act(() => knob.focus());
       // User presses space to toggle push/pull
       await user.keyboard(" ");
 
       expect(mockOnPushPullChange).toHaveBeenCalledWith(true);
+    });
+
+    it("ignores push/pull keys when disabled", async () => {
+      const user = userEvent.setup();
+      customRender(
+        <Knob
+          value={5}
+          onChange={mockOnChange}
+          min={0}
+          max={10}
+          step={1}
+          label="Volume"
+          pushPull={true}
+          pushPullValue={false}
+          onPushPullChange={mockOnPushPullChange}
+          disabled={true}
+        />,
+        { withToast: true }
+      );
+
+      act(() => screen.getByRole("slider").focus());
+      await user.keyboard(" {Enter}");
+
+      expect(mockOnPushPullChange).not.toHaveBeenCalled();
     });
 
     it("supports push/pull toggle with enter key", async () => {
@@ -286,8 +304,7 @@ describe("Knob - User Behavior Tests", () => {
       );
 
       const knob = screen.getByRole("slider");
-      knob.focus();
-
+      act(() => knob.focus());
       // User presses enter to toggle push/pull
       await user.keyboard("{Enter}");
 
@@ -350,8 +367,7 @@ describe("Knob - User Behavior Tests", () => {
           pushPull={true}
           pushPullValue={true}
           onPushPullChange={mockOnPushPullChange}
-        />,
-        { withToast: true }
+        />
       );
 
       expect(knob).toHaveClass(styles.knobPulled);
@@ -380,6 +396,29 @@ describe("Knob - User Behavior Tests", () => {
       await user.pointer({ target: knob, keys: "[MouseLeft]" });
 
       expect(mockOnPushPullChange).toHaveBeenCalledWith(true);
+    });
+
+    it("does not toggle push/pull on click when disabled", async () => {
+      const user = userEvent.setup();
+      customRender(
+        <Knob
+          value={5}
+          onChange={mockOnChange}
+          min={0}
+          max={10}
+          step={1}
+          label="Volume"
+          pushPull={true}
+          pushPullValue={false}
+          onPushPullChange={mockOnPushPullChange}
+          disabled={true}
+        />,
+        { withToast: true }
+      );
+
+      await user.click(screen.getByRole("slider"));
+
+      expect(mockOnPushPullChange).not.toHaveBeenCalled();
     });
 
     it("does not toggle push/pull when dragging", async () => {

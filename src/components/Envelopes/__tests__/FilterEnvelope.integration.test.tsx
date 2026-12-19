@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test/testHelpers";
@@ -77,8 +77,7 @@ describe("FilterEnvelope - Integration Tests", () => {
     renderWithProviders(<FilterEnvelope />, { withToast: true });
 
     const attackKnob = screen.getByRole("slider", { name: "Attack Time" });
-    attackKnob.focus();
-
+    act(() => attackKnob.focus());
     // Simulate increasing attack time
     await user.keyboard("{ArrowUp}");
 
@@ -90,8 +89,7 @@ describe("FilterEnvelope - Integration Tests", () => {
     renderWithProviders(<FilterEnvelope />, { withToast: true });
 
     const decayKnob = screen.getByRole("slider", { name: "Decay Time" });
-    decayKnob.focus();
-
+    act(() => decayKnob.focus());
     // Simulate decreasing decay time
     await user.keyboard("{ArrowDown}");
 
@@ -103,8 +101,7 @@ describe("FilterEnvelope - Integration Tests", () => {
     renderWithProviders(<FilterEnvelope />, { withToast: true });
 
     const sustainKnob = screen.getByRole("slider", { name: "Sustain Level" });
-    sustainKnob.focus();
-
+    act(() => sustainKnob.focus());
     // Simulate increasing sustain level
     await user.keyboard("{ArrowUp}");
 
@@ -139,8 +136,7 @@ describe("FilterEnvelope - Integration Tests", () => {
     renderWithProviders(<FilterEnvelope />, { withToast: true });
 
     const attackKnob = screen.getByRole("slider", { name: "Attack Time" });
-    attackKnob.focus();
-
+    act(() => attackKnob.focus());
     // Simulate multiple key presses to change value
     await user.keyboard("{ArrowUp}");
     await user.keyboard("{ArrowUp}");
@@ -154,8 +150,7 @@ describe("FilterEnvelope - Integration Tests", () => {
     renderWithProviders(<FilterEnvelope />, { withToast: true });
 
     const decayKnob = screen.getByRole("slider", { name: "Decay Time" });
-    decayKnob.focus();
-
+    act(() => decayKnob.focus());
     // Simulate multiple key presses to change value
     await user.keyboard("{ArrowDown}");
     await user.keyboard("{ArrowDown}");
@@ -169,8 +164,7 @@ describe("FilterEnvelope - Integration Tests", () => {
     renderWithProviders(<FilterEnvelope />, { withToast: true });
 
     const sustainKnob = screen.getByRole("slider", { name: "Sustain Level" });
-    sustainKnob.focus();
-
+    act(() => sustainKnob.focus());
     // Simulate multiple key presses to change value
     await user.keyboard("{ArrowUp}");
     await user.keyboard("{ArrowUp}");
@@ -226,13 +220,13 @@ describe("FilterEnvelope - Integration Tests", () => {
     const sustainKnob = screen.getByRole("slider", { name: "Sustain Level" });
 
     // Rapidly interact with all knobs
-    attackKnob.focus();
+    act(() => attackKnob.focus());
     await user.keyboard("{ArrowUp}");
 
-    decayKnob.focus();
+    act(() => decayKnob.focus());
     await user.keyboard("{ArrowDown}");
 
-    sustainKnob.focus();
+    act(() => sustainKnob.focus());
     await user.keyboard("{ArrowUp}");
 
     // Verify all interactions were handled

@@ -12,9 +12,6 @@ import {
 } from "@/utils";
 import { cn } from "@/utils";
 import styles from "./DevStatsPanel.module.css";
-import { AudioParamOptimizationDemo } from "../AudioParamOptimizationDemo";
-import { AudioBufferOptimizationDemo } from "../AudioBufferOptimizationDemo";
-import { AudioWorkletOptimizationDemo } from "../AudioWorkletOptimizationDemo";
 
 type DevStatsPanelProps = {
   audioContext: AudioContext | null;
@@ -85,9 +82,9 @@ export function DevStatsPanel({
       className={styles.statsPanel}
       position={panelPosition}
       size={panelSize}
-      onDragStop={(e, d) => setPanelPosition({ x: d.x, y: d.y })}
-      onResizeStop={(e, direction, ref, delta, position) => {
-        setPanelSize({ width: ref.style.width, height: ref.style.height });
+      onDragStop={(_e, d) => setPanelPosition({ x: d.x, y: d.y })}
+      onResizeStop={(_e, _direction, ref, _delta, position) => {
+        setPanelSize({ width: ref.offsetWidth, height: ref.offsetHeight });
         setPanelPosition(position);
       }}
       minWidth={200}
@@ -349,9 +346,6 @@ export function DevStatsPanel({
         </>
       )}
 
-      <AudioParamOptimizationDemo />
-      <AudioBufferOptimizationDemo />
-      <AudioWorkletOptimizationDemo />
     </Rnd>
   );
 }

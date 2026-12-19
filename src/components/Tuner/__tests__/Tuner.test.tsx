@@ -2,7 +2,7 @@ import { screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import Tuner from "../Tuner";
 import { useSynthStore } from "@/store/synthStore";
-import { renderWithProviders } from "@/test/testHelpers";
+import { createMockStore, renderWithProviders } from "@/test/testHelpers";
 
 // Mock the store
 vi.mock("@/store/synthStore", () => ({
@@ -18,7 +18,7 @@ describe("Tuner", () => {
 
   it("renders with correct labels", () => {
     mockedUseSynthStore.mockImplementation((selector) => {
-      const state = {
+      const state = createMockStore({
         audioContext: {
           isReady: true,
           error: null,
@@ -28,9 +28,10 @@ describe("Tuner", () => {
           welcomeTour: true,
           tooltips: true,
           magnifyKnobs: false,
+          onboardingVisible: false,
         },
         setTunerOn: vi.fn(),
-      };
+      });
       if (typeof selector === "function") {
         return selector(state);
       }
@@ -47,7 +48,7 @@ describe("Tuner", () => {
   it("calls setTunerOn when toggled", () => {
     const mockSetTunerOn = vi.fn();
     mockedUseSynthStore.mockImplementation((selector) => {
-      const state = {
+      const state = createMockStore({
         audioContext: {
           isReady: true,
           error: null,
@@ -57,9 +58,10 @@ describe("Tuner", () => {
           welcomeTour: true,
           tooltips: true,
           magnifyKnobs: false,
+          onboardingVisible: false,
         },
         setTunerOn: mockSetTunerOn,
-      };
+      });
       if (typeof selector === "function") {
         return selector(state);
       }
@@ -76,7 +78,7 @@ describe("Tuner", () => {
 
   it("is disabled when synth is disabled", () => {
     mockedUseSynthStore.mockImplementation((selector) => {
-      const state = {
+      const state = createMockStore({
         audioContext: {
           isReady: false,
           error: null,
@@ -86,9 +88,10 @@ describe("Tuner", () => {
           welcomeTour: true,
           tooltips: true,
           magnifyKnobs: false,
+          onboardingVisible: false,
         },
         setTunerOn: vi.fn(),
-      };
+      });
       if (typeof selector === "function") {
         return selector(state);
       }

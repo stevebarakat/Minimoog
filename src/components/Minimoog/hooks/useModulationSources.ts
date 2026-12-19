@@ -70,7 +70,6 @@ export function useModulationSources() {
                 // Sawtooth: linear ramp from -1 to 1
                 result = 2 * phase - 1;
                 break;
-              case "square":
               case "pulse1":
                 // Square: instant jumps between -1 and 1
                 result = phase < 0.5 ? 1 : -1;

@@ -12,6 +12,9 @@ import {
   createGlideTimeRange,
   createModWheelRange,
 } from "@/types/branded";
+import { SYNTH_CONFIG } from "@/config/constants";
+
+const { DELAY, REVERB } = SYNTH_CONFIG;
 
 /**
  * Convert a preset format to the store state format
@@ -78,16 +81,22 @@ export function convertPresetToStoreFormat(
     ...(preset.effects?.delay && {
       delay: {
         enabled: preset.effects.delay.enabled,
-        mix: createVolumeRange(preset.effects.delay.mix),
-        time: createFilterEnvelopeRange(preset.effects.delay.time),
-        feedback: createVolumeRange(preset.effects.delay.feedback),
+        mix: createVolumeRange(preset.effects.delay.mix ?? DELAY.MIX.DEFAULT),
+        time: createFilterEnvelopeRange(
+          preset.effects.delay.time ?? DELAY.TIME.DEFAULT
+        ),
+        feedback: createVolumeRange(
+          preset.effects.delay.feedback ?? DELAY.FEEDBACK.DEFAULT
+        ),
       },
     }),
     ...(preset.effects?.reverb && {
       reverb: {
         enabled: preset.effects.reverb.enabled,
-        mix: createVolumeRange(preset.effects.reverb.mix),
-        tone: createFilterEnvelopeRange(preset.effects.reverb.tone),
+        mix: createVolumeRange(preset.effects.reverb.mix ?? REVERB.MIX.DEFAULT),
+        tone: createFilterEnvelopeRange(
+          preset.effects.reverb.tone ?? REVERB.TONE.DEFAULT
+        ),
       },
     }),
 

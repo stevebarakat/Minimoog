@@ -3,7 +3,6 @@ import { isDevMode } from "@/config";
 import {
   startMemoryMonitoring,
   setupGlobalStatsLogging,
-  logger,
 } from "@/utils";
 
 export function usePerformanceMonitoring(audioContext: AudioContext | null) {

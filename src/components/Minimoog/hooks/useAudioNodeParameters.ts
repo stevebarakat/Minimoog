@@ -3,10 +3,11 @@ import { useEffectsVolume } from "./useEffectsVolume";
 import { useDelayParameters } from "./useDelayParameters";
 import { useReverbParameters } from "./useReverbParameters";
 import { useFilterParameters } from "./useFilterParameters";
+import type { CustomDelayNode } from "@/types/audio";
 type AudioNodeParametersProps = {
   audioContext: AudioContext | null;
   filterNode: AudioWorkletNode | BiquadFilterNode | null;
-  delayNode: DelayNode | null;
+  delayNode: CustomDelayNode | DelayNode | null;
   reverbToneFilter: BiquadFilterNode | null;
   delayMixGain: GainNode | null;
   reverbMixGain: GainNode | null;

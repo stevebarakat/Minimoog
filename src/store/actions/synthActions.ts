@@ -5,7 +5,7 @@ import {
   OscillatorState,
   MixerNoiseState,
   MixerExternalState,
-} from "./types/synth";
+} from "../types/synth";
 import { track } from "@vercel/analytics";
 import {
   createPitchWheelRange,

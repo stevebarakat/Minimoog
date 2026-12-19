@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, act } from "@testing-library/react";
 import { customRender } from "@/test/testHelpers";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import userEvent from "@testing-library/user-event";
@@ -88,7 +88,7 @@ describe("RockerSwitch - Component Tests", () => {
     const switchElement = screen.getByRole("button", { name: "Test Switch" });
     // Focus the label element (which is the correct accessibility behavior)
     const labelElement = switchElement.closest("label");
-    labelElement?.focus();
+    act(() => labelElement?.focus());
     await user.keyboard(" ");
 
     expect(mockOnCheckedChange).toHaveBeenCalled();
@@ -142,7 +142,7 @@ describe("RockerSwitch - Component Tests", () => {
     );
 
     const switchElement = screen.getByRole("button", { name: "Test Switch" });
-    switchElement.focus();
+    act(() => switchElement.focus());
     await user.keyboard(" ");
 
     expect(mockOnCheckedChange).not.toHaveBeenCalled();
@@ -244,7 +244,7 @@ describe("RockerSwitch - Component Tests", () => {
     const switchElement = screen.getByRole("button", { name: "Test Switch" });
     // Focus the label element (which is the correct accessibility behavior)
     const labelElement = switchElement.closest("label");
-    labelElement?.focus();
+    act(() => labelElement?.focus());
     await user.click(switchElement);
 
     // The input element should maintain focus after interaction (not the label)
@@ -266,7 +266,7 @@ describe("RockerSwitch - Component Tests", () => {
     const switchElement = screen.getByRole("button", { name: "Test Switch" });
     // Focus the label element (which is the correct accessibility behavior)
     const labelElement = switchElement.closest("label");
-    labelElement?.focus();
+    act(() => labelElement?.focus());
     expect(labelElement).toHaveFocus();
 
     await user.tab();
@@ -355,8 +355,7 @@ describe("RockerSwitch - Component Tests", () => {
         onCheckedChange={mockOnCheckedChange}
         label="Test Switch"
         theme="orange"
-      />,
-      { withToast: true }
+      />
     );
 
     switchElement = screen.getByRole("button", { name: "Test Switch" });
@@ -383,8 +382,7 @@ describe("RockerSwitch - Component Tests", () => {
         onCheckedChange={mockOnCheckedChange}
         label="Test Switch"
         orientation="vertical"
-      />,
-      { withToast: true }
+      />
     );
 
     switchElement = screen.getByRole("button", { name: "Test Switch" });

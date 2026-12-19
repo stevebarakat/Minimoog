@@ -48,7 +48,7 @@ vi.mock("@/utils/typedStorage", () => ({
 
 // Mock the main utils module with proper partial mocking
 vi.mock("@/utils", async (importOriginal) => {
-  const actual = await importOriginal();
+  const actual = await importOriginal<typeof import("@/utils")>();
   return {
     ...actual,
     loadUserSettings: vi.fn(() => ({

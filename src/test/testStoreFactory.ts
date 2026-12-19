@@ -1,13 +1,14 @@
 import { create } from "zustand";
-import { SynthState, SynthActions } from "@/store/types/synth";
+import type { Options, SynthState, SynthActions } from "@/store/types/synth";
 import { createInitialState } from "@/store/initialState";
 import { createSynthActions } from "@/store/actions/synthActions";
 
 // Mock the typed storage functions for tests
-const mockUserSettings = {
+const mockUserSettings: Options = {
   welcomeTour: true,
   tooltips: true,
   magnifyKnobs: false,
+  onboardingVisible: false,
 };
 
 // Create a test store with mocked options

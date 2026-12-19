@@ -1,5 +1,5 @@
 import React from "react";
-import { render, RenderOptions } from "@testing-library/react";
+import { render, type RenderOptions } from "@testing-library/react";
 import { vi } from "vitest";
 import { ToastProvider } from "@/components/Toast/ToastProvider";
 import { SynthState, SynthActions } from "@/store/types/synth";
@@ -20,7 +20,6 @@ import {
   createModMixRange,
 } from "@/store/types/synth";
 import { ReactNode } from "react";
-import { render, RenderOptions } from "@testing-library/react";
 import * as RadixTooltip from "@radix-ui/react-tooltip";
 
 interface CustomRenderOptions extends Omit<RenderOptions, "wrapper"> {
@@ -178,7 +177,6 @@ export function createMockSynthState(
     reverb: {
       enabled: false,
       mix: createVolumeRange(5),
-      decay: createFilterEnvelopeRange(5),
       tone: createFilterEnvelopeRange(5),
     },
 
@@ -188,12 +186,10 @@ export function createMockSynthState(
 
 // Helper function to create a complete mock store with both state and actions
 export function createMockStore(
-  overrides: Partial<SynthState> = {}
+  overrides: Partial<SynthState & SynthActions> = {}
 ): SynthState & SynthActions {
-  const state = createMockSynthState(overrides);
-
   return {
-    ...state,
+    ...createMockSynthState(),
     // Mock actions
     setAudioContext: vi.fn(),
     setActiveKeys: vi.fn(),
@@ -234,5 +230,6 @@ export function createMockStore(
     loadPreset: vi.fn(),
     setOptions: vi.fn(),
     toggleOption: vi.fn(),
+    ...overrides,
   };
 }

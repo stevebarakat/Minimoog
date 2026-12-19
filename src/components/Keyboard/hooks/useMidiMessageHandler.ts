@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { MIDI } from "@/config/constants";
+import type { Note } from "@/types/note";
 
 function midiNoteToNote(midiNote: number): string {
   const octave = Math.floor(midiNote / 12) - 1;
@@ -33,10 +34,10 @@ export function useMidiMessageHandler({
   };
   pressedKeysRef: { current: Set<string> };
   setActiveKeysRef: { current: (note: string | null) => void };
-  activeKeysRef: { current: string | null };
+  activeKeysRef: { current: Note | null };
   glideOnRef: { current: boolean };
-  pendingMod: { current: number };
-  pendingPitch: { current: number };
+  pendingMod: { current: number | null };
+  pendingPitch: { current: number | null };
 }) {
   return useCallback(
     (event: { data: Uint8Array }) => {
@@ -156,6 +157,7 @@ export function useMidiMessageHandler({
       pressedKeysRef,
       setActiveKeysRef,
       activeKeysRef,
+      glideOnRef,
       pendingMod,
       pendingPitch,
     ]
