@@ -48,15 +48,15 @@ describe("Modifiers - Integration Tests", () => {
   const mockSetKeyboardControl2 = vi.fn();
 
   const defaultState = {
-    filterAttack: 1.0,
-    filterDecay: 2.0,
-    filterSustain: 5,
-    loudnessAttack: 0.5,
-    loudnessDecay: 1.5,
-    loudnessSustain: 4,
-    filterCutoff: 0,
-    filterEmphasis: 5,
-    filterContourAmount: 2,
+    filterAttack: createFilterEnvelopeRange(1.0),
+    filterDecay: createFilterEnvelopeRange(2.0),
+    filterSustain: createFilterEnvelopeRange(5),
+    loudnessAttack: createFilterEnvelopeRange(0.5),
+    loudnessDecay: createFilterEnvelopeRange(1.5),
+    loudnessSustain: createFilterEnvelopeRange(4),
+    filterCutoff: createFilterCutoffRange(0),
+    filterEmphasis: createFilterEmphasisRange(5),
+    filterContourAmount: createFilterContourRange(2),
     filterModulationOn: false,
     keyboardControl1: false,
     keyboardControl2: true,
@@ -74,7 +74,7 @@ describe("Modifiers - Integration Tests", () => {
     });
 
     mockedUseSynthStore.mockImplementation((selector) => {
-      const state = {
+      const state = createMockStore({
         ...mockStore,
         setFilterEnvelope: mockSetFilterEnvelope,
         setLoudnessEnvelope: mockSetLoudnessEnvelope,
@@ -84,9 +84,7 @@ describe("Modifiers - Integration Tests", () => {
         setFilterModulationOn: mockSetFilterModulationOn,
         setKeyboardControl1: mockSetKeyboardControl1,
         setKeyboardControl2: mockSetKeyboardControl2,
-        // Add isDisabled property that the components expect
-        isDisabled: false,
-      };
+      });
       if (typeof selector === "function") {
         return selector(state);
       }
@@ -96,33 +94,27 @@ describe("Modifiers - Integration Tests", () => {
     mockedUseIsSynthDisabled.mockReturnValue(false);
 
     mockedUseFilterState.mockReturnValue({
-      filterType: "simple",
-      filterCutoff: createFilterCutoffRange(defaultState.filterCutoff),
-      filterEmphasis: createFilterEmphasisRange(defaultState.filterEmphasis),
-      filterContourAmount: createFilterContourRange(
-        defaultState.filterContourAmount
-      ),
-      filterAttack: createFilterEnvelopeRange(defaultState.filterAttack),
-      filterDecay: createFilterEnvelopeRange(defaultState.filterDecay),
-      filterSustain: createFilterEnvelopeRange(defaultState.filterSustain),
-      filterModulationOn: defaultState.filterModulationOn,
+      filterCutoff: defaultState.filterCutoff,
+      filterEmphasis: defaultState.filterEmphasis,
+      filterContourAmount: defaultState.filterContourAmount,
+      filterAttack: defaultState.filterAttack,
+      filterDecay: defaultState.filterDecay,
+      filterSustain: defaultState.filterSustain,
       keyboardControl1: defaultState.keyboardControl1,
       keyboardControl2: defaultState.keyboardControl2,
     });
 
     mockedUseFilterEnvelopeState.mockReturnValue({
-      filterAttack: createFilterEnvelopeRange(defaultState.filterAttack),
-      filterDecay: createFilterEnvelopeRange(defaultState.filterDecay),
-      filterSustain: createFilterEnvelopeRange(defaultState.filterSustain),
-      filterContourAmount: createFilterContourRange(
-        defaultState.filterContourAmount
-      ),
+      filterAttack: defaultState.filterAttack,
+      filterDecay: defaultState.filterDecay,
+      filterSustain: defaultState.filterSustain,
+      filterContourAmount: defaultState.filterContourAmount,
     });
 
     mockedUseLoudnessEnvelopeState.mockReturnValue({
-      loudnessAttack: createFilterEnvelopeRange(defaultState.loudnessAttack),
-      loudnessDecay: createFilterEnvelopeRange(defaultState.loudnessDecay),
-      loudnessSustain: createFilterEnvelopeRange(defaultState.loudnessSustain),
+      loudnessAttack: defaultState.loudnessAttack,
+      loudnessDecay: defaultState.loudnessDecay,
+      loudnessSustain: defaultState.loudnessSustain,
       decaySwitchOn: false,
     });
   });
@@ -287,8 +279,9 @@ describe("Modifiers - Integration Tests", () => {
   });
 
   it("disables all controls when synth is disabled", () => {
+    mockedUseIsSynthDisabled.mockReturnValue(true);
     mockedUseSynthStore.mockImplementation((selector) => {
-      const state = {
+      const state = createMockStore({
         audioContext: {
           isReady: false,
           error: null,
@@ -309,8 +302,7 @@ describe("Modifiers - Integration Tests", () => {
         setFilterModulationOn: mockSetFilterModulationOn,
         setKeyboardControl1: mockSetKeyboardControl1,
         setKeyboardControl2: mockSetKeyboardControl2,
-        isDisabled: true,
-      };
+      });
       if (typeof selector === "function") {
         return selector(state);
       }
@@ -336,7 +328,7 @@ describe("Modifiers - Integration Tests", () => {
 
     // Mock the store with disabled state
     mockedUseSynthStore.mockImplementation((selector) => {
-      const state = {
+      const state = createMockStore({
         audioContext: {
           isReady: false,
           error: null,
@@ -357,8 +349,7 @@ describe("Modifiers - Integration Tests", () => {
         setFilterModulationOn: mockSetFilterModulationOn,
         setKeyboardControl1: mockSetKeyboardControl1,
         setKeyboardControl2: mockSetKeyboardControl2,
-        isDisabled: true,
-      };
+      });
       if (typeof selector === "function") {
         return selector(state);
       }
@@ -387,22 +378,22 @@ describe("Modifiers - Integration Tests", () => {
     // Test with different initial state
     const newState = {
       ...defaultState,
-      filterAttack: 2.0,
-      filterDecay: 4.0,
-      filterSustain: 7,
-      loudnessAttack: 1.5,
-      loudnessDecay: 3.0,
-      loudnessSustain: 6,
-      filterCutoff: 2,
-      filterEmphasis: 8,
-      filterContourAmount: 3,
+      filterAttack: createFilterEnvelopeRange(2.0),
+      filterDecay: createFilterEnvelopeRange(4.0),
+      filterSustain: createFilterEnvelopeRange(7),
+      loudnessAttack: createFilterEnvelopeRange(1.5),
+      loudnessDecay: createFilterEnvelopeRange(3.0),
+      loudnessSustain: createFilterEnvelopeRange(6),
+      filterCutoff: createFilterCutoffRange(2),
+      filterEmphasis: createFilterEmphasisRange(8),
+      filterContourAmount: createFilterContourRange(3),
       filterModulationOn: true,
       keyboardControl1: true,
       keyboardControl2: false,
     };
 
     mockedUseSynthStore.mockImplementation((selector) => {
-      const state = {
+      const state = createMockStore({
         audioContext: {
           isReady: true,
           error: null,
@@ -423,8 +414,7 @@ describe("Modifiers - Integration Tests", () => {
         setFilterModulationOn: mockSetFilterModulationOn,
         setKeyboardControl1: mockSetKeyboardControl1,
         setKeyboardControl2: mockSetKeyboardControl2,
-        isDisabled: false,
-      };
+      });
       if (typeof selector === "function") {
         return selector(state);
       }

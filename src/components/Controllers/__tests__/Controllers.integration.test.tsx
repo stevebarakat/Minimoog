@@ -10,7 +10,7 @@ vi.mock("@/store/synthStore", () => ({
 
 // Mock the selectors
 vi.mock("@/store/selectors", async (importOriginal) => {
-  const actual = await importOriginal();
+  const actual = await importOriginal<typeof import("@/store/selectors")>();
   return {
     ...actual,
     useIsSynthDisabled: vi.fn(),

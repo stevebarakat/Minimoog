@@ -26,8 +26,8 @@ describe("Mixer - Integration Tests", () => {
   const mockSetOscillator3 = vi.fn();
   const mockSetMixerExternal = vi.fn();
   const mockSetMixerNoise = vi.fn();
-  const mockAudioContext = {} as AudioContext;
-  const mockMixerNode = {} as AudioNode;
+  const mockAudioContext = new AudioContext();
+  const mockMixerNode = mockAudioContext.createGain();
 
   beforeEach(() => {
     vi.clearAllMocks();

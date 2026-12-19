@@ -102,7 +102,7 @@ const createMockStoreState = (
   isMainActive: true,
   glideOn: false,
   glideTime: createGlideTimeRange(0),
-  filterType: "simple",
+  filterType: "huovilainen",
   filterAttack: createFilterEnvelopeRange(0),
   filterDecay: createFilterEnvelopeRange(0),
   filterSustain: createFilterEnvelopeRange(0),
@@ -125,6 +125,24 @@ const createMockStoreState = (
   decaySwitchOn: false,
   tunerOn: false,
   auxOutput: { enabled: false, volume: createVolumeRange(0) },
+  effectsVolume: createVolumeRange(7),
+  delay: {
+    enabled: false,
+    mix: createVolumeRange(0),
+    time: createFilterEnvelopeRange(0),
+    feedback: createVolumeRange(0),
+  },
+  reverb: {
+    enabled: false,
+    mix: createVolumeRange(0),
+    tone: createFilterEnvelopeRange(0),
+  },
+  options: {
+    welcomeTour: false,
+    tooltips: false,
+    magnifyKnobs: false,
+    onboardingVisible: false,
+  },
 });
 
 describe("useExternalInput", () => {

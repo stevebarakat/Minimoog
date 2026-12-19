@@ -5,7 +5,7 @@ Object.defineProperty(navigator, "clipboard", {
   configurable: true,
 });
 
-import { customRender } from "@/test";
+import { createMockStore, customRender } from "@/test";
 import { screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import userEvent from "@testing-library/user-event";
@@ -57,6 +57,17 @@ vi.mock("@/utils", () => ({
 
 import { useSynthStore } from "@/store/synthStore";
 import type { SynthState, SynthActions } from "@/types";
+import {
+  createFilterContourRange,
+  createFilterCutoffRange,
+  createFilterEmphasisRange,
+  createFilterEnvelopeRange,
+  createFrequencyRange,
+  createGlideTimeRange,
+  createLfoRateRange,
+  createModMixRange,
+  createVolumeRange,
+} from "@/store/types/synth";
 
 type StoreSelector =
   | ((state: SynthState & SynthActions) => unknown)
@@ -64,107 +75,7 @@ type StoreSelector =
 
 const mockLoadPreset = vi.fn();
 
-const minimalSynthState: SynthState = {
-  isDisabled: false,
-  activeKeys: null,
-
-  pitchWheel: 0,
-  modWheel: 0,
-  masterTune: 0,
-  oscillator1: {
-    waveform: "triangle",
-    frequency: 440,
-    range: "16",
-    enabled: true,
-  },
-  oscillator2: {
-    waveform: "triangle",
-    frequency: 440,
-    range: "16",
-    enabled: true,
-  },
-  oscillator3: {
-    waveform: "triangle",
-    frequency: 440,
-    range: "16",
-    enabled: true,
-  },
-  mixer: {
-    osc1: { enabled: true, volume: 5 },
-    osc2: { enabled: true, volume: 5 },
-    osc3: { enabled: true, volume: 5 },
-    noise: { enabled: true, volume: 5, noiseType: "white" },
-    external: { enabled: true, volume: 5 },
-  },
-  mainVolume: 5,
-  isMainActive: true,
-  glideOn: false,
-  glideTime: 0.1,
-  filterAttack: 0.5,
-  filterDecay: 0.5,
-  filterSustain: 0.5,
-  filterCutoff: 0,
-  filterEmphasis: 0,
-  filterContourAmount: 0,
-  filterModulationOn: false,
-  keyboardControl1: false,
-  keyboardControl2: false,
-  oscillatorModulationOn: false,
-  lfoWaveform: "triangle",
-  lfoRate: 5,
-  osc3Control: false,
-  modMix: 0,
-  osc3FilterEgSwitch: false,
-  noiseLfoSwitch: false,
-  loudnessAttack: 0.5,
-  loudnessDecay: 0.5,
-  loudnessSustain: 0.5,
-  decaySwitchOn: false,
-  tunerOn: false,
-  auxOutput: { enabled: false, volume: 0 },
-};
-
-const minimalSynthActions: SynthActions = {
-  setIsDisabled: () => {},
-  setActiveKeys: () => {},
-
-  setPitchWheel: () => {},
-  setModWheel: () => {},
-  setMasterTune: () => {},
-  setOscillator1: () => {},
-  setOscillator2: () => {},
-  setOscillator3: () => {},
-  setMixerSource: () => {},
-  setMixerNoise: () => {},
-  setMixerExternal: () => {},
-  setMainVolume: () => {},
-  setIsMainActive: () => {},
-  setGlideOn: () => {},
-  setGlideTime: () => {},
-  setFilterEnvelope: () => {},
-  setFilterCutoff: () => {},
-  setFilterEmphasis: () => {},
-  setFilterContourAmount: () => {},
-  setFilterModulationOn: () => {},
-  setKeyboardControl1: () => {},
-  setKeyboardControl2: () => {},
-  setOscillatorModulationOn: () => {},
-  setLfoWaveform: () => {},
-  setLfoRate: () => {},
-  setOsc3Control: () => {},
-  setModMix: () => {},
-  setOsc3FilterEgSwitch: () => {},
-  setNoiseLfoSwitch: () => {},
-  setLoudnessEnvelope: () => {},
-  setDecaySwitchOn: () => {},
-  setTunerOn: () => {},
-  setAuxOutput: () => {},
-  loadPreset: mockLoadPreset,
-  updateURL: () => {},
-};
-
-// Create a single storeState object to always return
-const storeState = { ...minimalSynthState, ...minimalSynthActions };
+const storeState = createMockStore({ loadPreset: mockLoadPreset });
 
 const mockedUseSynthStore = vi.mocked(useSynthStore);
 
@@ -307,54 +218,49 @@ describe("PresetsDropdown - User Behavior Tests", () => {
 
   it("shows 'Presets' when vintage Minimoog settings are active", () => {
     const mockUseSynthStore = vi.mocked(useSynthStore);
-    const vintageMinimoogState = {
-      ...minimalSynthState,
+    const vintageMinimoogState = createMockStore({
       oscillator1: {
-        waveform: "sawtooth" as const,
-        frequency: 0,
-        range: "8" as const,
+        waveform: "sawtooth",
+        frequency: createFrequencyRange(0),
+        range: "8",
         enabled: true,
+        volume: createVolumeRange(5),
       },
       oscillator2: {
-        waveform: "sawtooth" as const,
-        frequency: -7,
-        range: "8" as const,
+        waveform: "sawtooth",
+        frequency: createFrequencyRange(-7),
+        range: "8",
         enabled: true,
+        volume: createVolumeRange(5),
       },
       oscillator3: {
-        waveform: "triangle" as const,
-        frequency: -7,
-        range: "8" as const,
+        waveform: "triangle",
+        frequency: createFrequencyRange(-7),
+        range: "8",
         enabled: true,
+        volume: createVolumeRange(5),
       },
-      filterCutoff: 2.5,
-      filterEmphasis: 6.5,
-      filterContourAmount: 5.5,
-      filterAttack: 0.3,
-      filterDecay: 2.5,
-      filterSustain: 4.5,
-      loudnessAttack: 0.3,
-      loudnessDecay: 2.5,
-      loudnessSustain: 5.5,
-      modMix: 2.5,
-      lfoRate: 3.5,
-      glideTime: 1,
-      mainVolume: 5,
-    };
+      filterCutoff: createFilterCutoffRange(2.5),
+      filterEmphasis: createFilterEmphasisRange(6.5),
+      filterContourAmount: createFilterContourRange(5.5),
+      filterAttack: createFilterEnvelopeRange(0.3),
+      filterDecay: createFilterEnvelopeRange(2.5),
+      filterSustain: createFilterEnvelopeRange(4.5),
+      loudnessAttack: createFilterEnvelopeRange(0.3),
+      loudnessDecay: createFilterEnvelopeRange(2.5),
+      loudnessSustain: createFilterEnvelopeRange(5.5),
+      modMix: createModMixRange(2.5),
+      lfoRate: createLfoRateRange(3.5),
+      glideTime: createGlideTimeRange(1),
+      mainVolume: createVolumeRange(5),
+      loadPreset: mockLoadPreset,
+    });
 
     mockUseSynthStore.mockImplementation((selector: StoreSelector) => {
       if (selector) {
-        return selector({
-          ...vintageMinimoogState,
-          ...minimalSynthActions,
-          loadPreset: mockLoadPreset,
-        });
+        return selector(vintageMinimoogState);
       }
-      return {
-        ...vintageMinimoogState,
-        ...minimalSynthActions,
-        loadPreset: mockLoadPreset,
-      };
+      return vintageMinimoogState;
     });
 
     customRender(<PresetsDropdown disabled={false} />, { withToast: true });
@@ -366,17 +272,9 @@ describe("PresetsDropdown - User Behavior Tests", () => {
     const mockUseSynthStore = vi.mocked(useSynthStore);
     mockUseSynthStore.mockImplementation((selector: StoreSelector) => {
       if (selector) {
-        return selector({
-          ...minimalSynthState,
-          ...minimalSynthActions,
-          loadPreset: mockLoadPreset,
-        });
+        return selector(storeState);
       }
-      return {
-        ...minimalSynthState,
-        ...minimalSynthActions,
-        loadPreset: mockLoadPreset,
-      };
+      return storeState;
     });
 
     customRender(<PresetsDropdown disabled={false} />, { withToast: true });

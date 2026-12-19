@@ -24,6 +24,8 @@ jobs:
         run: npm run lint:css:check
       - name: Type-check the application
         run: npm run typecheck
+      - name: Type-check the tests
+        run: npm run typecheck:tests
       - name: Run the unit and UI test suite
         run: npm run test:run
 

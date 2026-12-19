@@ -367,8 +367,7 @@ describe("Knob - User Behavior Tests", () => {
           pushPull={true}
           pushPullValue={true}
           onPushPullChange={mockOnPushPullChange}
-        />,
-        { withToast: true }
+        />
       );
 
       expect(knob).toHaveClass(styles.knobPulled);

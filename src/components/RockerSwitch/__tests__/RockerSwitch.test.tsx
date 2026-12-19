@@ -355,8 +355,7 @@ describe("RockerSwitch - Component Tests", () => {
         onCheckedChange={mockOnCheckedChange}
         label="Test Switch"
         theme="orange"
-      />,
-      { withToast: true }
+      />
     );
 
     switchElement = screen.getByRole("button", { name: "Test Switch" });
@@ -383,8 +382,7 @@ describe("RockerSwitch - Component Tests", () => {
         onCheckedChange={mockOnCheckedChange}
         label="Test Switch"
         orientation="vertical"
-      />,
-      { withToast: true }
+      />
     );
 
     switchElement = screen.getByRole("button", { name: "Test Switch" });

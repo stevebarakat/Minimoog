@@ -1,4 +1,3 @@
-import React from "react";
 import { screen, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi, describe, it, expect, beforeEach } from "vitest";
@@ -7,6 +6,13 @@ import { useSynthStore } from "@/store/synthStore";
 import { useAudioContext } from "@/hooks/useAudioContext";
 import { useAudio } from "../hooks/useAudio";
 import { createMockStore, customRender } from "@/test/testHelpers";
+import type { UseOscillatorResult } from "@/types/oscillator";
+import {
+  createFilterCutoffRange,
+  createFilterEmphasisRange,
+  createFrequencyRange,
+  createVolumeRange,
+} from "@/store/types/synth";
 
 // Mock the store and hooks
 vi.mock("@/store/synthStore", () => ({
@@ -14,7 +20,7 @@ vi.mock("@/store/synthStore", () => ({
 }));
 
 vi.mock("@/store/selectors", async (importOriginal) => {
-  const actual = await importOriginal();
+  const actual = await importOriginal<typeof import("@/store/selectors")>();
   return {
     ...actual,
     useKeyboardState: vi.fn(() => ({ activeKeys: null })),
@@ -82,14 +88,22 @@ vi.mock("@/hooks/useMediaQuery", () => ({
   useViewType: vi.fn(() => "desktop"),
 }));
 
+function createMockOscillator(): UseOscillatorResult {
+  return {
+    triggerAttack: vi.fn(),
+    triggerRelease: vi.fn(),
+    getNode: vi.fn(() => null),
+  };
+}
+
 const mockedUseSynthStore = vi.mocked(useSynthStore);
 const mockedUseAudioContext = vi.mocked(useAudioContext);
 const mockedUseAudio = vi.mocked(useAudio);
 
 describe("Minimoog - Integration Tests", () => {
-  const mockAudioContext = {} as AudioContext;
-  const mockMixerNode = {} as GainNode;
-  const mockFilterNode = {} as AudioWorkletNode;
+  const mockAudioContext = new AudioContext();
+  const mockMixerNode = mockAudioContext.createGain();
+  const mockFilterNode = mockAudioContext.createBiquadFilter();
   const mockInitialize = vi.fn();
   const mockDispose = vi.fn();
   const mockSynthObj = {
@@ -121,6 +135,8 @@ describe("Minimoog - Integration Tests", () => {
       audioContext: mockAudioContext,
       initialize: mockInitialize,
       dispose: mockDispose,
+      resume: vi.fn(),
+      suspend: vi.fn(),
       error: null,
     });
 
@@ -128,14 +144,19 @@ describe("Minimoog - Integration Tests", () => {
     mockedUseAudio.mockReturnValue({
       mixerNode: mockMixerNode,
       filterNode: mockFilterNode,
-      loudnessEnvelopeGain: {} as GainNode,
-      masterGain: {} as GainNode,
-      containerRef: { current: null },
-      osc1: {} as ReturnType<typeof useAudio>["osc1"],
-      osc2: {} as ReturnType<typeof useAudio>["osc2"],
-      osc3: {} as ReturnType<typeof useAudio>["osc3"],
+      loudnessEnvelopeGain: mockAudioContext.createGain(),
+      delayNode: null,
+      delayMixGain: null,
+      reverbNode: null,
+      reverbMixGain: null,
+      dryGain: null,
+      effectsGain: null,
+      masterGain: mockAudioContext.createGain(),
+      osc1: createMockOscillator(),
+      osc2: createMockOscillator(),
+      osc3: createMockOscillator(),
       synthObj: mockSynthObj,
-    } as ReturnType<typeof useAudio>);
+    });
   });
 
   it("renders the complete Minimoog synthesizer", () => {
@@ -379,21 +400,21 @@ describe("Minimoog - Integration Tests", () => {
     // Test with different initial state
     const newState = createMockStore({
       oscillator1: {
-        frequency: 0,
+        frequency: createFrequencyRange(0),
         waveform: "sawtooth",
         enabled: true,
-        volume: 8,
-        range: 8,
+        volume: createVolumeRange(8),
+        range: "8",
       },
       oscillator2: {
-        frequency: -7,
+        frequency: createFrequencyRange(-7),
         waveform: "triangle",
         enabled: true,
-        volume: 6,
-        range: 8,
+        volume: createVolumeRange(6),
+        range: "8",
       },
-      filterCutoff: 2,
-      filterEmphasis: 8,
+      filterCutoff: createFilterCutoffRange(2),
+      filterEmphasis: createFilterEmphasisRange(8),
       filterModulationOn: true,
       keyboardControl1: true,
     });
