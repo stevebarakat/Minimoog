@@ -1,0 +1,104 @@
+.recordButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: linear-gradient(
+    135deg,
+    hsl(0deg 0% 16%) 0%,
+    hsl(0deg 0% 10%) 100%
+  );
+  border: 1px solid hsl(0deg 0% 27%);
+  border-radius: 6px;
+  color: hsl(0deg 0% 100%);
+  font-family: Futura, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.recordButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  transform: none;
+}
+
+.recordButton:focus-visible {
+  outline: 2px solid hsl(210deg 100% 50%);
+  outline-offset: 2px;
+}
+
+.recordButton:hover:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    hsl(0deg 0% 23%) 0%,
+    hsl(0deg 0% 16%) 100%
+  );
+  border-color: hsl(0deg 0% 40%);
+  transform: translateY(-1px);
+}
+
+.recordButton:active:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    hsl(0deg 0% 10%) 0%,
+    hsl(0deg 0% 4%) 100%
+  );
+  transform: translateY(0);
+}
+
+.light {
+  width: 10px;
+  height: 10px;
+  background: hsl(0deg 0% 42%);
+  border-radius: 50%;
+  box-shadow: inset 0 0 2px hsl(0deg 0% 0% / 45%);
+}
+
+.lightOn {
+  background: hsl(0deg 90% 52%);
+  box-shadow: 0 0 6px hsl(0deg 90% 52% / 80%);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.label {
+  line-height: 1;
+}
+
+.elapsed {
+  color: hsl(0deg 0% 82%);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.srOnly {
+  position: absolute;
+  margin: -1px;
+  padding: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  border: 0;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightOn {
+    animation: none;
+  }
+}
