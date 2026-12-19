@@ -13,7 +13,7 @@ export function CategoryFilter({
   categories,
   onChange,
 }: CategoryFilterProps) {
-  const showToast = useToast();
+  const { showToast } = useToast();
 
   React.useEffect(() => {
     if (!Array.isArray(categories) || categories.length === 0) {

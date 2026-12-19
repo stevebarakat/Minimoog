@@ -10,7 +10,7 @@ type SavePresetProps = {
 };
 
 function SavePreset({ disabled = false }: SavePresetProps) {
-  const showToast = useToast();
+  const { showToast } = useToast();
 
   const handleSavePreset = useCallback(async () => {
     try {
@@ -109,7 +109,7 @@ function SavePreset({ disabled = false }: SavePresetProps) {
     },
     mainVolume: ${preset.mainVolume},
     effects: {
-      volume: ${preset.effects?.volume || 7},
+      volume: ${preset.effects?.volume ?? 7},
       delay: {
         enabled: ${preset.effects?.delay?.enabled || false},
         mix: ${preset.effects?.delay?.mix || 0},

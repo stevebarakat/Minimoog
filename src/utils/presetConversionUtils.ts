@@ -172,7 +172,7 @@ export function convertStateToPresetFormat(
     mainVolume: state.mainVolume || 0,
     effects: {
       ...(state.effectsVolume !== undefined && {
-        volume: state.effectsVolume || 7,
+        volume: state.effectsVolume,
       }),
       ...(state.delay && {
         delay: {

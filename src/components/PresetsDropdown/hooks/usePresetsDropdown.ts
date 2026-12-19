@@ -12,7 +12,7 @@ export function usePresetsDropdown() {
   const [currentPreset, setCurrentPreset] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const loadPreset = useSynthStore((state) => state.loadPreset);
-  const showToast = useToast();
+  const { showToast } = useToast();
 
   // Simple approach: track the last loaded preset by ID
   // This is much more reliable than trying to match all parameters
