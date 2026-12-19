@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { convertPresetToStoreFormat } from "../presetConversionUtils";
+import {
+  convertPresetToStoreFormat,
+  convertStateToPresetFormat,
+} from "../presetConversionUtils";
+import { createMockSynthState } from "@/test/testHelpers";
 import { Preset } from "@/data/presets";
 import {
   createVolumeRange,
@@ -197,5 +201,27 @@ describe("presetConversionUtils", () => {
       expect(result.delay).toBeUndefined();
       expect(result.reverb).toBeUndefined();
     });
+  });
+});
+
+describe("convertStateToPresetFormat", () => {
+  it.each([0, 3, 10])("preserves an effects volume of %i", (volume) => {
+    const state = createMockSynthState({
+      effectsVolume: createVolumeRange(volume),
+    });
+
+    const preset = convertStateToPresetFormat(state, "id", "name", "desc", "Custom");
+
+    expect(preset.effects?.volume).toBe(volume);
+  });
+
+  it("round-trips an effects volume of 0 back to the store", () => {
+    const state = createMockSynthState({
+      effectsVolume: createVolumeRange(0),
+    });
+
+    const preset = convertStateToPresetFormat(state, "id", "name", "desc", "Custom");
+
+    expect(convertPresetToStoreFormat(preset).effectsVolume).toBe(0);
   });
 });

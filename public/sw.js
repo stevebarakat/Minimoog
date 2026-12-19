@@ -19,7 +19,7 @@ const AUDIO_FILES = [
   "/audio/audio-processors/modulation-monitor-processor.js",
   "/audio/audio-processors/overload-meter-processor.js",
   "/audio/moog-filters/huovilainen/huovilainenFilterKernel.wasm",
-  "/audio/impulse-response/impulse-response.wav",
+  "/audio/impulse-responses/impulse-response.wav",
 ];
 
 // Install event - cache static files with better error handling

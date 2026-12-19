@@ -8,7 +8,7 @@ import { useToast } from "@/components/Toast/hooks/useToast";
 
 export function useCopyUrl() {
   const [showCopiedMessage, setShowCopiedMessage] = useState(false);
-  const showToast = useToast();
+  const { showToast } = useToast();
 
   // Get synth state from store
   const oscillator1 = useSynthStore((state) => state.oscillator1);
