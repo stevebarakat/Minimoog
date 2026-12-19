@@ -12,6 +12,7 @@ type UseKnobKeyboardProps = {
   onChange: (value: number) => void;
   logarithmic?: boolean;
   size?: "small" | "medium" | "large";
+  disabled?: boolean;
 };
 
 export function useKnob({
@@ -23,11 +24,14 @@ export function useKnob({
   onChange,
   logarithmic = false,
   size,
+  disabled = false,
 }: UseKnobKeyboardProps) {
   const knobRef = useRef<HTMLDivElement>(null);
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent): void => {
+      if (disabled) return;
+
       // Check if the active element is the knob, if the knob contains the active element,
       // or if the knob has the data-focused attribute (fallback for pointer events)
       if (
@@ -87,7 +91,7 @@ export function useKnob({
 
       onChange(newValue);
     },
-    [step, value, type, onChange, min, max, logarithmic, size]
+    [step, value, type, onChange, min, max, logarithmic, size, disabled]
   );
 
   useEffect(() => {

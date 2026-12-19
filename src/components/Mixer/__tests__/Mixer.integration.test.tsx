@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import userEvent from "@testing-library/user-event";
 import {
@@ -177,7 +177,7 @@ describe("Mixer - Integration Tests", () => {
     });
 
     // Test keyboard interaction
-    osc1Knob.focus();
+    act(() => osc1Knob.focus());
     await user.keyboard("{ArrowUp}");
     expect(mockSetOscillator1).toHaveBeenCalled();
 

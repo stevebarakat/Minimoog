@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import Modifiers from "../Modifiers";
@@ -195,7 +195,7 @@ describe("Modifiers - Integration Tests", () => {
     })[0];
 
     // Test that the knob responds to user input
-    filterAttackKnob.focus();
+    act(() => filterAttackKnob.focus());
     await user.keyboard("{ArrowUp}");
     expect(mockSetFilterEnvelope).toHaveBeenCalled();
 
@@ -213,7 +213,7 @@ describe("Modifiers - Integration Tests", () => {
     })[1];
 
     // Test that the knob responds to user input
-    loudnessAttackKnob.focus();
+    act(() => loudnessAttackKnob.focus());
     await user.keyboard("{ArrowUp}");
     expect(mockSetLoudnessEnvelope).toHaveBeenCalled();
 
@@ -229,7 +229,7 @@ describe("Modifiers - Integration Tests", () => {
     const cutoffKnob = screen.getByRole("slider", { name: "Cutoff Frequency" });
 
     // Test that the knob responds to user input
-    cutoffKnob.focus();
+    act(() => cutoffKnob.focus());
     await user.keyboard("{ArrowUp}");
     expect(mockSetFilterCutoff).toHaveBeenCalled();
 
@@ -263,7 +263,7 @@ describe("Modifiers - Integration Tests", () => {
 
     // Start with first control and tab through
     const firstKnob = screen.getAllByRole("slider")[0];
-    firstKnob.focus();
+    act(() => firstKnob.focus());
     expect(firstKnob).toHaveFocus();
 
     // Tab through multiple controls to ensure they're all focusable
@@ -486,12 +486,12 @@ describe("Modifiers - Integration Tests", () => {
     });
 
     // Adjust filter cutoff
-    cutoffKnob.focus();
+    act(() => cutoffKnob.focus());
     await user.keyboard("{ArrowUp}");
     expect(mockSetFilterCutoff).toHaveBeenCalled();
 
     // Adjust filter attack
-    filterAttackKnob.focus();
+    act(() => filterAttackKnob.focus());
     await user.keyboard("{ArrowUp}");
     expect(mockSetFilterEnvelope).toHaveBeenCalled();
 
@@ -512,7 +512,7 @@ describe("Modifiers - Integration Tests", () => {
     const cutoffKnob = screen.getByRole("slider", { name: "Cutoff Frequency" });
 
     // Rapid keyboard interactions
-    cutoffKnob.focus();
+    act(() => cutoffKnob.focus());
     await user.keyboard("{ArrowUp}");
     await user.keyboard("{ArrowUp}");
     await user.keyboard("{ArrowUp}");

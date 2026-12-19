@@ -56,7 +56,8 @@ export function useNoise(
           await audioContext.audioWorklet.addModule(moduleUrl);
         } catch (error) {
           // If module is already loaded, that's okay
-          if (!error.message.includes("already been loaded")) {
+          const message = error instanceof Error ? error.message : "";
+          if (!message.includes("already been loaded")) {
             throw error;
           }
         }

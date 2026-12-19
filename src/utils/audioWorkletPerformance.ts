@@ -43,7 +43,7 @@ class AudioWorkletPerformanceHandler {
       efficiency: 0,
     },
   };
-  private updateInterval: number | null = null;
+  private updateInterval: ReturnType<typeof setInterval> | null = null;
   private onStatsUpdate?: (stats: PerformanceStats) => void;
 
   constructor() {

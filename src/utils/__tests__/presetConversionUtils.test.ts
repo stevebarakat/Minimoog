@@ -4,7 +4,8 @@ import {
   convertStateToPresetFormat,
 } from "../presetConversionUtils";
 import { createMockSynthState } from "@/test/testHelpers";
-import { Preset } from "@/data/presets";
+import { Preset, presets } from "@/data/presets";
+import { SYNTH_CONFIG } from "@/config/constants";
 import {
   createVolumeRange,
   createNoiseVolumeRange,
@@ -223,5 +224,29 @@ describe("convertStateToPresetFormat", () => {
     const preset = convertStateToPresetFormat(state, "id", "name", "desc", "Custom");
 
     expect(convertPresetToStoreFormat(preset).effectsVolume).toBe(0);
+  });
+});
+
+describe("convertPresetToStoreFormat effect defaults", () => {
+  it("fills effect fields a preset leaves out with configured defaults", () => {
+    const [base] = presets;
+    const preset: Preset = {
+      ...base,
+      effects: { delay: { enabled: false }, reverb: { enabled: true } },
+    };
+
+    const result = convertPresetToStoreFormat(preset);
+
+    expect(result.delay).toEqual({
+      enabled: false,
+      mix: SYNTH_CONFIG.DELAY.MIX.DEFAULT,
+      time: SYNTH_CONFIG.DELAY.TIME.DEFAULT,
+      feedback: SYNTH_CONFIG.DELAY.FEEDBACK.DEFAULT,
+    });
+    expect(result.reverb).toEqual({
+      enabled: true,
+      mix: SYNTH_CONFIG.REVERB.MIX.DEFAULT,
+      tone: SYNTH_CONFIG.REVERB.TONE.DEFAULT,
+    });
   });
 });

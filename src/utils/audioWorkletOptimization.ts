@@ -454,7 +454,7 @@ export class AudioWorkletOptimizer {
    * Log messages based on configured log level
    */
   private log(
-    level: keyof AudioWorkletOptimizationConfig,
+    level: AudioWorkletOptimizationConfig["logLevel"],
     message: string,
     ...args: unknown[]
   ): void {

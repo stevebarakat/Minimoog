@@ -1,4 +1,4 @@
-import { screen, fireEvent } from "@testing-library/react";
+import { screen, fireEvent, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import Controllers from "../Controllers";
 import { renderWithProviders } from "@/test/testHelpers";
@@ -59,7 +59,7 @@ describe("Controllers modulation routing", () => {
     const modMixKnob = screen.getByRole("slider", { name: "Modulation Mix" });
 
     // Simulate keyboard interaction to change value
-    modMixKnob.focus();
+    act(() => modMixKnob.focus());
     fireEvent.keyDown(modMixKnob, { key: "ArrowUp" });
 
     // The setModMix function should have been called

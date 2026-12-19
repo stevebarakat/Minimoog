@@ -45,6 +45,8 @@ export function Tooltip({
             sideOffset={sideOffset}
             align={align}
             alignOffset={alignOffset}
+            onOpenAutoFocus={(event) => event.preventDefault()}
+            onCloseAutoFocus={(event) => event.preventDefault()}
           >
             <div dangerouslySetInnerHTML={{ __html: content }} />
             <RadixPopover.Arrow className={styles.arrow} />

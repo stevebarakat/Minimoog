@@ -54,7 +54,7 @@ export const effectsStorage = typedLocalStorage<
           return parsed;
         } catch (error) {
           logger.warn("Failed to deserialize effects data:", error);
-          return value instanceof Set ? new Set() : {};
+          return {};
         }
       },
     },

@@ -35,7 +35,7 @@ export function useMidiDeviceSetup(
   const setupInputs = useRef<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [permissionState, setPermissionState] = useState<
-    "granted" | "denied" | "prompt" | "unknown"
+    "granted" | "denied" | "prompt" | "unknown" | "unsupported"
   >("unknown");
   const [isRetrying, setIsRetrying] = useState(false);
   const [retryCount, setRetryCount] = useState(0);

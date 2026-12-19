@@ -23,7 +23,7 @@ export type OscillatorCreateConfig = {
   audioContext: AudioContext;
   waveform: string;
   frequency: number;
-  range: string;
+  range: OscillatorRange;
   gain?: number;
 };
 

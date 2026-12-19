@@ -55,7 +55,7 @@ const Knob = React.memo(function Knob({
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
 
   const handlePointerUp = (e: React.PointerEvent) => {
-    if (!pushPull || !onPushPullChange) return;
+    if (disabled || !pushPull || !onPushPullChange) return;
     if (!pointerStart.current) return;
 
     const dx = Math.abs(e.clientX - pointerStart.current.x);
@@ -74,7 +74,7 @@ const Knob = React.memo(function Knob({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (!pushPull || !onPushPullChange) return;
+    if (disabled || !pushPull || !onPushPullChange) return;
 
     if (e.key === " " || e.key === "Enter") {
       e.preventDefault();

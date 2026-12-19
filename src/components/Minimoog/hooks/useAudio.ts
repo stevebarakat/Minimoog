@@ -20,7 +20,6 @@ import { useEffect, useMemo } from "react";
  * @returns {GainNode} returns.loudnessEnvelopeGain - Gain node controlled by loudness envelope
  * @returns {DelayNode} returns.delayNode - Delay effect node between envelope and master gain
  * @returns {GainNode} returns.delayMixGain - Delay mix control gain node
- * @returns {GainNode} returns.delayFeedbackGain - Delay feedback control gain node
  * @returns {GainNode} returns.dryGain - Dry signal gain node for dry/wet mixing
  * @returns {GainNode} returns.masterGain - Final output gain node
  * @returns {Object} returns.osc1 - Oscillator 1 instance with start/stop/update methods
@@ -37,10 +36,8 @@ export function useAudio(audioContext: AudioContext | null) {
     loudnessEnvelopeGain,
     delayNode,
     delayMixGain,
-    delayFeedbackGain,
     reverbNode,
     reverbMixGain,
-    toneFilterNode,
     dryGain,
     effectsGain,
     masterGain,
@@ -94,14 +91,8 @@ export function useAudio(audioContext: AudioContext | null) {
 
   // Memoize modulation configuration
   const modulationConfig = useMemo(
-    () => ({
-      audioContext,
-      filterNode,
-      osc1,
-      osc2,
-      osc3,
-    }),
-    [audioContext, filterNode, osc1, osc2, osc3]
+    () => ({ audioContext, filterNode }),
+    [audioContext, filterNode]
   );
 
   // Set up modulation system and connect it to the modulation manager
@@ -148,10 +139,8 @@ export function useAudio(audioContext: AudioContext | null) {
     loudnessEnvelopeGain,
     delayNode,
     delayMixGain,
-    delayFeedbackGain,
     reverbNode,
     reverbMixGain,
-    toneFilterNode,
     dryGain,
     effectsGain,
     masterGain,

@@ -1,14 +1,32 @@
-name: Filter source and deployment validation
+name: CI
 
 on:
   pull_request:
   push:
-    branches: [main, fix/filter-license-notices]
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Lint TypeScript and React
+        run: npm run lint
+      - name: Lint CSS
+        run: npm run lint:css:check
+      - name: Type-check the application
+        run: npm run typecheck
+      - name: Run the unit and UI test suite
+        run: npm run test:run
+
   filter-validation:
     runs-on: ubuntu-latest
     steps:

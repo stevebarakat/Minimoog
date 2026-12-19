@@ -1,1 +1,0 @@
-export { AudioParamOptimizationDemo } from "./AudioParamOptimizationDemo";

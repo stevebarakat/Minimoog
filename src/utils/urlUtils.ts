@@ -22,7 +22,7 @@ import { parseOrDefault } from "@/utils";
 // Type for persistent state that can be saved to URL
 export type PersistentSynthState = Omit<
   SynthState,
-  "audioContext" | "activeKeys"
+  "audioContext" | "activeKeys" | "options"
 >;
 
 /**

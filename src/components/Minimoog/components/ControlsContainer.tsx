@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect } from "react";
 import Controllers from "@/components/Controllers";
 import OscillatorBank from "@/components/OscillatorBank";
 import Mixer from "@/components/Mixer";

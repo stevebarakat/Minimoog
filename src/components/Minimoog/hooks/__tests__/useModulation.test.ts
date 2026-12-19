@@ -67,9 +67,6 @@ describe("useModulation", () => {
       renderHook(() =>
         useModulation({
           audioContext: mockAudioContext,
-          osc1: { getNode: vi.fn() },
-          osc2: { getNode: vi.fn() },
-          osc3: { getNode: vi.fn() },
           filterNode: mockAudioWorkletNode,
         })
       );
@@ -93,9 +90,6 @@ describe("useModulation", () => {
       renderHook(() =>
         useModulation({
           audioContext: mockAudioContext,
-          osc1: { getNode: vi.fn() },
-          osc2: { getNode: vi.fn() },
-          osc3: { getNode: vi.fn() },
           filterNode: mockAudioWorkletNode,
         })
       );
@@ -119,9 +113,6 @@ describe("useModulation", () => {
       renderHook(() =>
         useModulation({
           audioContext: mockAudioContext,
-          osc1: { getNode: vi.fn() },
-          osc2: { getNode: vi.fn() },
-          osc3: { getNode: vi.fn() },
           filterNode: mockAudioWorkletNode,
         })
       );
@@ -145,9 +136,6 @@ describe("useModulation", () => {
       renderHook(() =>
         useModulation({
           audioContext: mockAudioContext,
-          osc1: { getNode: vi.fn() },
-          osc2: { getNode: vi.fn() },
-          osc3: { getNode: vi.fn() },
           filterNode: mockAudioWorkletNode,
         })
       );
@@ -171,9 +159,6 @@ describe("useModulation", () => {
       renderHook(() =>
         useModulation({
           audioContext: null,
-          osc1: { getNode: vi.fn() },
-          osc2: { getNode: vi.fn() },
-          osc3: { getNode: vi.fn() },
           filterNode: mockAudioWorkletNode,
         })
       );

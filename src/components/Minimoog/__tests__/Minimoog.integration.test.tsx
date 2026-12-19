@@ -1,5 +1,5 @@
 import React from "react";
-import { screen } from "@testing-library/react";
+import { screen, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import Minimoog from "../Minimoog";
@@ -231,7 +231,7 @@ describe("Minimoog - Integration Tests", () => {
     });
 
     // Focus and adjust the knob
-    osc1VolumeKnob.focus();
+    act(() => osc1VolumeKnob.focus());
     await user.keyboard("{ArrowUp}");
     await user.keyboard("{ArrowUp}");
 
@@ -246,7 +246,7 @@ describe("Minimoog - Integration Tests", () => {
     const cutoffKnob = screen.getByRole("slider", { name: "Cutoff Frequency" });
 
     // Focus and adjust the knob
-    cutoffKnob.focus();
+    act(() => cutoffKnob.focus());
     await user.keyboard("{ArrowUp}");
     await user.keyboard("{ArrowDown}");
 
@@ -263,7 +263,7 @@ describe("Minimoog - Integration Tests", () => {
     })[0]; // Filter envelope attack
 
     // Focus and adjust the knob
-    filterAttackKnob.focus();
+    act(() => filterAttackKnob.focus());
     await user.keyboard("{ArrowUp}");
 
     // Verify the knob is interactive
@@ -293,8 +293,7 @@ describe("Minimoog - Integration Tests", () => {
     const firstControl = screen.getByRole("slider", {
       name: "Oscillator 1 Volume",
     });
-    firstControl.focus();
-
+    act(() => firstControl.focus());
     // Tab through controls
     await user.keyboard("{Tab}");
     await user.keyboard("{Tab}");
@@ -467,15 +466,15 @@ describe("Minimoog - Integration Tests", () => {
     });
 
     // Adjust oscillator volume
-    osc1VolumeKnob.focus();
+    act(() => osc1VolumeKnob.focus());
     await user.keyboard("{ArrowUp}");
 
     // Adjust filter cutoff
-    cutoffKnob.focus();
+    act(() => cutoffKnob.focus());
     await user.keyboard("{ArrowUp}");
 
     // Adjust filter attack
-    filterAttackKnob.focus();
+    act(() => filterAttackKnob.focus());
     await user.keyboard("{ArrowUp}");
 
     // Toggle filter modulation
@@ -497,7 +496,7 @@ describe("Minimoog - Integration Tests", () => {
     });
 
     // Rapid keyboard interactions
-    osc1VolumeKnob.focus();
+    act(() => osc1VolumeKnob.focus());
     await user.keyboard("{ArrowUp}");
     await user.keyboard("{ArrowUp}");
     await user.keyboard("{ArrowUp}");

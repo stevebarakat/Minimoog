@@ -49,14 +49,10 @@ export function useMidiHandling(
     synthObjRef,
     pressedKeysRef,
     setActiveKeysRef,
-    setPitchWheelRef,
-    setModWheelRef,
     activeKeysRef,
     glideOnRef,
     pendingMod,
     pendingPitch,
-    currentMod,
-    currentPitch,
   });
 
   // Use extracted MIDI device setup (skip on mobile)

@@ -370,7 +370,7 @@ export class AudioBufferOptimizer {
    * Log messages based on configured log level
    */
   private log(
-    level: keyof AudioBufferOptimizationConfig,
+    level: AudioBufferOptimizationConfig["logLevel"],
     message: string,
     ...args: unknown[]
   ): void {

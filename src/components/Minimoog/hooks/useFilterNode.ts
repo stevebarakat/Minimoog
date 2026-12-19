@@ -56,11 +56,7 @@ export function useFilterNode(
 
       try {
         // Use singleton to get or create filter
-        const workletNode = await filterSingleton.getFilter(
-          ctx,
-          mixerNode,
-          loudnessEnvelopeGain
-        );
+        const workletNode = await filterSingleton.getFilter(ctx);
 
         if (cancelled) return;
 

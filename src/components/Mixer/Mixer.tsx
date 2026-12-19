@@ -21,7 +21,7 @@ import { getTooltipContent } from "@/utils";
 
 type MixerProps = {
   audioContext: AudioContext;
-  mixerNode: AudioNode;
+  mixerNode: GainNode;
 };
 
 const ROCKER_SWITCH_POSITION = { left: "1.65rem" } as const;

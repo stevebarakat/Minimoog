@@ -64,18 +64,16 @@ export type AudioNodes = {
   masterGain: GainNode | null;
   mixerNode: GainNode | null;
   loudnessEnvelopeGain: GainNode | null;
-  filterNode: BiquadFilterNode | null;
+  filterNode: AudioWorkletNode | BiquadFilterNode | null;
 
   // Effects nodes
   delayNode: CustomDelayNode | DelayNode | null; // Custom delay or native delay node
   delayMixGain: GainNode | null;
-  delayFeedbackGain: GainNode | null;
   reverbNode: ConvolverNode | null; // Native ConvolverNode for reverb
   reverbMixGain: GainNode | null;
-  reverbToneFilter: BiquadFilterNode | null;
-  toneFilterNode: BiquadFilterNode | null;
   dryGain: GainNode | null;
   effectsGain: GainNode | null;
+  isMixerReady: boolean;
   filterEnvelope: FilterEnvelope | null;
 };
 
@@ -93,8 +91,5 @@ export type EnvelopeProps = {
 // Modulation properties interface
 export type ModulationProps = {
   audioContext: AudioContext | null;
-  osc1: SimpleOscillator | null;
-  osc2: SimpleOscillator | null;
-  osc3: SimpleOscillator | null;
   filterNode: AudioWorkletNode | BiquadFilterNode | null;
 };
