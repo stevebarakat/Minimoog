@@ -1,6 +1,8 @@
 import { useSynthStore } from "@/store/synthStore";
 import { useMixerExternalState, useIsSynthDisabled } from "@/store/selectors";
 import { useExternalInput } from "./hooks";
+import type { MicrophoneErrorFeedback } from "./hooks/microphone";
+import { useToast } from "../Toast";
 import { RockerSwitch } from "../RockerSwitch";
 import Knob from "../Knob";
 import OverloadIndicator from "../OverloadIndicator";
@@ -23,9 +25,17 @@ export default function ExternalInput({
   const mixerExternal = useMixerExternalState();
   const { setMixerExternal } = useSynthStore();
   const isDisabled = useIsSynthDisabled();
+  const { showToast } = useToast();
+
+  function handleMicrophoneError(feedback: MicrophoneErrorFeedback) {
+    setMixerExternal({ enabled: false });
+    showToast({ ...feedback, variant: "error" });
+  }
+
   const { audioLevel, isOverloaded } = useExternalInput(
     audioContext,
-    mixerNode
+    mixerNode,
+    handleMicrophoneError
   );
 
   return (

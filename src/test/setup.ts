@@ -286,6 +286,11 @@ function createAudioContextMock() {
     audioWorklet: {
       addModule: vi.fn().mockResolvedValue(undefined),
     },
+    createMediaStreamSource: vi.fn(() => ({
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+      context,
+    })),
     createGain: vi.fn(() => {
       const gainNode = createGainNodeMock();
       gainNode.context = context;

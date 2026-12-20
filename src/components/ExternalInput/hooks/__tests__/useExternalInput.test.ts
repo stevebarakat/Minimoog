@@ -1,4 +1,4 @@
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useExternalInput } from "../useExternalInput";
 import { useSynthStore } from "@/store/synthStore";
@@ -26,6 +26,11 @@ vi.mock("@/utils", () => ({
   disconnectNode: vi.fn(),
   getPooledNode: vi.fn(() => ({
     gain: { value: 0, setValueAtTime: vi.fn() },
+    connect: vi.fn(),
+    disconnect: vi.fn(),
+  })),
+  getPooledWorkletNode: vi.fn(() => ({
+    port: { onmessage: null },
     connect: vi.fn(),
     disconnect: vi.fn(),
   })),
@@ -150,13 +155,14 @@ describe("useExternalInput", () => {
     vi.clearAllMocks();
   });
 
-  it("should return audioLevel and isOverloaded when External Input is disabled", () => {
+  it("should return audioLevel and isOverloaded when External Input is disabled", async () => {
     const mockState = createMockStoreState(false, 5);
     vi.mocked(useSynthStore).mockReturnValue(mockState);
 
     const { result } = renderHook(() =>
       useExternalInput(mockAudioContext, null)
     );
+    await act(async () => {});
 
     expect(result.current).toEqual({
       audioLevel: 0,
@@ -164,11 +170,12 @@ describe("useExternalInput", () => {
     });
   });
 
-  it("should handle audio context not being available", () => {
+  it("should handle audio context not being available", async () => {
     const mockState = createMockStoreState(true, 5);
     vi.mocked(useSynthStore).mockReturnValue(mockState);
 
     const { result } = renderHook(() => useExternalInput(null, null));
+    await act(async () => {});
 
     expect(result.current).toEqual({
       audioLevel: 0,
@@ -180,7 +187,7 @@ describe("useExternalInput", () => {
     const mockState = createMockStoreState(true, 5);
     vi.mocked(useSynthStore).mockReturnValue(mockState);
 
-    // Mock the audio worklet to throw an error
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const mockAudioContextWithError = {
       ...mockAudioContext,
       audioWorklet: {
@@ -194,22 +201,27 @@ describe("useExternalInput", () => {
         null
       )
     );
+    await act(async () => {});
 
-    // In test environment, the hook skips audio worklet setup entirely
-    // and should return the expected structure with simulated audio level
+    expect(warn).toHaveBeenCalledWith(
+      "External Input overload meter unavailable:",
+      expect.objectContaining({ message: "Module not found" })
+    );
+    warn.mockRestore();
     expect(result.current).toHaveProperty("audioLevel");
     expect(result.current).toHaveProperty("isOverloaded");
     expect(typeof result.current.audioLevel).toBe("number");
     expect(typeof result.current.isOverloaded).toBe("boolean");
   });
 
-  it("should return audio level when External Input is enabled", () => {
+  it("should return audio level when External Input is enabled", async () => {
     const mockState = createMockStoreState(true, 5);
     vi.mocked(useSynthStore).mockReturnValue(mockState);
 
     const { result } = renderHook(() =>
       useExternalInput(mockAudioContext, null)
     );
+    await act(async () => {});
 
     // Should return the expected structure with audio level
     expect(result.current).toHaveProperty("audioLevel");

@@ -1,0 +1,48 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { loadStateFromURL, saveStateToURL } from "../urlUtils";
+import { DEFAULT_SYNTH_STATE } from "@/config";
+import { createExternalInputVolumeRange } from "@/store/types/synth";
+
+const stateWithExternalInputOn = {
+  ...DEFAULT_SYNTH_STATE,
+  mixer: {
+    ...DEFAULT_SYNTH_STATE.mixer,
+    external: { enabled: true, volume: createExternalInputVolumeRange(7) },
+  },
+};
+
+function openLink(query: string) {
+  window.history.replaceState({}, "", `/?${query}`);
+}
+
+describe("shared links and External Input", () => {
+  afterEach(() => {
+    window.history.replaceState({}, "", "/");
+  });
+
+  it("does not write the External Input switch into new links", () => {
+    const params = new URLSearchParams(saveStateToURL(stateWithExternalInputOn));
+
+    expect(params.has("mix_ext_enabled")).toBe(false);
+    expect(params.get("mix_ext_vol")).toBe("7");
+  });
+
+  it("never switches External Input on from a link", () => {
+    openLink(
+      "mix_noise_enabled=true&mix_noise_vol=3&mix_noise_type=pink&mix_ext_enabled=true&mix_ext_vol=7"
+    );
+
+    expect(loadStateFromURL()?.mixer?.external.enabled).toBe(false);
+  });
+
+  it("still loads the other mixer settings from an old link that switches it on", () => {
+    openLink(
+      "mix_noise_enabled=true&mix_noise_vol=3&mix_noise_type=pink&mix_ext_enabled=true&mix_ext_vol=7"
+    );
+
+    expect(loadStateFromURL()?.mixer).toEqual({
+      noise: { enabled: true, volume: 3, noiseType: "pink" },
+      external: { enabled: false, volume: 7 },
+    });
+  });
+});

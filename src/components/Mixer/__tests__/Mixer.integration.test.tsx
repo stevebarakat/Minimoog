@@ -14,6 +14,10 @@ vi.mock("@/store/synthStore", () => ({
   useSynthStore: vi.fn(),
 }));
 
+vi.mock("@/components/ExternalInput/hooks", () => ({
+  useExternalInput: vi.fn(() => ({ audioLevel: 0, isOverloaded: false })),
+}));
+
 import Mixer from "../Mixer";
 import { useSynthStore } from "@/store/synthStore";
 import { createMockStore } from "@/test/testHelpers";

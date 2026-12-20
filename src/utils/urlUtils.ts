@@ -54,7 +54,6 @@ export function saveStateToURL(state: PersistentSynthState): string {
   params.set("mix_noise_enabled", state.mixer.noise.enabled.toString());
   params.set("mix_noise_vol", state.mixer.noise.volume.toString());
   params.set("mix_noise_type", state.mixer.noise.noiseType);
-  params.set("mix_ext_enabled", state.mixer.external.enabled.toString());
   params.set("mix_ext_vol", state.mixer.external.volume.toString());
 
   // Save filter settings
@@ -171,7 +170,7 @@ export function loadStateFromURL(): Partial<SynthState> | null {
           (params.get("mix_noise_type") as "white" | "pink") || "white",
       },
       external: {
-        enabled: params.get("mix_ext_enabled") === "true",
+        enabled: false,
         volume: createExternalInputVolumeRange(
           parseFloat(params.get("mix_ext_vol") || "0")
         ),
