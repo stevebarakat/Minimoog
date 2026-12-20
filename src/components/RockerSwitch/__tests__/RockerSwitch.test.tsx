@@ -388,4 +388,29 @@ describe("RockerSwitch - Component Tests", () => {
     switchElement = screen.getByRole("button", { name: "Test Switch" });
     expect(switchElement).toBeInTheDocument();
   });
+  it("switches off when the parent re-renders between press and release", async () => {
+    const user = userEvent.setup();
+    const ui = (
+      <RockerSwitch
+        checked={true}
+        onCheckedChange={mockOnCheckedChange}
+        label="Test Switch"
+      />
+    );
+    const { rerender } = customRender(ui, { withToast: true });
+
+    const pressed = screen.getByRole("button", { name: "Test Switch" });
+    await user.pointer({ keys: "[MouseLeft>]", target: pressed });
+    rerender(
+      <RockerSwitch
+        checked={true}
+        onCheckedChange={mockOnCheckedChange}
+        label="Test Switch"
+      />
+    );
+    const released = screen.getByRole("button", { name: "Test Switch" });
+    await user.pointer({ keys: "[/MouseLeft]", target: released });
+
+    expect(mockOnCheckedChange).toHaveBeenCalledWith(false);
+  });
 });
