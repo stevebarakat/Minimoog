@@ -43,8 +43,7 @@ export function useCoreAudioNodes(audioContext: AudioContext | null) {
     loudnessEnvelopeGainRef.current = getPooledNode("gain", ctx) as GainNode;
 
     if (loudnessEnvelopeGainRef.current) {
-      // Set initial envelope gain to 1 so audio can pass through
-      loudnessEnvelopeGainRef.current.gain.setValueAtTime(1, ctx.currentTime);
+      loudnessEnvelopeGainRef.current.gain.setValueAtTime(0, ctx.currentTime);
     }
 
     if (masterGainRef.current) {
