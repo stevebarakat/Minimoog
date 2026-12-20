@@ -1,235 +1,197 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSynthStore } from "@/store/synthStore";
+import { getPooledNode, getPooledWorkletNode, releaseNode } from "@/utils";
 import {
-  disconnectNode,
-  getPooledNode,
-  getPooledWorkletNode,
-  releaseNode,
-} from "@/utils";
+  describeMicrophoneError,
+  startMicrophoneRequest,
+  stopStream,
+  type MicrophoneConsumer,
+  type MicrophoneErrorFeedback,
+  type MicrophoneRequest,
+} from "./microphone";
 
-export function useExternalInput(
-  audioContext: AudioContext | null,
-  mixerNode?: AudioNode | null
-) {
-  const { mixer } = useSynthStore();
-  const gainRef = useRef<GainNode | null>(null);
-  const overloadMeterRef = useRef<AudioWorkletNode | null>(null);
-  const audioInputRef = useRef<MediaStreamAudioSourceNode | GainNode | null>(
-    null
-  );
-  const isConnectedRef = useRef(false);
-  const [audioLevel, setAudioLevel] = useState(0);
-  const [isOverloaded, setIsOverloaded] = useState(false);
+const OVERLOAD_METER_URL = "/audio/audio-processors/overload-meter-processor.js";
 
-  // Setup microphone when external input is enabled
-  const setupMicrophone = useCallback(async () => {
-    if (!audioContext) return;
+type InputGraph = {
+  input: GainNode;
+  output: AudioNode;
+  meter: AudioWorkletNode | null;
+};
 
-    // Don't recreate if already exists
-    if (audioInputRef.current) {
-      return;
-    }
+async function createOverloadMeter(audioContext: AudioContext) {
+  try {
+    await audioContext.audioWorklet.addModule(OVERLOAD_METER_URL);
+    return getPooledWorkletNode(audioContext, "overload-meter-processor");
+  } catch (error) {
+    console.warn("External Input overload meter unavailable:", error);
+    return null;
+  }
+}
 
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false,
-        },
-      });
+async function createInputGraph(audioContext: AudioContext) {
+  const meter = await createOverloadMeter(audioContext);
+  const input = getPooledNode<GainNode>("gain", audioContext);
+  if (meter) input.connect(meter);
+  return { input, output: meter ?? input, meter };
+}
 
-      // Create audio source from microphone stream
-      audioInputRef.current = audioContext.createMediaStreamSource(stream);
+function releaseInputGraph({ input, meter }: InputGraph) {
+  if (meter) {
+    meter.port.onmessage = null;
+    releaseNode(meter);
+  }
+  releaseNode(input);
+}
 
-      // Connect microphone to gain node
-      if (gainRef.current) {
-        audioInputRef.current.connect(gainRef.current);
-      }
-    } catch (error) {
-      console.error("Failed to access microphone:", error);
+function disconnectFrom(node: AudioNode, destination: AudioNode) {
+  try {
+    node.disconnect(destination);
+  } catch {
+    // Already disconnected
+  }
+}
 
-      // In development, create a silent oscillator as fallback for testing
-      if (process.env.NODE_ENV === "development") {
-        const oscillator = getPooledNode(
-          "oscillator",
-          audioContext
-        ) as OscillatorNode;
-        const gain = getPooledNode("gain", audioContext) as GainNode;
-        gain.gain.value = 0.1; // Small volume for testing
-        oscillator.frequency.value = 440;
-        oscillator.connect(gain);
-        if (gainRef.current) {
-          gain.connect(gainRef.current);
-        }
-        oscillator.start();
+function toGain(volume: number) {
+  const gain = volume / 10;
+  return Number.isFinite(gain) ? gain : 0;
+}
 
-        // Store reference for cleanup
-        audioInputRef.current = gain as unknown as MediaStreamAudioSourceNode;
-      }
-    }
-  }, [audioContext]);
+function useInputGraph(audioContext: AudioContext | null) {
+  const [graph, setGraph] = useState<InputGraph | null>(null);
 
-  // Core audio setup effect - only when audioContext changes
   useEffect(() => {
-    if (!audioContext) {
-      gainRef.current = null;
-      overloadMeterRef.current = null;
-      audioInputRef.current = null;
-      isConnectedRef.current = false;
-      return;
-    }
+    if (!audioContext) return;
     let cancelled = false;
+    let built: InputGraph | null = null;
 
-    async function setup() {
-      if (!audioContext) return;
-
-      // Skip audio worklet setup in test environment
-      if (process.env.NODE_ENV === "test") {
-        console.warn("Skipping audio worklet setup in test environment");
+    createInputGraph(audioContext).then((created) => {
+      if (cancelled) {
+        releaseInputGraph(created);
         return;
       }
-
-      try {
-        await audioContext.audioWorklet.addModule(
-          "/audio/audio-processors/overload-meter-processor.js"
-        );
-        if (cancelled) return;
-
-        // Only create nodes if they don't exist
-        if (!gainRef.current) {
-          gainRef.current = getPooledNode("gain", audioContext) as GainNode;
-        }
-
-        // Set the gain value
-        const initialGain = mixer.external.volume / 10;
-        const finalGain = isFinite(initialGain) ? initialGain : 0;
-
-        gainRef.current.gain.setValueAtTime(
-          finalGain,
-          audioContext.currentTime
-        );
-
-        if (!overloadMeterRef.current) {
-          overloadMeterRef.current = getPooledWorkletNode(
-            audioContext,
-            "overload-meter-processor"
-          );
-          // Connect overload meter to the output of the gain node to monitor the final signal
-          gainRef.current.connect(overloadMeterRef.current);
-
-          // Set up overload monitoring
-          if (overloadMeterRef.current) {
-            overloadMeterRef.current.port.onmessage = (event) => {
-              if (event.data.overload !== undefined && !event.data.debug) {
-                setIsOverloaded(event.data.overload);
-              }
-              if (event.data.level !== undefined) {
-                setAudioLevel(event.data.level);
-              }
-            };
-          }
-        }
-      } catch (error) {
-        // Handle errors gracefully, especially in test environment
-        if (process.env.NODE_ENV === "test") {
-          console.warn(
-            "Audio worklet setup failed in test environment:",
-            error
-          );
-        } else {
-          console.error("Failed to setup external input audio worklet:", error);
-        }
-      }
-    }
-
-    // Handle the async setup properly
-    setup().catch((error) => {
-      // Handle any unhandled promise rejections
-      if (process.env.NODE_ENV === "test") {
-        console.warn(
-          "Audio worklet setup promise rejected in test environment:",
-          error
-        );
-      } else {
-        console.error("Audio worklet setup promise rejected:", error);
-      }
+      built = created;
+      setGraph(created);
     });
 
     return () => {
       cancelled = true;
-      if (gainRef.current) {
-        releaseNode(gainRef.current);
-        gainRef.current = null;
-      }
-      if (overloadMeterRef.current) {
-        releaseNode(overloadMeterRef.current);
-        overloadMeterRef.current = null;
-      }
-      if (audioInputRef.current) {
-        audioInputRef.current.disconnect();
-        audioInputRef.current = null;
-      }
-      isConnectedRef.current = false;
+      if (built) releaseInputGraph(built);
+      setGraph(null);
     };
-  }, [audioContext, mixer.external.volume]);
+  }, [audioContext]);
 
-  // Handle connection/disconnection based on enabled state
+  return graph;
+}
+
+function useInputRouting(
+  graph: InputGraph | null,
+  audioContext: AudioContext | null,
+  mixerNode?: AudioNode | null
+) {
   useEffect(() => {
-    if (!gainRef.current || !audioContext) return;
+    if (!graph || !audioContext) return;
+    const destination = mixerNode ?? audioContext.destination;
+    graph.output.connect(destination);
+    return () => disconnectFrom(graph.output, destination);
+  }, [graph, mixerNode, audioContext]);
+}
 
-    if (mixer.external.enabled && !isConnectedRef.current) {
-      // Setup microphone when enabling external input
-      setupMicrophone().then(() => {
-        // Only connect to audio graph after microphone is set up
-        if (mixerNode) {
-          // Connect overload meter to mixer (overload meter is already connected to gain output)
-          if (overloadMeterRef.current) {
-            overloadMeterRef.current.connect(mixerNode);
-          } else {
-            gainRef.current!.connect(mixerNode);
-          }
-        } else {
-          if (overloadMeterRef.current) {
-            overloadMeterRef.current.connect(audioContext.destination);
-          } else {
-            gainRef.current!.connect(audioContext.destination);
-          }
-        }
+function useOverloadMeter(graph: InputGraph | null) {
+  const [audioLevel, setAudioLevel] = useState(0);
+  const [isOverloaded, setIsOverloaded] = useState(false);
 
-        isConnectedRef.current = true;
-      });
-    } else if (!mixer.external.enabled && isConnectedRef.current) {
-      // Disconnect from audio graph
-      if (overloadMeterRef.current) {
-        disconnectNode(overloadMeterRef.current);
-      } else {
-        disconnectNode(gainRef.current);
+  useEffect(() => {
+    if (!graph?.meter) return;
+    const { port } = graph.meter;
+    port.onmessage = (event) => {
+      if (event.data.overload !== undefined && !event.data.debug) {
+        setIsOverloaded(event.data.overload);
       }
-      isConnectedRef.current = false;
-    }
-  }, [mixer.external.enabled, mixerNode, audioContext, setupMicrophone]);
+      if (event.data.level !== undefined) {
+        setAudioLevel(event.data.level);
+      }
+    };
+    return () => {
+      port.onmessage = null;
+    };
+  }, [graph]);
 
-  // Volume control effect
+  return { audioLevel, isOverloaded };
+}
+
+function useMicrophoneSession(
+  enabled: boolean,
+  graph: InputGraph | null,
+  audioContext: AudioContext | null,
+  onError?: (feedback: MicrophoneErrorFeedback) => void
+) {
+  const onErrorRef = useRef(onError);
+  const pendingRef = useRef<MicrophoneRequest | null>(null);
+
   useEffect(() => {
-    if (gainRef.current && audioContext) {
-      const newGain = mixer.external.volume / 10;
-      const finalGain = isFinite(newGain) ? newGain : 0;
+    onErrorRef.current = onError;
+  });
 
-      // Directly set the gain value
-      gainRef.current.gain.setValueAtTime(finalGain, audioContext.currentTime);
-    }
-  }, [mixer.external.volume, audioContext]);
-
-  // Connect microphone to gain node when both are ready
   useEffect(() => {
-    if (audioInputRef.current && gainRef.current && !isConnectedRef.current) {
-      audioInputRef.current.connect(gainRef.current);
-    }
-  }, []);
+    if (!enabled || !graph || !audioContext) return;
+    let stream: MediaStream | null = null;
+    let source: MediaStreamAudioSourceNode | null = null;
+    const report = (error: unknown) =>
+      onErrorRef.current?.(describeMicrophoneError(error));
 
-  return {
-    audioLevel,
-    isOverloaded,
-  };
+    const consumer: MicrophoneConsumer = {
+      accept: (granted) => {
+        try {
+          source = audioContext.createMediaStreamSource(granted);
+          source.connect(graph.input);
+          stream = granted;
+        } catch (error) {
+          stopStream(granted);
+          report(error);
+        }
+      },
+      reject: report,
+    };
+
+    const request =
+      pendingRef.current ??
+      startMicrophoneRequest((settled) => {
+        if (pendingRef.current === settled) pendingRef.current = null;
+      });
+    pendingRef.current = request;
+    request.consumer = consumer;
+
+    return () => {
+      if (request.consumer === consumer) request.consumer = null;
+      source?.disconnect();
+      if (stream) stopStream(stream);
+    };
+  }, [enabled, graph, audioContext]);
+}
+
+function useInputVolume(
+  graph: InputGraph | null,
+  audioContext: AudioContext | null,
+  volume: number
+) {
+  useEffect(() => {
+    if (!graph || !audioContext) return;
+    graph.input.gain.setValueAtTime(toGain(volume), audioContext.currentTime);
+  }, [graph, volume, audioContext]);
+}
+
+export function useExternalInput(
+  audioContext: AudioContext | null,
+  mixerNode?: AudioNode | null,
+  onMicrophoneError?: (feedback: MicrophoneErrorFeedback) => void
+) {
+  const { mixer } = useSynthStore();
+  const { enabled, volume } = mixer.external;
+  const graph = useInputGraph(audioContext);
+
+  useInputRouting(graph, audioContext, mixerNode);
+  useMicrophoneSession(enabled, graph, audioContext, onMicrophoneError);
+  useInputVolume(graph, audioContext, volume);
+
+  return useOverloadMeter(graph);
 }

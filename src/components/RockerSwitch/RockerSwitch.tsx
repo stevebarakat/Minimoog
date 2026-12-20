@@ -3,17 +3,19 @@ import { slugify, cn } from "@/utils";
 import { useRockerSwitchKeyboard } from "./hooks";
 import { useEffect, useRef, useCallback } from "react";
 
+type SwitchLabel = string | React.ReactElement;
+
 type RockerSwitchProps = {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   label: string;
-  topLabelLeft?: string | React.ReactElement;
-  topLabel?: string | React.ReactElement;
-  topLabelRight?: string | React.ReactElement;
-  leftLabel?: string | React.ReactElement;
-  bottomLabelLeft?: string | React.ReactElement;
-  bottomLabel?: string | React.ReactElement;
-  bottomLabelRight?: string | React.ReactElement;
+  topLabelLeft?: SwitchLabel;
+  topLabel?: SwitchLabel;
+  topLabelRight?: SwitchLabel;
+  leftLabel?: SwitchLabel;
+  bottomLabelLeft?: SwitchLabel;
+  bottomLabel?: SwitchLabel;
+  bottomLabelRight?: SwitchLabel;
   theme?: "black" | "orange" | "blue" | "white";
   style?: React.CSSProperties;
   orientation?: "horizontal" | "vertical";
@@ -21,6 +23,40 @@ type RockerSwitchProps = {
   testid?: string;
   autoFocus?: boolean;
 };
+
+type LabelRowProps = {
+  className: string;
+  left?: SwitchLabel;
+  center?: SwitchLabel;
+  right?: SwitchLabel;
+  centerClassName: string;
+  centerStyle?: React.CSSProperties;
+};
+
+function LabelRow({
+  className,
+  left,
+  center,
+  right,
+  centerClassName,
+  centerStyle,
+}: LabelRowProps) {
+  if (left === undefined && center === undefined && right === undefined) {
+    return null;
+  }
+
+  return (
+    <div className={className}>
+      {left && <span className={styles.left}>{left}</span>}
+      {center && (
+        <span className={centerClassName} style={centerStyle}>
+          {center}
+        </span>
+      )}
+      {right && <span className={styles.right}>{right}</span>}
+    </div>
+  );
+}
 
 function RockerSwitch({
   checked,
@@ -40,24 +76,18 @@ function RockerSwitch({
   testid,
   autoFocus = false,
 }: RockerSwitchProps) {
-  // Covert label to slug for id
   const id = slugify(label);
 
-  // Add keyboard handling for spacebar toggle
   const { switchRef } = useRockerSwitchKeyboard({
     checked,
     onCheckedChange,
     disabled,
   });
 
-  // Track focus state that persists across re-renders
   const wasFocusedRef = useRef(false);
 
-  // Track re-renders and focus state
   useEffect(() => {
-    // If we had focus before the re-render, try to restore it
     if (wasFocusedRef.current && switchRef.current) {
-      // Use requestAnimationFrame to ensure DOM is stable
       requestAnimationFrame(() => {
         if (switchRef.current && document.activeElement !== switchRef.current) {
           switchRef.current.focus();
@@ -66,7 +96,6 @@ function RockerSwitch({
     }
   });
 
-  // Handle auto focus using ref callback
   const handleSwitchRef = useCallback(
     (element: HTMLLabelElement | null) => {
       switchRef.current = element;
@@ -77,91 +106,43 @@ function RockerSwitch({
     },
     [autoFocus, disabled, switchRef]
   );
-  const topLabels = [topLabelLeft, topLabel, topLabelRight].filter(
-    (label) => label !== undefined
-  ) as string[];
-  const bottomLabels = [bottomLabelLeft, bottomLabel, bottomLabelRight].filter(
-    (label) => label !== undefined
-  ) as string[];
 
-  function TopLabels({ topLabels }: { topLabels: string[] }) {
-    if (topLabels.length === 0) return null;
-
-    return (
-      <div className={styles.topLabel}>
-        {topLabelLeft && <span className={styles.left}>{topLabelLeft}</span>}
-        {topLabel && (
-          <span
-            className={styles.center}
-            style={{
-              backdropFilter:
-                orientation === "vertical" ? "none" : "blur(10px)",
-            }}
-          >
-            {topLabel}
-          </span>
-        )}
-        {topLabelRight && <span className={styles.right}>{topLabelRight}</span>}
-      </div>
-    );
+  function handlePointerDown(e: React.PointerEvent) {
+    e.preventDefault();
+    if (switchRef.current) {
+      switchRef.current.focus();
+      wasFocusedRef.current = true;
+    }
   }
 
-  function LeftLabel({
-    leftLabel,
-  }: {
-    leftLabel: string | React.ReactElement | undefined;
-  }) {
-    if (!leftLabel) return null;
-    return <span className={styles.leftLabel}>{leftLabel}</span>;
-  }
-
-  function BottomLabels({ bottomLabels }: { bottomLabels: string[] }) {
-    if (bottomLabels.length === 0) return null;
-
-    return (
-      <div className={styles.bottomLabel}>
-        {bottomLabelLeft && (
-          <span className={styles.left}>{bottomLabelLeft}</span>
-        )}
-        {bottomLabel && (
-          <span className={cn(styles.center, styles[`${orientation}Label`])}>
-            {bottomLabel}
-          </span>
-        )}
-        {bottomLabelRight && (
-          <span className={styles.right}>{bottomLabelRight}</span>
-        )}
-      </div>
-    );
-  }
-
-  function Switch({ testid }: { testid: string }) {
-    const handlePointerDown = (e: React.PointerEvent) => {
-      e.preventDefault();
-      // Focus the switch when clicked
-      if (switchRef.current) {
+  function handleClick() {
+    requestAnimationFrame(() => {
+      if (switchRef.current && document.activeElement !== switchRef.current) {
         switchRef.current.focus();
         wasFocusedRef.current = true;
       }
-    };
+    });
+  }
 
-    const handleClick = () => {
-      // Ensure focus is maintained after click
-      // Use requestAnimationFrame to ensure DOM is stable after state changes
-      requestAnimationFrame(() => {
-        if (switchRef.current && document.activeElement !== switchRef.current) {
-          switchRef.current.focus();
-          wasFocusedRef.current = true;
-        }
-      });
-    };
+  function handleBlur() {
+    wasFocusedRef.current = false;
+  }
 
-    const handleBlur = () => {
-      // Track when focus is lost
-      wasFocusedRef.current = false;
-    };
+  return (
+    <div className={cn(styles[orientation], styles[theme])} style={style}>
+      <LabelRow
+        className={styles.topLabel}
+        left={topLabelLeft}
+        center={topLabel}
+        right={topLabelRight}
+        centerClassName={styles.center}
+        centerStyle={{
+          backdropFilter: orientation === "vertical" ? "none" : "blur(10px)",
+        }}
+      />
 
-    return (
+      {leftLabel && <span className={styles.leftLabel}>{leftLabel}</span>}
+
       <label
         htmlFor={id}
         ref={handleSwitchRef}
@@ -172,7 +153,7 @@ function RockerSwitch({
       >
         <input
           id={id}
-          data-testid={testid}
+          data-testid={testid || ""}
           disabled={disabled}
           className={styles.state}
           type="checkbox"
@@ -188,22 +169,16 @@ function RockerSwitch({
           <span className="sr-only">{label}</span>
         </div>
       </label>
-    );
-  }
 
-  const switchElement = (
-    <div className={cn(styles[orientation], styles[theme])} style={style}>
-      <TopLabels topLabels={topLabels} />
-
-      <LeftLabel leftLabel={leftLabel} />
-
-      <Switch testid={testid || ""} />
-
-      <BottomLabels bottomLabels={bottomLabels} />
+      <LabelRow
+        className={styles.bottomLabel}
+        left={bottomLabelLeft}
+        center={bottomLabel}
+        right={bottomLabelRight}
+        centerClassName={cn(styles.center, styles[`${orientation}Label`])}
+      />
     </div>
   );
-
-  return switchElement;
 }
 
 export default RockerSwitch;

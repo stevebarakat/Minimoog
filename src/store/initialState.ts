@@ -4,6 +4,16 @@ import { DEFAULT_SYNTH_STATE, DEFAULT_PRESET_ID } from "@/config";
 import { convertPresetToStoreFormat } from "@/utils/data";
 import { loadUserSettings, loadSynthSettings } from "@/utils";
 
+function withExternalInputOff(state: SynthState): SynthState {
+  return {
+    ...state,
+    mixer: {
+      ...state.mixer,
+      external: { ...state.mixer.external, enabled: false },
+    },
+  };
+}
+
 export function createInitialState(): SynthState {
   const options = loadUserSettings();
   const savedSynthSettings = loadSynthSettings();
@@ -32,5 +42,5 @@ export function createInitialState(): SynthState {
     }
   }
 
-  return initialState;
+  return withExternalInputOff(initialState);
 }
