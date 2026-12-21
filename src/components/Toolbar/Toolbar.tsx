@@ -10,6 +10,7 @@ import { useIsSynthReady } from "@/store/selectors";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { DevStatsPanel, DevStatsToggle } from "../DevStatsPanel";
 import SavePreset from "../SavePreset";
+import RecorderButton from "../RecorderButton";
 import { isDevMode } from "@/config";
 import { useSynthStore } from "@/store/synthStore";
 import { useState } from "react";
@@ -49,6 +50,7 @@ function Toolbar() {
           text="Fork me on GitHub"
         />
         <Row justify="center" gap="var(--spacing-md)" wrap>
+          <RecorderButton disabled={!isInitialized} />
           <LazyKeymap />
           <LazyOptionsDropdown disabled={!isInitialized} maxWidth="14rem" />
           <LazyPresetsDropdown disabled={!isInitialized} />
