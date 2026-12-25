@@ -589,7 +589,8 @@ The #8 diagnosis is now an ordinary test. Its handback assertions are kept, and 
 
 `midiReadiness.test.tsx` adds **23 cases**. They render the real MIDI device setup and message handler, `Keyboard`, core nodes, three voices, modulation manager, filter envelope and ownership gate, on the recording context. They cover:
 
-- held, released (note-off and velocity 0) and multiple notes, with handback before and after readiness, and StrictMode;
+- held, released (note-off and velocity 0) and multiple notes, with handback before and after readiness;
+- one held note under root StrictMode, where React replays mount effects before the note arrives (see the correction below);
 - no glide into the replayed note, then normal glide on handback; tuning, bend and modulation applied to the replay;
 - **muted OSC3 receiving the replayed note, then joining at the correct pitch without a new attack** (the gap found while reviewing PR #23);
 - exactly one note-specific filter attack, including a filter that loads later, with and without the 200 ms modulation-mode delay;
@@ -600,6 +601,8 @@ The #8 diagnosis is now an ordinary test. Its handback assertions are kept, and 
 Against the previous production file, **19 tests fail**: 18 new cases and the #8 diagnosis. The five new cases that pass there are controls for behavior that must not change. Fourteen plausible incomplete or incorrect fixes were also tried, and every one is rejected. They include fixing only the first-context clear, replaying the first or every held note, a timer-based replay, replaying on every rerender, ignoring early releases, skipping muted OSC3, dropping the filter's note and letting the ledger survive replacement.
 
 The complete gate passes **762 tests / 64 files: 761 ordinary passes and one guarded expected failure**, plus lint, Stylelint, app/test TypeScript, filter rebuild and runtime checks, production build, distribution and audio/offline checks. `VOICE_AUDIT_RED=1` fails exactly once, for URL volume.
+
+**StrictMode correction (review of PR #25).** The case first labeled "StrictMode true" placed StrictMode inside the test providers. React does not replay mount effects there, so the case repeated the ordinary one and validated nothing about StrictMode. StrictMode is now at the root, as in `main.tsx`, and every case asserts how often its mount effect ran (twice under StrictMode, once otherwise). Production code was already correct and is unchanged. Removing `graph.retired = false` from the activation effect previously passed the whole unit suite; it now fails this case, because the replayed cleanup leaves the pre-readiness graph retired and the held note is refused. StrictMode coverage is limited to this one case: mount, one early note, readiness and release. The native checks on the Vite app also run under the application's own root StrictMode; production builds do not replay effects.
 
 ### Native verification
 
@@ -620,7 +623,8 @@ VOICE_BROWSER_URL=http://127.0.0.1:9231 VOICE_APP_URL=http://localhost:5181/ nod
 ### Limits
 
 - **Physical MIDI is unverified.** The port is a stub, so device timing, drivers, permission prompts and hot-plugging are not covered. A key pressed before the page has MIDI access is never reported to the page and cannot be recovered.
-- **Disconnects and panic remain open** (checklist #14). If a device is unplugged while a key is held before power-on, its note-off never arrives. The note now sounds at power-on and stays until that key is played and released again or the context is closed. Previously the same unplug left a stuck note only after readiness.
+- **An early-held note starts unfiltered.** `useFilterNode` deliberately plays dry sound until the filter has loaded, and readiness replay starts the note as soon as the core nodes exist, so a held note always begins in that gap. With a low cutoff this is a brief bright onset. In three runs of the production build at 48 kHz, served locally in headless Chromium, the brighter onset lasted about 30–50 ms; one Vite development run measured about 160 ms. It lasts as long as the filter takes to load, so a slow download extends it. The fallback is not new: on main, a key pressed right after power-on has the same onset. Replay makes it routine for early-held notes. No change is made here.
+- **Disconnects and panic remain open** (checklist #14), and this fix **newly exposes one case**. If a device is unplugged while a key is held before power-on, its note-off never arrives, so the note sounds at power-on and sticks. In the native probe, another note, Escape and a power cycle did not clear it; playing and releasing the same key did. Closing the context also would. The disconnect work must release the device's notes before readiness as well as after; the ownership gate already accepts such releases. Previously the same unplug left a stuck note only after readiness.
 - The activation-window cases run in the unit suite with real DOM events. The window is too short to hit reliably in a browser check.
 - Filter evidence is the message sent to the worklet. The Phase 6 filter limitations above still apply.
 - Firefox, Safari, listening, OS interruptions and memory remain unverified. URL-volume validation, OSC3 drone, footage, filter DSP and branding are unchanged.

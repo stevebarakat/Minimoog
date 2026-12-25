@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Keyboard } from "@/components/Keyboard/Keyboard";
@@ -28,6 +28,7 @@ type MidiInput = { onmidimessage: ((event: { data: Uint8Array }) => void) | null
 class Worklet { port = { postMessage: vi.fn() }; }
 const standardWaves = () => { throw new Error("Fixture uses standard waves"); };
 
+let mountEffectRuns = 0;
 function Instrument({ audio, filter, onCommit }: Stage & { onCommit: { current: ((commit: Commit) => void) | null } }) {
   const context = audio?.context ?? null;
   const { activeKeys, setActiveKeys } = useSynthStore();
@@ -45,6 +46,7 @@ function Instrument({ audio, filter, onCommit }: Stage & { onCommit: { current: 
   const filterEnvelope = useFilterEnvelope({ audioContext: context, filterNode: filter });
   const synth = useEnvelopes({ audioContext: context, loudnessEnvelopeGain: core.loudnessEnvelopeGain, osc1, osc2, osc3, filterNode: filter, filterEnvelope });
   useMidiHandling(synth, false);
+  useEffect(() => { mountEffectRuns++; }, []);
   // Runs between a commit and its passive effects, where native input can land.
   useLayoutEffect(() => onCommit.current?.({ synth, vca: core.loudnessEnvelopeGain }));
   const active = typeof activeKeys === "string" ? activeKeys : activeKeys?.note ?? null;
@@ -82,14 +84,15 @@ async function start(strict = false) {
   const onCommit: { current: ((commit: Commit) => void) | null } = { current: null };
   const latest: { current: Commit | null } = { current: null };
   let stage: Stage = { audio: null, filter: null };
-  const element = () => {
-    const tree = <Instrument {...stage} onCommit={onCommit} />;
-    return strict ? <StrictMode>{tree}</StrictMode> : tree;
-  };
+  const element = () => <Instrument {...stage} onCommit={onCommit} />;
   onCommit.current = commit => { latest.current = commit; };
-  const view = customRender(element(), { withToast: true });
+  mountEffectRuns = 0;
+  // React replays mount effects only when StrictMode is at the root, outside
+  // every provider; a nested StrictMode would silently test nothing extra.
+  const view = customRender(element(), { withToast: true, reactStrictMode: strict });
   await act(async () => { await vi.advanceTimersByTimeAsync(0); });
   expect(midiInput.onmidimessage).not.toBeNull();
+  expect(mountEffectRuns, "mount effect replay").toBe(strict ? 2 : 1);
   const show = (next: Partial<Stage>) => {
     stage = { ...stage, ...next };
     const context = stage.audio?.context ?? null;
@@ -133,7 +136,7 @@ const qwerty = (on: boolean) => (on ? fireEvent.keyDown : fireEvent.keyUp)(windo
 const pointer = (on: boolean, note = "E4") => (on ? fireEvent.pointerDown : fireEvent.pointerUp)(screen.getByTestId(`key-${note}`));
 
 describe("MIDI held before readiness", () => {
-  it.each([false, true])("sounds a held note once at readiness and releases it (StrictMode %s)", async strict => {
+  it.each([false, true])("sounds a held note once at readiness and releases it (root StrictMode %s)", async strict => {
     const rig = await start(strict);
     rig.on(67);
     const filter = rig.ready();
