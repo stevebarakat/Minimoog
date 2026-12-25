@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import { useSynthStore } from "@/store/synthStore";
+import { AUDIO_ASSET_PATHS, audioAssetUrl } from "@/utils/audioAssets";
 import {
   logger,
   initializeNodePool,
@@ -95,7 +96,7 @@ export function useAudioContext() {
       // Only add worklet module if AudioWorklet is supported
       if (audioContextRef.current.audioWorklet) {
         await audioContextRef.current.audioWorklet.addModule(
-          "/audio/audio-processors/modulation-monitor-processor.js"
+          audioAssetUrl(AUDIO_ASSET_PATHS.modulationMonitor)
         );
       }
 

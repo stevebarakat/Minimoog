@@ -1,0 +1,26 @@
+.status {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1000000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  max-width: min(420px, calc(100vw - 32px));
+  background: #222;
+  border: 1px solid #777;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 14px;
+}
+
+.status button {
+  flex-shrink: 0;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  color: #111;
+  cursor: pointer;
+}

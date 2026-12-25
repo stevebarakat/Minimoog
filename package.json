@@ -19,7 +19,8 @@
     "analyze:css": "npm run lint:css:check && echo 'CSS analysis complete'",
     "build:filters": "bash scripts/build-filters.sh",
     "check:filters": "bash scripts/build-filters.sh --check",
-    "test:filters": "node --test scripts/filter-runtime.check.mjs"
+    "test:filters": "node --test scripts/filter-runtime.check.mjs",
+    "check:audio-assets": "node --test scripts/audio-assets.check.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",

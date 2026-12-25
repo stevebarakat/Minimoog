@@ -1,4 +1,9 @@
 import { logger } from "@/utils/core";
+import {
+  AUDIO_ASSET_PATHS,
+  audioAssetUrl,
+  fetchAudioAsset,
+} from "@/utils/audioAssets";
 
 type FilterInstance = {
   node: AudioWorkletNode | BiquadFilterNode | null;
@@ -61,23 +66,14 @@ class FilterSingleton {
   private async createHuovilainenFilter(
     ctx: AudioContext
   ): Promise<AudioWorkletNode> {
-    const processorUrl =
-      "/audio/moog-filters/huovilainen/huovilainen-worklet-processor-optimized.js";
-    const wasmUrl =
-      "/audio/moog-filters/huovilainen/huovilainenFilterKernel.wasm";
+    const processorUrl = audioAssetUrl(AUDIO_ASSET_PATHS.filterProcessor);
     const processorName = "huovilainen-worklet-processor-optimized";
 
     logger.info(`Loading AudioWorklet processor: ${processorUrl}`);
     await ctx.audioWorklet.addModule(processorUrl);
     logger.info(`Successfully loaded processor: ${processorName}`);
 
-    logger.info(`Loading WASM module: ${wasmUrl}`);
-    const response = await fetch(wasmUrl);
-    if (!response.ok) {
-      throw new Error(`Failed to load WASM module: ${response.statusText}`);
-    }
-
-    const wasmBuffer = await response.arrayBuffer();
+    const wasmBuffer = await fetchAudioAsset(AUDIO_ASSET_PATHS.filterKernel);
     logger.info(
       `Successfully loaded WASM module, size: ${wasmBuffer.byteLength} bytes`
     );
