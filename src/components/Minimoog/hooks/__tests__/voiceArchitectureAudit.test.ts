@@ -30,11 +30,11 @@ vi.mock("@/utils", async (original) => ({
 }));
 
 // Findings #2/#3/#9 (24 cases) are ordinary contracts after composition.
-// The six unrelated diagnoses retain guarded it.fails and integrity companions.
-// VOICE_AUDIT_RED=1 exposes those six intended behavioral failures.
+// Finding #4 is also ordinary; four unrelated diagnoses retain guarded failures.
+// VOICE_AUDIT_RED=1 exposes the four remaining intended behavioral failures.
 const teardownFailures = new Map<string, unknown>();
 function regression(name: string, body: () => unknown) {
-  if (/^#(?:2|3|9) /.test(name)) { it(name, body); return; }
+  if (/^#(?:2|3|4|9) /.test(name)) { it(name, body); return; }
   let unexpected: unknown;
   let unexpectedRaised = false;
   let settled = false;
@@ -223,27 +223,56 @@ regression("#3 moving modulation depth must not repeatedly suppress a nonzero mo
   });
 });
 
-// Neutral activation contract: join in tune now, or stay silent until the
-// next attack. Neither startup pitch nor a permanently muted OSC3 may pass.
+// Approved immediate activation: pitch must already be correct at unmute.
 for (const olderNote of [false, true]) regression(`#4 older pitch ${olderNote}: enabling OSC3 keyboard control mid-note must not expose its startup pitch`, () => {
   const h = setup();
   if (olderNote) { h.attack("C4"); h.advance(5); }
   h.patch({ osc3Control: false });
   act(() => h.result.current.synth.noteOn?.("A5", "pointer")); h.advance(5);
   expect(useSynthStore.getState().activeKeys).toBe("A5");
-  const node = h.oscillators[2];
-  const [gain] = h.edges.get(node)!;
-  h.patch({ osc3Control: true }); h.advance(5);
-  if (h.param(h.gains.find((item) => item === gain)!.gain).at(h.context.currentTime) === 0) {
-    h.attack("B5"); h.advance(5);
-    defect(() => {
-      expect(h.param((gain as GainNode).gain).at(h.context.currentTime), "OSC3 must join on the next attack if it waited").toBeGreaterThan(0);
-      expect(h.pitch(node)).toBeCloseTo(440 * 2 ** (2 / 12), 10);
-    });
-    return;
-  }
-  defect(() => expect(h.pitch(node), "unmuted OSC3 must follow the held A5").toBe(440));
+  const node = h.oscillators[2], [gain] = h.edges.get(node)!;
+  h.patch({ osc3Control: true });
+  expect(h.param((gain as GainNode).gain).at(h.context.currentTime)).toBeGreaterThan(0);
+  expect(h.pitch(node), "unmuted OSC3 must follow the held A5").toBe(440);
 });
+
+it.each([false, true].flatMap(glide => ["sustain", "overlap", "handback"].map(path => [glide, path] as const)))(
+  "OSC3 activation follows %s glide and %s priority without rescheduling", (glide, path) => {
+    const signal = vi.fn(() => 1), h = setup({ signal, filter: true });
+    h.patch({ osc3Control: false, glideOn: glide, masterTune: createMasterTuneRange(2),
+      pitchWheel: createPitchWheelRange(75), oscillatorModulationOn: true, modWheel: createModWheelRange(50),
+      oscillator3: { ...useSynthStore.getState().oscillator3, frequency: createFrequencyRange(-1), range: "4" } });
+    act(() => h.result.current.synth.noteOn?.("A4", "pointer")); h.advance(32);
+    if (path !== "sustain") {
+      act(() => h.result.current.synth.noteOn?.("A5", "midi")); h.advance(500);
+      if (path === "handback") {
+        act(() => h.result.current.synth.noteOff?.("A5", "midi")); h.advance(500);
+      }
+    }
+    const node = h.oscillators[2], [gain] = h.edges.get(node)!;
+    expect(h.param((gain as GainNode).gain).at(h.context.currentTime)).toBe(0);
+    expect(h.computed(node.detune)).toBe(137.5); // Establish bend + nonzero modulation.
+    const schedules = h.oscillators.map(osc => [...h.param(osc.frequency).calls]);
+    const gate = [...h.gain.calls], graph = [...h.graphEvents], calls = signal.mock.calls.length;
+    const filterCalls = [...vi.mocked(h.filter!.port.postMessage).mock.calls];
+    const now = h.context.currentTime;
+    h.patch({ osc3Control: true });
+    expect(h.param((gain as GainNode).gain).at(now)).toBeGreaterThan(0);
+    for (const time of [now, now + .003, now + 2]) {
+      expect(h.pitch(node, time) / h.pitch(h.oscillators[0], time), "OSC3 effective pitch follows held trajectory and own tuning/footage")
+        .toBeCloseTo(4 * 2 ** (-1 / 12), 10);
+    }
+    h.oscillators.forEach((osc, index) => expect(h.param(osc.frequency).calls).toEqual(schedules[index]));
+    expect(h.gain.calls).toEqual(gate); expect(h.graphEvents).toEqual(graph);
+    expect(signal.mock.calls).toHaveLength(calls);
+    expect(vi.mocked(h.filter!.port.postMessage).mock.calls).toEqual(filterCalls);
+    expect(h.running.size).toBe(3); expect(h.runningControls.size).toBe(3);
+    act(() => h.result.current.synth.noteOff?.("A4", "pointer"));
+    if (path === "overlap") act(() => h.result.current.synth.noteOff?.("A5", "midi"));
+    h.advance(3000); expect(h.gain.at(h.context.currentTime)).toBe(0);
+    h.patch({ osc3Control: false });
+    expect(h.param((gain as GainNode).gain).at(h.context.currentTime)).toBe(0);
+  });
 
 function filterAttackCutoffs(h: ReturnType<typeof setup>): number[] {
   return vi.mocked(h.filter!.port.postMessage).mock.calls
