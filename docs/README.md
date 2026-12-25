@@ -2,6 +2,8 @@
 
 ## Core
 
+- [Offline Use and Updates](offline-updates.md) - Release caching, update behavior and browser verification
+
 - [Performance Optimization Guide](performance-optimization-guide.md) - Performance optimizations
 - [Audio Worklet Integration Guide](audio-worklet-integration-guide.md) - Audio worklets
 - [Effects Guide](effects-guide.md) - Effects overview

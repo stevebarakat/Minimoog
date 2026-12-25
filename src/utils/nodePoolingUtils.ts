@@ -1,4 +1,5 @@
 import { logger } from "@/utils/logUtils";
+import { AUDIO_ASSET_PATHS, audioAssetUrl } from "@/utils/audioAssets";
 const AUDIO = {
   DEFAULT_FFT_SIZE: 2048,
 } as const;
@@ -469,10 +470,10 @@ export async function prewarmWorkletProcessors(
   try {
     // Load common audio processors
     const processorModules = [
-      "/audio/audio-processors/overload-meter-processor.js",
-      "/audio/noise-generators/pink-noise-processor.js",
-      "/audio/noise-generators/white-noise-processor.js",
-    ];
+      AUDIO_ASSET_PATHS.overloadMeter,
+      AUDIO_ASSET_PATHS.pinkNoise,
+      AUDIO_ASSET_PATHS.whiteNoise,
+    ].map((path) => audioAssetUrl(path));
 
     // Load all processor modules in parallel
     await Promise.all(

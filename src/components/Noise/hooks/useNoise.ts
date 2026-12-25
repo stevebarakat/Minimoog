@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSynthStore } from "@/store/synthStore";
 import { resetGain, disconnectNode, getPooledNode, releaseNode } from "@/utils";
+import { AUDIO_ASSET_PATHS, audioAssetUrl } from "@/utils/audioAssets";
 
 export function useNoise(
   audioContext: AudioContext | null,
@@ -46,10 +47,11 @@ export function useNoise(
       }
 
       try {
-        const moduleUrl =
+        const moduleUrl = audioAssetUrl(
           mixer.noise.noiseType === "pink"
-            ? "/audio/noise-generators/pink-noise-processor.js"
-            : "/audio/noise-generators/white-noise-processor.js";
+            ? AUDIO_ASSET_PATHS.pinkNoise
+            : AUDIO_ASSET_PATHS.whiteNoise
+        );
 
         // Try to add the module, but don't fail if it's already loaded
         try {

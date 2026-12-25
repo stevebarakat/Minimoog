@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef } from "react";
 import { getPooledNode, releaseNode } from "@/utils/nodePoolingUtils";
 import type { CustomDelayNode } from "@/types/audio";
+import {
+  AUDIO_ASSET_PATHS,
+  audioAssetUrl,
+  fetchAudioAsset,
+} from "@/utils/audioAssets";
 
 export function useEffectsNodes(audioContext: AudioContext | null) {
   const delayNodeRef = useRef<CustomDelayNode | DelayNode | null>(null);
@@ -13,10 +18,9 @@ export function useEffectsNodes(audioContext: AudioContext | null) {
 
   const preloadImpulseResponse = useCallback(async (ctx: AudioContext) => {
     try {
-      const response = await fetch(
-        "/audio/impulse-responses/impulse-response.wav"
+      const arrayBuffer = await fetchAudioAsset(
+        AUDIO_ASSET_PATHS.impulseResponse
       );
-      const arrayBuffer = await response.arrayBuffer();
       const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
       return audioBuffer;
     } catch (error) {
@@ -28,9 +32,7 @@ export function useEffectsNodes(audioContext: AudioContext | null) {
   const createDelay = useCallback(async (ctx: AudioContext) => {
     try {
       // Load the custom delay processor
-      await ctx.audioWorklet.addModule(
-        "/audio/audio-processors/delay-processor.js"
-      );
+      await ctx.audioWorklet.addModule(audioAssetUrl(AUDIO_ASSET_PATHS.delay));
 
       // Create the custom delay node
       delayNodeRef.current = new AudioWorkletNode(ctx, "delay-processor", {

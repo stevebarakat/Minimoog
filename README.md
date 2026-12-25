@@ -50,7 +50,7 @@ This project recreates the iconic Minimoog Model D synthesizer in the browser us
 - **Authentic Sound**: Faithful recreation of the synthesizer's oscillator characteristics and filter behavior
 - **Real-time Performance**: Low-latency audio processing for live performance
 - **MIDI Enabled**: Works out of the box with most MIDI keyboards (plug and play).
-- **Progressive Web App**: Installable as a native app with full offline functionality
+- **Installable**: Can be installed as an app from supporting browsers and used offline after the app confirms it is ready
 
 ---
 
@@ -84,11 +84,13 @@ This project recreates the iconic Minimoog Model D synthesizer in the browser us
 - **URL State Persistence**: Save and share current settings via URL parameters
 - **Knob Magnification**: Option to magnify knobs for more precision control
 
-### Progressive Web App (PWA)
+### Installable app
 
-- **Installable**: Download as a native app on desktop and mobile devices
-- **Offline Functionality**: Works completely offline once installed
-- **Automatic Updates**: Service worker ensures you always have the latest version
+- **Installable**: Install as an app on desktop and mobile from supporting browsers
+- **Versioned audio**: Every release loads its own audio worklets, WASM filter and impulse response through content-versioned URLs, to identify the expected audio content
+- **Offline support**: A production service worker saves the complete app, including audio assets. Wait for “Ready to use offline” on the first online visit. Browser storage can be cleared or evicted, so offline availability depends on the saved data remaining available.
+- **Updates**: When online, the app downloads a complete new release in the background. An “Update and reload” button appears once it is ready; pressing it reloads all open Minimoog windows and interrupts any notes being played. Save a preset or shared URL first if needed. Closing every app window also allows a waiting update to activate.
+- **Development**: `npm run dev` does not register a worker. Test offline behavior with `npm run build` and `npm run preview` on a separate origin/port from development. Keep `/sw.js` deployed at its stable URL. See [offline behavior and verification](docs/offline-updates.md).
 
 ---
 

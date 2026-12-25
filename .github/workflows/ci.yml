@@ -48,3 +48,5 @@ jobs:
         run: npm run build
       - name: Verify published filter source and notices
         run: node scripts/check-filter-distribution.mjs
+      - name: Verify versioned audio assets and offline service worker
+        run: npm run check:audio-assets

@@ -2,10 +2,15 @@ import { defineConfig } from "vitest/config";
 import tsconfigPaths from "vite-tsconfig-paths";
 import path from "path";
 import { securityPlugin } from "./vite-security-plugin";
+import { audioAssetsPlugin } from "./vite-audio-assets-plugin";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [tsconfigPaths(), securityPlugin()],
+  plugins: [
+    tsconfigPaths(),
+    securityPlugin(),
+    audioAssetsPlugin(path.resolve(__dirname, "public")),
+  ],
   optimizeDeps: {
     exclude: ["lucide-react"],
   },

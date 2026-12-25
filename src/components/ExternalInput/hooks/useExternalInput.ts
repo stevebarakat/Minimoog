@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSynthStore } from "@/store/synthStore";
 import { getPooledNode, getPooledWorkletNode, releaseNode } from "@/utils";
+import { AUDIO_ASSET_PATHS, audioAssetUrl } from "@/utils/audioAssets";
 import {
   describeMicrophoneError,
   startMicrophoneRequest,
@@ -10,8 +11,6 @@ import {
   type MicrophoneRequest,
 } from "./microphone";
 
-const OVERLOAD_METER_URL = "/audio/audio-processors/overload-meter-processor.js";
-
 type InputGraph = {
   input: GainNode;
   output: AudioNode;
@@ -20,7 +19,9 @@ type InputGraph = {
 
 async function createOverloadMeter(audioContext: AudioContext) {
   try {
-    await audioContext.audioWorklet.addModule(OVERLOAD_METER_URL);
+    await audioContext.audioWorklet.addModule(
+      audioAssetUrl(AUDIO_ASSET_PATHS.overloadMeter)
+    );
     return getPooledWorkletNode(audioContext, "overload-meter-processor");
   } catch (error) {
     console.warn("External Input overload meter unavailable:", error);
