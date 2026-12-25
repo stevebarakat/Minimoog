@@ -173,6 +173,11 @@ const browserRun = async () => {
       assert(crossings.length > 2, 'Enough native cycles to estimate pitch');
       return (crossings.length - 1) * ctx.sampleRate / (crossings.at(-1) - crossings[0]);
     };
+    // A getter publishes a block's last sample, and currentTime advances once
+    // per hardware callback, so a paired read can disagree by one callback plus
+    // one render block. Real trajectory errors persist; this lag does not grow.
+    const readLag = ctx.baseLatency + 128 / ctx.sampleRate;
+    assert(readLag > 0 && readLag < .05, `Unusable audio callback size: ${readLag} s`);
     await ctx.resume(); await waitAudio(.05);
     const idleRms = rms();
     const firstAt = ctx.currentTime;
@@ -181,8 +186,11 @@ const browserRun = async () => {
     const firstRms = rms(), firstElapsed = ctx.currentTime - firstAt;
     const firstWrites = vcaWrites.slice(writesBefore);
     const correctUpperGain = firstElapsed / mapEnvelopeTime(5);
+    await waitAudio(.05);
+    const laterRms = rms();
     result.checks.push({ finding: 1, requestedRate, actualRate: ctx.sampleRate, scheduledZeroGetter, idleRms,
-      firstElapsed, correctUpperGain, firstRms, firstWrites,
+      firstElapsed, correctUpperGain, firstRms, laterRms, firstWrites,
+      healthy: firstRms > 0 && laterRms > firstRms,
       reproduced: scheduledZeroGetter === 1 && idleRms === 0 && firstRms > correctUpperGain });
     assert(idleRms === 0, 'DC idle must be silent before first note');
     await waitAudio(mapEnvelopeTime(5) * 2);
@@ -195,7 +203,9 @@ const browserRun = async () => {
     await h.power.onInitialize(); await waitAudio(512 / ctx.sampleRate);
     const tailAfterResume = rms();
     result.checks.push({ finding: 7, requestedRate, actualRate: ctx.sampleRate, tailBeforeSuspend, frozenTime,
-      timeAfterWallWait, tailAfterResume, reproduced: tailBeforeSuspend > 0 && tailAfterResume > 0 && frozenTime === timeAfterWallWait });
+      timeAfterWallWait, tailAfterResume,
+      healthy: tailBeforeSuspend > 0 && frozenTime === timeAfterWallWait,
+      reproduced: tailBeforeSuspend > 0 && tailAfterResume > 0 && frozenTime === timeAfterWallWait });
     // Finish the tail before using the tone fixture; no second release during suspension.
     await waitAudio(mapEnvelopeTime(5)); dc.stop(); dc.disconnect();
     await patch({ oscillator1: { ...useSynthStore.getState().oscillator1, enabled: true }, glideOn: true });
@@ -225,13 +235,13 @@ const browserRun = async () => {
     const trajectoryElapsed = ctx.currentTime - glideStart;
     const trajectoryPitch = frequency.value * 2 ** (h.a.getNode().detune.value / 1200);
     const trajectoryExpected = (220 + 220 * trajectoryElapsed / 2) * 2 ** (100 / 1200);
-    // Bound the observed getter's age by two render blocks plus Float32 ULP.
-    const trajectoryBound = 110 * 2 ** (100 / 1200) * 256 / ctx.sampleRate + 2 ** -14;
-    await waitAudio(Math.max(0, originalDeadline - ctx.currentTime) + 256 / ctx.sampleRate);
+    // Bound the read lag in time, converted by the glide's slope, plus Float32 ULP.
+    const trajectoryBound = 110 * 2 ** (100 / 1200) * readLag + 2 ** -14;
+    await waitAudio(Math.max(0, originalDeadline - ctx.currentTime) + readLag);
     const endpointPitch = frequency.value * 2 ** (h.a.getNode().detune.value / 1200);
     result.checks.push({ finding: 2, requestedRate, actualRate: ctx.sampleRate, beforeBend, afterBend, expectedTrajectory,
       bentDestination, originalDeadline, replacementDeadline, measuredHz,
-      trajectoryPitch, trajectoryExpected, trajectoryBound, endpointPitch,
+      trajectoryPitch, trajectoryExpected, trajectoryBound, readLag, endpointPitch,
       reproduced: Math.abs(trajectoryPitch - trajectoryExpected) > trajectoryBound || Math.abs(endpointPitch - bentDestination) > 2 ** -14 });
     await patch({ glideOn: false, pitchWheel: 50, oscillatorModulationOn: true, modWheel: 100 });
     h.synth.triggerAttack('A4'); await waitAudio(meter.fftSize / ctx.sampleRate + .04);
@@ -249,7 +259,12 @@ const browserRun = async () => {
     const movingHz = measureTone();
     await waitAudio(meter.fftSize / ctx.sampleRate + .04);
     const afterMoving = detune.value, afterMovingHz = measureTone();
-    result.checks.push({ finding: 3, requestedRate, actualRate: ctx.sampleRate, atRest, atRestHz, observations, movingHz, afterMoving, afterMovingHz, detuneWrites,
+    // Rendered pitch, so any modulation route counts: 150 cents at full depth
+    // and 54 at depth 60. Dead modulation must not pass as "not suppressed".
+    const cents = hz => 1200 * Math.log2(hz / 220);
+    const restCents = cents(atRestHz), afterCents = cents(afterMovingHz);
+    result.checks.push({ finding: 3, requestedRate, actualRate: ctx.sampleRate, restCents, afterCents,
+      healthy: Math.abs(restCents - 150) < 1 && Math.abs(afterCents - 54) < 1, atRest, atRestHz, observations, movingHz, afterMoving, afterMovingHz, detuneWrites,
       suppressedFraction: observations.filter(observation => observation.detune === 0).length / observations.length,
       reproduced: atRest > 0 && observations.some(observation => observation.detune === 0) && afterMoving > 0,
       note: 'Constant nonzero modulation signal isolates depth-edit registration; native parameter traces and rendered tone zero crossings, not a listening test.' });
@@ -261,6 +276,7 @@ const browserRun = async () => {
     let invalidParamError;
     try { vca.gain.setValueAtTime(NaN, ctx.currentTime); } catch (error) { invalidParamError = `${error.name}: ${error.message}`; }
     result.checks.push({ finding: 6, requestedRate, invalidParamError, reproduced: Boolean(invalidParamError), note: 'Native parameter validation only; React effect escape is covered by the integration diagnostic.' });
+    assert(oscillators.length === 3, `No per-note oscillator creation during audit: ${oscillators.length}`);
     assert([h.a, h.b, h.c].every(voice => oscillators.includes(voice.getNode())), 'Voice identities remain live');
     root.unmount(); mixer.disconnect(); vca.disconnect(); meter.disconnect(); silent.disconnect();
     await ctx.close(); div.remove();
@@ -273,9 +289,16 @@ try {
   console.log(JSON.stringify(response, null, 2));
   if (response.exceptionDetails) process.exitCode = 1;
   if (process.argv.includes('--verify') && !response.exceptionDetails) {
-    const defects = response.result.value.checks.filter(check => check.reproduced && check.finding !== 6);
+    const { checks } = response.result.value;
+    const defects = checks.filter(check => check.reproduced && check.finding !== 6);
+    // Absence of a symptom proves nothing if the feature itself is dead.
+    const unhealthy = checks.filter(check => check.healthy === false && !check.reproduced);
     // #6's native finite-value rejection is a platform contract, not a defect.
     if (defects.length) { console.error(`Strict verification found ${defects.length} defect observations`); process.exitCode = 1; }
+    if (unhealthy.length) {
+      console.error(`Strict verification found ${unhealthy.length} unhealthy results: ${unhealthy.map(check => `#${check.finding} at ${check.requestedRate} Hz`).join(', ')}`);
+      process.exitCode = 1;
+    }
   }
   await send('Page.navigate', { url: 'about:blank' });
 } finally { clearTimeout(watchdog); ws.close(); }

@@ -29,18 +29,21 @@ vi.mock("@/utils", async (original) => ({
 }));
 
 // Nine finding groups were first run as ordinary tests and verified to fail
-// at the named behavioral assertions on main c2a21c2. Group #2 now has three
-// direction cases, giving eleven verified expected failures in total.
+// at the named behavioral assertions on main c2a21c2. Groups #2, #4 and #9
+// have several cases, and first-note filter tracking predates PR #15, giving
+// fourteen verified expected failures in total.
 // Product policies for power-off/OSC3/readiness/tuning remain under review.
 // Set VOICE_AUDIT_RED=1 to expose each original failure without editing tests.
 const teardownFailures = new Map<string, unknown>();
 function regression(name: string, body: () => unknown) {
   let unexpected: unknown;
   let unexpectedRaised = false;
+  let settled = false;
   const register = process.env.VOICE_AUDIT_RED === "1" ? it : it.fails;
   register(name, async () => {
     try {
       const failure = await diagnose(body);
+      settled = true;
       if (failure) throw failure;
     } catch (error) {
       if (!(error instanceof ConfirmedDefect)) { unexpected = error; unexpectedRaised = true; return; }
@@ -49,6 +52,7 @@ function regression(name: string, body: () => unknown) {
   });
   it(`${name}: fixture integrity`, () => {
     expect({ unexpectedRaised, unexpected }).toEqual({ unexpectedRaised: false, unexpected: undefined });
+    expect(settled, "diagnostic never finished, so it confirms nothing").toBe(true);
     expect(teardownFailures.has(name), "unexpected diagnostic teardown failure").toBe(false);
   });
 }
@@ -128,6 +132,9 @@ function setup(options: { ready?: boolean; renderInitialZero?: boolean; filter?:
   }, { initialProps });
   return { ...audio, mixer, vca, result, filter,
     gain: audio.param(vca.gain),
+    tick: audio.advance,
+    pitch: (node: OscillatorNode, time = audio.context.currentTime) =>
+      audio.param(node.frequency).at(time) * 2 ** (audio.param(node.detune).at(time) / 1200),
     advance: (ms: number) => act(() => audio.advance(ms)),
     patch: (state: NonNullable<Parameters<typeof createMockStore>[0]>) => act(() => useSynthStore.setState(state)),
     attack: (note = "A4") => act(() => result.current.synth.triggerAttack(note)),
@@ -163,14 +170,14 @@ for (const { direction, initial, next } of [
   h.attack("A5"); h.advance(500); // One quarter of the selected 2s glide.
   const node = h.oscillators[0];
   const deadline = h.context.currentTime + 1.5;
-  const before = h.param(node.frequency).at(h.context.currentTime);
+  const before = h.pitch(node);
   h.patch({ pitchWheel: createPitchWheelRange(next) });
   h.advance(3); // The implementation's rapid retune, not arbitrary test slack.
-  const after = h.param(node.frequency).at(h.context.currentTime) * 2 ** (h.param(node.detune).at(h.context.currentTime) / 1200);
+  const after = h.pitch(node);
   expect(before).toBeCloseTo(275 * 2 ** ((initial - 50) * 4 / 1200), 10);
   const expected = (220 + 220 * 0.503 / 2) * 2 ** ((next - 50) * 4 / 1200);
-  const midpoint = h.param(node.frequency).at(deadline - 0.75) * 2 ** (h.param(node.detune).at(deadline - 0.75) / 1200);
-  const endpoint = h.param(node.frequency).at(deadline) * 2 ** (h.param(node.detune).at(deadline) / 1200);
+  const midpoint = h.pitch(node, deadline - 0.75);
+  const endpoint = h.pitch(node, deadline);
   defect(() => {
     expect(after, "bend must retain the original 2s glide trajectory").toBeCloseTo(expected, 10);
     expect(midpoint).toBeCloseTo((220 + 220 * 1.25 / 2) * 2 ** ((next - 50) * 4 / 1200), 10);
@@ -218,25 +225,41 @@ for (const olderNote of [false, true]) regression(`#4 older pitch ${olderNote}: 
   defect(() => expect(h.param(node.frequency).at(h.context.currentTime) * 2 ** (h.param(node.detune).at(h.context.currentTime) / 1200), "unmuted OSC3 must follow the held A5").toBe(440));
 });
 
+function filterAttackCutoffs(h: ReturnType<typeof setup>): number[] {
+  return vi.mocked(h.filter!.port.postMessage).mock.calls
+    .flatMap(([data]) => data.envelopeAttack ? [data.envelopeAttack.startCutoff] : []);
+}
+
+// Full tracking above C4, enhanced by the existing quarter-per-octave term.
+function trackedCutoff(octavesAboveC4: number) {
+  return calculateKeyboardControlledCutoff(useSynthStore.getState().filterCutoff, octavesAboveC4 * (1 + octavesAboveC4 * 0.25));
+}
+
 regression("#5 overlapping MIDI attack must use the new note's filter keyboard tracking", () => {
   const h = setup({ filter: true });
   h.midi(0x90, 67); // G4 has nonzero tracking; no-note tracking cannot pass.
   h.midi(0x90, 72);
-  const messages = vi.mocked(h.filter!.port.postMessage).mock.calls.map(([data]) => data);
-  const attacks = messages.filter((data) => data.envelopeAttack);
   expect(useSynthStore.getState().activeKeys).toBe("C5");
-  // One octave = full tracking, enhanced by the existing 1.25 multiplier.
-  const expected = calculateKeyboardControlledCutoff(useSynthStore.getState().filterCutoff, 1.25);
-  const c5 = attacks[attacks.length - 1].envelopeAttack.startCutoff;
+  const overlap = filterAttackCutoffs(h);
+  expect(overlap.length).toBeGreaterThanOrEqual(2);
   h.midi(0x80, 72);
-  const handback = vi.mocked(h.filter!.port.postMessage).mock.calls.map(([data]) => data).filter(data => data.envelopeAttack);
-  const octaves = 7 / 12;
-  const c4 = calculateKeyboardControlledCutoff(useSynthStore.getState().filterCutoff, octaves * (1 + octaves * 0.25));
+  expect(useSynthStore.getState().activeKeys).toBe("G4");
+  const handback = filterAttackCutoffs(h);
   defect(() => {
-    expect(attacks[0].envelopeAttack.startCutoff, "first G4 attack used no-note tracking").toBe(c4);
-    expect(c5, "attack used the previous C4 cutoff").toBe(expected);
-    expect(handback[handback.length - 1].envelopeAttack.startCutoff, "handback used the released C5 cutoff").toBe(c4);
+    expect(overlap[overlap.length - 1], "C5 attack used the previous G4 cutoff").toBe(trackedCutoff(1));
+    expect(handback[handback.length - 1], "G4 handback used the released C5 cutoff").toBe(trackedCutoff(7 / 12));
   });
+});
+
+// Not a PR #15 regression: the first attack already ran before its note was
+// published to the filter hook. Tracked apart from the overlap finding.
+regression("preexisting: first MIDI note must use its own filter keyboard tracking", () => {
+  const h = setup({ filter: true });
+  h.midi(0x90, 67);
+  expect(useSynthStore.getState().activeKeys).toBe("G4");
+  const [first] = filterAttackCutoffs(h);
+  expect(first).toBeGreaterThan(0);
+  defect(() => expect(first, "first G4 attack used no-note tracking").toBe(trackedCutoff(7 / 12)));
 });
 
 regression("#6 invalid URL volume is contained instead of escaping the voice update effect", () => {
@@ -259,10 +282,26 @@ regression("#6 invalid URL volume is contained instead of escaping the voice upd
   }
 });
 
+// A power change may legitimately fade before suspending. Run the clocks while
+// it is pending; audio time only moves until the context suspends.
+async function switchPower(h: ReturnType<typeof setup>, change: () => Promise<void>) {
+  await act(async () => {
+    const progress = { settled: false };
+    const transition = change().finally(() => { progress.settled = true; });
+    await vi.advanceTimersByTimeAsync(0);
+    for (let ms = 0; !progress.settled; ms++) {
+      if (ms === 1000) throw new Error("Power transition did not settle within one second");
+      h.tick(1);
+      await vi.advanceTimersByTimeAsync(0);
+    }
+    await transition;
+  });
+}
+
 async function powerControls(h: ReturnType<typeof setup>) {
   vi.mocked(globalThis.AudioContext).mockImplementationOnce(() => h.context);
   const control = renderHook(useAudioContextManagement, { wrapper: ({ children }) => createElement(ToastContext.Provider, { value: { showToast: vi.fn(), closeToast: vi.fn() } }, children) });
-  await act(async () => { await control.result.current.onInitialize(); });
+  await switchPower(h, () => control.result.current.onInitialize());
   expect(control.result.current.audioContext).toBe(h.context);
   return control;
 }
@@ -276,13 +315,14 @@ regression("#7 candidate power-off policy: an unheld release tail must not resum
   expect(useSynthStore.getState().activeKeys).toBeNull();
   expect(h.gain.at(h.context.currentTime)).toBeGreaterThan(0);
   const control = await powerControls(h);
-  await act(async () => { await control.result.current.onDispose(); });
+  await switchPower(h, () => control.result.current.onDispose());
+  expect(h.context.state).toBe("suspended");
   const pausedTime = h.context.currentTime;
   // Wall time passes while audio time is frozen. No second release is issued:
   // every physical key is already up, unlike the previous browser check.
   act(() => vi.advanceTimersByTime(1000));
   expect(h.context.currentTime).toBe(pausedTime);
-  await act(async () => { await control.result.current.onInitialize(); });
+  await switchPower(h, () => control.result.current.onInitialize());
   defect(() => expect(h.gain.at(h.context.currentTime), "paused release remains positive at resume").toBe(0));
 });
 
@@ -359,20 +399,26 @@ describe.each(["attack", "sustain", "release"] as const)("live controls during %
     expect(level).toBeGreaterThan(0);
     const priorNode = h.oscillators[0];
     if (before.oscillatorModulationOn) expect(h.param(priorNode.detune).at(now)).toBe(150);
-    if (before.pitchWheel === 75) expect(h.param(priorNode.frequency).at(now)).toBeCloseTo(220 * 2 ** (100 / 1200), 12);
-    const oldPitch = h.param(priorNode.frequency).at(now);
+    if (before.pitchWheel === 75) expect(h.pitch(priorNode, now)).toBeCloseTo(220 * 2 ** (100 / 1200), 12);
+    const oldPitch = h.pitch(priorNode, now);
     h.patch(after);
     if (after.pitchWheel !== undefined) {
-      for (const milliseconds of [0, 1, 2, 3]) {
-        expect(h.param(priorNode.frequency).at(now + milliseconds / 1000)).toBeCloseTo(oldPitch + (expectedHz - oldPitch) * milliseconds / 3, 10);
+      // Any AudioParam and any curve may carry the bend, but it must start at
+      // the old pitch, move steadily one way, and arrive at 3 ms, not sooner.
+      const progress = Array.from({ length: 13 }, (_, step) =>
+        (h.pitch(priorNode, now + step / 4000) - oldPitch) / (expectedHz - oldPitch));
+      expect(progress[0]).toBeCloseTo(0, 9);
+      progress.slice(1).forEach((value, index) => expect(value - progress[index]).toBeGreaterThanOrEqual(-1e-9));
+      for (const step of [4, 8]) {
+        expect(progress[step], "bend must be under way, not stepped").toBeGreaterThan(0.001);
+        expect(progress[step], "bend must not finish early").toBeLessThan(0.999);
       }
+      expect(progress[12]).toBeCloseTo(1, 9);
     }
     expect(h.gain.at(now)).toBe(level);
     h.advance(3); // Exact existing bend transition; no extra endpoint slack.
     const node = h.oscillators[0];
-    const effectiveHz = h.param(node.frequency).at(h.context.currentTime) *
-      2 ** (h.param(node.detune).at(h.context.currentTime) / 1200);
-    expect(effectiveHz).toBeCloseTo(expectedHz, 12);
+    expect(h.pitch(node)).toBeCloseTo(expectedHz, 12);
     expect(h.gain.calls).toEqual(envelope);
     expect(h.graphEvents).toEqual(graph);
     expect(h.oscillators).toEqual(nodes);
@@ -394,15 +440,16 @@ it("a held gate survives the application's power cycle", async () => {
   const control = await powerControls(h);
   act(() => h.result.current.synth.noteOn?.("A4", "midi")); h.advance(500);
   const graph = [...h.graphEvents];
-  await act(async () => { await control.result.current.onDispose(); });
+  await switchPower(h, () => control.result.current.onDispose());
+  expect(h.context.state).toBe("suspended");
   h.advance(1000);
-  await act(async () => { await control.result.current.onInitialize(); });
+  await switchPower(h, () => control.result.current.onInitialize());
   expect(control.result.current.audioContext).toBe(h.context);
   expect(h.graphEvents).toEqual(graph);
   h.advance(10);
   expect(useSynthStore.getState().activeKeys).toBe("A4");
   expect(h.gain.at(h.context.currentTime)).toBeGreaterThan(0);
-  expect(h.param(h.oscillators[0].frequency).at(h.context.currentTime)).toBe(220);
+  expect(h.pitch(h.oscillators[0])).toBe(220);
   act(() => h.result.current.synth.noteOff?.("A4", "midi")); h.advance(1000);
   expect(h.gain.at(h.context.currentTime)).toBe(0);
 });
