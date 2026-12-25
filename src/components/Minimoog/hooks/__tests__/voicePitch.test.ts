@@ -49,7 +49,9 @@ function setup(pitchWheel = 50, modulation = false) {
       Object.assign(state, update);
       rerender();
     },
-    effectivePitch: () => node.frequency.value * 2 ** (node.detune.value / 1200),
+    // Preserve exact effective-pitch assertions independently of publication lag.
+    effectivePitch: () => audio.param(node.frequency).at(audio.context.currentTime) *
+      2 ** (audio.param(node.detune).at(audio.context.currentTime) / 1200),
     unchangedGraph() {
       expect(audio.graphEvents).toEqual(graph);
       expect(audio.oscillators).toEqual([node]);

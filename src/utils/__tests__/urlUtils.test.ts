@@ -77,3 +77,13 @@ describe("shared links and master effects output", () => {
     expect(loadStateFromURL()).toEqual({ effectsEnabled: false });
   });
 });
+
+describe("oscillator URL volume decoding", () => {
+  afterEach(() => window.history.replaceState({}, "", "/"));
+  it.each([0, 5, 10])("preserves finite oscillator volume %s independently of the audio fixture", (volume) => {
+    openLink(`osc1_waveform=sawtooth&osc1_freq=0&osc1_range=8&osc1_enabled=true&osc1_volume=${volume}`);
+    const decoded = loadStateFromURL();
+    expect(decoded?.oscillator1?.volume).toBe(volume);
+    expect(decoded?.oscillator1?.enabled).toBe(true);
+  });
+});
