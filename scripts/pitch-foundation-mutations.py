@@ -21,6 +21,7 @@ paths = {
     "factory": "src/components/OscillatorBank/hooks/useOscillatorFactory.ts",
     "frequency": "src/components/OscillatorBank/audio/voiceFrequency.ts",
     "manager": "src/components/Minimoog/hooks/useModulationManager.ts",
+    "wiring": "src/components/Minimoog/hooks/useAudio.ts",
     "bounds": "src/utils/frequencyUtils.ts",
     "linear": "src/utils/linearAutomation.ts",
 }
@@ -46,6 +47,15 @@ cases = [
     ("modulation-depth-only-on-oscillator1", {"manager": changed("manager", "for (const lane of lanes.current.values())", 'for (const [id, lane] of lanes.current) if (id === "oscillator1")')}, "full depth: oscillator2"),
     ("no-nyquist-headroom", {"bounds": changed("bounds", "Math.min(22050, sampleRate / 2 / (range * 2 ** ((MAX_BEND_CENTS + MAX_MODULATION_CENTS + 1) / 1200)))", "22050")}, "combined effective pitch must stay below Nyquist"),
     ("stale-registration", {"manager": changed("manager", "!lifetime.active || ", "")}, "stale manager must not allocate"),
+    ("idle-lanes-sample", {"manager": changed("manager", " && targetRef.current > 0) sample();", ") sample();")}, ("idle oscillator lanes must not consume filter noise", "the held envelope starts when modulation does")),
+    ("stale-sample-on-enable", {"manager": changed("manager", "      if (enabling && lane.depth.valueAt(audioContext.currentTime) === 0) lane.sample();\n", "")}, "fade-in must use the current signal"),
+    ("resample-during-fade-reversal", {"manager": changed("manager", "enabling && lane.depth.valueAt(audioContext.currentTime) === 0", "enabling")}, "reversal starts at the sounding depth"),
+    ("resample-on-depth-edit", {"manager": changed("manager", "if (enabling && lane.depth.valueAt(audioContext.currentTime) === 0) lane.sample();", "if (enabling ? lane.depth.valueAt(audioContext.currentTime) === 0 : target > 0) lane.sample();")}, "depth edits take no samples"),
+    ("late-signal-wiring", {"wiring": changed("wiring", "useLayoutEffect", "useEffect")}, "stale modulation source"),
+    ("signal-not-wired", {"wiring": changed("wiring", "modulationManager.setModSignalFunction(getModulationSignal);", "")}, "the held envelope starts when modulation does"),
+    ("bend-lost-on-new-graph", {"factory": changed("factory", "[audioContext, mixerNode, pitchWheel]", "[pitchWheel]")}, "replacement keeps bend and modulation"),
+    ("tuning-lost-on-new-graph", {"factory": changed("factory", "[audioContext, mixerNode, masterTune, state.frequency, detuneCents]", "[masterTune, state.frequency, detuneCents]")}, "replacement keeps tuning"),
+    ("interrupted-glide-origin-lost", {"frequency": changed("frequency", "this.rawFrom = this.note.end <= now && this.lastRange === this.range() ? this.rawTo : from;", "this.rawFrom = this.rawTo;")}, "interrupted glide keeps its own origin and deadline"),
     ("stale-getter-hold", {"linear": changed("linear", "const value = this.valueAt(time);", "const value = this.param.value;")}, "second bend must start from the effective scheduled pitch"),
 ]
 results = []
@@ -64,10 +74,11 @@ for name, replacements, reason in cases:
         "src/components/Minimoog/hooks/__tests__/voiceArchitectureAudit.test.ts",
         "src/components/Minimoog/hooks/__tests__/voicePitch.test.ts",
         "src/components/Minimoog/hooks/__tests__/pitchComposition.test.ts",
+        "src/components/Minimoog/hooks/__tests__/modulationSampling.test.ts",
         "-t", r"^(?!#(?:4|5|6|8) |preexisting:)"]
     result = subprocess.run(command, cwd=root, env=dict(os.environ, VOICE_AUDIT_RED="1"), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     log = root / (name + ".log"); log.write_text(result.stdout)
-    valid = result.returncode == 0 if reason is None else result.returncode != 0 and reason in result.stdout
+    valid = result.returncode == 0 if reason is None else result.returncode != 0 and all(text in result.stdout for text in ((reason,) if isinstance(reason, str) else reason))
     row = {"name": name, "exit": result.returncode, "expectedOutcome": valid, "log": str(log),
         "summary": [line for line in result.stdout.splitlines() if "Tests " in line][-1:]}
     results.append(row); print(json.dumps(row), flush=True)

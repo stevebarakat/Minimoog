@@ -4,7 +4,7 @@ import { calculateGradualModulation } from "@/utils/modulationUtils";
 import { LinearAutomation } from "@/utils/linearAutomation";
 import { MAX_MODULATION_CENTS, PITCH_TRANSITION } from "@/utils/frequencyUtils";
 
-type Lane = { node: OscillatorNode; depth: LinearAutomation; cleanup: () => void };
+type Lane = { node: OscillatorNode; depth: LinearAutomation; sample: () => void; cleanup: () => void };
 
 /** Graph-owned, independent modulation lanes. Only the connected gain owns
  * modulation depth; intrinsic oscillator detune belongs exclusively to bend. */
@@ -18,9 +18,13 @@ export function useModulationManager(audioContext: AudioContext | null) {
   const lifetime = useMemo(() => ({ active: false, context: audioContext }), [audioContext]);
 
   useEffect(() => {
+    const enabling = targetRef.current === 0 && target > 0;
     targetRef.current = target;
     if (!audioContext) return;
     for (const lane of lanes.current.values()) {
+      // Replace a value held through silence while it is still inaudible. An
+      // unfinished fade keeps its held value: replacing that would be a step.
+      if (enabling && lane.depth.valueAt(audioContext.currentTime) === 0) lane.sample();
       lane.depth.hold(audioContext.currentTime);
       lane.depth.ramp(target, audioContext.currentTime + PITCH_TRANSITION);
     }
@@ -57,14 +61,19 @@ export function useModulationManager(audioContext: AudioContext | null) {
       const depth = new LinearAutomation(gain.gain, audioContext.currentTime, 0);
       depth.ramp(targetRef.current, audioContext.currentTime + PITCH_TRANSITION);
       raw.connect(gain); gain.connect(node.detune); raw.start(); started = true;
-      const lane = { node, depth, cleanup };
+      const sample = () => {
+        if (disposed || !signal.current) return;
+        const value = signal.current(audioContext.currentTime);
+        raw.offset.setValueAtTime(Number.isFinite(value) ? Math.max(-1, Math.min(1, value)) : 0, audioContext.currentTime);
+      };
+      const lane = { node, depth, sample, cleanup };
       lanes.current.set(id, lane);
       // Preserve separate function calls/noise draws and the existing 16ms
       // sample-and-hold cadence. Depth edits never touch registration or phase.
+      // The signal is stateful and shared with the filter, so a lane fading to
+      // or resting at zero must not advance its noise or envelope.
       interval = setInterval(() => {
-        if (disposed || audioContext.state !== "running" || !signal.current) return;
-        const value = signal.current(audioContext.currentTime);
-        raw.offset.setValueAtTime(Number.isFinite(value) ? Math.max(-1, Math.min(1, value)) : 0, audioContext.currentTime);
+        if (audioContext.state === "running" && targetRef.current > 0) sample();
       }, 16);
       return cleanup;
     } catch (error) { cleanup(); throw error; }

@@ -121,7 +121,11 @@ it.each([false, true])("retires both source types and rejects stale registration
 
 it("replaces a context without stale voice or control callbacks mutating its replacement", () => {
   const h = setup(), oldVoice = h.result.current.voices[0], oldApply = h.result.current.manager.applyModulation;
-  const oldNode = oldVoice.getNode()!;
+  const oldNode = oldVoice.getNode()!, base = createMockStore(), tuning = [3, 5, -2];
+  h.patch({ glideOn: false, masterTune: createMasterTuneRange(3),
+    oscillator1: { ...base.oscillator1, frequency: 0, range: "8" },
+    oscillator2: { ...base.oscillator2, frequency: 2, range: "8" },
+    oscillator3: { ...base.oscillator3, frequency: -5, range: "8" } });
   const next = recordingAudioContext(), mixer = next.context.createGain();
   h.replace(next, mixer);
   expect(h.running.size).toBe(0); expect(h.runningControls.size).toBe(0);
@@ -129,6 +133,16 @@ it("replaces a context without stale voice or control callbacks mutating its rep
   const graph = [...next.graphEvents];
   act(() => oldVoice.triggerAttack("A5")); oldApply(oldNode, "oscillator1")();
   expect(next.graphEvents).toEqual(graph); expect(h.controlSources).toHaveLength(3);
+  // Controls were set before the replacement and are never touched again.
+  act(() => next.advance(20));
+  act(() => h.result.current.voices.forEach(voice => voice.triggerAttack("A4")));
+  act(() => next.advance(5));
+  next.oscillators.forEach((node, index) => {
+    const tuned = 220 * 2 ** (tuning[index] / 12);
+    expect(next.computed(node.frequency), "replacement keeps tuning: voice " + (index + 1)).toBeCloseTo(tuned, 8);
+    expect(next.computed(node.detune), "replacement keeps bend and modulation: voice " + (index + 1)).toBeCloseTo(100 + 150, 8);
+    expect(next.effectivePitch(node)).toBeCloseTo(tuned * 2 ** (250 / 1200), 8);
+  });
   h.unmount(); expect(next.runningControls.size).toBe(0); expect(vi.getTimerCount()).toBe(0);
 });
 
@@ -177,6 +191,22 @@ it.each([true, false])("interrupts live tuning and bend from scheduled values wi
     expect(h.effectivePitch(node)).toBeCloseTo(initial[index] * 2 * 2 ** (-1 / 12) * 2 ** (-100 / 1200), 10);
     expect(h.param(node.frequency).calls).toEqual(frequency[index]);
   });
+});
+
+it("retunes an interrupted glide from its interruption point and keeps its deadline", () => {
+  const h = recordingAudioContext();
+  const voice = createBaseOscillator({ audioContext: h.context, waveform: "triangle", range: "8" }, () => { throw Error("Standard waveform"); });
+  voice.start(440); h.advance(5);
+  const node = voice.getNode()!, semitone = 2 ** (1 / 12);
+  voice.setFrequency(880, 2); h.advance(500);
+  voice.setFrequency(440, 2); const start = h.context.currentTime;
+  const glide = (seconds: number) => 275 - 55 * Math.min(1, seconds / 2);
+  h.advance(500); expect(h.effectivePitch(node)).toBeCloseTo(glide(.5), 8);
+  voice.setTuning(semitone); expect(h.effectivePitch(node), "tuning edit starts at the sounding pitch").toBeCloseTo(glide(.5), 8);
+  for (const seconds of [.503, 1, 1.999, 2, 2.1]) {
+    expect(h.effectivePitch(node, start + seconds), "interrupted glide keeps its own origin and deadline").toBeCloseTo(glide(seconds) * semitone, 8);
+  }
+  voice.cleanup();
 });
 
 it.each([NaN, Infinity, -Infinity])("keeps non-finite frequency inputs finite and rejects invalid transition state (%s)", invalid => {

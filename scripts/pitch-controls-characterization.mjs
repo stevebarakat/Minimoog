@@ -34,9 +34,7 @@ const browserRun = async (voiceIndex) => {
   const { RecordingParam } = await import('/src/test/recordingAudioParam.ts');
   const { LinearAutomation } = await import('/src/utils/linearAutomation.ts');
   const { VoiceFrequency } = await import('/src/components/OscillatorBank/audio/voiceFrequency.ts');
-  const { calculateFrequency } = await import('/src/utils/frequencyUtils.ts');
   const { calculateGlideTime } = await import('/src/utils/audioUtils.ts');
-  const { rangeToMultiplier } = await import('/src/components/OscillatorBank/audio/baseOscillator.ts');
   const factoryText = await (await fetch('/src/components/OscillatorBank/hooks/useOscillatorFactory.ts')).text();
   // Match the hook's optimized dependency identity, including Vite's version.
   const reactUrl = factoryText.match(/from ["']([^"']*deps\/react\.js[^"']*)["']/)[1];
@@ -53,7 +51,7 @@ const browserRun = async (voiceIndex) => {
     while (!predicate()) { if (performance.now() > end) throw Error('Timed out: ' + label); await wait(1); }
   };
   const assert = (value, message) => { if (!value) throw Error(message); };
-  const report = { userAgent: navigator.userAgent, models: [], interrupted: [], topology: [], legacy: [], clamps: [] };
+  const report = { userAgent: navigator.userAgent, models: [], interrupted: [], sampling: [], topology: [], legacy: [] };
   for (const rate of [44100, 48000, 96000]) {
     for (const kind of ['depth step', 'depth ramp comparison only', 'hold intrinsic with input', 'multiple inputs', 'sample-held raw waveform']) {
       const ctx = new OfflineAudioContext(1, rate / 5, rate), model = new RecordingControlSignals();
@@ -232,6 +230,61 @@ const browserRun = async (voiceIndex) => {
       assert([...liveEdges.values()].every(edges => edges.size === 0) && counts.voiceStops === 3 && counts.controlStops === 3, 'All native fixture sources retired and edges disconnected');
       report.topology.push({ rate, ...counts, note: 'Proposed topology fixture; explicit disconnection is not memory profiling.' });
     }
+    // The actual manager on a pausable render. Its real 16ms callbacks fire
+    // while rendering is held at a chosen quantum, including inside a fade, so
+    // a step at disable, during the fade or at re-enable is caught every run.
+    for (const native of [true, false]) {
+      const quantum = 128 / rate, ctx = new OfflineAudioContext(1, 40 * 128, rate), probe = ctx.createConstantSource();
+      // Paused offline contexts report "suspended", which the sampler skips.
+      Object.defineProperty(ctx, 'state', { value: 'running' });
+      if (!native) {
+        const createGain = ctx.createGain.bind(ctx);
+        ctx.createGain = () => { const gain = createGain(); Object.defineProperty(gain.gain, 'cancelAndHoldAtTime', { value: undefined }); return gain; };
+      }
+      probe.offset.value = 0; probe.connect(ctx.destination); probe.start();
+      useSynthStore.setState({ oscillatorModulationOn: true, modWheel: 100 });
+      let raw = 1, samples = 0, commits = 0, onCommit = () => {};
+      const signal = () => { samples++; return raw; }, node = { context: ctx, detune: probe.offset }, errors = [];
+      const div = document.body.appendChild(document.createElement('div'));
+      const root = createRoot(div, { onUncaughtError: error => errors.push(String(error)) });
+      function Lane() {
+        const { applyModulation, setModSignalFunction } = useModulationManager(ctx);
+        React.useLayoutEffect(() => setModSignalFunction(signal), [setModSignalFunction]);
+        React.useEffect(() => applyModulation(node, 'oscillator1'), [applyModulation]);
+        React.useEffect(() => { onCommit(); commits++; }); return null;
+      }
+      root.render(React.createElement(Lane));
+      await until(() => { if (errors.length) throw Error(errors.join('\n')); return samples > 0; }, 'first modulation sample');
+      // onCommit runs directly after the manager's own depth effect.
+      const edit = async (values, inspect) => {
+        const before = commits, sampled = samples; let taken = 0;
+        onCommit = () => { taken = samples - sampled; inspect?.(); onCommit = () => {}; };
+        useSynthStore.setState(values); await until(() => commits > before, 'depth edit'); return taken;
+      };
+      const pauses = new Map([8, 9, 16, 24, 25, 32].map(index => [index, ctx.suspend(index * quantum)]));
+      const rendered = ctx.startRendering(), counts = {};
+      const at = async (index, action) => { await pauses.get(index); await action(); await ctx.resume(); };
+      let silentFrom = 0;
+      await at(8, async () => { await edit({ oscillatorModulationOn: false }, () => { raw = -1; silentFrom = samples; }); await wait(40); });
+      await at(9, () => wait(40)); // Still inside the 3ms fade at every rate.
+      await at(16, async () => {
+        counts.whileSilent = samples - silentFrom;
+        await edit({ oscillatorModulationOn: true }, () => { counts.onEnable = samples - silentFrom - counts.whileSilent; });
+      });
+      await at(24, () => edit({ modWheel: 0 }, () => { raw = 1; silentFrom = samples; }));
+      await at(25, () => edit({ modWheel: 100 }, () => { counts.onReversal = samples - silentFrom; raw = -1; }));
+      await at(32, () => edit({ modWheel: 50 }));
+      const data = (await rendered).getChannelData(0), bound = 8 * 2 ** -23 * 150;
+      let maxStep = 0;
+      for (let frame = 1; frame < data.length; frame++) maxStep = Math.max(maxStep, Math.abs(data[frame] - data[frame - 1]));
+      const slope = 150 / (.003 * rate), silent = data.slice(8 * 128 + Math.ceil(.003 * rate), 16 * 128 + 1);
+      assert(counts.whileSilent === 0 && counts.onEnable === 1 && counts.onReversal === 0, `Native sampling policy: ${JSON.stringify(counts)}`);
+      assert(maxStep <= slope + bound, `Fade-out and re-enable must stay on the 3ms ramp: step ${maxStep}, slope ${slope}`);
+      assert(silent.length > 128 && silent.every(value => value === 0), 'Disabled modulation rests at exact zero');
+      assert(data[23 * 128] === -150 && data[31 * 128] === -150 && data.at(-1) === -37.5, 'Re-enabled lanes carry the current signal');
+      report.sampling.push({ rate, native, ...counts, maxStep, slope, bound });
+      root.unmount(); await until(() => div.childNodes.length === 0, 'lane unmounted'); probe.disconnect(); div.remove();
+    }
     // Exercise the actual graph, isolating one voice in the audio mixer.
     const activeKey = `oscillator${voiceIndex}`;
     const ctx = new AudioContext({ sampleRate: rate }); assert(ctx.sampleRate === rate, 'Actual context sample rate matches request'); await ctx.resume();
@@ -409,10 +462,6 @@ const browserRun = async (voiceIndex) => {
     probe.stop(); assert(starts === stops, 'All actual graph and probe sources stopped');
     report.topology.push({ scope: 'actual hooks', voiceIndex, rate, voices: voiceNodes.length, controls: controlNodes.length - 1, steadyCounts: topology, finalCounts: { creates, connects, disconnects, starts, stops } });
     probe.disconnect(); controlMeter.disconnect(); mixer.disconnect(); meter.disconnect(); mute.disconnect(); await ctx.close(); div.remove();
-    const low = calculateFrequency('C0', 0, 0, 0), high = calculateFrequency('G9', 12, 12, 0);
-    report.clamps.push({ rate, lowBeforeRange: low, lowAt8Foot: low * rangeToMultiplier['8'],
-      independentNegativeBendBeforeRange: calculateFrequency('C0', 0, 0, 0) * 2 ** (-200 / 1200),
-      highBeforeRange: high, highAt4Foot: high * rangeToMultiplier['4'], nyquist: rate / 2 });
   }
   return report;
 };

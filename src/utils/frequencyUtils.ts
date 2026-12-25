@@ -1,4 +1,3 @@
-import { noteToFrequency } from "./midiUtils";
 import { clampParameter } from "./audioUtils";
 
 export const PITCH_TRANSITION = 0.003;
@@ -21,10 +20,4 @@ export function calculateTuningRatio(masterTune: number, oscillatorTune: number,
 export function clampBaseFrequency(frequency: number, range = 1, sampleRate = Infinity) {
   const ceiling = Math.min(22050, sampleRate / 2 / (range * 2 ** ((MAX_BEND_CENTS + MAX_MODULATION_CENTS + 1) / 1200)));
   return clampParameter(finite(frequency, 440), 20, ceiling);
-}
-
-/** Unbent, tuned note frequency. The graph owner also applies its context's
- * post-footage headroom bound; this helper alone does not bound effective pitch. */
-export function calculateFrequency(note: string, masterTune: number, oscillatorTune: number, fineCents: number): number {
-  return clampBaseFrequency(noteToFrequency(note) * calculateTuningRatio(masterTune, oscillatorTune, fineCents));
 }

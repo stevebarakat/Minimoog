@@ -7,7 +7,7 @@ import { useOscillatorFactory } from "@/components/OscillatorBank/hooks/useOscil
 import { getOscillatorFactory } from "@/components/OscillatorBank/oscillatorRegistry";
 import { useMidiHandling } from "@/components/Keyboard/hooks";
 import { useIsMobile } from "@/hooks/useMediaQuery";
-import { useEffect, useMemo } from "react";
+import { useLayoutEffect, useMemo } from "react";
 
 /**
  * Main audio hook that orchestrates the entire Minimoog audio system
@@ -60,8 +60,9 @@ export function useAudio(audioContext: AudioContext | null) {
   // Set up modulation system and connect it to the modulation manager
   const { getModulationSignal } = useModulation(modulationConfig);
 
-  // Connect the modulation signal function to the modulation manager
-  useEffect(() => {
+  // Connect the modulation signal function to the modulation manager. A layout
+  // effect, so an edit that enables modulation samples this render's signal.
+  useLayoutEffect(() => {
     if (modulationManager && getModulationSignal) {
       modulationManager.setModSignalFunction(getModulationSignal);
     }
