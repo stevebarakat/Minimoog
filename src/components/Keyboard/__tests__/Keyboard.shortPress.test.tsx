@@ -135,7 +135,7 @@ describe("Keyboard note endings", () => {
     expect(key("D4")).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("ends an immediately started slid note when focus is lost before React renders", () => {
+  it("keeps a pointer slide owned through QWERTY focus cleanup until pointer-up", () => {
     fireEvent.mouseDown(key("C4"));
     act(() => {
       fireEvent.pointerEnter(key("D4"));
@@ -143,6 +143,9 @@ describe("Keyboard note endings", () => {
       vi.advanceTimersByTime(20);
     });
 
+    expect(events).toEqual(["attack D4"]);
+    expect(key("D4")).toHaveAttribute("aria-pressed", "true");
+    release("D4");
     expect(events).toEqual(["attack D4", "release"]);
     expect(key("D4")).toHaveAttribute("aria-pressed", "false");
   });
@@ -186,8 +189,8 @@ describe("Keyboard note endings", () => {
     expect(key("C4")).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("ends the immediate attack without a later attack after focus loss", () => {
-    press("C4");
+  it("ends the immediate QWERTY attack without a later attack after focus loss", () => {
+    fireEvent.keyDown(window, { key: "a", code: "KeyA" });
     fireEvent.blur(window);
     wait(100);
 
