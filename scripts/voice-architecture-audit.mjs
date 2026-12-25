@@ -42,9 +42,61 @@ const browserRun = async () => {
   const { useEnvelopes } = await import('/src/components/Minimoog/hooks/useEnvelopes.ts');
   const { useModulationManager } = await import('/src/components/Minimoog/hooks/useModulationManager.ts');
   const { mapEnvelopeTime } = await import('/src/utils/paramMappingUtils.ts');
+  const { RecordingParam } = await import('/src/test/recordingAudioParam.ts');
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const result = { userAgent: navigator.userAgent, checks: [] };
+  const result = { userAgent: navigator.userAgent, checks: [], paramModel: [] };
   const assert = (condition, message) => { if (!condition) throw new Error(message); };
+  // Compare the shared schedule oracle with native rendered samples, rather
+  // than validating the model only against its own predictions in unit tests.
+  const modelCases = [
+    { name: 'hold interrupted ramp', steps: [['setValueAtTime', 0, 0], ['linearRampToValueAtTime', 1, .5], ['cancelAndHoldAtTime', .25], ['linearRampToValueAtTime', 0, .75]] },
+    { name: 'cancel future ramp', steps: [['setValueAtTime', .25, 0], ['linearRampToValueAtTime', 1, .5], ['cancelScheduledValues', .25]] },
+    { name: 'same-time ramp ordering', steps: [['setValueAtTime', 0, 0], ['linearRampToValueAtTime', 1, .5], ['linearRampToValueAtTime', .5, .5]] },
+    { name: 'direct value setter', steps: [['value', .25], ['linearRampToValueAtTime', .75, .5]] },
+    { name: 'implicit ramp and published getter', steps: [['linearRampToValueAtTime', 0, 2]] },
+    { name: 'setter during a paused ramp', steps: [['setValueAtTime', 0, 0], ['linearRampToValueAtTime', 1, .5]], edit: true },
+  ];
+  for (const rate of [44100, 48000, 96000]) for (const test of modelCases) {
+    const ctx = new OfflineAudioContext(1, rate, rate);
+    const source = ctx.createConstantSource(), gain = ctx.createGain();
+    source.connect(gain).connect(ctx.destination); source.start();
+    const model = new RecordingParam(() => ctx.currentTime, 1);
+    for (const [method, ...args] of test.steps) {
+      if (method === 'value') { gain.gain.value = args[0]; model.value = args[0]; }
+      else { gain.gain[method](...args); model[method](...args); }
+    }
+    const queuedGetter = gain.gain.value;
+    assert(queuedGetter === model.value, `${test.name}: synchronous getter contract`);
+    let changedAt = 0;
+    const suspended = test.edit ? ctx.suspend(.25) : null;
+    const rendered = ctx.startRendering();
+    if (suspended) {
+      await suspended;
+      changedAt = ctx.currentTime;
+      gain.gain.value = .25; model.value = .25;
+      assert(gain.gain.value === .25 && model.value === .25, 'direct setter publishes synchronously during suspension');
+      await ctx.resume();
+    }
+    const buffer = await rendered, samples = buffer.getChannelData(0);
+    let maxError = 0;
+    // Past samples cannot be retroactively changed by later control edits.
+    // For a dynamic edit compare its future schedule, not historical samples
+    // re-evaluated using the final event list.
+    for (let frame = Math.ceil(changedAt * rate); frame < samples.length; frame++) {
+      const expected = model.at(frame / rate), error = Math.abs(samples[frame] - expected);
+      maxError = Math.max(maxError, error);
+      const float32Bound = 2 ** -23 * Math.max(1, Math.abs(expected));
+      assert(error <= float32Bound, `${test.name} at ${rate}, frame ${frame}: ${samples[frame]} vs ${expected}`);
+    }
+    // Chromium currently exposes the last sample in the processed block,
+    // including padded frames in an offline render's final partial block.
+    const publishedTime = (Math.ceil(rate / 128) * 128 - 1) / rate;
+    model.publish(publishedTime);
+    assert(Math.abs(gain.gain.value - model.value) <= 2 ** -23, `${test.name}: render-published getter`);
+    result.paramModel.push({ rate, name: test.name, queuedGetter, changedAt, maxError,
+      nativePublished: gain.gain.value, modelPublished: model.value, publishedTime });
+    source.disconnect(); gain.disconnect();
+  }
   for (const requestedRate of [44100, 48000, 96000]) {
     const previous = useSynthStore.getState();
     useSynthStore.setState({ masterTune: 0, pitchWheel: 50, oscillatorModulationOn: false, modWheel: 0,

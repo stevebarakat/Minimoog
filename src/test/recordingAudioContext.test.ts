@@ -1,8 +1,120 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { recordingAudioContext } from "./recordingAudioContext";
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
+
+describe.each(["first", "last"] as const)("%s-sample publication", (publicationSample) => {
+  it.each([44100, 48000, 96000])("publishes scheduled values only at render boundaries (%s Hz)", (sampleRate) => {
+    const audio = recordingAudioContext({ sampleRate, publicationSample });
+    const param = audio.context.createGain().gain;
+    param.setValueAtTime(0, 0);
+    expect(param.value).toBe(1);
+    expect(audio.param(param).at(0)).toBe(0);
+    audio.advance(0);
+    expect(param.value).toBe(1);
+    audio.advance(Math.ceil(audio.quantumFrames / sampleRate * 1000));
+    expect(param.value).toBe(0);
+    param.setValueAtTime(0.5, audio.context.currentTime);
+    audio.advance(0);
+    expect(param.value).toBe(0);
+    expect(audio.param(param).at(audio.context.currentTime)).toBe(0.5);
+    audio.advance(2 * Math.ceil(audio.quantumFrames / sampleRate * 1000));
+    expect(param.value).toBe(0.5);
+  });
+
+  it.each([44100, 48000, 96000])("keeps the getter at the published ramp value (%s Hz)", (sampleRate) => {
+    const audio = recordingAudioContext({ sampleRate, publicationSample });
+    const param = audio.context.createGain().gain;
+    param.setValueAtTime(0, 0);
+    param.linearRampToValueAtTime(1, 1);
+    audio.advance(10);
+    const completed = Math.floor(0.01 * sampleRate / audio.quantumFrames);
+    const quantumStart = (completed - 1) * audio.quantumFrames / sampleRate;
+    const published = ((completed - 1) * audio.quantumFrames + (publicationSample === "first" ? 0 : audio.quantumFrames - 1)) / sampleRate;
+    expect(audio.renderedTime).toBe(quantumStart);
+    expect(audio.publishedTime).toBe(published);
+    expect(param.value).toBe(published);
+    expect(audio.param(param).at(audio.context.currentTime)).toBe(0.01);
+    expect(param.value).toBe(published); // Reading the oracle cannot publish.
+    param.cancelScheduledValues(0.005);
+    expect(param.value).toBe(published); // Cancellation cannot publish either.
+    audio.advance(Math.ceil(audio.quantumFrames / sampleRate * 1000));
+    expect(param.value).toBe(0);
+  });
+});
+
+it("a direct value assignment records a set at now and retains the future ramp endpoint", () => {
+  const audio = recordingAudioContext();
+  const param = audio.context.createGain().gain;
+  const unautomated = audio.context.createGain().gain;
+  param.setValueAtTime(0, 0);
+  param.linearRampToValueAtTime(1, 1);
+  audio.advance(500);
+  unautomated.value = 0.25;
+  expect(audio.param(unautomated).at(0.25)).toBe(1);
+  expect(audio.param(unautomated).at(0.5)).toBe(0.25);
+  param.value = 0.25;
+  expect(param.value).toBe(0.25);
+  expect(audio.param(param).calls[audio.param(param).calls.length - 1]).toEqual({ method: "set", value: 0.25, time: 0.5 });
+  expect(audio.param(param).at(0.25)).toBe(0);
+  expect(audio.param(param).at(0.5)).toBe(0.25);
+  expect(audio.param(param).at(0.75)).toBe(0.625);
+  expect(audio.param(param).at(1)).toBe(1);
+});
+
+it("anchors a first ramp at call time and preserves equal-time event order", () => {
+  const audio = recordingAudioContext();
+  const param = audio.context.createGain().gain;
+  audio.advance(500);
+  param.linearRampToValueAtTime(0, 1);
+  expect(audio.param(param).at(0.25)).toBe(1);
+  expect(audio.param(param).at(0.75)).toBe(0.5);
+  param.setValueAtTime(0.25, 0.5);
+  param.setValueAtTime(0.5, 0.5);
+  expect(audio.param(param).at(0.5)).toBe(0.5);
+  expect(audio.param(param).at(0.75)).toBe(0.25);
+  param.linearRampToValueAtTime(1, 1);
+  expect(audio.param(param).at(0.75)).toBe(0.25);
+  expect(audio.param(param).at(1)).toBe(1);
+});
+
+it("holds the scheduled value instead of the stale getter without publishing eagerly", () => {
+  const audio = recordingAudioContext();
+  const param = audio.context.createGain().gain;
+  param.setValueAtTime(0, 0);
+  param.linearRampToValueAtTime(1, 1);
+  audio.advance(10);
+  const observed = param.value;
+  param.cancelAndHoldAtTime(audio.context.currentTime);
+  expect(param.value).toBe(observed);
+  expect(audio.param(param).at(0.01)).toBe(0.01);
+  expect(audio.param(param).at(1)).toBe(0.01);
+  audio.advance(2 * Math.ceil(audio.quantumFrames / audio.context.sampleRate * 1000));
+  expect(param.value).toBe(0.01);
+});
+
+it("freezes audio progress and publication while wall timers continue during suspension", () => {
+  const audio = recordingAudioContext();
+  const param = audio.context.createGain().gain;
+  param.setValueAtTime(0, 0);
+  param.linearRampToValueAtTime(1, 1);
+  audio.advance(10);
+  const observed = param.value, published = audio.renderedTime;
+  Object.defineProperty(audio.context, "state", { value: "suspended", configurable: true });
+  const callback = vi.fn();
+  setTimeout(callback, 10);
+  param.cancelScheduledValues(audio.context.currentTime);
+  param.setValueAtTime(0, audio.context.currentTime);
+  audio.advance(1000);
+  expect(callback).toHaveBeenCalledOnce();
+  expect(audio.context.currentTime).toBe(0.01);
+  expect(audio.renderedTime).toBe(published);
+  expect(param.value).toBe(observed);
+  Object.defineProperty(audio.context, "state", { value: "running" });
+  audio.advance(2 * Math.ceil(audio.quantumFrames / audio.context.sampleRate * 1000));
+  expect(param.value).toBe(0);
+});
 
 it("evaluates linear ramps, cancellation, and exact zero endpoints", () => {
   const audio = recordingAudioContext();

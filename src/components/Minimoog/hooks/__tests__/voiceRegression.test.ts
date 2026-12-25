@@ -55,11 +55,13 @@ function setup(overrides: Parameters<typeof createMockStore>[0] = {}, strict = f
   const press = (note: string) => act(() => result.current.keyboard.handleKeyPress(note));
   const lift = (note: string) => act(() => result.current.keyboard.handleKeyRelease(note));
   const gain = audio.param(vca.gain);
+  // Exact schedule assertions use at(time); native-style .value is only the
+  // last render-published snapshot, not an oracle for an interruption/deadline.
   // Topological audibility proxy only: a running oscillator routed to an open
   // VCA. No waveform, filter, effects, noise or external input is rendered.
   const sounding = () => [...audio.running].filter((osc) =>
     [...(audio.edges.get(osc) ?? [])].some((gainNode) =>
-      audio.edges.get(gainNode)?.has(mixer)) && gain.value > 0
+      audio.edges.get(gainNode)?.has(mixer)) && gain.at(audio.context.currentTime) > 0
   ).length;
   const settle = () => advance(Math.ceil((mapEnvelopeTime(state.loudnessAttack) + mapEnvelopeTime(state.loudnessDecay)) * 1000));
   const tailMs = Math.ceil((0.002 + mapEnvelopeTime(state.loudnessDecay)) * 1000);
@@ -94,6 +96,7 @@ describe("voice regression contracts", () => {
       expect(h.param(osc.frequency).calls.slice(-1)[0]).toMatchObject({ method: "linear", time: 0.005 });
     }
     expect(h.gain.calls).toEqual([
+      { method: "set", value: 0, time: 0 }, // Native value setter also schedules.
       { method: "hold", time: 0 }, { method: "set", value: 0, time: 0 },
       { method: "linear", value: 1, time: mapEnvelopeTime(h.state.loudnessAttack) },
       { method: "linear", value: 0.8, time: mapEnvelopeTime(h.state.loudnessAttack) + mapEnvelopeTime(h.state.loudnessDecay) },
@@ -114,7 +117,7 @@ describe("voice regression contracts", () => {
       { method: "linear", value: 0, time: now + 0.002 + mapEnvelopeTime(h.state.loudnessDecay) },
     ]);
     h.advance(h.tailMs);
-    expect(h.gain.value).toBe(0);
+    expect(h.gain.at(h.context.currentTime)).toBe(0);
     expect(h.sounding()).toBe(0);
   });
 
@@ -127,7 +130,7 @@ describe("voice regression contracts", () => {
     expect(h.result.current.pressed.current).toEqual(["A4"]);
     h.advance(Math.ceil(calculateGlideTime(h.state.glideTime) * 1000));
     // Oscillator 1's current 8-foot range maps A4 (440 Hz) to 220 Hz.
-    expect(original[0].frequency.value, "glide handover returns to held A4").toBe(220);
+    expect(h.param(original[0].frequency).at(h.context.currentTime), "glide handover returns to held A4").toBe(220);
     expect(h.oscillators).toEqual(original);
     expect(h.graphEvents.filter((event) => event.kind === "stop")).toEqual([]);
     h.lift("A4"); h.advance(h.tailMs);
@@ -165,7 +168,7 @@ describe("voice regression contracts", () => {
   it.each([false, true])("keeps sources alive until the VCA reaches zero (decay switch %s)", (decaySwitchOn) => {
     const h = setup({ decaySwitchOn });
     h.attack(); h.settle(); h.release();
-    expect(h.gain.value).toBe(0.8);
+    expect(h.gain.at(h.context.currentTime)).toBe(0.8);
     expect(h.gain.calls.slice(-1)[0]).toMatchObject({ method: "linear", value: 0 });
     expect(h.running.size, "release tail sources must remain running").toBe(3);
     h.advance(Math.ceil((h.gain.calls.slice(-1)[0].time - h.context.currentTime) * 1000));
@@ -178,7 +181,7 @@ describe("voice regression contracts", () => {
     h.advance(1); h.attack("B4");
     expect(h.sounding()).toBe(3);
     h.advance(h.tailMs);
-    expect(h.gain.value).toBeGreaterThan(0);
+    expect(h.gain.at(h.context.currentTime)).toBeGreaterThan(0);
     expect(h.sounding(), "new note survives the previous release deadline").toBe(3);
   });
 
@@ -190,7 +193,7 @@ describe("voice regression contracts", () => {
     expect(h.result.current.pressed.current).toEqual([]);
     // No input gate: only the audio envelope release remains.
     h.advance(h.tailMs);
-    expect(h.gain.value).toBe(0);
+    expect(h.gain.at(h.context.currentTime)).toBe(0);
     expect(h.sounding()).toBe(0);
     const attacks = h.filter.triggerAttack.mock.calls.length;
     h.advance(h.tailMs);
@@ -228,7 +231,7 @@ describe("persistent graph and input ownership", () => {
   it.each([false, true])("owns exactly three live voices and disposes every voice edge (StrictMode %s)", (strict) => {
     const h = setup({}, strict);
     expect(h.running.size).toBe(3);
-    expect(h.gain.value).toBe(0);
+    expect(h.gain.at(h.context.currentTime)).toBe(0);
     const initial = h.graphEvents.length;
     for (let i = 0; i < 100; i++) {
       h.attack(i % 2 ? "A4" : "B4"); h.release(); h.advance(h.tailMs);
@@ -240,7 +243,7 @@ describe("persistent graph and input ownership", () => {
     for (const node of [...h.oscillators, ...h.gains.filter((node) => node !== h.mixer && node !== h.vca)]) {
       expect(h.edges.get(node)?.size).toBe(0);
     }
-    expect(h.gain.value).toBe(0);
+    expect(h.gain.at(h.context.currentTime)).toBe(0);
     for (const node of h.oscillators) {
       expect(h.graphEvents.filter((event) => event.node === node && event.kind === "start")).toHaveLength(1);
       expect(h.graphEvents.filter((event) => event.node === node && event.kind === "stop")).toHaveLength(1);
@@ -253,10 +256,10 @@ describe("persistent graph and input ownership", () => {
     const events = [...h.graphEvents];
     Object.defineProperty(h.context, "state", { value: "suspended", configurable: true });
     h.release();
-    expect(h.gain.value).toBe(0);
+    expect(h.gain.at(h.context.currentTime)).toBe(0);
     Object.defineProperty(h.context, "state", { value: "running", configurable: true });
     h.advance(h.tailMs);
-    expect(h.gain.value).toBe(0);
+    expect(h.gain.at(h.context.currentTime)).toBe(0);
     expect(h.running.size).toBe(3);
     expect(h.graphEvents).toEqual(events);
   });
@@ -272,11 +275,11 @@ describe("persistent graph and input ownership", () => {
     h.rerender({ context: next.context, mixerNode, vcaNode });
     expect(h.running.size).toBe(0);
     expect(next.running.size).toBe(3);
-    expect(h.gain.value).toBe(0);
-    expect(vcaNode.gain.value).toBe(0);
+    expect(h.gain.at(h.context.currentTime)).toBe(0);
+    expect(next.param(vcaNode.gain).at(next.context.currentTime)).toBe(0);
     act(() => obsolete.triggerAttack("B4"));
     expect(h.running.size).toBe(0);
-    expect(vcaNode.gain.value).toBe(0);
+    expect(next.param(vcaNode.gain).at(next.context.currentTime)).toBe(0);
     h.unmount();
     expect(next.running.size).toBe(0);
     for (const osc of next.oscillators) expect(next.edges.get(osc)?.size).toBe(0);
@@ -292,7 +295,7 @@ describe("persistent graph and input ownership", () => {
     act(() => h.result.current.keyboard.handleKeyRelease("A4", "keyboard"));
     h.advance(h.tailMs);
     expect(h.result.current.pressed.current).toEqual([]);
-    expect(h.gain.value).toBe(0);
+    expect(h.gain.at(h.context.currentTime)).toBe(0);
   });
 
   it("keyboard blur releases its owners while a MIDI note remains held", () => {
@@ -304,7 +307,7 @@ describe("persistent graph and input ownership", () => {
     expect(h.filter.triggerRelease).not.toHaveBeenCalled();
     act(() => h.result.current.synth.noteOff?.("B4", "midi"));
     h.advance(h.tailMs);
-    expect(h.gain.value).toBe(0);
+    expect(h.gain.at(h.context.currentTime)).toBe(0);
   });
 
   it("hands back across pointer and MIDI without releasing the global gate", () => {
@@ -315,9 +318,9 @@ describe("persistent graph and input ownership", () => {
     expect(h.filter.triggerAttack).toHaveBeenCalledTimes(3);
     expect(h.filter.triggerRelease).not.toHaveBeenCalled();
     h.advance(5);
-    expect(h.oscillators[0].frequency.value).toBe(220);
+    expect(h.param(h.oscillators[0].frequency).at(h.context.currentTime)).toBe(220);
     h.lift("A4"); h.advance(h.tailMs);
-    expect(h.gain.value).toBe(0);
+    expect(h.gain.at(h.context.currentTime)).toBe(0);
   });
 
   it("keeps OSC3's mixer silent with keyboard control off", () => {
@@ -326,7 +329,7 @@ describe("persistent graph and input ownership", () => {
     expect(h.running.size).toBe(3);
     const [gain] = h.edges.get(h.oscillators[2])!;
     const node = h.gains.find((node) => node === gain)!;
-    expect(node.gain.value).toBe(0);
+    expect(h.param(node.gain).at(h.context.currentTime)).toBe(0);
   });
 });
 
@@ -355,7 +358,7 @@ describe("MIDI handovers on the persistent graph", () => {
     expect(active.current).toBe("C4");
     expect(h.filter.triggerRelease).not.toHaveBeenCalled();
     h.lift("C4"); h.advance(h.tailMs);
-    expect(h.gain.value).toBe(0);
+    expect(h.gain.at(h.context.currentTime)).toBe(0);
     expect(h.oscillators).toHaveLength(3);
   });
 });
@@ -382,17 +385,17 @@ it.each([true, false])("holds an interrupted loudness attack/release continuousl
   const h = setup();
   if (!native) Object.defineProperty(h.vca.gain, "cancelAndHoldAtTime", { value: undefined });
   h.attack(); h.advance(10);
-  const attackLevel = h.gain.value;
+  const attackLevel = h.gain.at(h.context.currentTime);
   expect(attackLevel).toBeGreaterThan(0);
   h.release();
-  expect(h.gain.value).toBe(attackLevel);
+  expect(h.gain.at(h.context.currentTime)).toBe(attackLevel);
   h.advance(1);
-  const releaseLevel = h.gain.value;
+  const releaseLevel = h.gain.at(h.context.currentTime);
   expect(releaseLevel).toBeLessThan(attackLevel);
   h.attack("B4");
-  expect(h.gain.value).toBe(releaseLevel);
+  expect(h.gain.at(h.context.currentTime)).toBe(releaseLevel);
   h.settle();
-  expect(h.gain.value).toBe(0.8);
+  expect(h.gain.at(h.context.currentTime)).toBe(0.8);
 });
 
 it.each([false, true])("replays only still-held owned notes when the VCA arrives (released %s)", (released) => {
@@ -417,11 +420,11 @@ it.each([true, false])("continues an interrupted glide from its effective pitch 
   if (!native) Object.defineProperty(osc.frequency, "cancelAndHoldAtTime", { value: undefined });
   h.attack("A4"); h.advance(10);
   h.attack("B4"); h.advance(5);
-  const pitch = osc.frequency.value;
+  const pitch = h.param(osc.frequency).at(h.context.currentTime);
   expect(pitch).toBeGreaterThan(220);
   expect(pitch).toBeLessThan(440 * 2 ** (2 / 12) * 0.5);
   h.attack("C5");
-  expect(osc.frequency.value).toBe(pitch);
+  expect(h.param(osc.frequency).at(h.context.currentTime)).toBe(pitch);
   expect(h.oscillators[0]).toBe(osc);
 });
 
@@ -436,5 +439,5 @@ it("publishes the final owned gate even before React refreshes UI callbacks", ()
   });
   expect(h.state.setActiveKeys).toHaveBeenLastCalledWith(null);
   h.advance(h.tailMs);
-  expect(h.gain.value).toBe(0);
+  expect(h.gain.at(h.context.currentTime)).toBe(0);
 });

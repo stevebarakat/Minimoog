@@ -1,74 +1,21 @@
 import { vi } from "vitest";
+import { RecordingParam } from "./recordingAudioParam";
 
-export type Automation = {
-  method: "set" | "linear" | "cancel" | "hold";
-  value?: number;
-  time: number;
-};
+export { RecordingParam } from "./recordingAudioParam";
+export type { Automation } from "./recordingAudioParam";
 
-// Deliberately limited to set/linear/cancel/hold automation used by the voice
-// hooks. This evaluates control values, not samples, render quanta or DSP.
-export class RecordingParam {
-  readonly calls: Automation[] = [];
-  private schedule: Automation[] = [];
-  private initial: number;
-
-  constructor(private now: () => number, initial: number) {
-    this.initial = initial;
-  }
-
-  get value() { return this.at(this.now()); }
-  set value(value: number) { this.initial = value; }
-
-  at(time: number): number {
-    let previous = { value: this.initial, time: 0 };
-    for (const event of this.schedule) {
-      if (event.time > time) {
-        if (event.method === "linear") {
-          return previous.value + (event.value! - previous.value) *
-            (time - previous.time) / (event.time - previous.time);
-        }
-        break;
-      }
-      previous = { value: event.value!, time: event.time };
-    }
-    return previous.value;
-  }
-
-  setValueAtTime(value: number, time: number) {
-    this.record({ method: "set", value, time });
-    return this;
-  }
-  linearRampToValueAtTime(value: number, time: number) {
-    this.record({ method: "linear", value, time });
-    return this;
-  }
-  cancelScheduledValues(time: number) {
-    this.calls.push({ method: "cancel", time });
-    this.schedule = this.schedule.filter((event) => event.time < time);
-    return this;
-  }
-  cancelAndHoldAtTime(time: number) {
-    const value = this.at(time);
-    const crossing = this.schedule.find((event) => event.time > time)?.method === "linear";
-    this.calls.push({ method: "hold", time });
-    this.schedule = this.schedule.filter((event) => event.time < time);
-    if (crossing) this.schedule.push({ method: "linear", time, value });
-    this.schedule.push({ method: "set", time, value });
-    return this;
-  }
-  private record(event: Automation) {
-    this.calls.push(event);
-    this.schedule.push(event);
-    this.schedule.sort((a, b) => a.time - b.time);
-  }
-}
-
-export function recordingAudioContext() {
+export function recordingAudioContext(options: { sampleRate?: number; publicationSample?: "first" | "last" } = {}) {
   // Reuse the suite's typed AudioContext and node mocks; instrument only the
   // voice-facing surface rather than replacing the global test environment.
   const context = new AudioContext();
+  if (options.sampleRate !== undefined) {
+    Object.defineProperty(context, "sampleRate", { value: options.sampleRate });
+  }
   let time = 0;
+  const quantumFrames = 128;
+  let nextFrame = 0;
+  let renderedTime: number | null = null;
+  let publishedTime: number | null = null;
   Object.defineProperty(context, "currentTime", { get: () => time });
   const gains: GainNode[] = [];
   const oscillators: OscillatorNode[] = [];
@@ -76,6 +23,18 @@ export function recordingAudioContext() {
   const graphEvents: { kind: "create" | "connect" | "disconnect" | "start" | "stop"; node: AudioNode; target?: AudioNode; time: number }[] = [];
   const running = new Set<OscillatorNode>();
   const params = new Map<AudioParam, RecordingParam>();
+
+  function renderUntil(deadline: number) {
+    while ((nextFrame + quantumFrames) / context.sampleRate <= deadline) {
+      renderedTime = nextFrame / context.sampleRate;
+      // Chromium measurements expose the last processed sample. Also permit
+      // first-sample publication to test freshness assumptions independently
+      // of that browser's observed behavior.
+      publishedTime = (nextFrame + (options.publicationSample === "first" ? 0 : quantumFrames - 1)) / context.sampleRate;
+      for (const param of params.values()) param.publish(publishedTime);
+      nextFrame += quantumFrames;
+    }
+  }
 
   function instrumentParam(node: GainNode | OscillatorNode, key: "gain" | "frequency" | "detune", initial: number) {
     const param = new RecordingParam(() => time, initial);
@@ -133,16 +92,27 @@ export function recordingAudioContext() {
 
   return {
     context, gains, oscillators, edges, graphEvents, running,
+    quantumFrames,
+    get renderedTime() { return renderedTime; },
+    get publishedTime() { return publishedTime; },
     param: (param: AudioParam) => params.get(param)!,
     advance(ms: number) {
-      // Advance the audio clock with each wall-clock millisecond so release
-      // callbacks observe their due time, rather than a frozen fake clock.
-      const end = time + ms / 1000;
-      for (let elapsed = 0; elapsed < ms; elapsed++) {
-        time += 0.001;
-        vi.advanceTimersByTime(1);
+      // Keep the existing exact test timeline and timer ordering. Publish the
+      // value slot only after complete 128-frame blocks, before due callbacks.
+      // This is one deterministic interleaving, not an audio-thread simulator.
+      const start = time;
+      let audioMs = 0;
+      if (context.state === "running") renderUntil(time);
+      for (let elapsed = 0; elapsed < ms;) {
+        const step = Math.min(1, ms - elapsed);
+        if (context.state === "running") {
+          audioMs += step;
+          time = start + audioMs / 1000;
+          renderUntil(time);
+        }
+        vi.advanceTimersByTime(step);
+        elapsed += step;
       }
-      time = end;
     },
   };
 }
