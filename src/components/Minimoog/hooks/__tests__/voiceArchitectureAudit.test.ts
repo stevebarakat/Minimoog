@@ -32,7 +32,7 @@ vi.mock("@/utils", async (original) => ({
 // Nine finding groups were first run as ordinary tests and verified to fail
 // at the named behavioral assertions on main c2a21c2. Groups #2, #4 and #9
 // have several cases, and first-note filter tracking predates PR #15, giving
-// twelve original expected failures plus ten additional pitch contracts;
+// twelve original expected failures plus eighteen additional pitch contracts;
 // #1 and #7 are ordinary passing tests.
 // Product policies are approved in docs/persistent-voice-audit.md; their
 // separate stabilization PRs will tighten the remaining acceptance criteria.
@@ -193,20 +193,21 @@ for (const { direction, initial, next } of [
 });
 
 regression("#3 moving modulation depth must not repeatedly suppress a nonzero modulation signal", () => {
-  const h = setup(); h.patch({ oscillatorModulationOn: true, modWheel: createModWheelRange(100) });
+  const h = setup(); h.patch({ oscillatorModulationOn: true, modWheel: createModWheelRange(100),
+    oscillator2: { ...useSynthStore.getState().oscillator2, frequency: createFrequencyRange(0) } });
   h.attack(); h.advance(32); // Two complete modulation ticks establish nonzero detune.
-  const node = h.oscillators[0];
-  expect(h.computed(node.detune)).toBe(150);
+  const depths = () => h.oscillators.map(node => h.computed(node.detune));
+  expect(depths()).toEqual([150, 150, 150]);
   const levels: number[] = [];
   for (const depth of [90, 80, 70, 60]) {
     h.patch({ modWheel: createModWheelRange(depth) });
     for (let millisecond = 0; millisecond < 8; millisecond++) {
       h.advance(1);
-      levels.push(h.computed(node.detune));
+      levels.push(...depths());
     }
   }
   h.advance(32);
-  expect(h.computed(node.detune)).toBe(54); // Depth 60 eventually applies once edits stop.
+  expect(depths()).toEqual([54, 54, 54]); // Depth 60 eventually applies once edits stop.
   defect(() => {
     expect(levels.every((value) => value > 0), `nonzero signal/depth was suppressed: ${levels}`).toBe(true);
     expect(h.oscillators, "three persistent voice oscillators").toHaveLength(3);
@@ -753,3 +754,109 @@ regression("#3 moving depth preserves the phase of a time-varying modulation sig
     expect(h.computed(node.detune), "source phase must continue at the existing sample cadence").toBeLessThanOrEqual(Math.max(...candidates));
   });
 });
+
+const voiceKeys = ["oscillator1", "oscillator2", "oscillator3"] as const;
+const tuningControls = ["masterTune", ...voiceKeys] as const;
+type TuningControl = typeof tuningControls[number];
+
+function tuningPatch(control: TuningControl, semitones: number) {
+  return control === "masterTune" ? { masterTune: createMasterTuneRange(semitones) }
+    : { [control]: { ...useSynthStore.getState()[control], frequency: createFrequencyRange(semitones) } };
+}
+// Every knob starts at a different value, so a voice that follows the wrong
+// knob, or applies one twice, cannot land on the expected pitch by accident.
+function distinctTuning() {
+  return { ...tuningPatch("masterTune", 2), ...tuningPatch("oscillator1", 3),
+    ...tuningPatch("oscillator2", -7), ...tuningPatch("oscillator3", 5) };
+}
+function expectVoices(h: ReturnType<typeof setup>, noteHz: number, message: string) {
+  const state = useSynthStore.getState();
+  voiceKeys.forEach((key, index) => expect(h.pitch(h.oscillators[index]), `${message}: ${key}`)
+    .toBeCloseTo(noteHz * 2 ** ((state.masterTune + state[key].frequency) / 12), 10));
+}
+const a4 = 220, b4 = 220 * 2 ** (2 / 12); // Existing 8-foot mapping.
+
+describe("tuning is applied exactly once to each note", () => {
+  it.each(tuningControls.flatMap(control => ["before mount", "while idle"].map(when => [control, when] as const)))(
+    "%s preset %s sounds on the first and later notes", (control, when) => {
+      const preset = { ...distinctTuning(), ...tuningPatch(control, -4) };
+      if (when === "before mount") useSynthStore.setState(preset);
+      const h = setup();
+      if (when === "while idle") h.patch(preset);
+      h.attack("A4"); h.advance(5); expectVoices(h, a4, "first note");
+      h.attack("B4"); h.advance(3); expectVoices(h, b4, "next note");
+    });
+
+  it.each(tuningControls)("%s edits carry into later notes, released notes and glides", control => {
+    const h = setup(); h.patch(distinctTuning());
+    h.attack("A4"); h.advance(5);
+    h.patch(tuningPatch(control, -4)); h.advance(10);
+    h.attack("B4"); h.advance(3); expectVoices(h, b4, "note after a held edit");
+    h.release(); h.patch(tuningPatch(control, 1)); h.advance(10);
+    h.attack("A4"); h.advance(3); expectVoices(h, a4, "note after a released edit");
+    h.patch({ glideOn: true, ...tuningPatch(control, 6) }); h.advance(10);
+    h.attack("B4"); h.advance(2000); expectVoices(h, b4, "glided note");
+  });
+});
+
+it("modulation reaches all three voices at every depth without moving their tuning", () => {
+  const h = setup(); h.patch({ ...distinctTuning(), oscillatorModulationOn: true, modWheel: createModWheelRange(100) });
+  h.attack("A4"); h.advance(32); expectVoices(h, a4 * 2 ** (150 / 1200), "full depth");
+  h.patch({ modWheel: createModWheelRange(50) }); h.advance(32); expectVoices(h, a4 * 2 ** (37.5 / 1200), "half depth");
+  h.attack("B4"); h.advance(32); expectVoices(h, b4 * 2 ** (37.5 / 1200), "next note");
+  h.patch({ oscillatorModulationOn: false }); h.advance(32); expectVoices(h, b4, "modulation off");
+});
+
+for (const control of tuningControls) {
+  regression(`#9 live ${control} edit retunes exactly the voices it controls`, () => {
+    const h = setup(); h.patch(distinctTuning());
+    h.attack("A4"); h.advance(5); expectVoices(h, a4, "before the edit");
+    const gate = [...h.gain.calls], graph = [...h.graphEvents];
+    h.patch(tuningPatch(control, -4)); h.advance(3);
+    defect(() => {
+      expectVoices(h, a4, "live edit");
+      h.patch(tuningPatch(control, 6)); h.advance(3); expectVoices(h, a4, "second live edit");
+      expect(h.gain.calls).toEqual(gate); expect(h.graphEvents).toEqual(graph);
+    });
+  });
+
+  regression(`#9 interrupted ${control} edits stay continuous on steady and gliding notes`, () => {
+    const moving = setup(), steady = setup();
+    moving.patch({ ...distinctTuning(), glideOn: true });
+    moving.attack("A4"); steady.attack("A4"); moving.advance(5); steady.advance(5);
+    const start = moving.context.currentTime, deadline = start + 2;
+    moving.attack("A5"); steady.attack("A4"); moving.advance(500); steady.advance(500);
+    const pitches = (h: typeof steady, time?: number) => h.oscillators.map(node => h.pitch(node, time));
+    const affected = voiceKeys.flatMap((key, index) => control === "masterTune" || control === key ? [index] : []);
+    const state = useSynthStore.getState();
+    const original = control === "masterTune" ? state.masterTune : state[control].frequency;
+    const before = pitches(steady);
+
+    moving.patch(tuningPatch(control, original + 1)); moving.advance(1); steady.advance(1);
+    const now = moving.context.currentTime, held = pitches(steady), heldMoving = pitches(moving);
+    moving.patch(tuningPatch(control, original - 1));
+    defect(() => {
+      for (const index of affected) {
+        const firstEdit = 12 * Math.log2(held[index] / before[index]);
+        expect(firstEdit, "first edit must be under way when interrupted").toBeGreaterThan(0.001);
+        expect(firstEdit, "first edit must be smoothed, not stepped").toBeLessThan(0.999);
+        expect(pitches(steady, now)[index], "second edit must start from the sounding pitch").toBeCloseTo(held[index], 10);
+        expect(pitches(moving, now)[index], "second edit must start from the gliding pitch").toBeCloseTo(heldMoving[index], 10);
+        const target = before[index] * 2 ** (-1 / 12);
+        const progress = Array.from({ length: 13 }, (_, step) =>
+          (pitches(steady, now + step / 4000)[index] - held[index]) / (target - held[index]));
+        progress.slice(1).forEach((value, step) => expect(value - progress[step]).toBeGreaterThanOrEqual(-1e-9));
+        expect(progress[4]).toBeGreaterThan(0.001); expect(progress[8]).toBeLessThan(0.999);
+        expect(progress[12]).toBeCloseTo(1, 9);
+      }
+      for (const time of [now + 0.003, start + 1, deadline, deadline + 0.5]) {
+        const progress = Math.min(1, (time - start) / 2);
+        pitches(moving, time).forEach((pitch, index) => expect(pitch / pitches(steady, time)[index],
+          `glide progress at ${time - start}s`).toBeCloseTo(1 + progress, 10));
+      }
+      before.forEach((pitch, index) => {
+        if (!affected.includes(index)) expect(pitches(steady, now + 0.003)[index], "other voices keep their tuning").toBeCloseTo(pitch, 10);
+      });
+    });
+  });
+}

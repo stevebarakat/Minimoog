@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useSynthStore } from "@/store/synthStore";
-import { createModWheelRange, createPitchWheelRange } from "@/store/types/synth";
+import { createMasterTuneRange, createModWheelRange, createPitchWheelRange } from "@/store/types/synth";
 import { createMockStore } from "@/test/testHelpers";
 import { recordingAudioContext } from "@/test/recordingAudioContext";
 import { createBaseOscillator } from "@/components/OscillatorBank/audio/baseOscillator";
@@ -160,5 +160,21 @@ describe("effective persistent voice pitch fine offsets", () => {
     expect(h.effectivePitch()).toBeCloseTo(a4 * fine, 12);
     h.attack("B4"); expect(h.effectivePitch()).toBeCloseTo(b4 * fine, 12);
     h.unchangedGraph();
+  });
+});
+
+// Records today's sounding pitch; it does not choose the future clipping order.
+// Bend and tuning are applied BEFORE the clamp today. If a fix moves either one
+// after it, these cases fail by design: that needs the explicit product decision
+// in docs/persistent-voice-audit.md, and then these values are updated with it.
+describe("historical clamp characterization at the voice (clipping order undecided)", () => {
+  it.each([0, 50, 100])("holds C0 at the 20 Hz floor with the wheel at %s", wheel => {
+    const h = setup(50); h.attack("C0");
+    h.patch({ pitchWheel: createPitchWheelRange(wheel) }); h.advance(3);
+    expect(h.effectivePitch(), "historical clamp order changed").toBeCloseTo(10, 10); // 20 Hz at the 8-foot mapping.
+  });
+  it.each([0, 50, 100])("holds G9 tuned up an octave at the 22,050 Hz ceiling with the wheel at %s", wheel => {
+    const h = setup(wheel); h.patch({ masterTune: createMasterTuneRange(12) }); h.attack("G9");
+    expect(h.effectivePitch(), "historical clamp order changed").toBeCloseTo(11025, 8);
   });
 });

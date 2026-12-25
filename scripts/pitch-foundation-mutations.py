@@ -67,7 +67,8 @@ export function useModulationManager(audioContext: AudioContext | null) {
 }
 '''
 results=[]
-pattern='(#2|#3|#9|effective persistent voice pitch|moves bend)'
+pattern='(#2|#3|#9|effective persistent voice pitch|moves bend|tuning is applied exactly once|modulation reaches)'
+clamp='historical clamp characterization'
 def run(name,f=correct,m=manager_correct,pattern=pattern,files=None,b=original_base):
  factory.write_text(f);manager.write_text(m);base.write_text(b)
  log=root/(name+'.log')
@@ -100,6 +101,37 @@ run('four-ms-modulation-dropout',m=restart)
 run('original-wheel-writer',f=original_factory)
 run('frozen-modulation-phase',m=manager_correct.replace('signal.current(audioContext.currentTime)', '1').replace('signal.current?.(audioContext.currentTime)', '1'))
 run('late-glide-completion',f=frequency_factory,b=frequency_base.replace('if (segment.end > now && segment.end < end)', 'if (false && segment.end > now && segment.end < end)'))
+def replace(source, old, new):
+ assert old in source, 'Prototype no longer contains: ' + old
+ return source.replace(old, new)
+tuned='masterTune * 100 + (state.frequency || 0) * 100'
+attack='    owned.voice.setFrequency(frequency,'
+# Live tuning works in each of these, but some other note or voice is wrong.
+run('tuning-applied-twice',f=replace(correct,'calculateFrequency(note, 0, 0, 50, 0)','calculateFrequency(note, masterTune, state.frequency || 0, 50, 0)'))
+run('tuning-lost-on-next-note',f=replace(correct,attack,'    owned.bend.hold(audioContext!.currentTime); owned.bend.ramp(detuneCents + (pitchWheel - 50) * 4, audioContext!.currentTime + .003);\n'+attack))
+run('preset-tuning-ignored',f=replace(correct,tuned+' + detuneCents','(owned.note ? '+tuned+' : 0) + detuneCents'))
+live_first=replace(correct,tuned+' + detuneCents','(oscillatorKey === "oscillator1" ? '+tuned+' : 0) + detuneCents')
+run('live-tuning-only-on-oscillator1',f=replace(live_first,'calculateFrequency(note, 0, 0, 50, 0)','oscillatorKey === "oscillator1" ? calculateFrequency(note, 0, 0, 50, 0) : calculateFrequency(note, masterTune, state.frequency || 0, 50, 0)'))
+run('interrupted-tuning-jumps',f=replace(correct,'    owned.bend.hold(now);','    const last = owned.bend.valueAt(now + 1);\n    if (pitchWheel === 50 && owned.bend.valueAt(now) !== last) owned.bend.reset(last, now); else owned.bend.hold(now);'))
+run('modulation-lanes-disconnected',m=replace(manager_correct,'depth.connect(node.detune);','if (id === "oscillator1") depth.connect(node.detune);'))
+run('modulation-depth-only-on-oscillator1',m=replace(manager_correct,'for (const lane of lanes.current.values()) lane.depth','for (const [id, lane] of lanes.current) if (id === "oscillator1") lane.depth'))
+# The clipping order is undecided. One prototype keeps today's order and passes
+# everything. The others move bend/tuning after the clamp: only the voice-level
+# characterization may notice, and it must, so the change cannot ship silently.
+legacy=replace(correct,'    owned.bend.ramp('+tuned+' + detuneCents + (pitchWheel - 50) * 4, now + .003);','    owned.bend.ramp(bendCents(owned.note), now + .003);')
+legacy=replace(legacy,'  useEffect(() => {\n    const owned = voiceRef.current;\n    if (!owned || !audioContext) return;','''  const bendCents = useCallback((note: string | null) => note
+    ? 1200 * Math.log2(calculateFrequency(note, masterTune, state.frequency || 0, pitchWheel, detuneCents) / calculateFrequency(note, 0, 0, 50, 0))
+    : masterTune * 100 + (state.frequency || 0) * 100 + detuneCents + (pitchWheel - 50) * 4, [masterTune, state.frequency, pitchWheel, detuneCents]);
+  useEffect(() => {
+    const owned = voiceRef.current;
+    if (!owned || !audioContext) return;''')
+legacy=replace(legacy,'[audioContext, mixerNode, pitchWheel, masterTune, state.frequency, detuneCents]','[audioContext, mixerNode, bendCents]')
+legacy=replace(legacy,attack,'''    const now = audioContext!.currentTime, cents = bendCents(note);
+    if (Math.abs(owned.bend.valueAt(now + 1) - cents) > 1e-6) { owned.bend.hold(now); owned.bend.ramp(cents, now + .003); }
+'''+attack)
+run('valid-legacy-clamp-order',f=legacy,pattern=pattern[:-1]+'|'+clamp+')')
+run('clamp-order-changed-by-detune-tuning',pattern=clamp)
+run('clamp-order-changed-by-frequency-tuning',f=frequency_factory,b=frequency_base,pattern=clamp)
 # Fixture exceptions must be rejected even with it.fails enabled.
 audit=root/'src/components/Minimoog/hooks/__tests__/voiceArchitectureAudit.test.ts'
 audit_original=audit.read_text();audit.write_text(audit_original.replace('  const audio = recordingAudioContext();\n  // The shared mock', '  throw new TypeError("deliberately broken fixture");\n  const audio = recordingAudioContext();\n  // The shared mock'))
@@ -118,6 +150,15 @@ reasons = {
     'original-wheel-writer': 'bend must retain the original 2s glide trajectory',
     'frozen-modulation-phase': 'source phase must continue',
     'late-glide-completion': 'original glide progress',
+    'tuning-applied-twice': 'first note: oscillator1',
+    'tuning-lost-on-next-note': 'note after a held edit: oscillator1',
+    'preset-tuning-ignored': 'first note: oscillator1',
+    'live-tuning-only-on-oscillator1': 'live edit: oscillator2',
+    'interrupted-tuning-jumps': 'second edit must start from the sounding pitch',
+    'modulation-lanes-disconnected': 'full depth: oscillator2',
+    'modulation-depth-only-on-oscillator1': 'full depth: oscillator2',
+    'clamp-order-changed-by-detune-tuning': 'historical clamp order changed',
+    'clamp-order-changed-by-frequency-tuning': 'historical clamp order changed',
     'broken-fixture-with-it-fails': 'deliberately broken fixture',
 }
 for result in results:

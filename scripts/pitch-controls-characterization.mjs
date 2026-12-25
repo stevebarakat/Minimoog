@@ -33,6 +33,7 @@ const browserRun = async () => {
   const { RecordingControlSignals } = await import('/src/test/recordingControlSignals.ts');
   const { RecordingParam } = await import('/src/test/recordingAudioParam.ts');
   const { calculateFrequency } = await import('/src/utils/frequencyUtils.ts');
+  const { calculateGlideTime } = await import('/src/utils/audioUtils.ts');
   const { rangeToMultiplier } = await import('/src/components/OscillatorBank/audio/baseOscillator.ts');
   const factoryText = await (await fetch('/src/components/OscillatorBank/hooks/useOscillatorFactory.ts')).text();
   // Match the hook's optimized dependency identity, including Vite's version.
@@ -197,11 +198,17 @@ const browserRun = async () => {
       const span = crossings.at(-1) - crossings[0];
       return { hz: (crossings.length - 1) * rate / span, centsBound: 1200 * Math.log2(1 + 2 / (span - 2)) };
     };
-    await settle(); const atRest = tone();
-    assert(Math.abs(1200 * Math.log2(atRest.hz / 220) - 150) <= atRest.centsBound, 'Nonzero rendered modulation before edits');
+    // Modulation ticks are main-thread timers and can start late on a busy
+    // machine. Wait for the expected tone, bounded, instead of a fixed delay.
+    const modulatedTone = async (cents, label) => {
+      let value;
+      await until(() => { value = tone(); return Math.abs(1200 * Math.log2(value.hz / 220) - cents) <= value.centsBound; }, label);
+      return value;
+    };
+    await settle(); const atRest = await modulatedTone(150, 'nonzero rendered modulation before edits');
     detuneParam = node.detune;
     probe = ctx.createConstantSource(); probe.offset.value = detuneParam.value;
-    const controlMeter = ctx.createAnalyser(); controlMeter.fftSize = 128;
+    const controlMeter = ctx.createAnalyser(); controlMeter.fftSize = 32768;
     probe.connect(controlMeter); controlMeter.connect(mute); probe.start();
     for (const [source, targets] of edges) if (targets.has(detuneParam)) nativeConnect.get(source)(probe.offset);
     const writes = [];
@@ -211,18 +218,25 @@ const browserRun = async () => {
       detuneParam[method] = (...args) => { const result = original(...args); probe.offset[method](...args); writes.push({ method, args }); return result; };
     }
     await audioWait(256 / rate + ctx.baseLatency);
-    const controlValue = () => { const data = new Float32Array(128); controlMeter.getFloatTimeDomainData(data); return data.at(-1); };
+    const controlSamples = () => { const data = new Float32Array(controlMeter.fftSize); controlMeter.getFloatTimeDomainData(data); return data; };
+    const controlValue = () => { return controlSamples().at(-1); };
     assert(controlValue() === 150, 'Effective probe includes intrinsic and connected contributions');
-    const observations = [];
-    for (const depth of [90, 80, 70, 60]) {
-      await patch({ modWheel: depth });
-      for (let tick = 0; tick < 8; tick++) { await wait(1); observations.push({ depth, effectiveCents: controlValue() }); }
-    }
-    await settle(); const after = tone();
-    assert(Math.abs(1200 * Math.log2(after.hz / 220) - 54) <= after.centsBound, 'Nonzero rendered final modulation depth');
-    report.legacy.push({ finding: 3, rate, atRest, after, observations, writes,
-      suppressedFraction: observations.filter(value => value.effectiveCents === 0).length / observations.length,
-      reproduced: observations.some(value => value.effectiveCents === 0), note: 'Actual hook audio and effective control probe; getters are not assumed to include connected signals.' });
+    // Read every rendered sample across the gesture. Polling can step over a
+    // dropout of a few milliseconds; a contiguous window cannot.
+    const editStart = ctx.currentTime;
+    for (const depth of [90, 80, 70, 60]) { await patch({ modWheel: depth }); await wait(8); }
+    await settle();
+    const observedFrames = Math.ceil((ctx.currentTime - editStart) * rate);
+    assert(observedFrames <= controlMeter.fftSize, 'Control window must cover the whole gesture');
+    const observed = controlSamples().slice(-observedFrames);
+    // Every requested depth is at least 54 cents, smoothed or not, so anything
+    // lower is a dropout. The margin is the Float32 rounding bound at 150.
+    const floor = 54 - 8 * 2 ** -23 * 150;
+    const droppedFrames = observed.filter(value => value < floor).length;
+    const after = await modulatedTone(54, 'nonzero rendered final modulation depth');
+    report.legacy.push({ finding: 3, rate, atRest, after, writes, observedFrames,
+      droppedMilliseconds: droppedFrames / rate * 1000, minimumCents: Math.min(...observed),
+      reproduced: droppedFrames > 0, note: 'Actual hook audio and effective control probe; getters are not assumed to include connected signals.' });
     await patch({ oscillatorModulationOn: false });
     for (const control of ['master', 'oscillator']) {
       await patch({ masterTune: 0, pitchWheel: 50, oscillator1: { ...useSynthStore.getState().oscillator1, frequency: 0 } });
@@ -232,9 +246,40 @@ const browserRun = async () => {
       await settle(); const afterKnob = tone();
       await patch({ pitchWheel: 51 }); await settle();
       const afterWheel = tone();
-      report.legacy.push({ finding: 9, control, rate, first, afterKnob, afterWheel,
-        reproduced: Math.abs(1200 * Math.log2(afterKnob.hz / first.hz) - 100) > afterKnob.centsBound + first.centsBound || Math.abs(1200 * Math.log2(afterWheel.hz / afterKnob.hz) - 4) > afterWheel.centsBound + afterKnob.centsBound,
+      h.triggerAttack('B4'); await settle();
+      const nextNote = tone(); // Whole tone + knob semitone + four-cent wheel step, each once.
+      const nextNoteCents = 1200 * Math.log2(nextNote.hz / first.hz);
+      report.legacy.push({ finding: 9, control, rate, first, afterKnob, afterWheel, nextNote, nextNoteCents,
+        reproduced: Math.abs(nextNoteCents - 304) > nextNote.centsBound + first.centsBound || Math.abs(1200 * Math.log2(afterKnob.hz / first.hz) - 100) > afterKnob.centsBound + first.centsBound || Math.abs(1200 * Math.log2(afterWheel.hz / afterKnob.hz) - 4) > afterWheel.centsBound + afterKnob.centsBound,
         deferredJumpCents: 1200 * Math.log2(afterWheel.hz / afterKnob.hz) });
+    }
+    // Zero crossings over a window give its mean frequency, which for a linear
+    // glide is the pitch at the window's midpoint.
+    const glideSeconds = calculateGlideTime(8.5);
+    const clockSlack = 2 * ctx.baseLatency + 2 * 128 / rate;
+    for (const control of ['master', 'oscillator']) for (const semitones of [-1, 1]) {
+      await patch({ glideOn: false, masterTune: 0, pitchWheel: 50, oscillator1: { ...useSynthStore.getState().oscillator1, frequency: 0 } });
+      h.triggerAttack('A4'); await settle();
+      await patch({ glideOn: true, glideTime: 8.5 });
+      const start = ctx.currentTime, deadline = start + glideSeconds;
+      h.triggerAttack('A5');
+      const compare = factor => {
+        const measured = tone(), midpoint = ctx.currentTime - meter.fftSize / 2 / rate;
+        const progress = Math.min(1, (midpoint - start) / glideSeconds);
+        const errorCents = 1200 * Math.log2(measured.hz / (220 * (1 + progress) * factor));
+        const slope = midpoint < deadline ? 1200 * Math.log2(1 + clockSlack / glideSeconds / (1 + progress)) : 0;
+        return { hz: measured.hz, progress, errorCents, bound: measured.centsBound + slope };
+      };
+      await audioWait(.3);
+      const beforeEdit = compare(1);
+      assert(Math.abs(beforeEdit.errorCents) <= beforeEdit.bound, `Glide must be under way before the edit: ${JSON.stringify(beforeEdit)}`);
+      await patch(control === 'master' ? { masterTune: semitones } : { oscillator1: { ...useSynthStore.getState().oscillator1, frequency: semitones } });
+      await settle(); const during = compare(2 ** (semitones / 12));
+      assert(during.progress < 1, 'The live edit must be measured before the glide deadline');
+      await audioWait(deadline - ctx.currentTime + meter.fftSize / rate + clockSlack);
+      const afterDeadline = compare(2 ** (semitones / 12));
+      report.legacy.push({ finding: '9 glide', control, semitones, rate, beforeEdit, during, afterDeadline,
+        reproduced: [during, afterDeadline].some(value => Math.abs(value.errorCents) > value.bound) });
     }
     root.unmount(); probe.stop(); probe.disconnect(); controlMeter.disconnect(); mixer.disconnect(); meter.disconnect(); mute.disconnect(); await ctx.close(); div.remove();
     const low = calculateFrequency('C0', 0, 0, 0, 0), high = calculateFrequency('G9', 12, 12, 100, 0);

@@ -3,7 +3,8 @@ import { calculateFrequency } from "../frequencyUtils";
 import { rangeToMultiplier } from "@/components/OscillatorBank/audio/baseOscillator";
 
 // Historical characterization, not a decision about the future clipping order.
-// Updating these endpoints requires the explicit product decision in the audit.
+// These cases cover the helper alone. voicePitch.test.ts characterizes what the
+// voice sounds, which can change even while this helper stays the same.
 describe("existing pre-footage frequency clamp", () => {
   it.each([[44100, true], [48000, true], [96000, false]] as const)("is fixed rather than sample-rate-derived (%s Hz)", (sampleRate, aboveNyquist) => {
     const upper = calculateFrequency("G9", 12, 12, 100, 0);
