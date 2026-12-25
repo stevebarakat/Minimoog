@@ -229,7 +229,7 @@ Each attack retained the configured 0.8660254038-second deadline. Early output w
 
 Baseline: latest main `b3eabda`, merging PR #19. The clean complete gate passed with **606 tests / 59 files**, including 13 expected failures. Running #7 as an ordinary test before changing production failed at the intended assertion: the resumed released envelope remained positive instead of zero. Additional pre-fix tests also rejected explicit power-off after browser suspension and a mixed-source cycle ending in an unheld release. These are the existing mixed-attribution defect described above, not a new claim about browser suspension itself.
 
-The actual application power-off handler now synchronously notifies the context's envelope owner **before** awaiting suspension. `audioPowerLifecycle` records explicit instrument intent separately from native context state; it owns no audio resources. The loudness envelope tracks whether its gate is held. An explicit off cancels a released schedule and sets its owned automation to exact zero at `currentTime`; a held gate keeps its schedule and ownership. The intent persists until explicit power-on, so a final note-off arriving while native `suspend()` is still pending also closes the VCA immediately. A note released while fully off remains silent when power returns. Clearing off intent restores normal release behavior after power-on.
+The actual application power-off handler now synchronously notifies the context's envelope owner **before** awaiting suspension. `audioPowerLifecycle` records explicit instrument intent separately from native context state; it owns no audio resources. The loudness envelope tracks whether its gate is held. An explicit off cancels a released schedule and sets its owned automation to exact zero at `currentTime`; a held gate keeps its schedule and ownership. The intent persists until explicit power-on, so a final note-off arriving while native `suspend()` is still pending also closes the VCA immediately. A note released while fully off remains silent when power returns. Clearing off intent restores normal release behavior after power-on. The review corrections below define how refused, late and superseded transitions settle.
 
 Browser/OS suspension does not send this notification. A release already in progress therefore freezes and resumes naturally under ordinary context suspension. No generic `statechange` handler treats suspension as instrument power-off. An explicit off still retires a tail if the browser has already suspended the context. Power-on reuses the existing context and graph. Subscription cleanup follows envelope/graph teardown; retired callbacks cannot write to retired parameters or unregister a replacement graph's callback. Context keys are weak. No oscillator, gain, connection, filter, modulation, input ledger or pitch behavior is changed, and no wall-clock audio scheduling is introduced.
 
@@ -237,7 +237,7 @@ The #7 acceptance test is now ordinary, retaining the exact-zero assertion and t
 
 ### Finding #7 verification
 
-The complete quality gate passed: **613 tests / 60 files, comprising 601 ordinary passes and 12 expected failures**. ESLint, Stylelint, application/test TypeScript checks, byte-for-byte filter rebuild, **37 filter runtime checks**, production build/distribution/source/notices validation and **six audio/offline asset checks** passed. The unrelated red-mode diagnostics continue to fail at their designated behavioral assertions, with integrity companions passing.
+The complete quality gate passed after the review corrections: **622 tests / 60 files, comprising 610 ordinary passes and 12 expected failures**. ESLint, Stylelint, application/test TypeScript checks, byte-for-byte filter rebuild, **37 filter runtime checks**, production build/distribution/source/notices validation and **six audio/offline asset checks** passed. The unrelated red-mode diagnostics continue to fail at their designated behavioral assertions, with integrity companions passing.
 
 Native checks ran in **Chrome for Testing 143.0.7499.4, headless macOS**, at requested and actual **44.1, 48 and 96 kHz**. Two paths were exercised:
 
@@ -251,16 +251,40 @@ node scripts/voice-architecture-audit.mjs /tmp/tail-native-hooks.json --verify-p
 node scripts/first-note-startup.check.mjs /tmp/tail-native-app.json --verify-power-tail
 ```
 
-Both exited 0. The hook run also retained all 18 native sample/model comparisons, held-gate and persistent-source checks. The production-page driver waits for the real React power control to commit as well as for native context state; checking context state alone could click a stale handler during a transition. That synchronization changes no application behavior or audio acceptance bound.
+Both exit 0. The hook run also retained all 18 native sample/model comparisons, held-gate and persistent-source checks; it rejects unfixed main at all three rates. The complete `--verify` run reports only the six expected observations for the unfixed #2 and #3.
 
-Production-page measurements of the actual VCA using DC calibration (hardware output muted):
+**Correction:** the first version of the production-page check (commit `02dbddc`) also passed on unfixed main, so its reported silence was not evidence for this fix. Its patch released in about 90 ms, and it could wait several seconds for the power control before clicking, so the tail usually ended by itself. Those measurements are withdrawn. The check now plays a fresh note with a 0.866-second release, clicks power-off during it, and requires the scheduled release to be unfinished before the click, at suspension and when measured after power-on. If the release has ended, it fails as inconclusive.
 
-| Requested / actual rate | Released tail RMS before off | RMS after browser-only resume | RMS after explicit off/on | Held-note RMS after off/on | RMS after keyup while off | Voice starts / stops |
-| --- | --- | --- | --- | --- | --- | --- |
-| 44,100 Hz | 0.140828 | 0.018500 | **0** | 0.264785 | **0** | 3 / 0 |
-| 48,000 Hz | 0.135885 | 0.047649 | **0** | 0.258665 | **0** | 3 / 0 |
-| 96,000 Hz | 0.137278 | 0.025970 | **0** | 0.255574 | **0** | 3 / 0 |
+The corrected check ran three times against each build, with three browsers in parallel:
 
-Each run retained one context and the same three oscillator identities, with zero page errors. Off froze the audio clock for a one-second wall-time wait; ordinary browser suspension retained positive release output, whereas explicit power cycling yielded exact measured silence. Held notes were positive before and after cycling. The first-note zero, rising attack and configured deadline checks also remained passing. Readout flushes derive from analyser length, render-block size and native `baseLatency`, not arbitrary silence tolerances. Raw `/tmp` JSON is local evidence; the committed scripts reproduce the checks.
+| Build | 44.1 kHz | 48 kHz | 96 kHz |
+| --- | --- | --- | --- |
+| Unfixed main `b3eabda` | Rejected 3/3: released tail resumed | Rejected 3/3: released tail resumed | Rejected 3/3: released tail resumed |
+| First PR version `02dbddc` | Rejected 3/3: release cut after a refused power-off | Rejected 3/3: same | Rejected 3/3: same |
+| Corrected PR | Passed 3/3 | Passed 3/3 | Passed 3/3 |
+
+Production-page RMS of the actual VCA using DC calibration (hardware output muted), first corrected run:
+
+| Requested / actual rate | Tail before off | Release left at suspension | After explicit off/on | After browser-only resume | Release after refused off | Release after off during browser suspension, then on | Held note after off/on | After keyup while off |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 44,100 Hz | 0.520 | 0.810 s | **0** | 0.321 | 0.346 | 0.330 | 0.265 | **0** |
+| 48,000 Hz | 0.521 | 0.809 s | **0** | 0.329 | 0.337 | 0.332 | 0.259 | **0** |
+| 96,000 Hz | 0.514 | 0.815 s | **0** | 0.328 | 0.331 | 0.331 | 0.274 | **0** |
+
+Each run retained one context and the same three oscillator identities, with zero stops and zero page errors. The first-note checks also pass. Browser suspension and refusal are simulated by calling or replacing `suspend()` on the page's context. To reproduce a click made before the power control has seen a browser suspension, the check briefly withholds the context's state events from the page.
+
+### Review corrections to the power lifecycle
+
+Independent review found that power-off intent was recorded before suspension was known to have worked, and only a later power-on cleared it. If the browser had already suspended audio and later resumed it, or if `suspend()` was refused, the instrument kept running while shown as on, and every release was cut to zero.
+
+`useInstrumentPower` now owns explicit transitions. Each one settles from the context's actual state and the latest request:
+
+- **Refused power-off:** if audio is still running, the intent is cleared; the instrument stays on and ready, and releases ramp normally.
+- **Already suspended:** power-off still asks the context to suspend and shows the instrument as off. If the browser resumes audio anyway, it is suspended again; if that is refused, the instrument returns to a consistent on state.
+- **Superseded:** only the latest request may settle the intent. A late suspension overtaken by power-on is resumed.
+- **Refused power-on:** the instrument stays off and can be retried.
+- **Power control:** it follows the context's state events rather than the last React render. Browser-only suspension therefore shows as off, but sends no power-off intent and does not change readiness, note ownership or a release in progress.
+
+Nine added regression cases cover these paths; eight failed on `02dbddc` before the correction. Removing the refusal handling, the re-suspension, the latest-request check or the late-suspension resume each fails at least one of them. Held notes and the graph event snapshot are preserved across both failure scenarios. A tail released before a refused power-off is still discarded.
 
 These checks measure native VCA scheduling through the real application power/input path. Oscillator/noise inputs and effects are disabled in the production calibration patch; the DC source and analyser are test instrumentation, not production nodes. They do **not** verify filter/effects timbre, stored delay/reverb buffers, audible clicks/listening, physical MIDI/microphone, Firefox/Safari, genuine OS interruption recovery or memory/GC behavior. The recording model still does not render samples or simulate audio-thread interleaving. All remaining stabilization findings and roadmap work remain out of scope.
