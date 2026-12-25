@@ -109,6 +109,7 @@ function SavePreset({ disabled = false }: SavePresetProps) {
     },
     mainVolume: ${preset.mainVolume},
     effects: {
+      enabled: ${preset.effects?.enabled ?? true},
       volume: ${preset.effects?.volume ?? 7},
       delay: {
         enabled: ${preset.effects?.delay?.enabled || false},

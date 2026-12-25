@@ -36,6 +36,7 @@ Experience the Minimoog Model D emulator in your browser:
 - [Features](#features)
 - [Quick Start](#quick-start)
 - [Documentation](docs/README.md)
+- [Release Checklist](docs/release-checklist.md)
 - [Contributing](#contributing)
 - [Third-Party Credits](#third-party-credits)
 - [References](#references)

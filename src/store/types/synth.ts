@@ -174,6 +174,7 @@ export type SynthState = {
     enabled: boolean;
     volume: VolumeRange;
   };
+  effectsEnabled: boolean;
   effectsVolume: VolumeRange;
 
   // ============================================================================
@@ -287,6 +288,7 @@ export type SynthActions = {
   // ============================================================================
   setTunerOn: (on: boolean) => void;
   setAuxOutput: (value: Partial<{ enabled: boolean; volume: number }>) => void;
+  setEffectsEnabled: (enabled: boolean) => void;
   setEffectsVolume: (value: number) => void;
 
   // ============================================================================

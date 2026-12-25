@@ -16,6 +16,8 @@ Run `npm run test:run`, `npm run typecheck:tests`, `npm run lint`, `npm run lint
 
 The maintainer reported completing the browser verification checklist below before the phase 3 commit. Browser versions and individual run logs were not recorded. Automated results are recorded in the commit description.
 
+For the subsequent phase 4 changes, Chrome offline reload was observed serving versioned filter assets from the worker. The maintainer subsequently reported a changed-build update with an offline note sounding correct, followed by a clean-build update that visibly reloaded both open windows. Other phase 4 verification gaps remain; see [phase 4 browser results](audio-graph-readiness.md#browser-verification-results).
+
 ## Browser verification before release
 
 Use a production build with `npm run build` and `npm run preview`. Keep the preview origin (normally `http://localhost:4173`) separate from the development server: development does not register a worker. Use the browser's offline network option, not merely the service-worker bypass option.

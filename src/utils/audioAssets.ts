@@ -28,12 +28,14 @@ export function audioAssetUrl(
 
 export async function fetchAudioAsset(
   path: AudioAssetPath,
-  manifest: AudioAssetManifest = __AUDIO_ASSETS__
+  manifest: AudioAssetManifest = __AUDIO_ASSETS__,
+  signal?: AbortSignal
 ): Promise<ArrayBuffer> {
   const asset = manifest[path];
   if (!asset) throw new Error(`Unknown audio asset: ${path}`);
   const response = await fetch(audioAssetUrl(path, manifest), {
     integrity: asset.integrity,
+    ...(signal ? { signal } : {}),
   });
   if (!response.ok) {
     throw new Error(

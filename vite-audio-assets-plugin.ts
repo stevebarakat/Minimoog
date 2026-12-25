@@ -8,7 +8,10 @@ type AudioAssetManifest = Record<string, { version: string; integrity: string }>
 const LOADABLE_AUDIO_ASSET = /\.(js|wasm|wav)$/;
 
 function listFiles(directory: string): string[] {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+  return readdirSync(directory, { withFileTypes: true })
+    // Finder metadata is mutable and is not part of an app release.
+    .filter((entry) => entry.name !== ".DS_Store")
+    .flatMap((entry) => {
     const path = join(directory, entry.name);
     return entry.isDirectory() ? listFiles(path) : [path];
   });
