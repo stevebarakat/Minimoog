@@ -146,7 +146,7 @@ A review of PR #8 found four bugs, each reproduced by a failing test before it w
 - Sliding to another key could leave it silent when React took longer than 5 ms to render. Pressed keys are now tracked synchronously, and focus loss and Escape use the same record.
 - With glide off, releasing two held keys within 10 ms briefly replayed the first. The waiting retrigger is now cancelled, or moves to another key still held.
 
-These have automated coverage only. The Safari and Firefox confirmation above predates the two keyboard fixes.
+After these fixes, the maintainer was asked to check quick slides, near-simultaneous releases and switching windows while holding a note in Chrome, Safari and Firefox, and reported that everything works. Browser versions and individual runs were not recorded. The query-string and slow-download fixes have automated coverage only.
 
 ### Merge checklist
 
@@ -159,7 +159,7 @@ These have automated coverage only. The Safari and Firefox confirmation above pr
   - [x] Saved settings applied and silence at rest, with signal evidence in Chromium.
   - [x] Fix the note left on when a key is held through power-off.
   - [x] Short-press fix and corrected power-off fix confirmed by the maintainer in Safari and Firefox.
-  - [ ] Recheck slides and near-simultaneous releases in Safari and Firefox after the review fixes.
+  - [x] Slides and near-simultaneous releases rechecked by the maintainer after the review fixes.
 - [x] Verify master Effects/Aux bypass with all delay/reverb combinations; confirm settings survive toggles, edits while bypassed, saved settings and shared links.
   - [x] Signal evidence in Chromium for all four combinations, volume restoration, a volume edit while bypassed, reload and saved-preset round trip.
   - [x] Signal evidence for individual effect-switch edits while bypassed and an Aux-off shared link.

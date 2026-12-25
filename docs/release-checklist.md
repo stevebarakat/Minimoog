@@ -10,7 +10,7 @@ Repository release plan for Codrops Discover. Reconciled on 2026-12-25 against `
 | Phase 1 · Guardrails | Merged; configuration type checking remains deferred | [PR #5](https://github.com/stevebarakat/Minimoog/pull/5), merge `97307e5` |
 | Phase 2 · Microphone | Complete | [PR #6](https://github.com/stevebarakat/Minimoog/pull/6), merge `b6cfea4` |
 | Phase 3 · Versioned audio and offline updates | Complete | [PR #7](https://github.com/stevebarakat/Minimoog/pull/7), merge `2fe0801` |
-| Phase 4 · Graph readiness | Complete, awaiting merge ([PR #8](https://github.com/stevebarakat/Minimoog/pull/8)); keyboard review fixes need a Safari/Firefox recheck; some checks carried forward to later phases and release testing | Branch `fix/audio-graph-readiness`; [verification guide](audio-graph-readiness.md) |
+| Phase 4 · Graph readiness | Complete, awaiting merge ([PR #8](https://github.com/stevebarakat/Minimoog/pull/8)); some checks carried forward to later phases and release testing | Branch `fix/audio-graph-readiness`; [verification guide](audio-graph-readiness.md) |
 | Phases 5–9 and release testing | Outstanding in this plan | Carry forward the original audit; revalidate each finding before implementation |
 
 Keep this file aligned with implementation: mark tasks complete with a commit or PR and record automated and manual verification separately. The numbers, letter codes and line references below come from the original audit; line numbers may have moved. Unchecked findings in later phases are retained planning items, not a claim that every one was re-audited during this reconciliation.
