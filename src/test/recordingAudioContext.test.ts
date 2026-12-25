@@ -182,3 +182,25 @@ it.each([false, true])("rejects a second oscillator start (stopped: %s)", (stopp
   expect(() => next.start()).not.toThrow();
   expect(audio.running.has(next)).toBe(true);
 });
+
+// Validation must precede all mutation, including the synchronous value slot.
+it.each([NaN, Infinity, -Infinity, Number.MAX_VALUE])("rejects invalid parameter value %s atomically", (value) => {
+  const audio = recordingAudioContext();
+  const param = audio.context.createGain().gain;
+  const recorded = audio.param(param);
+  for (const write of [() => { param.value = value; }, () => param.setValueAtTime(value, 0), () => param.linearRampToValueAtTime(value, 1)]) {
+    expect(write).toThrow(TypeError);
+    expect(recorded.calls).toEqual([]);
+    expect(param.value).toBe(1);
+    expect(recorded.at(1)).toBe(1);
+  }
+});
+it.each([NaN, Infinity, -Infinity, -1])("rejects invalid parameter time %s atomically", (time) => {
+  const audio = recordingAudioContext();
+  const param = audio.context.createGain().gain;
+  for (const write of [() => param.setValueAtTime(0, time), () => param.linearRampToValueAtTime(0, time), () => param.cancelScheduledValues(time), () => param.cancelAndHoldAtTime(time)]) {
+    expect(write).toThrow(RangeError);
+    expect(audio.param(param).calls).toEqual([]);
+    expect(param.value).toBe(1);
+  }
+});

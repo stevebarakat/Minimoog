@@ -5,7 +5,9 @@ export type Automation = {
 };
 
 // A control-side schedule oracle and a distinct, render-published value slot.
-// Only set/linear/cancel/hold are supported. No samples or DSP are rendered.
+// Only the app's chronological set/linear/cancel/hold patterns are supported.
+// Out-of-order events, past-time clamping and edits after future holds are not
+// modeled. Arithmetic is double precision; this is not a full WebIDL/DSP model.
 export class RecordingParam {
   readonly calls: Automation[] = [];
   private schedule: Automation[] = [];
@@ -41,10 +43,12 @@ export class RecordingParam {
   }
 
   setValueAtTime(value: number, time: number) {
+    this.validate(value, time);
     this.record({ method: "set", value, time });
     return this;
   }
   linearRampToValueAtTime(value: number, time: number) {
+    this.validate(value, time);
     if (this.schedule.length === 0) {
       this.schedule.push({ method: "set", value: this.currentValue, time: this.now() });
     }
@@ -52,11 +56,13 @@ export class RecordingParam {
     return this;
   }
   cancelScheduledValues(time: number) {
+    this.validate(0, time);
     this.calls.push({ method: "cancel", time });
     this.schedule = this.schedule.filter((event) => event.time < time);
     return this;
   }
   cancelAndHoldAtTime(time: number) {
+    this.validate(0, time);
     const value = this.at(time);
     const crossing = this.schedule.find((event) => event.time > time)?.method === "linear";
     this.calls.push({ method: "hold", time });
@@ -65,6 +71,15 @@ export class RecordingParam {
     this.schedule.push({ method: "set", time, value });
     return this;
   }
+  private validate(value: number, time: number) {
+    if (!Number.isFinite(value) || !Number.isFinite(Math.fround(value))) {
+      throw new TypeError("AudioParam value must be a finite float");
+    }
+    if (!Number.isFinite(time) || time < 0) {
+      throw new RangeError("AudioParam time must be finite and nonnegative");
+    }
+  }
+
   private record(event: Automation) {
     this.calls.push(event);
     // Equal-time events keep call order, including two ramp endpoints. The

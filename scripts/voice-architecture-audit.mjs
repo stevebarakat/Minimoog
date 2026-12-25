@@ -39,6 +39,9 @@ const browserRun = async () => {
   const { useSynthStore } = await import(storeUrl);
   const { useOscillatorFactory } = await import('/src/components/OscillatorBank/hooks/useOscillatorFactory.ts');
   const { createBaseOscillator } = await import('/src/components/OscillatorBank/audio/baseOscillator.ts');
+  const { useCoreAudioNodes } = await import('/src/components/Minimoog/hooks/useCoreAudioNodes.ts');
+  const { useAudioContextManagement } = await import('/src/components/Minimoog/hooks/useAudioContextManagement.ts');
+  const { ToastContext } = await import('/src/components/Toast/hooks/useToast.ts');
   const { useEnvelopes } = await import('/src/components/Minimoog/hooks/useEnvelopes.ts');
   const { useModulationManager } = await import('/src/components/Minimoog/hooks/useModulationManager.ts');
   const { mapEnvelopeTime } = await import('/src/utils/paramMappingUtils.ts');
@@ -107,19 +110,12 @@ const browserRun = async () => {
       oscillator3: { ...previous.oscillator3, enabled: false } });
     const ctx = new AudioContext({ sampleRate: requestedRate });
     await ctx.suspend();
-    const mixer = ctx.createGain(), vca = ctx.createGain();
-    vca.gain.setValueAtTime(0, ctx.currentTime);
-    const scheduledZeroGetter = vca.gain.value;
+    let mixer, vca;
     const meter = ctx.createAnalyser(); meter.fftSize = 512;
-    mixer.connect(vca).connect(meter);
     const silent = ctx.createGain(); silent.gain.value = 0;
     meter.connect(silent).connect(ctx.destination);
-    const dc = ctx.createConstantSource(); dc.offset.value = 1; dc.connect(mixer); dc.start();
+    const dc = ctx.createConstantSource(); dc.offset.value = 1; dc.start();
     const vcaWrites = [];
-    for (const method of ['setValueAtTime', 'linearRampToValueAtTime']) {
-      const original = vca.gain[method].bind(vca.gain);
-      vca.gain[method] = (...args) => { vcaWrites.push({ method, args, now: ctx.currentTime }); return original(...args); };
-    }
     const oscillators = [];
     const originalCreate = ctx.createOscillator.bind(ctx);
     ctx.createOscillator = () => { const node = originalCreate(); oscillators.push(node); return node; };
@@ -128,6 +124,9 @@ const browserRun = async () => {
     let h, ready, renders = 0;
     const initialized = new Promise(resolve => { ready = resolve; });
     function Harness() {
+      const core = useCoreAudioNodes(ctx);
+      const power = useAudioContextManagement();
+      mixer = core.mixerNode; vca = core.loudnessEnvelopeGain;
       const manager = useModulationManager(ctx);
       const setSignal = manager.setModSignalFunction;
       React.useEffect(() => setSignal(() => 1), [setSignal]);
@@ -137,11 +136,24 @@ const browserRun = async () => {
       const b = useOscillatorFactory(ctx, mixer, config('oscillator2'));
       const c = useOscillatorFactory(ctx, mixer, config('oscillator3'));
       const synth = useEnvelopes({ audioContext: ctx, loudnessEnvelopeGain: vca, osc1: a, osc2: b, osc3: c, filterNode: null, filterEnvelope: null });
-      React.useEffect(() => { h = { a, synth, render: ++renders }; ready(); });
+      React.useEffect(() => { h = { a, b, c, synth, power, render: ++renders }; if (vca && a.getNode()) ready(); });
       return null;
     }
     // No StrictMode cleanup that would incidentally seed the model with zero.
-    root.render(React.createElement(Harness)); await initialized;
+    root.render(React.createElement(ToastContext.Provider, { value: { showToast() {}, closeToast() {} } }, React.createElement(Harness))); await initialized;
+    const scheduledZeroGetter = vca.gain.value;
+    mixer.connect(vca).connect(meter); dc.connect(mixer);
+    for (const method of ['setValueAtTime', 'linearRampToValueAtTime']) {
+      const original = vca.gain[method].bind(vca.gain);
+      vca.gain[method] = (...args) => { vcaWrites.push({ method, args, now: ctx.currentTime }); return original(...args); };
+    }
+    const NativeContext = window.AudioContext;
+    try {
+      window.AudioContext = function () { return ctx; };
+      await h.power.onInitialize();
+    } finally { window.AudioContext = NativeContext; }
+    const powered = performance.now() + 5000;
+    while (h.power.audioContext !== ctx) { if (performance.now() > powered) throw new Error('Power initialization failed'); await wait(1); }
     const patch = async values => {
       const before = h.render;
       useSynthStore.setState(values);
@@ -165,7 +177,7 @@ const browserRun = async () => {
     const idleRms = rms();
     const firstAt = ctx.currentTime;
     const writesBefore = vcaWrites.length;
-    h.synth.triggerAttack('A4'); await waitAudio(.05);
+    h.synth.noteOn('A4', 'pointer'); await waitAudio(.05);
     const firstRms = rms(), firstElapsed = ctx.currentTime - firstAt;
     const firstWrites = vcaWrites.slice(writesBefore);
     const correctUpperGain = firstElapsed / mapEnvelopeTime(5);
@@ -174,13 +186,13 @@ const browserRun = async () => {
       reproduced: scheduledZeroGetter === 1 && idleRms === 0 && firstRms > correctUpperGain });
     assert(idleRms === 0, 'DC idle must be silent before first note');
     await waitAudio(mapEnvelopeTime(5) * 2);
-    h.synth.triggerRelease(); await waitAudio(.1);
+    h.synth.noteOff('A4', 'pointer'); await waitAudio(.1);
     const tailBeforeSuspend = rms();
-    await ctx.suspend(); const frozenTime = ctx.currentTime;
+    await h.power.onDispose(); const frozenTime = ctx.currentTime;
     // Longer wall time than the entire release; the audio timeline is paused.
     await wait(mapEnvelopeTime(5) * 1000 + 100);
     const timeAfterWallWait = ctx.currentTime;
-    await ctx.resume(); await waitAudio(512 / ctx.sampleRate);
+    await h.power.onInitialize(); await waitAudio(512 / ctx.sampleRate);
     const tailAfterResume = rms();
     result.checks.push({ finding: 7, requestedRate, actualRate: ctx.sampleRate, tailBeforeSuspend, frozenTime,
       timeAfterWallWait, tailAfterResume, reproduced: tailBeforeSuspend > 0 && tailAfterResume > 0 && frozenTime === timeAfterWallWait });
@@ -209,9 +221,18 @@ const browserRun = async () => {
     // original glide should still have more than a second remaining.
     meter.fftSize = 2048; await waitAudio(meter.fftSize / ctx.sampleRate);
     const measuredHz = measureTone();
+    await waitAudio(.25);
+    const trajectoryElapsed = ctx.currentTime - glideStart;
+    const trajectoryPitch = frequency.value * 2 ** (h.a.getNode().detune.value / 1200);
+    const trajectoryExpected = (220 + 220 * trajectoryElapsed / 2) * 2 ** (100 / 1200);
+    // Bound the observed getter's age by two render blocks plus Float32 ULP.
+    const trajectoryBound = 110 * 2 ** (100 / 1200) * 256 / ctx.sampleRate + 2 ** -14;
+    await waitAudio(Math.max(0, originalDeadline - ctx.currentTime) + 256 / ctx.sampleRate);
+    const endpointPitch = frequency.value * 2 ** (h.a.getNode().detune.value / 1200);
     result.checks.push({ finding: 2, requestedRate, actualRate: ctx.sampleRate, beforeBend, afterBend, expectedTrajectory,
       bentDestination, originalDeadline, replacementDeadline, measuredHz,
-      reproduced: replacementDeadline < originalDeadline && Math.abs(afterBend - bentDestination) < .001 });
+      trajectoryPitch, trajectoryExpected, trajectoryBound, endpointPitch,
+      reproduced: Math.abs(trajectoryPitch - trajectoryExpected) > trajectoryBound || Math.abs(endpointPitch - bentDestination) > 2 ** -14 });
     await patch({ glideOn: false, pitchWheel: 50, oscillatorModulationOn: true, modWheel: 100 });
     h.synth.triggerAttack('A4'); await waitAudio(meter.fftSize / ctx.sampleRate + .04);
     const detune = h.a.getNode().detune;
@@ -220,20 +241,27 @@ const browserRun = async () => {
     const originalDetuneSet = detune.setValueAtTime.bind(detune);
     detune.setValueAtTime = (...args) => { detuneWrites.push({ args, wallTime: performance.now(), audioTime: ctx.currentTime }); return originalDetuneSet(...args); };
     for (const depth of [95, 90, 85, 80, 75, 70, 65, 60]) {
-      await patch({ modWheel: depth }); await wait(8);
-      observations.push({ depth, detune: detune.value, effectiveHz: frequency.value * 2 ** (detune.value / 1200) });
+      await patch({ modWheel: depth }); for (let tick = 0; tick < 8; tick++) {
+        await wait(1);
+        observations.push({ depth, detune: detune.value, effectiveHz: frequency.value * 2 ** (detune.value / 1200) });
+      }
     }
     const movingHz = measureTone();
     await waitAudio(meter.fftSize / ctx.sampleRate + .04);
     const afterMoving = detune.value, afterMovingHz = measureTone();
     result.checks.push({ finding: 3, requestedRate, actualRate: ctx.sampleRate, atRest, atRestHz, observations, movingHz, afterMoving, afterMovingHz, detuneWrites,
-      reproduced: atRest > 0 && observations.every(observation => observation.detune === 0) && afterMoving > 0,
+      suppressedFraction: observations.filter(observation => observation.detune === 0).length / observations.length,
+      reproduced: atRest > 0 && observations.some(observation => observation.detune === 0) && afterMoving > 0,
       note: 'Constant nonzero modulation signal isolates depth-edit registration; native parameter traces and rendered tone zero crossings, not a listening test.' });
+    h.synth.noteOn('A4', 'midi'); await waitAudio(.05);
+    await h.power.onDispose(); await wait(25); await h.power.onInitialize(); await waitAudio(.02);
+    assert(rms() > 0, 'Held note survives application power cycle');
+    h.synth.noteOff('A4', 'midi');
     // Independently establish the native finite-value contract used by #6.
     let invalidParamError;
     try { vca.gain.setValueAtTime(NaN, ctx.currentTime); } catch (error) { invalidParamError = `${error.name}: ${error.message}`; }
     result.checks.push({ finding: 6, requestedRate, invalidParamError, reproduced: Boolean(invalidParamError), note: 'Native parameter validation only; React effect escape is covered by the integration diagnostic.' });
-    assert(oscillators.length === 3, 'No per-note oscillator creation during audit');
+    assert([h.a, h.b, h.c].every(voice => oscillators.includes(voice.getNode())), 'Voice identities remain live');
     root.unmount(); mixer.disconnect(); vca.disconnect(); meter.disconnect(); silent.disconnect();
     await ctx.close(); div.remove();
   }
@@ -241,8 +269,13 @@ const browserRun = async () => {
 };
 try {
   const response = await send('Runtime.evaluate', { expression: `(${browserRun.toString()})()`, awaitPromise: true, returnByValue: true });
-  fs.writeFileSync(process.argv[2] ?? '/tmp/voice-architecture-native.json', JSON.stringify(response, null, 2));
+  fs.writeFileSync(process.argv.slice(2).find(arg => !arg.startsWith('--')) ?? '/tmp/voice-architecture-native.json', JSON.stringify(response, null, 2));
   console.log(JSON.stringify(response, null, 2));
   if (response.exceptionDetails) process.exitCode = 1;
+  if (process.argv.includes('--verify') && !response.exceptionDetails) {
+    const defects = response.result.value.checks.filter(check => check.reproduced && check.finding !== 6);
+    // #6's native finite-value rejection is a platform contract, not a defect.
+    if (defects.length) { console.error(`Strict verification found ${defects.length} defect observations`); process.exitCode = 1; }
+  }
   await send('Page.navigate', { url: 'about:blank' });
 } finally { clearTimeout(watchdog); ws.close(); }
