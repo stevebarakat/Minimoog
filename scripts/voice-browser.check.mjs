@@ -12,9 +12,9 @@ await send('Page.navigate',{url:process.env.VOICE_APP_URL ?? 'http://localhost:5
 await new Promise(r=>setTimeout(r,1500));
 const browserRun=async()=>{
  const {LinearAutomation}=await import('/src/utils/linearAutomation.ts');
- const React=(await import('/node_modules/.vite/deps/react.js')).default;
- const {createRoot}=(await import('/node_modules/.vite/deps/react-dom_client.js')).default;
  const factoryText=await(await fetch('/src/components/OscillatorBank/hooks/useOscillatorFactory.ts')).text();
+ const reactUrl=factoryText.match(/from ["']([^"']*deps\/react\.js[^"']*)["']/)[1];
+ const React=(await import(reactUrl)).default; const {createRoot}=(await import(reactUrl.replace('react.js','react-dom_client.js'))).default;
  const storeUrl=factoryText.match(/from ["']([^"']*store\/synthStore[^"']*)["']/)[1];
  const {useSynthStore}=await import(storeUrl);
  const {useOscillatorFactory}=await import('/src/components/OscillatorBank/hooks/useOscillatorFactory.ts');
@@ -42,7 +42,7 @@ const browserRun=async()=>{
     oscillator3:{...useSynthStore.getState().oscillator3,enabled:true,volume:5,waveform:'triangle',frequency:0,range:'8'}});
   const ctx=new AudioContext({sampleRate:rate});await ctx.resume();
   const waitAudio=async(ms)=>{const deadline=ctx.currentTime+ms/1000+256/rate;const timeout=performance.now()+10000;while(ctx.currentTime<deadline){if(performance.now()>timeout)throw new Error('audio clock stalled');await wait(5);}};
-  let createdOsc=0,createdGain=0,connects=0,disconnects=0,starts=0,stops=0;const live=new Set();const edges=new Map();
+  let createdOsc=0,createdGain=0,connects=0,disconnects=0,starts=0,stops=0,createdControls=0,controlStarts=0,controlStops=0;const controls=new Set(),liveControls=new Set();const live=new Set();const edges=new Map();
   function track(node,osc){
    edges.set(node,new Set());
    const connect=node.connect.bind(node),disconnect=node.disconnect.bind(node);
@@ -51,7 +51,10 @@ const browserRun=async()=>{
    if(osc){const start=node.start.bind(node),stop=node.stop.bind(node);node.start=(...args)=>{starts++;live.add(node);return start(...args);};node.stop=(...args)=>{stops++;live.delete(node);return stop(...args);};}
    return node;
   }
-  const osc=ctx.createOscillator.bind(ctx),gain=ctx.createGain.bind(ctx);
+  const osc=ctx.createOscillator.bind(ctx),gain=ctx.createGain.bind(ctx),constant=ctx.createConstantSource.bind(ctx);
+  ctx.createConstantSource=()=>{createdControls++;const node=track(constant(),false);controls.add(node);const start=node.start.bind(node),stop=node.stop.bind(node);node.start=(...args)=>{start(...args);controlStarts++;liveControls.add(node);};node.stop=(...args)=>{stop(...args);controlStops++;liveControls.delete(node);};return node;};
+  const output=node=>controls.has(node)?(liveControls.has(node)?computed(node.offset):0):node instanceof GainNode?[...edges].filter(([,targets])=>targets.has(node)).reduce((sum,[source])=>sum+output(source),0)*computed(node.gain):0;
+  const computed=param=>param.value+[...edges].filter(([,targets])=>targets.has(param)).reduce((sum,[source])=>sum+output(source),0);
   ctx.createOscillator=()=>{createdOsc++;return track(osc(),true);};ctx.createGain=()=>{createdGain++;return track(gain(),false);};
   const mixer=ctx.createGain(),vca=ctx.createGain();vca.gain.setValueAtTime(0,ctx.currentTime);
   const meter=ctx.createAnalyser();meter.fftSize=512;mixer.connect(vca).connect(meter);
@@ -70,14 +73,14 @@ const browserRun=async()=>{
     React.useEffect(()=>{h={a,b,c,synth,render:++renders};ready();});return null;
   }
   root.render(React.createElement(React.StrictMode,null,React.createElement(Harness)));await initialized;await waitAudio(50);
-  assert(live.size===3,'exactly three live initialized sources');assert(rms()===0,'idle silence');
+  assert(live.size===3&&liveControls.size===3,'three voice and three control sources');assert(rms()===0,'idle silence');
   window.voiceSchedule=[];const f=h.a.getNode().frequency;for(const method of ['setValueAtTime','linearRampToValueAtTime']){const original=f[method].bind(f);f[method]=(...args)=>{window.voiceSchedule.push([method,...args,ctx.currentTime]);return original(...args);};}h.synth.noteOn('A4','pointer');await waitAudio(350);const held=rms();assert(held>0,'held signal');
   h.synth.noteOn('B4','midi');await waitAudio(40);h.synth.noteOff('B4','midi');await waitAudio(40);
   const pitch=h.a.getNode().frequency.value;assert(Math.abs(pitch-220)<1e-4,`A4 handback: ${pitch} state ${JSON.stringify({now:ctx.currentTime,master:useSynthStore.getState().masterTune,bend:useSynthStore.getState().pitchWheel,glide:useSynthStore.getState().glideTime,osc:useSynthStore.getState().oscillator1,notes:window.voiceSchedule})}`);
   h.synth.noteOff('A4','pointer');await waitAudio(50);const tail=rms();assert(tail>0,'audible signal during release');await waitAudio(350);const ended=rms();assert(ended===0,'zero after release');
-  const before={createdOsc,createdGain,connects,disconnects,starts,stops};
+  const before={createdOsc,createdGain,connects,disconnects,starts,stops,createdControls,controlStarts,controlStops};
   for(let i=0;i<100;i++){h.synth.triggerAttack(i%2?'A4':'B4');h.synth.triggerRelease();}
-  const after={createdOsc,createdGain,connects,disconnects,starts,stops};assert(JSON.stringify(before)===JSON.stringify(after),'flat graph over 100 notes');
+  const after={createdOsc,createdGain,connects,disconnects,starts,stops,createdControls,controlStarts,controlStops};assert(JSON.stringify(before)===JSON.stringify(after),'flat graph over 100 notes');
   h.synth.triggerAttack('A4');await waitAudio(80);h.synth.triggerRelease();await waitAudio(5);h.synth.triggerAttack('B4');await waitAudio(350);assert(rms()>0,'retrigger survives old release deadline');h.synth.triggerRelease();await waitAudio(350);
   await ctx.suspend();h.synth.triggerRelease();await ctx.resume();await waitAudio(100);assert(rms()===0,'released suspended gate stays zero');assert(live.size===3,'power-cycle sources');
   // Measure rendered fundamental pitch, not just either AudioParam. Isolate
@@ -93,7 +96,7 @@ const browserRun=async()=>{
     oscillator1:{...patchState.oscillator1,waveform:'triangle'},
     oscillator2:{...patchState.oscillator2,enabled:false},oscillator3:{...patchState.oscillator3,enabled:false}});
   meter.fftSize=32768;
-  const stablePitchGraph={createdOsc,createdGain,connects,disconnects,starts,stops};
+  const stablePitchGraph={createdOsc,createdGain,connects,disconnects,starts,stops,createdControls,controlStarts,controlStops};
   async function measurePitch(label,expected){
     // Fill the entire analyser window after the exact 3/5ms pitch transition.
     await waitAudio(meter.fftSize/rate*1000+5);
@@ -106,7 +109,7 @@ const browserRun=async()=>{
     // Bound two endpoint samples of measurement uncertainty; not timing slack.
     const quantizationBound=2*expected/span;
     assert(Math.abs(measured-expected)<=quantizationBound,`${label} at ${rate}: ${measured}, expected ${expected}`);
-    const node=h.a.getNode();const effective=node.frequency.value*2**(node.detune.value/1200);
+    const node=h.a.getNode();const effective=computed(node.frequency)*2**(computed(node.detune)/1200);
     assert(Math.abs(effective-expected)<1e-3,`${label}: effective AudioParam pitch ${effective}`);
     result.pitch.push({rate,label,expectedHz:expected,measuredHz:measured,effectiveHz:effective,quantizationBoundHz:quantizationBound});
   }
@@ -119,7 +122,7 @@ const browserRun=async()=>{
   h.synth.triggerAttack('B4');
   await measurePitch('next note after switch off',b4);
   await patch({oscillatorModulationOn:true,modWheel:100});
-  assert(h.a.getNode().detune.value!==0,'modulation reapplied before zero wheel');
+  assert(computed(h.a.getNode().detune)!==0,'modulation reapplied before zero wheel');
   await patch({modWheel:0});
   await measurePitch('mod wheel zero',b4);
   for(const wheel of [25,75]){
@@ -133,10 +136,10 @@ const browserRun=async()=>{
     await measurePitch(`modulation off preserves bend ${wheel}`,b4*ratio);
     await patch({pitchWheel:50});await measurePitch(`bend centered from ${wheel}`,b4);
   }
-  assert(JSON.stringify(stablePitchGraph)===JSON.stringify({createdOsc,createdGain,connects,disconnects,starts,stops}),'pitch controls do not allocate or reconnect voices');
-  root.unmount();assert(live.size===0,'no live sources after unmount');
+  assert(JSON.stringify(stablePitchGraph)===JSON.stringify({createdOsc,createdGain,connects,disconnects,starts,stops,createdControls,controlStarts,controlStops}),'pitch controls do not allocate or reconnect voices');
+  root.unmount();assert(live.size===0&&liveControls.size===0,'no live voice or control sources after unmount');assert(starts===stops&&controlStarts===controlStops,'every source generation retires exactly once');
   assert([...edges].filter(([n])=>n!==mixer&&n!==vca&&n!==silent).every(([,e])=>e.size===0),'no retained voice edges');
-  await ctx.close();div.remove();result.voices.push({requestedRate:rate,actualRate:ctx.sampleRate,heldRms:held,releaseRms:tail,endedRms:ended,handbackHz:pitch,before,after,liveAfterTeardown:live.size});
+  await ctx.close();div.remove();result.voices.push({requestedRate:rate,actualRate:ctx.sampleRate,heldRms:held,releaseRms:tail,endedRms:ended,handbackHz:pitch,before,after,liveAfterTeardown:live.size,controlsAfterTeardown:liveControls.size,finalControlStarts:controlStarts,finalControlStops:controlStops});
  }
  return result;
 };

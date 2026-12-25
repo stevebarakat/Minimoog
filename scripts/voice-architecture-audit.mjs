@@ -112,6 +112,20 @@ const browserRun = async () => {
       oscillator3: { ...previous.oscillator3, enabled: false } });
     const ctx = new AudioContext({ sampleRate: requestedRate });
     await ctx.suspend();
+    const controlEdges = new Map(), controls = new Set();
+    for (const method of ['createGain', 'createConstantSource']) {
+      const create = ctx[method].bind(ctx);
+      ctx[method] = () => {
+        const node = create(); controlEdges.set(node, new Set());
+        if (method === 'createConstantSource') controls.add(node);
+        const connect = node.connect.bind(node), disconnect = node.disconnect.bind(node);
+        node.connect = (...args) => { const value = connect(...args); controlEdges.get(node).add(args[0]); return value; };
+        node.disconnect = () => { disconnect(); controlEdges.get(node).clear(); };
+        return node;
+      };
+    }
+    const output = node => controls.has(node) ? computed(node.offset) : [...controlEdges].filter(([,targets]) => targets.has(node)).reduce((sum,[source]) => sum + output(source), 0) * computed(node.gain);
+    const computed = param => param.value + [...controlEdges].filter(([,targets]) => targets.has(param)).reduce((sum,[source]) => sum + output(source), 0);
     let mixer, vca;
     const meter = ctx.createAnalyser(); meter.fftSize = 512;
     const silent = ctx.createGain(); silent.gain.value = 0;
@@ -254,19 +268,19 @@ const browserRun = async () => {
     await patch({ glideOn: false, pitchWheel: 50, oscillatorModulationOn: true, modWheel: 100 });
     h.synth.triggerAttack('A4'); await waitAudio(meter.fftSize / ctx.sampleRate + .04);
     const detune = h.a.getNode().detune;
-    const atRest = detune.value, atRestHz = measureTone();
+    const atRest = computed(detune), atRestHz = measureTone();
     const detuneWrites = [], observations = [];
     const originalDetuneSet = detune.setValueAtTime.bind(detune);
     detune.setValueAtTime = (...args) => { detuneWrites.push({ args, wallTime: performance.now(), audioTime: ctx.currentTime }); return originalDetuneSet(...args); };
     for (const depth of [95, 90, 85, 80, 75, 70, 65, 60]) {
       await patch({ modWheel: depth }); for (let tick = 0; tick < 8; tick++) {
         await wait(1);
-        observations.push({ depth, detune: detune.value, effectiveHz: frequency.value * 2 ** (detune.value / 1200) });
+        observations.push({ depth, detune: computed(detune), effectiveHz: frequency.value * 2 ** (computed(detune) / 1200) });
       }
     }
     const movingHz = measureTone();
     await waitAudio(meter.fftSize / ctx.sampleRate + .04);
-    const afterMoving = detune.value, afterMovingHz = measureTone();
+    const afterMoving = computed(detune), afterMovingHz = measureTone();
     // Rendered pitch, so any modulation route counts: 150 cents at full depth
     // and 54 at depth 60. Dead modulation must not pass as "not suppressed".
     const cents = hz => 1200 * Math.log2(hz / 220);

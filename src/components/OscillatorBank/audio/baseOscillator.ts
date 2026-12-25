@@ -1,4 +1,6 @@
 import { LinearAutomation } from "@/utils/linearAutomation";
+import { VoiceFrequency } from "./voiceFrequency";
+import { MAX_BEND_CENTS, PITCH_TRANSITION } from "@/utils/frequencyUtils";
 
 export type BaseOscillatorParams = {
   audioContext: AudioContext;
@@ -16,6 +18,8 @@ export type BaseOscillatorInstance = {
   getNode: () => OscillatorNode | null;
   getGainNode: () => GainNode;
   setFrequency: (frequency: number, transitionTime?: number) => void;
+  setTuning: (ratio: number) => void;
+  setBend: (cents: number) => void;
   getRangeMultiplier: () => number;
   cleanup: () => void;
 };
@@ -97,7 +101,9 @@ export function createBaseOscillator(
   let currentParams = { ...params };
   let disposed = false;
   let started = false;
-  let pitch: LinearAutomation | null = null;
+  let pitch: VoiceFrequency | null = null;
+  let bend: LinearAutomation | null = null;
+  const multiplier = () => rangeToMultiplier[currentParams.range] ?? rangeToMultiplier["8"];
   let baseFrequency: number | null = null; // Store the base frequency (without range multiplier)
 
   // Graph-owned, never pooled across AudioContexts.
@@ -142,7 +148,9 @@ export function createBaseOscillator(
         osc.type = oscType;
       }
       osc.connect(gainNode);
-      pitch = new LinearAutomation(osc.frequency, params.audioContext.currentTime);
+      pitch = new VoiceFrequency(osc.frequency, params.audioContext, multiplier);
+      osc.detune.value = 0;
+      bend = new LinearAutomation(osc.detune, params.audioContext.currentTime, 0);
       osc.start();
       started = true;
 
@@ -159,10 +167,7 @@ export function createBaseOscillator(
   function setFrequency(frequency: number, transitionTime = 0.005): void {
     if (!osc || !pitch || disposed) return;
     baseFrequency = frequency;
-    const value = frequency * rangeToMultiplier[currentParams.range];
-    const now = params.audioContext.currentTime;
-    pitch.hold(now);
-    pitch.ramp(Number.isFinite(value) ? value : 440, now + transitionTime);
+    pitch.setNote(frequency, transitionTime);
   }
 
   /**
@@ -178,6 +183,7 @@ export function createBaseOscillator(
       osc?.disconnect();
       osc = null;
       pitch = null;
+      bend = null;
       gainNode.disconnect();
     }
   }
@@ -251,7 +257,7 @@ export function createBaseOscillator(
    * @returns {number} The current range multiplier
    */
   function getRangeMultiplier(): number {
-    return rangeToMultiplier[currentParams.range];
+    return multiplier();
   }
 
   /**
@@ -269,6 +275,13 @@ export function createBaseOscillator(
     getGainNode,
     setFrequency,
     getRangeMultiplier,
+    setTuning: (ratio: number) => { if (!disposed) pitch?.setTuning(ratio); },
+    setBend: (cents: number) => {
+      if (!bend || disposed) return;
+      const now = params.audioContext.currentTime;
+      bend.hold(now);
+      bend.ramp(Math.max(-MAX_BEND_CENTS, Math.min(MAX_BEND_CENTS, Number.isFinite(cents) ? cents : 0)), now + PITCH_TRANSITION);
+    },
     cleanup,
   };
 }

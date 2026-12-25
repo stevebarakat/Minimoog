@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback, useMemo } from "react";
 import { useSynthStore } from "@/store/synthStore";
-import { calculateGlideTime, calculateVolume, calculateFrequency } from "@/utils";
+import { calculateGlideTime, calculateVolume, noteToFrequency } from "@/utils";
+import { calculateTuningRatio, pitchBendCents } from "@/utils/frequencyUtils";
 import type { OscillatorCreateConfig, UseOscillatorResult, OscillatorInstance } from "@/types";
 
 export type OscillatorFactoryConfig = {
@@ -27,11 +28,9 @@ export function useOscillatorFactory(
   // a fresh config/factory function each render).
   const configRef = useRef(config);
   const stateRef = useRef(state);
-  const tuningRef = useRef({ masterTune });
   useEffect(() => {
     configRef.current = config;
     stateRef.current = state;
-    tuningRef.current = { masterTune };
   });
 
   useEffect(() => {
@@ -62,35 +61,30 @@ export function useOscillatorFactory(
   }, [audioContext, mixerNode, state.waveform, state.range, gain]);
 
   const applyModulation = oscillatorModulation?.applyModulation;
-  const modulationActive = oscillatorModulation?.isModulationActive;
   useEffect(() => {
     const node = voiceRef.current?.voice.getNode();
-    if (node && modulationActive && applyModulation) {
+    if (node && applyModulation) {
       return applyModulation(node, oscillatorKey);
     }
-  }, [audioContext, mixerNode, applyModulation, modulationActive, oscillatorKey]);
+  }, [audioContext, mixerNode, applyModulation, oscillatorKey]);
 
   useEffect(() => {
-    const owned = voiceRef.current;
-    if (!owned?.note || !audioContext) return;
-    // calculateFrequency already includes bend. Retune that same parameter on
-    // wheel movement instead of applying bend a second time through detune.
-    // Detune remains owned by the existing modulation manager.
-    owned.voice.setFrequency(calculateFrequency(
-      owned.note, tuningRef.current.masterTune, stateRef.current.frequency || 0,
-      pitchWheel, configRef.current.detuneCents
-    ), 0.003);
+    voiceRef.current?.voice.setTuning(calculateTuningRatio(masterTune, state.frequency, detuneCents));
+  }, [audioContext, mixerNode, masterTune, state.frequency, detuneCents]);
+
+  useEffect(() => {
+    voiceRef.current?.voice.setBend(pitchBendCents(pitchWheel));
   }, [audioContext, mixerNode, pitchWheel]);
 
   const triggerAttack = useCallback((note: string) => {
     const owned = voiceRef.current;
     if (!owned || owned.context !== audioContext || owned.mixer !== mixerNode) return;
-    const frequency = calculateFrequency(note, masterTune, state.frequency || 0, pitchWheel, detuneCents);
+    const frequency = noteToFrequency(note);
     owned.voice.setFrequency(frequency, glideOn && owned.played
       ? calculateGlideTime(glideTime) : owned.played ? 0.003 : 0.005);
     owned.played = true;
     owned.note = note;
-  }, [audioContext, mixerNode, masterTune, state.frequency, pitchWheel, detuneCents, glideOn, glideTime]);
+  }, [audioContext, mixerNode, glideOn, glideTime]);
 
   return useMemo(() => ({
     triggerAttack,
