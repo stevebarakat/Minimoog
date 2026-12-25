@@ -12,7 +12,9 @@ const requestedRate=Number(process.argv.find(arg=>arg.startsWith('--rate='))?.sp
 
 await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
 const injection=await send('Page.addScriptToEvaluateOnNewDocument',{source:`
-window.voiceSmoke={contexts:[],errors:[],requestedRate:${requestedRate}};window.addEventListener('error',e=>voiceSmoke.errors.push(e.message));
+window.voiceSmoke={contexts:[],errors:[],filterEvents:[],requestedRate:${requestedRate}};window.addEventListener('error',e=>voiceSmoke.errors.push(e.message));
+const post=MessagePort.prototype.postMessage;
+MessagePort.prototype.postMessage=function(message,...args){if(message?.envelopeAttack||message?.envelopeRelease)voiceSmoke.filterEvents.push({time:voiceSmoke.contexts[0]?.context.currentTime,message:structuredClone(message)});return post.call(this,message,...args);};
 const originalConnect=AudioNode.prototype.connect,originalDisconnect=AudioNode.prototype.disconnect;const NativeContext=AudioContext;
 window.AudioContext=class extends NativeContext{constructor(options){super({...options,sampleRate:${requestedRate}});const meter=this.createAnalyser();meter.fftSize=1024;const mute=this.createGain();mute.gain.value=0;originalConnect.call(meter,mute);originalConnect.call(mute,this.destination);voiceSmoke.contexts.push({context:this,meter,mute,oscillators:[],controls:[],edges:new Map(),starts:0,stops:0,controlStarts:0,controlStops:0});}};
 const originalConst=NativeContext.prototype.createConstantSource;
@@ -28,6 +30,7 @@ const smoke=async()=>{
  const text=await(await fetch('/src/components/Minimoog/Minimoog.tsx')).text();
  const url=text.match(/from ["']([^"']*store\/synthStore[^"']*)["']/)[1];const {useSynthStore:store}=await import(url);
  const state=store.getState();store.setState({options:{...state.options,welcomeTour:false,onboardingVisible:false},filterModulationOn:false,decaySwitchOn:true,loudnessAttack:0,loudnessDecay:0,delay:{...state.delay,enabled:false},reverb:{...state.reverb,enabled:false},mixer:{...state.mixer,noise:{...state.mixer.noise,enabled:true}}});
+ const readyDeadline=performance.now()+10000;while(!document.querySelector('[data-testid="power-button"]')){assert(performance.now()<readyDeadline,'Application power control did not become ready: '+voiceSmoke.errors.join('; '));await wait(10);}
  document.querySelector('[data-testid="power-button"]').click();await wait(2000);
  const record=voiceSmoke.contexts[0];assert(record,'initialized context');assert(record.context.sampleRate===voiceSmoke.requestedRate,'Actual app sample rate matches request');
  const rms=()=>{const a=new Float32Array(record.meter.fftSize);record.meter.getFloatTimeDomainData(a);return Math.sqrt(a.reduce((s,v)=>s+v*v,0)/a.length);};
@@ -39,6 +42,23 @@ const smoke=async()=>{
  window.dispatchEvent(new KeyboardEvent('keydown',{key:'a',code:'KeyA',bubbles:true}));await wait(100);assert(rms()>0,'QWERTY note signal');window.dispatchEvent(new KeyboardEvent('keyup',{key:'a',code:'KeyA',bubbles:true}));await wait(350);assert(rms()===0,'QWERTY release zero');
  const pitchChecks=[];
  const commit=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ const trackingChecks=[];
+ const {calculateKeyboardControlledCutoff}=await import('/src/utils/core/index.ts');
+ const expected=semitones=>{const x=semitones/12;return calculateKeyboardControlledCutoff(-2,x*(1+Math.abs(x)*.25));};
+ const q=(on,key)=>window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{key,code:key==='g'?'KeyG':'KeyH',bubbles:true}));
+ for(const glideOn of [false,true]){
+   store.setState({glideOn,filterCutoff:-2,filterContourAmount:5,filterModulationOn:false,keyboardControl1:true,keyboardControl2:true});await commit();
+   const check=(label,n,action,release=false)=>{const count=voiceSmoke.filterEvents.length;action();const fresh=voiceSmoke.filterEvents.slice(count).filter(e=>release?e.message.envelopeRelease:e.message.envelopeAttack);assert(fresh.length===1,'Exactly one filter event for '+label);const payload=release?fresh[0].message.envelopeRelease:fresh[0].message.envelopeAttack;const value=release?payload.targetCutoff:payload.startCutoff;assert(Math.abs(value-expected(n))<=1e-9,'Owned note cutoff '+label+': '+value+' vs '+expected(n));trackingChecks.push({glideOn,label,cutoff:value,expected:expected(n),payload});};
+   check('QWERTY G4 first',7,()=>q(true,'g'));
+   check('pointer C5 overlap',12,()=>press('C5'));
+   check('QWERTY G4 handback',7,()=>lift('C5'));
+   check('QWERTY G4 release',7,()=>q(false,'g'),true);
+   check('pointer G4 retrigger',7,()=>press('G4'));
+   check('QWERTY A4 overlap',9,()=>q(true,'h'));
+   check('pointer G4 handback',7,()=>q(false,'h'));
+   check('pointer G4 release',7,()=>lift('G4'),true);
+   await wait(350);
+ }
  const current=store.getState();
  store.setState({masterTune:0,pitchWheel:50,oscillatorModulationOn:false,modWheel:0,glideOn:false,osc3Control:true,filterCutoff:0,filterEmphasis:0,filterContourAmount:0,keyboardControl1:false,keyboardControl2:false,osc3FilterEgSwitch:true,filterAttack:0,filterDecay:0,filterSustain:10,modMix:0,
    mixer:{...current.mixer,noise:{...current.mixer.noise,enabled:false},external:{...current.mixer.external,enabled:false}},
@@ -82,7 +102,7 @@ const smoke=async()=>{
  pitchMeter.disconnect();
  assert(record.controls.length===3&&record.controlStarts===3&&record.controlStops===0,'App retains exactly three modulation control sources');
  document.querySelector('[data-testid="power-button"]').click();await wait(100);assert(record.context.state==='suspended','power off suspends');document.querySelector('[data-testid="power-button"]').click();await wait(250);assert(record.context.state==='running','power on resumes');assert(record.oscillators.length===3&&record.starts===3&&record.stops===0&&record.controls.length===3&&record.controlStarts===3&&record.controlStops===0,'power cycle reused voice and control sources');assert(rms()===0,'power-cycle idle silence');
- assert(voiceSmoke.errors.length===0,'no page errors');return {browser:navigator.userAgent,actualRate:record.context.sampleRate,contexts:voiceSmoke.contexts.length,createdOscillators:record.oscillators.length,createdControls:record.controls.length,controlStarts:record.controlStarts,controlStops:record.controlStops,pitchChecks,starts:record.starts,stops:record.stops,noiseOnIdleRms:rms(),heldRms:sounding,pageErrors:voiceSmoke.errors};
+ assert(voiceSmoke.errors.length===0,'no page errors');return {browser:navigator.userAgent,actualRate:record.context.sampleRate,contexts:voiceSmoke.contexts.length,createdOscillators:record.oscillators.length,createdControls:record.controls.length,controlStarts:record.controlStarts,controlStops:record.controlStops,pitchChecks,trackingChecks,starts:record.starts,stops:record.stops,noiseOnIdleRms:rms(),heldRms:sounding,pageErrors:voiceSmoke.errors};
 };
 const response=await send('Runtime.evaluate',{expression:`(${smoke.toString()})()`,awaitPromise:true,returnByValue:true});
 fs.writeFileSync(process.argv.slice(2).find(arg=>!arg.startsWith('--')) ?? '/tmp/minimoog-voice-app-result.json',JSON.stringify(response,null,2));console.log(JSON.stringify(response,null,2));await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:injection.identifier});await send('Page.navigate',{url:'about:blank'});ws.close();if(response.exceptionDetails)process.exitCode=1;

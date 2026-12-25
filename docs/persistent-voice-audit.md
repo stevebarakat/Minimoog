@@ -4,7 +4,7 @@ Original investigation record (historical), 2026-12-25. Baseline is `origin/main
 
 ## Approved stabilization decisions
 
-These decisions supersede all earlier pending-policy and alternative-acceptance notes in this historical investigation. They are explicitly approved. PR #19 implemented the first-note attack fix and PR #20 implemented released-tail power lifecycle (#7). PR #21 supplied the reviewed test foundation. The current production composition refactor resolves pitch findings #2/#3/#9; its implementation and validation are recorded below. Historical investigation and preparation results remain labeled as such.
+These decisions supersede all earlier pending-policy and alternative-acceptance notes in this historical investigation. They are explicitly approved. PR #19 implemented the first-note attack fix and PR #20 implemented released-tail power lifecycle (#7). PR #21 supplied the reviewed test foundation. PR #22 resolved pitch findings #2/#3/#9 and PR #23 resolved OSC3 activation #4. The current follow-up resolves #5 and the preexisting first-note tracking defect; implementation and validation are recorded below. Historical investigation and preparation results remain labeled as such.
 
 | Decision | Acceptance criteria for its focused stabilization PR |
 | --- | --- |
@@ -509,3 +509,42 @@ VOICE_AUDIT_RED=1 npx vitest run src/components/Minimoog/hooks/__tests__/voiceAr
 ```
 
 Native signal verification exits unsuccessfully on assertion/fixture errors. This is rendered hook-graph audio, not full compiled-application control gestures or listening. The recording model does not render waveforms or simulate general audio-thread interleaving; its effective pitch includes intrinsic automation plus connected control signals. Firefox/Safari, audible clicks/timbre, physical MIDI, microphone, OS interruption recovery and memory/GC remain unverified. Main-thread modulation cadence/jitter and all approved frequency bounds are unchanged. The three persistent voice oscillators and three persistent control sources keep their existing lifecycle ownership. OSC3 **drone/free-running mixer behavior remains unimplemented**, as do all other outstanding stabilization findings, footage corrections and DSP/branding work.
+
+
+## Filter owned-note tracking (after PR #23)
+
+Baseline: clean latest main **`b413021`**, merging PR #23, on `fix/filter-note-tracking`. The complete baseline gate passed **716 tests / 62 files**. This PR fixes audit **#5** together with the related **preexisting first-note** defect; neither is treated as a new DSP finding.
+
+### Cause and implementation
+
+The ownership gate already selects the new note synchronously, but its filter attack previously took no note argument. `useFilterEnvelope` instead closed over the previous render's `activeKeys`-derived tracking offset. A first attack therefore used the no-note offset; overlap and handback could use the old note. Publishing store state alone cannot update a callback captured in the same React render.
+
+`useEnvelopes` now passes the selected note into the existing filter attack; the final release similarly passes the released owner note so batched short presses do not use stale release tracking. `FilterEnvelope` accepts an optional note payload, preserving no-argument callers' existing fallback to rendered state. The unchanged tracking arithmetic is extracted into `calculateKeyboardControlOffset`, shared by the existing reactive `useKeyboardControl` hook and the synchronous envelope calculation. The existing readiness request slot now carries its queued note as well as context. The latest request replaces it; release/context cleanup still clears it. This is an event payload while readiness is pending, not another active-note ledger.
+
+No store publication order, source priority, pitch-composition scheduling or graph lifetime changes. No extra cutoff writer, deferred attack, wall timer or per-note audio node is introduced. Filter contour/peak calculations, attack/decay/sustain/release mapping, retrigger count/policy, the existing 200 ms modulation-mode delay, cancellation and readiness ownership remain. Tracking continues to use the owned **note name** at the existing attack/handover boundary, including while voice pitch glides; bend, footage and master tuning do not redefine the keyboard tracking law. Its existing nonlinear enhancement and 1/3, 2/3 and full switch weights are preserved.
+
+### Regression validation
+
+Both original expected failures (#5 overlap/handback and the preexisting first MIDI note) are now ordinary tests, with their numerical targets unchanged and redundant integrity companions removed. The two unrelated guarded failures remain. New cases:
+
+- **18 ownership/voice integration cases:** pointer/keyboard/MIDI ownership × glide off/on × 1/3, 2/3 or full tracking. They verify first G4, overlapping C5, G4 handback, cross-source A4 priority, non-active owner release and G4 retrigger. The actual MIDI handler is exercised. Nonzero offsets distinguish the intended note from both no-note and previous-note tracking. Existing envelope timing values and retrigger counts are asserted; three voice/three control sources, graph events and final loudness release silence remain intact.
+- **Six UI integration cases:** actual QWERTY G4/A4 and pointer events, duplicate keydown, pointer/QWERTY handbacks, plus actual MIDI-handler ownership surviving QWERTY Escape, each with glide off/on. These exercise the real `Keyboard` and ownership gate, not only source labels.
+- **Two queued-readiness cases:** the latest explicit C5 request must survive publication of the filter while rendered state still says G4, in both modulation modes. Modulation mode sends nothing through 199 ms and sends the correctly tracked attack at **200 ms**. Existing cancellation/context-replacement tests remain passing.
+
+All **28 targeted cases** (two original plus 26 added) were also run against merged-main production in a temporary scratch copy. All 28 fail at their intended cutoff assertions, without import, fixture or unrelated TypeError/ReferenceError failures. On the fix they all pass. One new analytical A4 expectation uses a double-precision numerical comparison because `log2(noteHz / referenceHz)` differs from the exact semitone fraction by floating-point rounding; no existing numerical target or timing assertion was relaxed.
+
+The complete quality gate passes **740 tests / 63 files: 738 ordinary passes and two guarded expected failures**. ESLint, Stylelint, app/test TypeScript, byte-for-byte filter rebuild, 37 filter runtime checks, production build/distribution/source/notices checks and six audio/offline asset checks pass. `VOICE_AUDIT_RED=1` fails exactly twice at the designated `ConfirmedDefect` assertions for invalid URL volume and lost pre-ready MIDI ownership; all 120 other audit cases pass in that red run.
+
+### Native application verification and boundaries
+
+`scripts/voice-app.check.mjs` instruments outgoing native `MessagePort` filter-envelope messages in the actual Vite-served application, with the real worklet/WASM loaded. At requested and actual **44.1, 48 and 96 kHz**, it checks **16 filter events per rate (48 total)**: QWERTY G4 first, pointer C5 overlap, G4 handback and release; pointer G4 retrigger, QWERTY A4 overlap, G4 handback and release, with glide off/on. Each event requires exactly one immediate attack/release message with the intended owned-note cutoff, including consecutive events before React can commit a new render. Full-tracking targets are G4 **1,727.015950 Hz**, C5 **2,417.658222 Hz**, and A4 **1,985.679964 Hz**, rather than the untracked **503.590591 Hz** base. The original 90 rendered pitch measurements, noise-idle/release silence, rapid notes, QWERTY cleanup and persistent three-voice/three-control power reuse checks remain active.
+
+The driver now waits, bounded, for the application's power button instead of assuming a cold page is ready after a fixed 1.5 seconds. An initial startup attempt raced that DOM readiness; it did not reach the filter assertions. This fixture correction adds no production/input delay or relaxed tracking assertion. Runs use isolated headless Chrome for Testing 143.0.7499.4 on macOS and a zero-gain destination; no system volume/mute change or listening is claimed.
+
+```sh
+# Vite on 5181; isolated Chromium CDP on 9231. Repeat for 48000 and 96000.
+VOICE_BROWSER_URL=http://127.0.0.1:9231 VOICE_APP_URL=http://localhost:5181/ node scripts/voice-app.check.mjs /tmp/filter-native-44100.json --rate=44100
+VOICE_AUDIT_RED=1 npx vitest run src/components/Minimoog/hooks/__tests__/voiceArchitectureAudit.test.ts
+```
+
+**Validation limit:** the filter result is the correct note-specific envelope request at the native worklet message boundary, not proof that the current WASM produces the intended envelope/cutoff trajectory. Known Phase 6 envelope lifecycle and competing cutoff-writer behavior can ignore/overwrite controls; resonance, spectral tracking, rendered filter attack/release shape and sample-rate accuracy are not certified here. The separate rendered pitch/silence checks do not establish filter DSP fidelity. `useFilterParameters` remains its existing reactive parameter writer; this PR neither adds a writer nor fixes Phase 6 ownership. No worklet, WASM, 200 ms policy, sample-rate correction, OSC3 drone, MIDI readiness, URL or branding code is changed. Physical MIDI/microphone, Firefox/Safari, compiled-build filter gestures, listening/click/timbre judgment, OS interruptions and memory/GC remain unverified. The recording model supplies schedule/topology assertions, not rendered filter audio.

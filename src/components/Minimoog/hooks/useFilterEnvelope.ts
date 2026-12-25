@@ -5,7 +5,7 @@ import {
   mapEnvelopeTime,
   calculateKeyboardControlledCutoff,
 } from "@/utils";
-import { useKeyboardControl } from "./useKeyboardControl";
+import { calculateKeyboardControlOffset } from "./useKeyboardControl";
 
 type FilterEnvelopeProps = {
   audioContext: AudioContext | null;
@@ -23,14 +23,16 @@ export function useFilterEnvelope({
     filterDecay,
     filterSustain,
     activeKeys,
+    keyboardControl1,
+    keyboardControl2,
     filterModulationOn,
   } = useSynthStore();
 
-  // Get keyboard control offset for filter tracking
-  const keyboardControlOffset = useKeyboardControl(activeKeys);
+  // The ownership gate supplies synchronous note events; React state is only
+  // the fallback for callers that do not supply a note.
 
   // A queued note belongs to one context and is invalidated by its release.
-  const pendingContextRef = useRef<AudioContext | null>(null);
+  const pendingAttackRef = useRef<{ context: AudioContext; note?: string } | null>(null);
   const attackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelScheduledAttack = useCallback(() => {
     if (attackTimerRef.current !== null) {
@@ -40,7 +42,7 @@ export function useFilterEnvelope({
   }, []);
 
   useEffect(() => () => {
-    pendingContextRef.current = null;
+    pendingAttackRef.current = null;
     cancelScheduledAttack();
   }, [audioContext, cancelScheduledAttack]);
 
@@ -48,16 +50,17 @@ export function useFilterEnvelope({
   useEffect(() => cancelScheduledAttack, [filterNode, filterModulationOn, cancelScheduledAttack]);
 
   const filterEnvelope = useMemo(() => {
+    const offsetFor = (note: string | undefined) => calculateKeyboardControlOffset(note ?? activeKeys, keyboardControl1, keyboardControl2);
     return {
-      triggerAttack: () => {
+      triggerAttack: (note?: string) => {
         cancelScheduledAttack();
-        pendingContextRef.current = null;
+        pendingAttackRef.current = null;
         if (!audioContext) {
           return;
         }
 
         if (!filterNode) {
-          pendingContextRef.current = audioContext;
+          pendingAttackRef.current = { context: audioContext, note };
           return;
         }
 
@@ -70,7 +73,7 @@ export function useFilterEnvelope({
         // Use the single source of truth for keyboard-controlled cutoff calculation
         const baseCutoff = calculateKeyboardControlledCutoff(
           filterCutoff,
-          keyboardControlOffset
+          offsetFor(note)
         );
         const envelopeAmount = mapContourAmount(filterContourAmount);
 
@@ -115,8 +118,8 @@ export function useFilterEnvelope({
         }
       },
 
-      triggerRelease: () => {
-        pendingContextRef.current = null;
+      triggerRelease: (note?: string) => {
+        pendingAttackRef.current = null;
         cancelScheduledAttack();
         if (!audioContext || !filterNode) {
           return;
@@ -131,7 +134,7 @@ export function useFilterEnvelope({
         // Use the single source of truth for keyboard-controlled cutoff calculation
         const baseCutoff = calculateKeyboardControlledCutoff(
           filterCutoff,
-          keyboardControlOffset
+          offsetFor(note)
         );
         const releaseTime = mapEnvelopeTime(filterDecay);
 
@@ -166,15 +169,18 @@ export function useFilterEnvelope({
     filterAttack,
     filterDecay,
     filterSustain,
-    keyboardControlOffset,
+    activeKeys,
+    keyboardControl1,
+    keyboardControl2,
     filterModulationOn,
   ]);
 
   // Handle pending envelope triggers when filter node becomes available
   useEffect(() => {
-    if (audioContext && filterNode && pendingContextRef.current === audioContext) {
-      pendingContextRef.current = null;
-      filterEnvelope.triggerAttack();
+    if (audioContext && filterNode && pendingAttackRef.current?.context === audioContext) {
+      const note = pendingAttackRef.current.note;
+      pendingAttackRef.current = null;
+      filterEnvelope.triggerAttack(note);
     }
   }, [audioContext, filterNode, filterEnvelope]);
 

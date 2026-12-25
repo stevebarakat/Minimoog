@@ -23,12 +23,12 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
       // Track the same note/glide while muted. Keyboard control owns mixer
       // gain only, so enabling OSC3 exposes its current pitch without an attack.
       osc3?.triggerAttack?.(note);
-      filterEnvelope?.triggerAttack?.();
+      filterEnvelope?.triggerAttack?.(note);
       loudness.triggerAttack();
     };
-    const triggerRelease = () => {
+    const triggerRelease = (note?: string) => {
       if (!graph.active) return;
-      filterEnvelope?.triggerRelease?.();
+      filterEnvelope?.triggerRelease?.(note);
       loudness.triggerRelease();
     };
     return {
@@ -52,7 +52,7 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
         if (held.current.delete(key) && key === active) {
           const next = [...held.current.values()].slice(-1)[0];
           if (next !== undefined) triggerAttack(next);
-          else triggerRelease();
+          else triggerRelease(note);
           setActiveKeys?.(next ?? null);
         }
         return [...held.current.values()].slice(-1)[0] ?? null;
