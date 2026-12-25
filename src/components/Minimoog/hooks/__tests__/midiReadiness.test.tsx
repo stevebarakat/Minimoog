@@ -731,3 +731,141 @@ it("retired keyboard cleanup cannot clear a same-pitch successor publication", a
   expect(activeNote(), "retired keyboard cleanup cannot publish over the successor").toBe("G4");
   expectSounding(successor, 67, "G4"); successor.unmount();
 });
+
+// MIDI channel numbers here are the wire's zero-based status nibble.
+const channelNote = (rig: Rig, down: boolean, note: number, channel = 0, input = midiInput) =>
+  act(() => rig.send((down ? 0x90 : 0x80) | channel, note, down ? 100 : 0, input));
+const panic = (rig: Rig, cc: number, channel = 0, input = midiInput) =>
+  act(() => rig.send(0xb0 | channel, cc, 0, input));
+
+describe("channel-scoped MIDI panic", () => {
+  it.each([120, 123])("CC%s removes all and only its pending channel before readiness", async cc => {
+    const rig = await start();
+    channelNote(rig, true, 64, 1); channelNote(rig, true, 67); channelNote(rig, true, 72);
+    panic(rig, cc); panic(rig, cc);
+    expect(activeNote(), "pending panic handback").toBe("E4");
+    const filter = rig.ready(); expect(cutoffs(filter)).toEqual([trackedCutoff(64)]);
+    expectSounding(rig, 64, "E4");
+    channelNote(rig, false, 64, 1); expectSilent(rig);
+    channelNote(rig, true, 67); expectSounding(rig, 67, "G4");
+  });
+  it.each([120, 123])("CC%s removes the last pending note and prevents replay", async cc => {
+    const rig = await start(); rig.on(67); panic(rig, cc);
+    expect(activeNote()).toBeNull(); const filter = rig.ready();
+    expect(cutoffs(filter)).toEqual([]); expect(rig.loudnessAttacks()).toBe(0); expectSilent(rig);
+  });
+  it.each([120, 123])("CC%s works during graph commit before activation", async cc => {
+    const rig = await start(); rig.on(67);
+    const ran = during(rig, () => rig.send(0xb0, cc, 0));
+    const filter = rig.ready(); expect(ran()).toBe(true);
+    expect(activeNote()).toBeNull(); expect(cutoffs(filter)).toEqual([]); expectSilent(rig);
+  });
+  it.each([120, 123])("CC%s has distinct envelope behavior and repeat is inert", async cc => {
+    const rig = await start(); const filter = rig.ready(); rig.on(67); expectSounding(rig, 67, "G4");
+    panic(rig, cc); expect(activeNote(), "panic publication").toBeNull();
+    expect(releases(filter)).toBe(1);
+    if (cc === 120) expect(rig.gate(), "CC120 bypasses release").toBe(0);
+    else expect(rig.gate(), "CC123 preserves release").toBeGreaterThan(0);
+    const calls = rig.audio.param(rig.latest.current!.vca!.gain).calls.length;
+    panic(rig, cc); expect(releases(filter)).toBe(1);
+    expect(rig.audio.param(rig.latest.current!.vca!.gain).calls.length).toBe(calls);
+    expectSilent(rig); rig.on(72); expectSounding(rig, 72, "C5");
+  });
+  it.each([120, 123])("CC%s cannot release the same pitch on another channel or device", async cc => {
+    const rig = await start(); const filter = rig.ready();
+    channelNote(rig, true, 67, 0, secondInput); channelNote(rig, true, 67, 15); channelNote(rig, true, 67);
+    expect(cutoffs(filter)).toHaveLength(3);
+    panic(rig, cc); expectSounding(rig, 67, "G4"); expect(cutoffs(filter)).toHaveLength(4);
+    channelNote(rig, false, 67, 15); expectSounding(rig, 67, "G4");
+    channelNote(rig, false, 67, 0, secondInput); expectSilent(rig);
+  });
+  it.each([120, 123])("CC%s removes multiple active-channel notes with one handback", async cc => {
+    const rig = await start(); const filter = rig.ready(); rig.on(64, secondInput); rig.on(67); rig.on(72);
+    const count = cutoffs(filter).length;
+    panic(rig, cc); expect(cutoffs(filter)).toHaveLength(count + 1); expectSounding(rig, 64, "E4");
+    rig.off(64, secondInput); expectSilent(rig);
+  });
+  it.each([120, 123])("CC%s leaves inactive owners and cross-source priority intact", async cc => {
+    const rig = await start(); const filter = rig.ready(); rig.on(67); pointer(true); qwerty(true);
+    expect(activeNote()).toBe("G4");
+    const count = cutoffs(filter).length; const calls = rig.audio.param(rig.latest.current!.vca!.gain).calls.length;
+    panic(rig, cc); expect(cutoffs(filter)).toHaveLength(count);
+    expect(rig.audio.param(rig.latest.current!.vca!.gain).calls.length).toBe(calls);
+    qwerty(false); expectSounding(rig, 64, "E4"); pointer(false); expectSilent(rig);
+  });
+  it("CC120 cuts its already released tail; CC123 does not", async () => {
+    const rig = await start(); rig.ready(); rig.on(67); expectSounding(rig, 67, "G4"); rig.off(67);
+    rig.advance(1); expect(rig.gate(), "tail must be sounding").toBeGreaterThan(0);
+    panic(rig, 123); expect(rig.gate()).toBeGreaterThan(0);
+    panic(rig, 120); expect(rig.gate(), "released MIDI tail must be cut").toBe(0); expect(activeNote()).toBeNull();
+  });
+  it.each(["device", "channel", "pointer", "keyboard"] as const)("CC120 cannot cut an unrelated %s release tail", async source => {
+    const rig = await start(); rig.ready();
+    rig.on(72); expectSounding(rig, 72, "C5"); rig.off(72);
+    if (source === "device") { rig.on(67, secondInput); rig.advance(100); rig.off(67, secondInput); }
+    if (source === "channel") { channelNote(rig, true, 67, 1); rig.advance(100); channelNote(rig, false, 67, 1); }
+    if (source === "pointer") { pointer(true); rig.advance(100); pointer(false); }
+    if (source === "keyboard") { qwerty(true); rig.advance(100); qwerty(false); }
+    rig.advance(1); const before = rig.gate(); expect(before).toBeGreaterThan(0);
+    const calls = rig.audio.param(rig.latest.current!.vca!.gain).calls.length;
+    panic(rig, 120); expect(rig.gate()).toBe(before);
+    expect(rig.audio.param(rig.latest.current!.vca!.gain).calls.length).toBe(calls);
+  });
+  it("disconnect retires all channels once; retained panic and note callbacks are inert", async () => {
+    const rig = await start(); const filter = rig.ready(); rig.on(64, secondInput);
+    channelNote(rig, true, 67, 0); channelNote(rig, true, 72, 15);
+    const stale = midiInput.onmidimessage!; const count = cutoffs(filter).length;
+    rig.unplug(); expectSounding(rig, 64, "E4"); expect(cutoffs(filter)).toHaveLength(count + 1);
+    const calls = rig.audio.param(rig.latest.current!.vca!.gain).calls.length;
+    act(() => { stale({ data: new Uint8Array([0xb0, 120, 0]) }); stale({ data: new Uint8Array([0xbf, 123, 0]) }); });
+    expect(rig.audio.param(rig.latest.current!.vca!.gain).calls.length).toBe(calls); expect(activeNote()).toBe("E4");
+    rig.plug(); channelNote(rig, true, 72, 15); expectSounding(rig, 72, "C5");
+  });
+  it.each([120, 123])("CC%s cancels attacks queued for filter initialization", async cc => {
+    const rig = await start(); rig.show({ audio: rig.audio, filter: null }); rig.on(67); panic(rig, cc);
+    const filter = rig.newFilter(); rig.show({ filter }); rig.advance(300);
+    expect(cutoffs(filter)).toEqual([]); expectSilent(rig);
+  });
+  it("notes, channel panics and disconnects allocate no graph resources over 100 notes", async () => {
+    const rig = await start(); rig.ready();
+    const events = rig.audio.graphEvents.length; const connections = rig.audio.connections.size;
+    for (let i = 0; i < 100; i++) { channelNote(rig, true, 60 + i % 12, i % 16); panic(rig, i % 2 ? 120 : 123, i % 16); }
+    expect(rig.audio.oscillators).toHaveLength(3); expect(rig.audio.controlSources).toHaveLength(3);
+    expect(rig.audio.graphEvents).toHaveLength(events); expect(rig.audio.connections.size).toBe(connections); expectSilent(rig);
+  });
+});
+
+it.each(([120, 123] as const).flatMap(cc => (["pointer", "keyboard"] as const).map(source => [cc, source] as const)))(
+  "CC%s hands active MIDI back to unaffected %s", async (cc, source) => {
+    const rig = await start(); const filter = rig.ready();
+    if (source === "pointer") pointer(true); else qwerty(true);
+    rig.on(72); expectSounding(rig, 72, "C5"); const count = cutoffs(filter).length;
+    panic(rig, cc); expect(cutoffs(filter)).toHaveLength(count + 1);
+    expectSounding(rig, source === "pointer" ? 64 : 67, source === "pointer" ? "E4" : "G4");
+    if (source === "pointer") pointer(false); else qwerty(false); expectSilent(rig);
+  }
+);
+it("a retired registration's panic cannot silence same-device ownership after reconnect", async () => {
+  const rig = await start(); rig.ready(); rig.on(67); const stale = midiInput.onmidimessage!;
+  rig.unplug(); rig.plug(); rig.on(72); expectSounding(rig, 72, "C5");
+  const calls = rig.audio.param(rig.latest.current!.vca!.gain).calls.length;
+  act(() => { stale({ data: new Uint8Array([0xb0, 120, 0]) }); stale({ data: new Uint8Array([0xb0, 123, 0]) }); });
+  expect(activeNote()).toBe("C5"); expect(rig.audio.param(rig.latest.current!.vca!.gain).calls.length).toBe(calls);
+  panic(rig, 120); expect(rig.gate()).toBe(0); expect(activeNote()).toBeNull();
+});
+it("a retained panic operation cannot clear a replacement generation", async () => {
+  const rig = await start(); rig.ready(); rig.on(67); const old = rig.latest.current!.synth;
+  const replacement = recordingAudioContext(); rig.show({ audio: replacement, filter: rig.newFilter(replacement) });
+  rig.off(67); rig.on(72); expectSounding(rig, 72, "C5", replacement);
+  const calls = replacement.param(rig.latest.current!.vca!.gain).calls.length;
+  act(() => old.releaseSources?.(['midi:["input",0]'], true));
+  expect(activeNote()).toBe("C5"); expect(replacement.param(rig.latest.current!.vca!.gain).calls.length).toBe(calls);
+});
+it("retained panic callbacks after unmount cannot affect a remounted instrument", async () => {
+  const old = await start(); old.ready(); old.on(67); const stale = midiInput.onmidimessage!; old.unmount();
+  const rig = await start(); rig.ready(); rig.on(67); expectSounding(rig, 67, "G4");
+  const calls = rig.audio.param(rig.latest.current!.vca!.gain).calls.length;
+  act(() => { stale({ data: new Uint8Array([0xb0, 120, 0]) }); stale({ data: new Uint8Array([0xb0, 123, 0]) }); });
+  expect(activeNote()).toBe("G4"); expect(rig.audio.param(rig.latest.current!.vca!.gain).calls.length).toBe(calls);
+  panic(rig, 120); expect(rig.gate()).toBe(0);
+});

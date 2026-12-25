@@ -35,6 +35,10 @@ export function useLoudnessEnvelope({ audioContext, loudnessEnvelopeGain }: Loud
   }, [audioContext, automation]);
 
   return useMemo(() => ({
+    silence: () => {
+      gateOpen.current = false;
+      if (audioContext && automation) automation.reset(0, audioContext.currentTime);
+    },
     triggerAttack: () => {
       if (!audioContext || !automation) return;
       const now = audioContext.currentTime;

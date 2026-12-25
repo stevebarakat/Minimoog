@@ -26,8 +26,26 @@ type MidiNoteRefs = {
   activeKeysRef: { current: Note | null };
 };
 
-function midiSource(inputId?: string): NoteSource {
-  return inputId === undefined ? "midi" : `midi:${inputId}`;
+// JSON tuple encoding keeps arbitrary port IDs distinct from channel identity.
+function midiSource(inputId: string | undefined, channel: number): NoteSource {
+  return `midi:${JSON.stringify([inputId ?? null, channel])}`;
+}
+
+function releaseMidiSources(refs: MidiNoteRefs, sources: NoteSource[], immediate = false) {
+  const synth = refs.synthObjRef.current;
+  if (!synth) return;
+  if (synth.releaseSources) {
+    for (const [key, note] of refs.pressedKeysRef.current) {
+      if (sources.some(source => key === `${source}:${note}`)) refs.pressedKeysRef.current.delete(key);
+    }
+    refs.activeKeysRef.current = synth.releaseSources(sources, immediate);
+  } else {
+    // Compatibility for legacy synth consumers without the ownership gate.
+    for (const [key, note] of [...refs.pressedKeysRef.current]) {
+      const source = sources.find(source => key === `${source}:${note}`);
+      if (source) changeMidiNote(refs, source, note, false);
+    }
+  }
 }
 
 function changeMidiNote(
@@ -72,14 +90,8 @@ export function useMidiInputRelease({
 }: MidiNoteRefs) {
   return useCallback(
     (inputId: string) => {
-      const source = midiSource(inputId);
-      // Oldest first: only the input's newest note can be the active one, so
-      // handback never passes through another note of the same input.
-      for (const [key, note] of [...pressedKeysRef.current]) {
-        if (key === `${source}:${note}`) {
-          changeMidiNote({ synthObjRef, pressedKeysRef, setActiveKeysRef, activeKeysRef }, source, note, false);
-        }
-      }
+      releaseMidiSources({ synthObjRef, pressedKeysRef, setActiveKeysRef, activeKeysRef },
+        Array.from({ length: 16 }, (_, channel) => midiSource(inputId, channel)));
     },
     [synthObjRef, pressedKeysRef, setActiveKeysRef, activeKeysRef]
   );
@@ -114,7 +126,7 @@ export function useMidiMessageHandler({
         case MIDI.NOTE_OFF: {
           changeMidiNote(
             { synthObjRef, pressedKeysRef, setActiveKeysRef, activeKeysRef },
-            midiSource(inputId),
+            midiSource(inputId, status & 0x0f),
             midiNoteToNote(data1),
             messageType === MIDI.NOTE_ON && data2 > 0
           );
@@ -122,6 +134,11 @@ export function useMidiMessageHandler({
         }
         case MIDI.CONTROL_CHANGE: {
           switch (data1) {
+            case MIDI.CC_ALL_SOUND_OFF:
+            case MIDI.CC_ALL_NOTES_OFF:
+              releaseMidiSources({ synthObjRef, pressedKeysRef, setActiveKeysRef, activeKeysRef },
+                [midiSource(inputId, status & 0x0f)], data1 === MIDI.CC_ALL_SOUND_OFF);
+              break;
             case MIDI.CC_MODULATION:
               newModValue = expScale(data2);
               pendingMod.current = newModValue;

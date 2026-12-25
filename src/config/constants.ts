@@ -94,6 +94,8 @@ export const MIDI = {
   PITCH_BEND: 0xe0,
 
   // Control Change numbers
+  CC_ALL_SOUND_OFF: 120,
+  CC_ALL_NOTES_OFF: 123,
   CC_MODULATION: 1,
 } as const;
 

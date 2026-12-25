@@ -31,14 +31,14 @@ const instrument = rate => `
     super({ ...options, sampleRate: ${rate} });
     const meter = this.createAnalyser(), mute = this.createGain(); meter.fftSize = 16384; mute.gain.value = 0;
     connect.call(meter, mute); connect.call(mute, this.destination);
-    readiness.contexts.push({ context: this, meter, mute, voices: [], controls: [], stops: 0 });
+    readiness.contexts.push({ context: this, meter, mute, voices: [], controls: [], stops: 0, connections: [] });
   } };
   for (const [method, list] of [['createOscillator', 'voices'], ['createConstantSource', 'controls']]) {
     const create = Native.prototype[method];
     Native.prototype[method] = function () { const node = create.call(this), record = readiness.contexts.find(r => r.context === this), stop = node.stop.bind(node);
       record?.[list].push(node); node.stop = (...args) => { record.stops++; return stop(...args); }; return node; };
   }
-  AudioNode.prototype.connect = function (target, ...args) { const record = readiness.contexts.find(r => r.context === this.context); return connect.call(this, record && target === this.context.destination ? record.meter : target, ...args); };
+  AudioNode.prototype.connect = function (target, ...args) { const record = readiness.contexts.find(r => r.context === this.context); record?.connections.push([this, target]); return connect.call(this, record && target === this.context.destination ? record.meter : target, ...args); };
 `;
 
 const page = async scenario => {
@@ -46,7 +46,8 @@ const page = async scenario => {
   const assert = (value, message) => { if (!value) throw Error(`${scenario}: ${message}`); };
   const until = async (predicate, label) => { const end = performance.now() + 10000; while (!predicate()) { if (performance.now() > end) throw Error(`${scenario} timed out: ${label}`); await wait(5); } };
   const hz = midi => 440 * 2 ** ((midi - 69) / 12) / 2, C4 = 60, G4 = 67, A4 = 69, C5 = 72, checks = [], publicationChecks = [];
-  const midi = (on, note, input = 0) => readiness.inputs[input].onmidimessage({ data: new Uint8Array([on ? 0x90 : 0x80, note, on ? 100 : 0]) });
+  const midi = (on, note, input = 0, channel = 0) => readiness.inputs[input].onmidimessage({ data: new Uint8Array([(on ? 0x90 : 0x80) | channel, note, on ? 100 : 0]) });
+  const panic = (cc, input = 0, channel = 0) => readiness.inputs[input].onmidimessage({ data: new Uint8Array([0xb0 | channel, cc, 0]) });
   const connect = (state, input = 0, fresh = false) => {
     if (fresh) readiness.inputs[input] = { ...readiness.inputs[input], onmidimessage: null };
     const port = readiness.inputs[input]; port.state = state;
@@ -76,6 +77,7 @@ const page = async scenario => {
   const settle = async record => { const at = record.context.currentTime + .05 + record.meter.fftSize / record.context.sampleRate + record.context.baseLatency; await until(() => record.context.currentTime >= at, 'audio clock'); };
   const rms = record => { const a = new Float32Array(record.meter.fftSize); record.meter.getFloatTimeDomainData(a); return Math.sqrt(a.reduce((s, v) => s + v * v, 0) / a.length); };
   const assertPitch = async (record, note, label, fine = 2) => {
+    if (scenario === 'panic') await settle(record);
     await settle(record);
     const a = new Float32Array(record.meter.fftSize); record.meter.getFloatTimeDomainData(a);
     const zeros = []; for (let i = 1; i < a.length; i++) if (a[i - 1] <= 0 && a[i] > 0) zeros.push(i - 1 - a[i - 1] / (a[i] - a[i - 1]));
@@ -88,7 +90,60 @@ const page = async scenario => {
   const assertSilent = async (record, label) => { await wait(400); await settle(record); assert(rms(record) === 0, `${label}: rms ${rms(record)}`); checks.push({ label, rms: 0 }); };
 
   let record;
-  if (scenario.startsWith('volume:')) {
+  if (scenario.startsWith('panic')) {
+    midi(true, C4, 0, 1); midi(true, G4); midi(true, C5);
+    panic(123); await assertPublished('C4', 'pending panic preserves the other channel');
+    record = await powerOn(); await until(() => attacks().length, 'panic readiness attack');
+    // Exclude the filter startup transition from the analysed pitch window.
+    await settle(record);
+    if (scenario === 'panic') await assertPitch(record, C4, 'only unaffected pending channel replays');
+    const outgoing = new Map();
+    for (const [from, to] of record.connections) {
+      if (!outgoing.has(from)) outgoing.set(from, new Set()); outgoing.get(from).add(to);
+    }
+    const vca = [...outgoing].find(([node, targets]) => node instanceof GainNode && targets.size === 3 && [...targets].every(target => target instanceof GainNode))?.[0];
+    assert(vca, 'identify real VCA by its dry/delay/reverb routing');
+    const dryMeter = record.context.createAnalyser(); dryMeter.fftSize = record.meter.fftSize; vca.connect(dryMeter);
+    const dryRms = () => { const a = new Float32Array(dryMeter.fftSize); dryMeter.getFloatTimeDomainData(a); return Math.sqrt(a.reduce((sum, v) => sum + v*v, 0) / a.length); };
+    midi(false, C4, 0, 1); panic(120, 0, 1); if (scenario !== 'panic') { await settle(record); assert(dryRms() === 0, 'pending survivor VCA cut'); }
+    else await assertSilent(record, 'CC120 cuts the pending survivor release');
+    if (scenario !== 'panic') {
+      await until(() => scenario === 'panic-reverb'
+        ? record.connections.some(([node]) => node instanceof ConvolverNode)
+        : record.connections.some(([node]) => node instanceof AudioWorkletNode && node.parameters.has('delayTime')), 'shared effects ready');
+      midi(true, G4); await wait(1200); await settle(record);
+      assert(dryRms() > 0 && rms(record) > 0, 'effects test has an audible held voice');
+      const connections = record.connections.length;
+      panic(120); await settle(record);
+      assert(vca.gain.value === 0 && dryRms() === 0, 'CC120 closes real VCA');
+      const tail = rms(record); assert(tail > 0, 'shared effects continue after voice cutoff');
+      assert(record.connections.length === connections, 'panic cannot rebuild effects routing');
+      checks.push({ label: `CC120 retains shared ${scenario === 'panic-reverb' ? 'reverb' : 'delay'} tail`, vca: vca.gain.value, dryRms: dryRms(), outputRms: tail });
+      await assertPublished(null, 'effects panic publication');
+    } else {
+      midi(true, G4); await assertPitch(record, G4, 'normal note before CC123');
+      panic(123); await settle(record);
+      assert(vca.gain.value > 0 && rms(record) > 0, 'CC123 uses normal release');
+      checks.push({ label: 'CC123 normal release', vca: vca.gain.value, rms: rms(record) });
+      panic(120); await assertSilent(record, 'CC120 cuts its already released tail');
+      await assertPublished(null, 'tail panic publication');
+      midi(true, G4, 1); midi(true, G4, 0, 15); midi(true, G4);
+      panic(120); await assertPitch(record, G4, 'handback to same pitch on channel 16');
+      panic(123, 0, 15); await assertPitch(record, G4, 'handback to same pitch on another device');
+      pointer(true, 'C5'); midi(true, A4); panic(120); await assertPitch(record, C5, 'panic handback to pointer');
+      pointer(false, 'C5'); qwerty(true, 'h'); midi(true, C5); panic(123); await assertPitch(record, A4, 'panic handback to QWERTY');
+      qwerty(false, 'h'); await assertPitch(record, G4, 'unaffected device priority preserved');
+      const stale = readiness.inputs[0].onmidimessage;
+      connect('disconnected'); connect('connected'); midi(true, C5);
+      stale({ data: new Uint8Array([0xb0, 120, 0]) }); await assertPitch(record, C5, 'stale panic is inert after reconnect');
+      const connections = record.connections.length;
+      for (let i = 0; i < 100; i++) { midi(true, C4 + i % 12, 0, i % 16); panic(i % 2 ? 120 : 123, 0, i % 16); }
+      assert(record.connections.length === connections, '100 panic sequences preserve connections');
+      panic(120); midi(false, G4, 1); panic(120, 1); await assertSilent(record, 'all scoped voices finally terminate');
+      midi(true, C5); await assertPitch(record, C5, 'subsequent normal playback');
+      panic(120); panic(120); await assertSilent(record, 'repeated panic remains silent');
+    }
+  } else if (scenario.startsWith('volume:')) {
     record = await powerOn();
     const fine = [2, -1, 0][Number(scenario.split(':')[1]) - 1];
     midi(true, G4); await until(() => attacks().length, 'volume URL filter readiness');
@@ -181,10 +236,12 @@ const patch = scenario => {
     glide_on: 'false', master_tune: '0', effects_enabled: 'false', mix_noise_enabled: 'false', mix_noise_vol: '0', mix_noise_type: 'white', osc3_control: 'false', osc3_filter_eg: 'true', keyboard_control1: 'true', keyboard_control2: 'true' });
   for (const n of [1, 2, 3]) for (const [key, value] of Object.entries({ waveform: 'triangle', freq: '0', range: '8', enabled: String(n === (scenario.startsWith('volume:') ? Number(scenario.split(':')[1]) : scenario === 'osc3' ? 3 : 1)), volume: '5' })) params.set(`osc${n}_${key}`, value);
   if (scenario.startsWith('volume:')) { const [, n, value] = scenario.split(':'); params.set(`osc${n}_volume`, value); if (n === '3') params.set('osc3_control', 'true'); }
+  if (scenario.startsWith('panic')) params.set('loudness_decay', '10');
+  if (['panic-delay', 'panic-reverb'].includes(scenario)) for (const [key, value] of Object.entries({ effects_enabled: 'true', effects_volume: '7', delay_enabled: String(scenario === 'panic-delay'), delay_mix: '5', delay_time: '1', delay_feedback: '7', reverb_enabled: String(scenario === 'panic-reverb'), reverb_mix: '5', reverb_tone: '5' })) params.set(key, value);
   if (['filter', 'disconnect'].includes(scenario)) params.set('hold_filter', '1');
   return params;
 };
-const scenarios = process.argv.includes('--volume-urls')
+const scenarios = process.argv.includes('--panic') ? ['panic', 'panic-delay', 'panic-reverb'] : process.argv.includes('--volume-urls')
   ? [1, 2, 3].flatMap(n => ['bad', 'NaN', 'Infinity', '', '-1', '11', '7junk'].map(value => `volume:${n}:${value}`))
   : ['held', 'released', 'filter', 'osc3', 'disconnect', 'orphan', 'publication'];
 const results = [];
