@@ -31,8 +31,9 @@ vi.mock("@/utils", async (original) => ({
 // Nine finding groups were first run as ordinary tests and verified to fail
 // at the named behavioral assertions on main c2a21c2. Groups #2, #4 and #9
 // have several cases, and first-note filter tracking predates PR #15, giving
-// fourteen verified expected failures in total.
-// Product policies for power-off/OSC3/readiness/tuning remain under review.
+// thirteen remaining expected failures; #1 is an ordinary passing test.
+// Product policies are approved in docs/persistent-voice-audit.md; their
+// separate stabilization PRs will tighten the remaining acceptance criteria.
 // Set VOICE_AUDIT_RED=1 to expose each original failure without editing tests.
 const teardownFailures = new Map<string, unknown>();
 function regression(name: string, body: () => unknown) {
@@ -144,7 +145,7 @@ function setup(options: { ready?: boolean; renderInitialZero?: boolean; filter?:
   };
 }
 
-regression("#1 first attack starts at the scheduled VCA zero even when the getter is stale", () => {
+it("#1 first attack starts at the scheduled VCA zero even when the getter is stale", () => {
   const audio = recordingAudioContext();
   const { result } = renderHook(() => {
     const core = useCoreAudioNodes(audio.context);
@@ -157,7 +158,11 @@ regression("#1 first attack starts at the scheduled VCA zero even when the gette
   act(() => audio.advance(50));
   const now = audio.context.currentTime;
   act(() => result.current.loudness.triggerAttack());
-  defect(() => expect(audio.param(vca!.gain).at(now), "first attack cannot overwrite idle zero with the stale default").toBe(0));
+  const gain = audio.param(vca!.gain);
+  expect(gain.at(now), "first attack cannot overwrite idle zero with the stale default").toBe(0);
+  const attack = mapEnvelopeTime(useSynthStore.getState().loudnessAttack);
+  expect(gain.at(now + attack / 2)).toBeCloseTo(0.5, 14);
+  expect(gain.at(now + attack)).toBe(1);
 });
 
 for (const { direction, initial, next } of [
