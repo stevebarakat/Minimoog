@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useSynthStore } from "@/store/synthStore";
-import { createModWheelRange, createPitchWheelRange } from "@/store/types/synth";
+import { createMasterTuneRange, createModWheelRange, createPitchWheelRange } from "@/store/types/synth";
 import { createMockStore } from "@/test/testHelpers";
 import { recordingAudioContext } from "@/test/recordingAudioContext";
 import { createBaseOscillator } from "@/components/OscillatorBank/audio/baseOscillator";
@@ -11,7 +11,7 @@ import { useModulationManager } from "../useModulationManager";
 
 vi.mock("@/store/synthStore", () => ({ useSynthStore: vi.fn() }));
 
-function setup(pitchWheel = 50, modulation = false) {
+function setup(pitchWheel = 50, modulation = false, detuneCents = 0) {
   const state = createMockStore({
     glideOn: false,
     pitchWheel: createPitchWheelRange(pitchWheel),
@@ -27,7 +27,7 @@ function setup(pitchWheel = 50, modulation = false) {
     const { setModSignalFunction } = manager;
     useEffect(() => setModSignalFunction(() => 1), [setModSignalFunction]);
     return useOscillatorFactory(audio.context, mixer, {
-      oscillatorKey: "oscillator1", detuneCents: 0, volumeBoost: 1,
+      oscillatorKey: "oscillator1", detuneCents, volumeBoost: 1,
       oscillatorModulation: manager,
       createOscillator: (config, output) => createBaseOscillator(config, () => {
         throw new Error("Pitch fixture uses the standard sawtooth");
@@ -50,14 +50,14 @@ function setup(pitchWheel = 50, modulation = false) {
       rerender();
     },
     // Preserve exact effective-pitch assertions independently of publication lag.
-    effectivePitch: () => audio.param(node.frequency).at(audio.context.currentTime) *
-      2 ** (audio.param(node.detune).at(audio.context.currentTime) / 1200),
+    effectivePitch: () => audio.effectivePitch(node),
     unchangedGraph() {
       expect(audio.graphEvents).toEqual(graph);
       expect(audio.oscillators).toEqual([node]);
       expect(audio.running.has(node)).toBe(true);
       unmount();
       expect(audio.running.size).toBe(0);
+      expect(audio.runningControls.size).toBe(0);
       expect(vi.getTimerCount()).toBe(0);
     },
   };
@@ -146,4 +146,35 @@ it.each([25, 75])("moves bend %s while modulation is running, then disables it w
   h.attack("B4");
   expect(h.effectivePitch()).toBeCloseTo(b4 * bendRatio(wheel), 12);
   h.unchangedGraph();
+});
+
+
+describe("effective persistent voice pitch fine offsets", () => {
+  it.each([2, -1])("retains the %s-cent voice offset through bend/modulation changes and later notes", cents => {
+    const h = setup(75, true, cents), fine = 2 ** (cents / 1200);
+    h.attack("A4"); h.advance(16);
+    expect(h.effectivePitch()).toBeCloseTo(a4 * fine * bendRatio(75) * modulationRatio, 12);
+    h.patch({ oscillatorModulationOn: false });
+    expect(h.effectivePitch()).toBeCloseTo(a4 * fine * bendRatio(75), 12);
+    h.patch({ pitchWheel: createPitchWheelRange(50) }); h.advance(3);
+    expect(h.effectivePitch()).toBeCloseTo(a4 * fine, 12);
+    h.attack("B4"); expect(h.effectivePitch()).toBeCloseTo(b4 * fine, 12);
+    h.unchangedGraph();
+  });
+});
+
+// Records today's sounding pitch; it does not choose the future clipping order.
+// Bend and tuning are applied BEFORE the clamp today. If a fix moves either one
+// after it, these cases fail by design: that needs the explicit product decision
+// in docs/persistent-voice-audit.md, and then these values are updated with it.
+describe("historical clamp characterization at the voice (clipping order undecided)", () => {
+  it.each([0, 50, 100])("holds C0 at the 20 Hz floor with the wheel at %s", wheel => {
+    const h = setup(50); h.attack("C0");
+    h.patch({ pitchWheel: createPitchWheelRange(wheel) }); h.advance(3);
+    expect(h.effectivePitch(), "historical clamp order changed").toBeCloseTo(10, 10); // 20 Hz at the 8-foot mapping.
+  });
+  it.each([0, 50, 100])("holds G9 tuned up an octave at the 22,050 Hz ceiling with the wheel at %s", wheel => {
+    const h = setup(wheel); h.patch({ masterTune: createMasterTuneRange(12) }); h.attack("G9");
+    expect(h.effectivePitch(), "historical clamp order changed").toBeCloseTo(11025, 8);
+  });
 });

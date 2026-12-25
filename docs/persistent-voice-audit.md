@@ -4,7 +4,7 @@ Original investigation record (historical), 2026-12-25. Baseline is `origin/main
 
 ## Approved stabilization decisions
 
-These decisions supersede all earlier pending-policy and alternative-acceptance notes in this historical investigation. They are explicitly approved. PR #19 implemented the first-note attack fix; this focused follow-up implements only released-tail power lifecycle (#7).
+These decisions supersede all earlier pending-policy and alternative-acceptance notes in this historical investigation. They are explicitly approved. PR #19 implemented the first-note attack fix and PR #20 implemented released-tail power lifecycle (#7). The current follow-up is test-only preparation for pitch findings #2/#3/#9; no additional production fix is included.
 
 | Decision | Acceptance criteria for its focused stabilization PR |
 | --- | --- |
@@ -14,7 +14,7 @@ These decisions supersede all earlier pending-policy and alternative-acceptance 
 | Master tuning and oscillator frequency knobs | Apply immediately to sounding notes, preserving the existing pitch smoothing, glide trajectory/deadline and ownership. An unrelated wheel event must contribute only its own bend. Deferred-until-next-note behavior is no longer accepted. |
 | Invalid URL volume | Use the documented default volume **5** for the invalid field, preserve other valid patch fields and keep native gains finite. |
 
-Follow the existing six-part stabilization breakdown. The envelope-lifecycle item is split into **1a: first-note initialization (merged PR #19)** and **1b: released-tail power lifecycle (this follow-up)**. Pitch/tuning, modulation continuity, note/readiness handoff, OSC3 activation and invalid-volume containment retain their separate PRs. Existing neutral diagnostics will be tightened to these approved criteria in their corresponding fix PRs; unrelated expected failures are unchanged here.
+Follow the existing six-part stabilization breakdown. The envelope-lifecycle item is split into **1a: first-note initialization (merged PR #19)** and **1b: released-tail power lifecycle (merged PR #20)**. Pitch/tuning, modulation continuity, note/readiness handoff, OSC3 activation and invalid-volume containment retain their separate PRs. Existing neutral diagnostics will be tightened to these approved criteria in their corresponding fix PRs; unrelated expected failures are unchanged here.
 
 ## First-note implementation
 
@@ -288,3 +288,111 @@ Independent review found that power-off intent was recorded before suspension wa
 Nine added regression cases cover these paths; eight failed on `02dbddc` before the correction. Removing the refusal handling, the re-suspension, the latest-request check or the late-suspension resume each fails at least one of them. Held notes and the graph event snapshot are preserved across both failure scenarios. A tail released before a refused power-off is still discarded.
 
 These checks measure native VCA scheduling through the real application power/input path. Oscillator/noise inputs and effects are disabled in the production calibration patch; the DC source and analyser are test instrumentation, not production nodes. They do **not** verify filter/effects timbre, stored delay/reverb buffers, audible clicks/listening, physical MIDI/microphone, Firefox/Safari, genuine OS interruption recovery or memory/GC behavior. The recording model still does not render samples or simulate audio-thread interleaving. All remaining stabilization findings and roadmap work remain out of scope.
+
+## Pitch-composition test foundation (after PR #20)
+
+Baseline is latest main `2af4f41`, merging PR #20. Branch: `test/pitch-modulation-foundation`. This PR changes **tests, test infrastructure, characterization scripts and documentation only**. No production files, musical behavior or Phase 6 DSP are changed. The following approved architecture supersedes the earlier separate pitch/modulation workaround proposals: independent frequency/glide ownership; intrinsic detune for bend; three persistent ConstantSource/Gain modulation lanes; and an explicit live-tuning path. A production implementation remains a subsequent PR after independent review and the clipping decision below.
+
+### Recording model and graph ownership contracts
+
+`RecordingControlSignals` evaluates only mono ConstantSource/Gain control paths and sums their outputs with an AudioParam's **intrinsic** schedule. `param.at(time)` and the separately render-published `.value` remain intrinsic; `computed(param, time)` includes connected signals, and `effectivePitch` combines computed frequency and computed detune. Reads never publish a new getter value. Holding/cancelling bend automation cannot erase a connected modulation input. Duplicate connections sum once, targeted disconnection preserves unrelated edges, and foreign/unregistered endpoints are rejected. Node-to-param connect returns no value; node-to-node chaining remains available.
+
+Voice oscillators (`oscillators` / `running`) and control sources (`controlSources` / `runningControls`) have separate allocation/lifetime records and native single-use start constraints. The intended voice graph has **three of each**, plus one persistent depth gain per lane. Controls have the same graph lifetime as the voices, not the context's entire lifetime. The strengthened #3 contract requires three control sources, flat gain allocations and connection events over 100 notes/control edits, and no live sources or detune-input edges after voice teardown. The existing voice/gain/connection stability and note ownership assertions are retained.
+
+Ten ordinary helper cases cover control-source lifetime, intrinsic versus effective values, multiple/signed inputs, gain-parameter modulation, duplicate/targeted edges, explicit unsupported paths, separate three-voice/three-control counts, an unsmoothed depth step, and scheduled-zero initialization versus a stale default getter. All existing invalid-value/time rejection and oscillator single-use tests remain.
+
+This is deliberately not a Web Audio renderer. It does not model waveforms, multichannel mixing, arbitrary node types, nominal AudioParam clipping, feedback, port/index overloads, future source start/stop scheduling or onended dispatch. Unsupported control paths throw. ConstantSource start/stop support immediate graph lifetime only. Querying a past time evaluates the **current** schedules and topology, not historical audio or previously removed connections. Arithmetic remains double precision; native comparisons bound Float32 differences. Earlier chronological set/linear/hold/cancel limitations, render publication and suspension semantics remain unchanged.
+
+### Strengthened acceptance contracts
+
+Effective-pitch helpers now include connected controls. Assertions formerly reading intrinsic detune for modulation read the computed contribution instead; numerical pitch targets, 3 ms bend smoothing, mapped glide deadlines and envelope assertions are unchanged.
+
+- **#9 live tuning:** both original knob cases now require the one-semitone change to sound before any wheel event, then retain the original assertion that a wheel step adds only four cents. Removing the wheel frequency effect while leaving tuning deferred cannot pass.
+- **Eight additional #9 cases:** master/oscillator tuning, positive/negative semitones, edits 500 ms into a two-second glide or only **1 ms before its deadline**. A steady-note reference receives the same gesture. Exact original glide progress is checked after tuning settles, at the original deadline and immediately afterward, without prescribing which parameter carries tuning or a particular interpolation curve throughout the initial transition. A frequency implementation may split its short bridge at the glide deadline; the tuning transition cannot extend the underlying glide. There is no initial pitch discontinuity or gate/topology change. Live tuning settles within the existing 3 ms pitch-transition window in these contracts.
+- **Additional #2 case:** nonzero modulation plus a positive bend interrupted after 1 ms by negative bend, then centering and modulation removal. It requires effective-value continuity, the continuing glide and its original endpoint.
+- **Eight further #9 cases, added after independent review:** four live edits and four interrupted edits, one each for master tuning and every oscillator's own frequency knob. All three voices are measured and every knob starts at a different value, so a voice that ignores its knob, follows another or applies one twice is rejected. An edit interrupted after 1 ms must continue from the sounding pitch and settle within 3 ms, on a steady note and during a glide whose original deadline still holds.
+- **#3 now measures all three voices** at every step of the depth sweep, not only oscillator 1.
+- **Additional #3 case:** a time-varying, positive-offset signal exposes blanking and frozen/reset source phase without mistaking a natural zero crossing for a bug. The explicit 16 ms source-sampling cadence bounds sample age; it is not added timing tolerance or new smoothing.
+
+All 12 original expected failures remain, including the six unrelated cases. Eighteen added cases describe the same three confirmed finding groups, not new defect categories. There are now **30 expected failures**, each with an ordinary integrity companion. `VOICE_AUDIT_RED=1` fails exactly 30 times at designated `ConfirmedDefect` assertions, while all 76 ordinary/integrity cases in that file pass. Two ordinary fine-offset cases additionally preserve the existing +2/−1-cent voice offsets through bend/modulation edits and subsequent notes. No production fix is included. Once this architecture lands, its 24 targeted expected-failure cases can become ordinary; six unrelated cases must remain expected failures.
+
+Thirteen more ordinary cases pin behavior that is correct today and that a pitch fix could break:
+
+- **Tuning is applied exactly once (12 cases).** Preset tuning on the first and next note, whether set before the voices mount or while idle; then notes after a held edit, after a released edit and through a glide. Each runs for master tuning and for every oscillator's own knob.
+- **Modulation reaches all three voices (1 case)** at full, half and zero depth, across a new note, without moving any voice's tuning. Counting three control sources alone would accept sources that are never connected.
+
+### Modulation-depth discontinuities and musical implications
+
+The existing depth law is `150 * (wheel / 100)^2` cents. Current modulation uses unsmoothed set events at a 16 ms sampling cadence. Registration cleanup adds the defect: a 100%→90% edit first resets 150 cents to zero, then eventually applies 121.5 cents. Rapid edits can keep suppressing the signal.
+
+The native control fixture characterizes direct GainNode depth updates separately from that bug. With a constant unit raw signal and an unchanged +100-cent intrinsic bend, the same edit produces **250→221.5 cents**, a **−28.5-cent step** at all three sample rates. The raw signal and bend remain untouched. Thus persistent routing removes forced-zero gaps but does not inherently smooth depth changes. During vibrato, the pitch step is scaled by the instantaneous raw signal; phase remains continuous, while instantaneous pitch and phase slope can change. This is not proof of an audible amplitude click.
+
+No new smoothing behavior is implemented or approved by these tests. The native ramp fixture is explicitly an oracle comparison, not a proposed musical policy. Adding a depth ramp later changes transient depth/response and must be documented rather than silently used to make discontinuity checks pass. The functional contracts require continued modulation, correct settled depth and source phase; they do not require every naturally oscillating modulation sample to be nonzero.
+
+### Frequency-clamp characterization and pending product decision
+
+Repository history shows `frequencyUtils.ts` unchanged since first commit `46f09bd`. Its comment documents a 20–22,050 Hz clamp, but neither the roadmap, control descriptions nor the inspected history supplies a musical rationale. Inspection establishes this order:
+
+1. Clamp master/oscillator tuning controls to ±12 semitones and pitch wheel to 0–100.
+2. Multiply note frequency by master tuning, oscillator tuning, fine offset and bend.
+3. Clamp that combined value to **20–22,050 Hz**, independent of AudioContext sample rate.
+4. Apply the existing footage multiplier in the base oscillator.
+5. Apply modulation through detune afterward.
+
+Seven ordinary tests and the browser characterization record the helper's endpoints without choosing a successor. **They cover `calculateFrequency` only**, and keep passing if a fix applies bend or tuning after the clamp. Six voice-level cases in `voicePitch.test.ts` therefore record what actually sounds: C0 stays at 10 Hz and G9 tuned up an octave stays at 11,025 Hz at the 8-foot mapping, at wheel 0, 50 and 100. A fix that changes the order fails those cases by design, so the change cannot ship unnoticed. They describe today's behavior, not an approved policy: once the decision below is made, update them with it. Whether live tuning at a saturated pitch is clamped is part of the same decision. For C0, wheel 0/50/100 all yield 20 Hz before footage and 10 Hz at the current 8-foot mapping. Applying independent −200-cent bend after the same unbent clamp would instead yield **8.908987 Hz** at that footage. At the upper bound, the requested pre-native 4-foot target is **44,100 Hz**, above Nyquist at 44.1/48 kHz but below Nyquist at 96 kHz. These are calculated targets, not claims about native rendered fundamentals. This demonstrates that the helper is not an effective sample-rate-dependent output limiter.
+
+**Assessment:** the evidence is consistent with a legacy defensive guard, not an established musical specification; original author intent cannot be proven. Do not silently delete it or claim its audible consequences are irrelevant.
+
+**Decision required before production changes at this boundary:** preserve legacy clipping of bend before footage (requiring compatibility handling at saturated pitches), or keep the unbent base-frequency guard and allow the independent bend to operate afterward. The latter matches the approved separation and is the recommendation, but changes capped-note behavior and is **not yet approved**. Removing the guard entirely or introducing a new Nyquist policy would be additional scope. The voice-level cases retain the existing behavior until an explicit decision updates them. Footage multipliers and Phase 6 DSP remain untouched.
+
+### Native characterization
+
+Chrome for Testing **143.0.7499.4**, headless macOS, requested and actual **44.1, 48 and 96 kHz**:
+
+- **15 sample-by-sample OfflineAudioContext comparisons** passed for five summed-control cases per rate: an unsmoothed depth step, an explicitly scheduled depth ramp, interrupted intrinsic automation with an input, multiple inputs and sample-held raw modulation. Maximum observed error **1.2664 × 10⁻⁵** is inside the stated Float32 operation bound; the depth step was exactly −28.5 at every rate. Native getters remained intrinsic even while rendered control output included their connected inputs.
+- The proposed-topology fixture used instrumented native creation/start/connection counters: three voice oscillators, three control sources, three depth gains, three starts of each source type and nine connections. Counts stayed flat over 100 parameter/note edits. All six sources received terminal stop calls and every recorded edge was disconnected. This is a **test assembly of the approved architecture**, omitting production mixer/VCA and voice output gains, not a claim that current production already contains its control lanes or a memory-profiling result.
+- Actual unchanged factory/manager hooks, using oscillator 1 only, independently reproduced modulation suppression and both tuning defects at every rate. An effective-control DC probe mirrors the actual detune input edges and intrinsic automation; rendered triangle-wave pitch provides separate output evidence. The probe is test instrumentation, excluded from voice/control allocation budgets. Nonzero modulation is established before edits and again at the final depth. A one-semitone knob edit leaves the sounding note near 220 Hz; the subsequent four-cent wheel gesture jumps approximately **104 cents**. Control getters alone are not used as evidence of effective pitch.
+
+- **Dropout detection** reads every rendered control sample across the depth gesture. The first version polled about 32 times and missed a deliberate 4 ms dropout at 96 kHz; the contiguous window catches it at all three rates. Anything below 54 cents, the lowest requested depth, counts as a dropout. That does not require or forbid depth smoothing.
+- **Live tuning during a glide** is measured natively: a one-second glide, edited about 0.3 s in, by plus or minus one semitone with both knobs. The glide is verified before the edit, then pitch is compared during the remainder and just after the original deadline. On current production both are 100 cents off at every rate. On the correct prototypes the largest observed error during the glide was 1.5 cents, against a bound of about 17–21 cents that covers audio-clock uncertainty; after the deadline the bound is under 1 cent.
+- **The next note** after the knob and wheel edits must rise by exactly its own interval plus one application of each edit.
+
+The new driver retains diagnostic mode and a strict `--verify` mode. Diagnostics exit 0 after healthy fixture/model checks while reporting defects; strict mode exited **1** on current production. The same strict driver exited **0** at all three rates against two temporary correct prototypes (detune-owned and frequency-owned tuning), including connected modulation inputs. It exited **1** against a 4 ms dropout, tuning applied twice, missing live tuning, a glide restarted by a tuning edit, and disconnected modulation. All of these exist only in scratch and are not production patches. The setup check now waits, bounded, for the first modulation tick: a fixed delay failed once when three browsers ran at the same time. Initial scratch-server attempts were discarded after a port mismatch and Vite dependency reload; the reported run completed after warm-up. The existing native architecture audit also completed its glide trajectory/deadline reproduction at all three rates and all 18 intrinsic scheduling comparisons. Its assertions are unchanged; both drivers now match React/renderer imports to the hooks' Vite dependency version to avoid a second React identity after dependency optimization.
+
+```sh
+# Vite at 5173; isolated Chromium CDP on 9224; all live output uses a zero-gain sink.
+node scripts/pitch-controls-characterization.mjs /tmp/pitch-characterization.json
+node scripts/pitch-controls-characterization.mjs /tmp/pitch-strict.json --verify
+node scripts/voice-architecture-audit.mjs /tmp/voice-characterization.json
+
+# Temporary scratch copies only; reports/logs remain in the printed scratch directory.
+python3 scripts/pitch-foundation-mutations.py
+```
+
+`VOICE_APP_URL` and `VOICE_BROWSER_URL` retain the existing endpoint overrides. Native sample/model comparison does not establish general Web Audio conformance. No listening, Firefox/Safari, physical MIDI/microphone, genuine OS interruptions, effects/DSP correctness or memory/GC validation is claimed. A real application implementation still needs production-page control gestures and hardware/listening checks; this PR supplies its test foundation.
+
+### Alternative implementations and incomplete fixes
+
+The committed scratch runner copies the repository into a temporary directory, applies prototypes there and verifies expected outcomes. Repository production files remain untouched. All **79 selected ordinary acceptance/integrity/pitch cases** pass for each of four alternatives: tuning carried in intrinsic detune; modulation depth in the ConstantSource offset with raw signal in gain; frequency-owned live tuning using a short linear-Hz bridge split at the original glide deadline; and detune-owned tuning that keeps today's clamp order. The last also passes the six voice-level clamp cases, so the contracts can be met under either clipping order. These are behavioral test probes, not complete production patches, clamp-policy approval or evidence that all unrelated findings are fixed.
+
+| Rejected at its intended assertion | Failures |
+| --- | --- |
+| Missing live tuning | 28 |
+| Live tuning that retunes to the destination and destroys the glide | 35 |
+| A 4 ms modulation dropout | 4 |
+| The original wheel frequency writer | 22 |
+| A frozen modulation phase | 1 |
+| A bridge that lets tuning postpone glide completion | 4 |
+| Tuning applied twice on each note | 17 |
+| Live tuning lost on the next note | 21 |
+| Preset tuning ignored on the first note | 20 |
+| Live tuning on oscillator 1 only | 6 |
+| An interrupted tuning edit that jumps | 4 |
+| Modulation lanes 2 and 3 never connected | 2 |
+| Modulation depth updated on oscillator 1 only | 2 |
+
+The last seven were found in independent review; the earlier version of this suite accepted them. Separately, the detune-owned and frequency-owned prototypes each fail five of the six voice-level clamp cases, confirming that a changed clipping order is reported. A deliberately broken setup is rejected with `it.fails` enabled, by both the inverted test and its ordinary integrity companion. The runner exits unsuccessfully if acceptance results change or a mutation misses its designated assertion.
+
+### Preparation quality gate
+
+The complete gate passed: **696 tests / 61 files, comprising 666 ordinary passes and 30 verified expected failures**. This adds **74 cases**: ten model helpers, seven helper-level and six voice-level clamp characterizations, two fine-offset composition cases, twelve single-application tuning cases, one all-voice modulation case, and eighteen behavioral regressions plus their eighteen integrity companions. The +2/−1-cent voice offsets remain covered through modulation disable, bend centering and subsequent notes. ESLint, Stylelint, application/test TypeScript checks, byte-for-byte filter rebuild, 37 filter runtime checks, production build/distribution/source/notices validation and six audio/offline asset checks passed. One earlier loaded run exposed the existing RockerSwitch focus test's requestAnimationFrame race; it passed unchanged in isolation and in the complete rerun. A mistaken 96 kHz expectation in the new characterization was corrected: 44,100 Hz is below that rate's Nyquist. No production or existing assertion was altered to resolve either issue.
