@@ -54,7 +54,7 @@ export function Keyboard({
       : allKeys;
 
   // Use extracted state hook
-  const { isMouseDown, setIsMouseDown, pressedKeys, setPressedKeys } =
+  const { isMouseDown, setIsMouseDown, pressedKeysRef, setPressedKeys } =
     useKeyboardState();
 
   // Use extracted handlers hook
@@ -69,7 +69,7 @@ export function Keyboard({
   } = useKeyboardHandlers({
     isMouseDown,
     setIsMouseDown,
-    pressedKeys,
+    pressedKeysRef,
     setPressedKeys,
     synth,
     activeKeys,
@@ -143,9 +143,9 @@ export function Keyboard({
   // Prevent stuck keys by releasing all pressed keys when window loses focus or becomes hidden
   useEffect(() => {
     const handleWindowBlur = () => {
-      if (pressedKeys.length > 0) {
+      if (pressedKeysRef.current.length > 0) {
         // Release all currently pressed keys
-        pressedKeys.forEach((note) => {
+        pressedKeysRef.current.forEach((note) => {
           if (synth) {
             synth.triggerRelease();
           }
@@ -156,9 +156,9 @@ export function Keyboard({
     };
 
     const handleVisibilityChange = () => {
-      if (document.hidden && pressedKeys.length > 0) {
+      if (document.hidden && pressedKeysRef.current.length > 0) {
         // Release all currently pressed keys when page becomes hidden
-        pressedKeys.forEach((note) => {
+        pressedKeysRef.current.forEach((note) => {
           if (synth) {
             synth.triggerRelease();
           }
@@ -175,14 +175,14 @@ export function Keyboard({
       window.removeEventListener("blur", handleWindowBlur);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [pressedKeys, synth, onKeyUp, setPressedKeys]);
+  }, [pressedKeysRef, synth, onKeyUp, setPressedKeys]);
 
   // Periodic cleanup to catch any stuck keys (runs every 5 seconds)
   useEffect(() => {
     const interval = setInterval(() => {
       // Only cleanup if we have pressed keys and the window is not focused
-      if (pressedKeys.length > 0 && !document.hasFocus()) {
-        pressedKeys.forEach((note) => {
+      if (pressedKeysRef.current.length > 0 && !document.hasFocus()) {
+        pressedKeysRef.current.forEach((note) => {
           if (synth) {
             synth.triggerRelease();
           }
@@ -193,7 +193,7 @@ export function Keyboard({
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [pressedKeys, synth, onKeyUp, setPressedKeys]);
+  }, [pressedKeysRef, synth, onKeyUp, setPressedKeys]);
 
   // QWERTY keyboard event handlers - use refs to avoid recreation
   const handleQwertyKeyDown = useCallback(
@@ -211,9 +211,9 @@ export function Keyboard({
 
       // Handle Escape key to reset stuck keys
       if (e.key === "Escape") {
-        if (pressedKeys.length > 0) {
+        if (pressedKeysRef.current.length > 0) {
           // Release all currently pressed keys
-          pressedKeys.forEach((note) => {
+          pressedKeysRef.current.forEach((note) => {
             if (synth) {
               synth.triggerRelease();
             }
@@ -278,7 +278,7 @@ export function Keyboard({
       rampPitchTo,
       setModWheel,
       onKeyUp,
-      pressedKeys,
+      pressedKeysRef,
       setPressedKeys,
       synth,
     ]

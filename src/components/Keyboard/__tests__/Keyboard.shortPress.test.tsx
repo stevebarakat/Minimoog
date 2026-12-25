@@ -117,6 +117,46 @@ describe("Keyboard note endings", () => {
     expect(screen.queryByRole("button", { pressed: true })).toBeNull();
   });
 
+  it("sounds the next key of a slide even when React has not rendered yet", () => {
+    fireEvent.mouseDown(key("C4"));
+    press("C4");
+    wait(50);
+    act(() => {
+      fireEvent.pointerLeave(key("C4"));
+      fireEvent.pointerEnter(key("D4"));
+      vi.advanceTimersByTime(20);
+    });
+
+    expect(events).toEqual(["attack C4", "release", "attack D4"]);
+    expect(key("D4")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("does not start a slid note when focus is lost before React renders", () => {
+    fireEvent.mouseDown(key("C4"));
+    act(() => {
+      fireEvent.pointerEnter(key("D4"));
+      fireEvent.blur(window);
+      vi.advanceTimersByTime(20);
+    });
+
+    expect(events).not.toContain("attack D4");
+    expect(key("D4")).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("moves on to the last key still held when a waiting retrigger is released", () => {
+    ["C4", "E4", "G4"].forEach((note) => {
+      press(note);
+      wait(50);
+    });
+    release("G4");
+    wait(3);
+    release("E4");
+    wait(100);
+
+    expect(events.slice(3)).toEqual(["release", "attack C4"]);
+    expect(key("C4")).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("ends the note when both held keys are released before the retrigger", () => {
     press("C4");
     wait(50);
@@ -127,8 +167,8 @@ describe("Keyboard note endings", () => {
     release("C4");
     wait(100);
 
-    expect(events[events.length - 1]).toBe("release");
-    expect(key("C4")).toHaveAttribute("aria-pressed", "false");
+    expect(events).toEqual(["attack C4", "attack E4", "release"]);
+    expect(screen.queryByRole("button", { pressed: true })).toBeNull();
   });
 
   it("returns to the key still held after a short press on another", () => {

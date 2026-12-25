@@ -7,12 +7,18 @@ const ATTACK_DELAY_MS = 5;
 const RETRIGGER_DELAY_MS = 10;
 const MIN_GATE_MS = 15;
 
-type PendingAttack = { note: string; released: boolean; attack: () => void };
+type PendingAttack = {
+  note: string;
+  released: boolean;
+  attack: () => void;
+  // Set when the attack returns to a key still held after this note ended.
+  endedNote?: string;
+};
 
 export function useKeyboardHandlers({
   isMouseDown,
   setIsMouseDown,
-  pressedKeys,
+  pressedKeysRef,
   setPressedKeys,
   synth,
   activeKeys,
@@ -24,14 +30,14 @@ export function useKeyboardHandlers({
 }: UseKeyboardHandlersProps) {
   const glideOn = useSynthStore((state) => state.glideOn);
 
-  const latestRef = useRef({ synth, onKeyDown, onKeyUp, pressedKeys, glideOn });
+  const latestRef = useRef({ synth, onKeyDown, onKeyUp, glideOn });
   const pendingAttackRef = useRef<PendingAttack | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const endNoteRef = useRef<(note: string) => void>(() => {});
 
   useEffect(() => {
-    latestRef.current = { synth, onKeyDown, onKeyUp, pressedKeys, glideOn };
-  }, [synth, onKeyDown, onKeyUp, pressedKeys, glideOn]);
+    latestRef.current = { synth, onKeyDown, onKeyUp, glideOn };
+  }, [synth, onKeyDown, onKeyUp, glideOn]);
 
   const clearScheduled = useCallback((): void => {
     if (timerRef.current !== null) clearTimeout(timerRef.current);
@@ -42,9 +48,9 @@ export function useKeyboardHandlers({
   useEffect(() => clearScheduled, [clearScheduled]);
 
   const scheduleAttack = useCallback(
-    (note: string, delay: number): void => {
+    (note: string, delay: number, endedNote?: string): void => {
       clearScheduled();
-      const pending: PendingAttack = { note, released: false, attack };
+      const pending: PendingAttack = { note, released: false, attack, endedNote };
       pendingAttackRef.current = pending;
 
       function releaseNote(): void {
@@ -56,7 +62,7 @@ export function useKeyboardHandlers({
         clearScheduled();
         const latest = latestRef.current;
         // Losing focus or pressing Escape clears the pressed keys.
-        if (!pending.released && !latest.pressedKeys.includes(note)) return;
+        if (!pending.released && !pressedKeysRef.current.includes(note)) return;
         latest.synth?.triggerAttack(note);
         latest.onKeyDown(note);
         // A key released before its attack still sounds briefly, then ends.
@@ -65,14 +71,14 @@ export function useKeyboardHandlers({
 
       timerRef.current = setTimeout(attack, delay);
     },
-    [clearScheduled]
+    [clearScheduled, pressedKeysRef]
   );
 
   const endNote = useCallback(
     (note: string): void => {
       clearScheduled();
       const latest = latestRef.current;
-      const [nextKey] = latest.pressedKeys
+      const [nextKey] = pressedKeysRef.current
         .filter((key) => key !== note)
         .slice(-1);
 
@@ -84,10 +90,23 @@ export function useKeyboardHandlers({
         latest.onKeyDown(nextKey);
       } else {
         latest.synth?.triggerRelease(note);
-        scheduleAttack(nextKey, RETRIGGER_DELAY_MS);
+        scheduleAttack(nextKey, RETRIGGER_DELAY_MS, note);
       }
     },
-    [clearScheduled, scheduleAttack]
+    [clearScheduled, scheduleAttack, pressedKeysRef]
+  );
+
+  const skipRetrigger = useCallback(
+    (endedNote: string): void => {
+      const [nextKey] = pressedKeysRef.current.slice(-1);
+      if (nextKey !== undefined) {
+        scheduleAttack(nextKey, RETRIGGER_DELAY_MS, endedNote);
+        return;
+      }
+      clearScheduled();
+      latestRef.current.onKeyUp(endedNote);
+    },
+    [clearScheduled, scheduleAttack, pressedKeysRef]
   );
 
   useEffect(() => {
@@ -99,7 +118,7 @@ export function useKeyboardHandlers({
       if (isDisabled || !synth) return;
 
       // Prevent duplicate key triggering - if note is already pressed, don't trigger again
-      if (pressedKeys.includes(note)) return;
+      if (pressedKeysRef.current.includes(note)) return;
 
       setPressedKeys((previousKeys) => {
         const updatedKeys = previousKeys.includes(note)
@@ -118,7 +137,7 @@ export function useKeyboardHandlers({
       pendingAttackRef.current?.attack();
       scheduleAttack(note, ATTACK_DELAY_MS);
     },
-    [isDisabled, synth, setPressedKeys, pressedKeys, scheduleAttack]
+    [isDisabled, synth, setPressedKeys, pressedKeysRef, scheduleAttack]
   );
 
   const handleKeyRelease = useCallback(
@@ -133,12 +152,13 @@ export function useKeyboardHandlers({
 
       const pending = pendingAttackRef.current;
       if (pending?.note === note) {
-        pending.released = true;
+        if (pending.endedNote === undefined) pending.released = true;
+        else skipRetrigger(pending.endedNote);
       } else if (note === activeKeys) {
         endNote(note);
       }
     },
-    [synth, activeKeys, setPressedKeys, endNote]
+    [synth, activeKeys, setPressedKeys, endNote, skipRetrigger]
   );
 
   const handleMouseDown = useCallback((): void => {
@@ -158,13 +178,13 @@ export function useKeyboardHandlers({
 
   const handleKeyInteraction = useCallback(
     (note: string): void => {
-      if (isMouseDown && !pressedKeys.includes(note)) {
+      if (isMouseDown && !pressedKeysRef.current.includes(note)) {
         handleKeyPress(note);
-      } else if (!isMouseDown && pressedKeys.includes(note)) {
+      } else if (!isMouseDown && pressedKeysRef.current.includes(note)) {
         handleKeyRelease(note);
       }
     },
-    [isMouseDown, pressedKeys, handleKeyPress, handleKeyRelease]
+    [isMouseDown, pressedKeysRef, handleKeyPress, handleKeyRelease]
   );
 
   const handleKeyLeave = useCallback(
@@ -172,11 +192,11 @@ export function useKeyboardHandlers({
       if (!isMouseDown) return;
 
       // Only release if this note is currently pressed
-      if (pressedKeys.includes(note)) {
+      if (pressedKeysRef.current.includes(note)) {
         handleKeyRelease(note);
       }
     },
-    [isMouseDown, pressedKeys, handleKeyRelease]
+    [isMouseDown, pressedKeysRef, handleKeyRelease]
   );
 
   // Cleanup function to release all pressed keys and reset state
@@ -184,14 +204,14 @@ export function useKeyboardHandlers({
     if (isDisabled || !synth) return;
 
     // Release all currently pressed keys
-    pressedKeys.forEach((note) => {
+    pressedKeysRef.current.forEach((note) => {
       synth.triggerRelease(note);
       onKeyUp(note);
     });
 
     // Reset pressed keys state
     setPressedKeys([]);
-  }, [isDisabled, synth, pressedKeys, onKeyUp, setPressedKeys]);
+  }, [isDisabled, synth, pressedKeysRef, onKeyUp, setPressedKeys]);
 
   return {
     handleKeyPress,
