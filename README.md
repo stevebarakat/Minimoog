@@ -2,7 +2,7 @@
 
 A web-based emulation of the classic Minimoog Model D analog synthesizer
 
-[![Node.js](https://img.shields.io/badge/Node.js-18.0.0+-green.svg)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-22.13+%20%7C%2024+-green.svg)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-19.1.0-blue.svg)](https://reactjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.5.3-blue.svg)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-6.2.1-646CFF.svg)](https://vitejs.dev/)
@@ -99,7 +99,7 @@ This project recreates the iconic Minimoog Model D synthesizer in the browser us
 
 ### Prerequisites
 
-- **Node.js**: Version 18.0.0 or higher
+- **Node.js**: 22.13 or later in the 22.x line, or 24 and later. CI uses the version in `.nvmrc`; with nvm, run `nvm use`.
 - **npm** or **yarn**: Package manager
 - **Web Browser**: Chrome, Firefox, Safari, Edge (any modern browser with Web Audio API support)
 
