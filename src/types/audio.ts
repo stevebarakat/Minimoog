@@ -18,6 +18,8 @@ export type OscillatorInstance = {
     params: Partial<Pick<BaseOscillatorParams, "waveform" | "range" | "gain">>
   ) => void;
   setFrequency: (frequency: number, transitionTime?: number) => void;
+  setTuning: (ratio: number) => void;
+  setBend: (cents: number) => void;
   cleanup: () => void;
   getRangeMultiplier: () => number;
 };

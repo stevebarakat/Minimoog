@@ -77,6 +77,8 @@ describe("effective persistent voice pitch (frequency × detune)", () => {
     h.attack("A4"); h.advance(16);
     expect(h.effectivePitch()).toBeCloseTo(a4 * modulationRatio, 12);
     h.patch(control === "switch" ? { oscillatorModulationOn: false } : { modWheel: createModWheelRange(0) });
+    expect(h.effectivePitch()).toBeCloseTo(a4 * modulationRatio, 12);
+    h.advance(3);
     expect(h.effectivePitch()).toBeCloseTo(a4, 12);
     h.advance(32);
     expect(h.effectivePitch()).toBeCloseTo(a4, 12);
@@ -122,6 +124,8 @@ describe("effective persistent voice pitch (frequency × detune)", () => {
     h.attack("A4"); h.advance(16);
     expect(h.effectivePitch()).toBeCloseTo(a4 * bendRatio(wheel) * modulationRatio, 12);
     h.patch(control === "switch" ? { oscillatorModulationOn: false } : { modWheel: createModWheelRange(0) });
+    expect(h.effectivePitch()).toBeCloseTo(a4 * bendRatio(wheel) * modulationRatio, 12);
+    h.advance(3);
     expect(h.effectivePitch()).toBeCloseTo(a4 * bendRatio(wheel), 12);
     h.advance(32);
     h.attack("B4");
@@ -141,7 +145,7 @@ it.each([25, 75])("moves bend %s while modulation is running, then disables it w
   expect(h.effectivePitch()).toBeCloseTo(a4 * bendRatio(wheel) * modulationRatio, 12);
   h.advance(32);
   expect(h.effectivePitch()).toBeCloseTo(a4 * bendRatio(wheel) * modulationRatio, 12);
-  h.patch({ oscillatorModulationOn: false });
+  h.patch({ oscillatorModulationOn: false }); h.advance(3);
   expect(h.effectivePitch()).toBeCloseTo(a4 * bendRatio(wheel), 12);
   h.attack("B4");
   expect(h.effectivePitch()).toBeCloseTo(b4 * bendRatio(wheel), 12);
@@ -154,7 +158,7 @@ describe("effective persistent voice pitch fine offsets", () => {
     const h = setup(75, true, cents), fine = 2 ** (cents / 1200);
     h.attack("A4"); h.advance(16);
     expect(h.effectivePitch()).toBeCloseTo(a4 * fine * bendRatio(75) * modulationRatio, 12);
-    h.patch({ oscillatorModulationOn: false });
+    h.patch({ oscillatorModulationOn: false }); h.advance(3);
     expect(h.effectivePitch()).toBeCloseTo(a4 * fine * bendRatio(75), 12);
     h.patch({ pitchWheel: createPitchWheelRange(50) }); h.advance(3);
     expect(h.effectivePitch()).toBeCloseTo(a4 * fine, 12);
@@ -163,18 +167,16 @@ describe("effective persistent voice pitch fine offsets", () => {
   });
 });
 
-// Records today's sounding pitch; it does not choose the future clipping order.
-// Bend and tuning are applied BEFORE the clamp today. If a fix moves either one
-// after it, these cases fail by design: that needs the explicit product decision
-// in docs/persistent-voice-audit.md, and then these values are updated with it.
-describe("historical clamp characterization at the voice (clipping order undecided)", () => {
-  it.each([0, 50, 100])("holds C0 at the 20 Hz floor with the wheel at %s", wheel => {
+// Approved policy: tune the unbent base, clamp it, then apply independent
+// bend/modulation. The voice owner also reserves post-footage Nyquist headroom.
+describe("approved independent base clamp at the voice", () => {
+  it.each([0, 50, 100])("bends C0 independently of its 20 Hz base floor with the wheel at %s", wheel => {
     const h = setup(50); h.attack("C0");
     h.patch({ pitchWheel: createPitchWheelRange(wheel) }); h.advance(3);
-    expect(h.effectivePitch(), "historical clamp order changed").toBeCloseTo(10, 10); // 20 Hz at the 8-foot mapping.
+    expect(h.effectivePitch(), "bend applies after the base floor").toBeCloseTo(10 * bendRatio(wheel), 10); // 20 Hz at the 8-foot mapping.
   });
-  it.each([0, 50, 100])("holds G9 tuned up an octave at the 22,050 Hz ceiling with the wheel at %s", wheel => {
+  it.each([0, 50, 100])("bends G9 independently of its 22,050 Hz base ceiling with the wheel at %s", wheel => {
     const h = setup(wheel); h.patch({ masterTune: createMasterTuneRange(12) }); h.attack("G9");
-    expect(h.effectivePitch(), "historical clamp order changed").toBeCloseTo(11025, 8);
+    expect(h.effectivePitch(), "bend applies after the base ceiling").toBeCloseTo(11025 * bendRatio(wheel), 8);
   });
 });

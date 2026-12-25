@@ -29,16 +29,12 @@ vi.mock("@/utils", async (original) => ({
   ...await import("@/utils/nodePoolingUtils"),
 }));
 
-// Nine finding groups were first run as ordinary tests and verified to fail
-// at the named behavioral assertions on main c2a21c2. Groups #2, #4 and #9
-// have several cases, and first-note filter tracking predates PR #15, giving
-// twelve original expected failures plus eighteen additional pitch contracts;
-// #1 and #7 are ordinary passing tests.
-// Product policies are approved in docs/persistent-voice-audit.md; their
-// separate stabilization PRs will tighten the remaining acceptance criteria.
-// Set VOICE_AUDIT_RED=1 to expose each original failure without editing tests.
+// Findings #2/#3/#9 (24 cases) are ordinary contracts after composition.
+// The six unrelated diagnoses retain guarded it.fails and integrity companions.
+// VOICE_AUDIT_RED=1 exposes those six intended behavioral failures.
 const teardownFailures = new Map<string, unknown>();
 function regression(name: string, body: () => unknown) {
+  if (/^#(?:2|3|9) /.test(name)) { it(name, body); return; }
   let unexpected: unknown;
   let unexpectedRaised = false;
   let settled = false;
@@ -722,7 +718,7 @@ regression("#2 repeated interrupted bend gestures preserve glide under nonzero m
     h.patch({ pitchWheel: createPitchWheelRange(50) }); h.advance(3);
     expect(h.pitch(node)).toBeCloseTo((220 + 110 * (h.context.currentTime - start)) * 2 ** (150 / 1200), 10);
     expect(h.pitch(node, deadline)).toBeCloseTo(440 * 2 ** (150 / 1200), 10);
-    h.patch({ oscillatorModulationOn: false });
+    h.patch({ oscillatorModulationOn: false }); h.advance(3);
     expect(h.pitch(node)).toBeCloseTo(220 + 110 * (h.context.currentTime - start), 10);
     expect(h.graphEvents).toEqual(graph); expect(h.gain.calls).toEqual(gate);
   });
@@ -860,3 +856,36 @@ for (const control of tuningControls) {
     });
   });
 }
+
+it.each(tuningControls.flatMap(control => ["attack", "sustain", "release"].map(phase => [control, phase] as const)))(
+  "live %s during %s preserves gate, ownership and other voices", (control, phase) => {
+    const h = setup(); h.patch(distinctTuning());
+    act(() => h.result.current.synth.noteOn?.("A4", "pointer")); h.advance(32);
+    if (phase !== "attack") h.advance(2000);
+    if (phase === "release") { act(() => h.result.current.synth.noteOff?.("A4", "pointer")); h.advance(20); }
+    const gate = [...h.gain.calls], graph = [...h.graphEvents], owner = useSynthStore.getState().activeKeys;
+    const before = h.oscillators.map(node => h.pitch(node));
+    expect(h.gain.at(h.context.currentTime)).toBeGreaterThan(0);
+    const state = useSynthStore.getState(), old = control === "masterTune" ? state.masterTune : state[control].frequency;
+    h.patch(tuningPatch(control, old + 1)); h.advance(3);
+    h.oscillators.forEach((node, index) => expect(h.pitch(node)).toBeCloseTo(before[index] *
+      (control === "masterTune" || control === voiceKeys[index] ? 2 ** (1 / 12) : 1), 10));
+    expect(h.gain.calls).toEqual(gate); expect(h.graphEvents).toEqual(graph);
+    expect(useSynthStore.getState().activeKeys).toBe(owner);
+    if (phase !== "release") act(() => h.result.current.synth.noteOff?.("A4", "pointer"));
+    h.advance(1000); expect(h.gain.at(h.context.currentTime)).toBe(0);
+  });
+
+it.each(tuningControls.flatMap(control => [500, 1999].map(time => [control, time] as const)))(
+  "%s tuning during descending glide at %sms keeps its old deadline", (control, milliseconds) => {
+    const h = setup(), reference = setup(); h.patch({ ...distinctTuning(), glideOn: true });
+    h.attack("A5"); reference.attack("A5"); h.advance(5); reference.advance(5);
+    const start = h.context.currentTime, deadline = start + 2;
+    h.attack("A4"); reference.attack("A5"); h.advance(milliseconds); reference.advance(milliseconds);
+    const state = useSynthStore.getState(), old = control === "masterTune" ? state.masterTune : state[control].frequency;
+    h.patch(tuningPatch(control, old - 1));
+    for (const time of [h.context.currentTime + .003, deadline, deadline + .003]) {
+      h.oscillators.forEach((node, index) => expect(h.pitch(node, time) / reference.pitch(reference.oscillators[index], time))
+        .toBeCloseTo(1 - Math.min(1, (time - start) / 2) / 2, 10));
+    }
+  });

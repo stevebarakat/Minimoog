@@ -27,9 +27,14 @@ try {
         // Registered before the app, to hold its power control at a stale state.
         this.addEventListener('statechange', e => { if (startupAudit.holdStateEvents) e.stopImmediatePropagation(); });
         const mute = this.createGain(); mute.gain.value = 0; connect.call(mute, this.destination);
-        startupAudit.contexts.push({ ctx: this, mute, events: [], oscillators: [], starts: 0, stops: 0 });
+        startupAudit.contexts.push({ ctx: this, mute, events: [], oscillators: [], controls: [], starts: 0, stops: 0, controlStarts: 0, controlStops: 0 });
       }};
-      const gain = Native.prototype.createGain, oscillator = Native.prototype.createOscillator;
+      const gain = Native.prototype.createGain, oscillator = Native.prototype.createOscillator, constant = Native.prototype.createConstantSource;
+      Native.prototype.createConstantSource = function () {
+        const node = constant.call(this), rec = startupAudit.contexts.find(r => r.ctx === this);
+        if (rec) { rec.controls.push(node); const start = node.start.bind(node), stop = node.stop.bind(node); node.start = (...args) => { rec.controlStarts++; return start(...args); }; node.stop = (...args) => { rec.controlStops++; return stop(...args); }; }
+        return node;
+      };
       Native.prototype.createGain = function () {
         const node = gain.call(this), rec = startupAudit.contexts.find(r => r.ctx === this);
         if (rec) for (const method of ['setValueAtTime', 'linearRampToValueAtTime']) {
@@ -60,6 +65,7 @@ try {
       await until(() => startupAudit.contexts[0]?.starts === 3);
       const rec = startupAudit.contexts[0], ctx = rec.ctx;
       await wait(100); // Let the actual startup zero render before the first note.
+      assert(rec.controls.length === 3 && rec.controlStarts === 3 && rec.controlStops === 0, 'Three persistent application modulation controls');
       const baseline = rec.events.length;
       document.querySelector('[data-testid="key-C4"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
       await until(() => rec.events.slice(baseline).some(e => e.method === 'linearRampToValueAtTime' && e.value === 1));
@@ -156,11 +162,11 @@ try {
         await setPower(true); await flush();
         power.releasedWhileOffRms = read();
         assert(power.releasedWhileOffRms === 0, 'Keyup while off stays silent');
-        assert(startupAudit.contexts.length === 1 && rec.starts === 3 && rec.stops === 0 && rec.oscillators.length === 3, 'Same context and persistent voices across power cycles');
+        assert(startupAudit.contexts.length === 1 && rec.starts === 3 && rec.stops === 0 && rec.oscillators.length === 3 && rec.controls.length === 4 && rec.controlStarts === 4 && rec.controlStops === 0, 'Same context, three voices and three controls plus calibration source across power cycles');
         assert(startupAudit.errors.length === 0, 'No power-cycle page errors');
       }
       dc.stop(); dc.disconnect(); meter.disconnect();
-      return { power, rate: ctx.sampleRate, startGain: start.value, attackSeconds: attack, earlyRms: early, earlyElapsedSeconds: elapsed, earlyUpperGain: elapsed / attack, laterRms: later, starts: rec.starts, stops: rec.stops, pageErrors: startupAudit.errors };
+      return { power, rate: ctx.sampleRate, startGain: start.value, attackSeconds: attack, earlyRms: early, earlyElapsedSeconds: elapsed, earlyUpperGain: elapsed / attack, laterRms: later, starts: rec.starts, stops: rec.stops, controls: rec.controls.length - 1, controlStarts: rec.controlStarts - 1, controlStops: rec.controlStops - 1, pageErrors: startupAudit.errors };
     };
     const response = await send('Runtime.evaluate', { expression: `(${run.toString()})(${process.argv.includes('--verify-power-tail')})`, awaitPromise: true, returnByValue: true });
     results.push({ requestedRate: rate, ...response });
