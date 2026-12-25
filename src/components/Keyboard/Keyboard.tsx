@@ -84,6 +84,7 @@ export function Keyboard({
   const [octaveOffset, setOctaveOffset] = useState(0);
   const octaveOffsetRef = useRef(octaveOffset);
   const isDisabledRef = useRef(isDisabled);
+  const heldNotesRef = useRef(new Map<string, string>());
 
   // Update refs when values change
   useEffect(() => {
@@ -268,6 +269,7 @@ export function Keyboard({
       // Map QWERTY key to note
       const note = getNoteForKey(e.key, octaveOffsetRef.current);
       if (note) {
+        heldNotesRef.current.set(e.code || e.key, note);
         handleKeyPress(note);
       }
     },
@@ -284,7 +286,14 @@ export function Keyboard({
 
   const handleQwertyKeyUp = useCallback(
     (e: KeyboardEvent) => {
-      if (isDisabledRef.current) return;
+      // End the note this key started, even if focus, octave or modifiers
+      // have changed since; clicking the power lamp focuses its checkbox.
+      const heldNote = heldNotesRef.current.get(e.code || e.key);
+      if (heldNote) {
+        heldNotesRef.current.delete(e.code || e.key);
+        handleKeyRelease(heldNote);
+        return;
+      }
 
       // Check if we should intercept this keyboard event
       if (!shouldInterceptKeyboardEvent(e) || !isSynthFocused()) {
@@ -296,21 +305,9 @@ export function Keyboard({
         PITCH_BEND_DOWN_KEYS.includes(e.key) ||
         PITCH_BEND_UP_KEYS.includes(e.key)
       ) {
+        if (isDisabledRef.current) return;
         rampPitchTo(50, 0.8); // Ramp back to center in 800ms
         return;
-      }
-
-      // Modulation keys don't need release handling - they set absolute values
-
-      if (QWERTY_KEYS.includes(e.key)) {
-        // Only prevent default if we successfully intercepted on keydown
-        const shouldPrevent = safePreventDefault(e, QWERTY_KEYS);
-        if (shouldPrevent) {
-          const note = getNoteForKey(e.key, octaveOffsetRef.current);
-          if (note) {
-            handleKeyRelease(note);
-          }
-        }
       }
     },
     [handleKeyRelease, rampPitchTo]
