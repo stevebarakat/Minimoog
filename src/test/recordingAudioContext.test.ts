@@ -204,3 +204,142 @@ it.each([NaN, Infinity, -Infinity, -1])("rejects invalid parameter time %s atomi
     expect(param.value).toBe(1);
   }
 });
+
+it.each([false, true])("keeps control sources single-use and separate from voice oscillators (stopped %s)", stopped => {
+  const h = recordingAudioContext(), source = h.context.createConstantSource();
+  source.start(); if (stopped) source.stop();
+  const events = [...h.graphEvents];
+  expect(() => source.start()).toThrowError(expect.objectContaining({ name: "InvalidStateError" }));
+  expect(h.graphEvents).toEqual(events);
+  expect(h.oscillators).toHaveLength(0);
+  expect(h.controlSources).toEqual([source]);
+  expect(h.runningControls.has(source)).toBe(!stopped);
+});
+
+it("sums connected controls without changing intrinsic automation or published getters", () => {
+  const h = recordingAudioContext(), osc = h.context.createOscillator();
+  const source = h.context.createConstantSource(), depth = h.context.createGain();
+  source.offset.value = 1; depth.gain.value = 150;
+  osc.detune.setValueAtTime(-100, 0);
+  expect(source.connect(depth)).toBe(depth);
+  expect(depth.connect(osc.detune)).toBeUndefined(); source.start();
+  expect(h.param(osc.detune).at(0)).toBe(-100);
+  expect(osc.detune.value).toBe(0);
+  expect(h.computed(osc.detune)).toBe(50);
+  expect(h.effectivePitch(osc)).toBe(440 * 2 ** (50 / 1200));
+  h.advance(10);
+  expect(osc.detune.value).toBe(-100);
+  expect(h.computed(osc.detune)).toBe(50);
+  osc.detune.cancelAndHoldAtTime(h.context.currentTime);
+  expect(h.computed(osc.detune)).toBe(50); // Holding bend cannot erase its input.
+  depth.gain.value = 0;
+  expect(h.computed(osc.detune)).toBe(-100);
+  expect(h.param(osc.detune).at(h.context.currentTime)).toBe(-100);
+});
+
+it("sums multiple paths, ignores duplicate connections and disconnects only the requested edge", () => {
+  const h = recordingAudioContext(), source = h.context.createConstantSource();
+  const a = h.context.createGain(), b = h.context.createGain(), osc = h.context.createOscillator();
+  source.offset.value = 2; a.gain.value = 10; b.gain.value = -5;
+  source.start(); source.connect(a); source.connect(b); a.connect(osc.detune); b.connect(osc.detune);
+  a.connect(osc.detune);
+  expect(h.computed(osc.detune)).toBe(10);
+  source.disconnect(a);
+  expect(h.computed(osc.detune)).toBe(-10);
+  expect(h.edges.get(source)).toEqual(new Set([b]));
+  expect(() => source.disconnect(a)).toThrowError(expect.objectContaining({ name: "InvalidAccessError" }));
+  b.disconnect(osc.detune);
+  expect(h.computed(osc.detune)).toBe(0);
+  expect(h.connections.get(b)?.size).toBe(0);
+});
+
+it("supports gain parameter inputs and retains independent schedules", () => {
+  const h = recordingAudioContext(), raw = h.context.createConstantSource(), depthControl = h.context.createConstantSource();
+  const depth = h.context.createGain(), osc = h.context.createOscillator();
+  raw.offset.value = -1; depthControl.offset.value = 50; depth.gain.value = 100;
+  raw.start(); depthControl.start(); raw.connect(depth); depthControl.connect(depth.gain); depth.connect(osc.detune);
+  depth.gain.linearRampToValueAtTime(0, 1);
+  expect(h.param(depth.gain).at(.5)).toBe(50);
+  expect(h.computed(depth.gain, .5)).toBe(100);
+  expect(h.computed(osc.detune, .5)).toBe(-100);
+  expect(h.computed(osc.detune, 1)).toBe(-50);
+});
+
+it("evaluates only active control sources and retires their connections", () => {
+  const h = recordingAudioContext(), source = h.context.createConstantSource(), osc = h.context.createOscillator();
+  source.offset.value = 150; source.connect(osc.detune);
+  expect(h.computed(osc.detune)).toBe(0);
+  source.start(); expect(h.computed(osc.detune)).toBe(150);
+  h.advance(10); source.stop();
+  expect(h.computed(osc.detune)).toBe(0);
+  source.disconnect(); expect(h.connections.get(source)?.size).toBe(0);
+  expect(h.runningControls.size).toBe(0);
+});
+
+it("rejects unsupported feedback, waveform evaluation, ports, foreign endpoints and future source lifetimes", () => {
+  const h = recordingAudioContext(), gain = h.context.createGain(), osc = h.context.createOscillator();
+  gain.connect(gain.gain);
+  expect(() => h.computed(gain.gain)).toThrow("feedback is unsupported");
+  gain.disconnect(); osc.connect(gain);
+  expect(() => h.controlOutput(gain)).toThrow("Only mono ConstantSource/Gain");
+  expect(() => gain.connect(osc.detune, 0)).toThrow("overloads are unsupported");
+  expect(() => gain.disconnect(0)).toThrow("overloads are unsupported");
+  const other = recordingAudioContext();
+  expect(() => gain.connect(other.context.createGain().gain)).toThrow("Unregistered");
+  const source = h.context.createConstantSource();
+  expect(() => source.start(1)).toThrow("Future source lifetimes");
+  expect(h.runningControls.size).toBe(0);
+  source.start(); expect(() => source.stop(1)).toThrow("Future source lifetimes");
+  expect(h.runningControls.has(source)).toBe(true);
+});
+
+it("retains three voices and three controls with flat allocations and topology over 100 edits", () => {
+  const h = recordingAudioContext();
+  const lanes = Array.from({ length: 3 }, () => {
+    const voice = h.context.createOscillator(), raw = h.context.createConstantSource(), depth = h.context.createGain();
+    raw.offset.value = 1; depth.gain.value = 0;
+    raw.connect(depth); depth.connect(voice.detune); raw.start(); voice.start();
+    return { voice, raw, depth };
+  });
+  const graph = [...h.graphEvents];
+  for (let note = 0; note < 100; note++) for (const { voice, depth } of lanes) {
+    voice.frequency.setValueAtTime(220 + note, h.context.currentTime);
+    voice.detune.setValueAtTime(note % 2 ? -100 : 100, h.context.currentTime);
+    depth.gain.setValueAtTime(note, h.context.currentTime);
+    expect(h.effectivePitch(voice)).toBe((220 + note) * 2 ** (((note % 2 ? -100 : 100) + note) / 1200));
+  }
+  expect(h.graphEvents).toEqual(graph);
+  expect(h.oscillators).toHaveLength(3); expect(h.controlSources).toHaveLength(3); expect(h.gains).toHaveLength(3);
+  expect(h.running.size).toBe(3); expect(h.runningControls.size).toBe(3);
+  for (const { voice, raw, depth } of lanes) {
+    voice.stop(); voice.disconnect(); raw.stop(); raw.disconnect(); depth.disconnect();
+  }
+  expect(h.running.size).toBe(0); expect(h.runningControls.size).toBe(0);
+  expect([...h.connections.values()].every(edges => edges.size === 0)).toBe(true);
+});
+
+it("characterizes an unsmoothed depth step without resetting the raw signal or bend", () => {
+  const h = recordingAudioContext(), raw = h.context.createConstantSource(), depth = h.context.createGain(), voice = h.context.createOscillator();
+  raw.offset.value = 1; depth.gain.value = 150; voice.detune.value = 100;
+  raw.connect(depth); depth.connect(voice.detune); raw.start();
+  h.advance(100);
+  const time = h.context.currentTime, graph = [...h.graphEvents];
+  depth.gain.setValueAtTime(121.5, time);
+  expect(h.computed(voice.detune, time - 1 / h.context.sampleRate)).toBe(250);
+  expect(h.computed(voice.detune, time)).toBe(221.5);
+  expect(h.param(voice.detune).at(time)).toBe(100);
+  expect(h.controlOutput(raw)).toBe(1);
+  expect(h.graphEvents).toEqual(graph);
+});
+
+
+it("keeps a scheduled control zero distinct from its unrendered default getter", () => {
+  const h = recordingAudioContext(), source = h.context.createConstantSource(), depth = h.context.createGain(), voice = h.context.createOscillator();
+  source.offset.setValueAtTime(0, 0); depth.gain.setValueAtTime(0, 0);
+  source.connect(depth); depth.connect(voice.detune); source.start();
+  expect(source.offset.value).toBe(1); expect(depth.gain.value).toBe(1);
+  expect(h.param(source.offset).at(0)).toBe(0);
+  expect(h.computed(voice.detune)).toBe(0);
+  h.advance(10);
+  expect(source.offset.value).toBe(0); expect(depth.gain.value).toBe(0);
+});

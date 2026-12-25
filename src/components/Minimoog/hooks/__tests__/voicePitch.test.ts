@@ -11,7 +11,7 @@ import { useModulationManager } from "../useModulationManager";
 
 vi.mock("@/store/synthStore", () => ({ useSynthStore: vi.fn() }));
 
-function setup(pitchWheel = 50, modulation = false) {
+function setup(pitchWheel = 50, modulation = false, detuneCents = 0) {
   const state = createMockStore({
     glideOn: false,
     pitchWheel: createPitchWheelRange(pitchWheel),
@@ -27,7 +27,7 @@ function setup(pitchWheel = 50, modulation = false) {
     const { setModSignalFunction } = manager;
     useEffect(() => setModSignalFunction(() => 1), [setModSignalFunction]);
     return useOscillatorFactory(audio.context, mixer, {
-      oscillatorKey: "oscillator1", detuneCents: 0, volumeBoost: 1,
+      oscillatorKey: "oscillator1", detuneCents, volumeBoost: 1,
       oscillatorModulation: manager,
       createOscillator: (config, output) => createBaseOscillator(config, () => {
         throw new Error("Pitch fixture uses the standard sawtooth");
@@ -50,14 +50,14 @@ function setup(pitchWheel = 50, modulation = false) {
       rerender();
     },
     // Preserve exact effective-pitch assertions independently of publication lag.
-    effectivePitch: () => audio.param(node.frequency).at(audio.context.currentTime) *
-      2 ** (audio.param(node.detune).at(audio.context.currentTime) / 1200),
+    effectivePitch: () => audio.effectivePitch(node),
     unchangedGraph() {
       expect(audio.graphEvents).toEqual(graph);
       expect(audio.oscillators).toEqual([node]);
       expect(audio.running.has(node)).toBe(true);
       unmount();
       expect(audio.running.size).toBe(0);
+      expect(audio.runningControls.size).toBe(0);
       expect(vi.getTimerCount()).toBe(0);
     },
   };
@@ -146,4 +146,19 @@ it.each([25, 75])("moves bend %s while modulation is running, then disables it w
   h.attack("B4");
   expect(h.effectivePitch()).toBeCloseTo(b4 * bendRatio(wheel), 12);
   h.unchangedGraph();
+});
+
+
+describe("effective persistent voice pitch fine offsets", () => {
+  it.each([2, -1])("retains the %s-cent voice offset through bend/modulation changes and later notes", cents => {
+    const h = setup(75, true, cents), fine = 2 ** (cents / 1200);
+    h.attack("A4"); h.advance(16);
+    expect(h.effectivePitch()).toBeCloseTo(a4 * fine * bendRatio(75) * modulationRatio, 12);
+    h.patch({ oscillatorModulationOn: false });
+    expect(h.effectivePitch()).toBeCloseTo(a4 * fine * bendRatio(75), 12);
+    h.patch({ pitchWheel: createPitchWheelRange(50) }); h.advance(3);
+    expect(h.effectivePitch()).toBeCloseTo(a4 * fine, 12);
+    h.attack("B4"); expect(h.effectivePitch()).toBeCloseTo(b4 * fine, 12);
+    h.unchangedGraph();
+  });
 });

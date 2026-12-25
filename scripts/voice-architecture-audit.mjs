@@ -31,9 +31,11 @@ await send('Page.enable');
 await send('Page.navigate', { url: process.env.VOICE_APP_URL ?? 'http://localhost:5173/' });
 await new Promise(resolve => setTimeout(resolve, 1500));
 const browserRun = async () => {
-  const React = (await import('/node_modules/.vite/deps/react.js')).default;
-  const { createRoot } = (await import('/node_modules/.vite/deps/react-dom_client.js')).default;
   const factoryText = await (await fetch('/src/components/OscillatorBank/hooks/useOscillatorFactory.ts')).text();
+  // Match the hook's optimized dependency identity, including Vite's version.
+  const reactUrl = factoryText.match(/from ["']([^"']*deps\/react\.js[^"']*)["']/)[1];
+  const React = (await import(reactUrl)).default;
+  const { createRoot } = (await import(reactUrl.replace('react.js', 'react-dom_client.js'))).default;
   // Match Vite's actual dependency identity, including any HMR query.
   const storeUrl = factoryText.match(/from ["']([^"']*store\/synthStore[^"']*)["']/)[1];
   const { useSynthStore } = await import(storeUrl);
