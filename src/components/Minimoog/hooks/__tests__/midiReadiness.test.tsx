@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useInsertionEffect } from "react";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Keyboard } from "@/components/Keyboard/Keyboard";
@@ -29,6 +29,19 @@ class Worklet { port = { postMessage: vi.fn() }; }
 const standardWaves = () => { throw new Error("Fixture uses standard waves"); };
 
 let mountEffectRuns = 0;
+let commitCleanup: (() => void) | null = null;
+let acceptanceTrace: Array<{context: AudioContext | null; note: string; result: string | null | undefined}> | null = null;
+let committedBridge: SimpleSynthObject | null = null;
+function CommitCleanupProbe({ context, synth }: { context: AudioContext | null; synth: SimpleSynthObject }) {
+  // Publish the replacement callback without changing state in insertion.
+  // A descendant layout cleanup then dispatches a native event synchronously,
+  // before the ancestor's cleanup; React's delegated pointer events would be
+  // disabled during this phase and would not exercise the ownership race.
+  useInsertionEffect(() => { committedBridge = synth; }, [synth]);
+  useLayoutEffect(() => () => { commitCleanup?.(); }, [context]);
+  return null;
+}
+
 function Instrument({ audio, filter, onCommit }: Stage & { onCommit: { current: ((commit: Commit) => void) | null } }) {
   const context = audio?.context ?? null;
   const { activeKeys, setActiveKeys } = useSynthStore();
@@ -45,13 +58,14 @@ function Instrument({ audio, filter, onCommit }: Stage & { onCommit: { current: 
   const osc3 = useOscillatorFactory(context, core.mixerNode, config("oscillator3"));
   const filterEnvelope = useFilterEnvelope({ audioContext: context, filterNode: filter });
   const synth = useEnvelopes({ audioContext: context, loudnessEnvelopeGain: core.loudnessEnvelopeGain, osc1, osc2, osc3, filterNode: filter, filterEnvelope });
+  if (acceptanceTrace) { const on = synth.noteOn!; synth.noteOn = (note, source) => { const result = on(note, source); acceptanceTrace?.push({ context, note, result }); return result; }; }
   useMidiHandling(synth, false);
   useEffect(() => { mountEffectRuns++; }, []);
   // Runs between a commit and its passive effects, where native input can land.
   useLayoutEffect(() => onCommit.current?.({ synth, vca: core.loudnessEnvelopeGain }));
   const active = typeof activeKeys === "string" ? activeKeys : activeKeys?.note ?? null;
-  return <Keyboard synth={synth} activeKeys={active} octaveRange={{ min: 3, max: 5 }}
-    onKeyDown={setActiveKeys} onKeyUp={note => { if (note === active) setActiveKeys(null); }} />;
+  return <><Keyboard synth={synth} activeKeys={active} octaveRange={{ min: 3, max: 5 }}
+    onKeyDown={setActiveKeys} onKeyUp={note => { if (note === active) setActiveKeys(null); }} /><CommitCleanupProbe context={context} synth={synth} /></>;
 }
 
 const unison = { frequency: createFrequencyRange(0), range: "8", enabled: true } as const;
@@ -60,6 +74,7 @@ const secondInput: MidiInput = { ...midiInput, id: "input:2", name: "Second test
 const midiAccess = { inputs: new Map([midiInput, secondInput].map(input => [input.id, input])),
   onstatechange: null as ((event: { port: Pick<MidiInput, "id" | "name" | "state"> & { type: "input" | "output" } }) => void) | null };
 beforeEach(() => {
+  commitCleanup = null; committedBridge = null; acceptanceTrace = null;
   vi.useFakeTimers();
   vi.stubGlobal("AudioWorkletNode", Worklet);
   for (const input of [midiInput, secondInput]) Object.assign(input, { onmidimessage: null, state: "connected" });
@@ -500,4 +515,100 @@ describe("MIDI input disconnection", () => {
     expect(cutoffs(filter)).toEqual([trackedCutoff(60)]); expectSounding(rig, 60, "C4");
     rig.off(60); expectSilent(rig);
   });
+});
+
+describe("lifecycle corrections",()=>{
+ it("retains replacement ownership accepted during a descendant layout cleanup",async()=>{
+  const rig=await start();rig.ready();rig.advance(100);let fired=false;
+  const listener=()=>committedBridge?.noteOn?.("E4","midi:sync-bridge");
+  window.addEventListener("review-midi",listener);
+  commitCleanup=()=>{if(fired)return;fired=true;window.dispatchEvent(new Event("review-midi"));};
+  const next=recordingAudioContext(),filter=rig.newFilter(next);acceptanceTrace=[];
+  rig.show({audio:next,filter});commitCleanup=null;window.removeEventListener("review-midi",listener);
+  expect(acceptanceTrace).toEqual([{ context: next.context, note: "E4", result: "E4" }]); acceptanceTrace=null;
+  expect(fired).toBe(true);expect(cutoffs(filter)).toEqual([trackedCutoff(64)]);expectSounding(rig,64,"E4",next);
+ });
+ it("attaches a replacement MIDIInput object when reconnecting with the same id",async()=>{
+  const rig=await start();rig.ready();rig.on(67);rig.unplug();
+  const replacement: MidiInput={...midiInput,state:"connected",onmidimessage:null};
+  rig.plug(replacement);expect(replacement.onmidimessage).not.toBeNull();
+  rig.on(64,replacement);expectSounding(rig,64,"E4");rig.off(64,replacement);expectSilent(rig);
+ });
+ it("ignores an old input handler after disconnect",async()=>{
+  const rig=await start();const filter=rig.ready();const old=midiInput.onmidimessage!;rig.unplug();
+  act(()=>old({data:new Uint8Array([0x90,67,100])}));rig.advance(100);
+  expect(cutoffs(filter)).toEqual([]);expect(rig.gate()).toBe(0);
+ });
+ it("does not let a retained disconnect subscription mutate global state after unmount",async()=>{
+  const rig=await start();rig.on(67);rig.ready();const old=midiAccess.onstatechange!;rig.unmount();
+  act(()=>useSynthStore.setState({activeKeys:"C5"}));
+  act(()=>old({port:{...midiInput,state:"disconnected"}}));expect(activeNote()).toBe("C5");
+ });
+ it("makes repeated disconnect notifications idempotent",async()=>{
+  const rig=await start();const filter=rig.ready();pointer(true);rig.on(60);rig.on(67);rig.unplug();
+  const attacks=cutoffs(filter),count=releases(filter);rig.unplug();rig.unplug();
+  expect(cutoffs(filter)).toEqual(attacks);expect(releases(filter)).toBe(count);expectSounding(rig,64,"E4");
+ });
+});
+
+it("second-device same-pitch press retriggers once and owners release independently",async()=>{
+ const rig=await start();const filter=rig.ready();rig.on(67);rig.on(67,secondInput);
+ expect(cutoffs(filter)).toHaveLength(2);expect(rig.loudnessAttacks()).toBe(2);
+ rig.on(67,secondInput);expect(cutoffs(filter)).toHaveLength(2);
+ rig.off(67);expect(releases(filter)).toBe(0);expectSounding(rig,67,"G4");
+ rig.off(67,secondInput);expect(releases(filter)).toBe(1);expectSilent(rig);
+});
+
+
+it.each([false, true])("keeps successive generations isolated under synchronous commit input (StrictMode %s)", async strict => {
+  const rig = await start(strict); rig.on(67); rig.ready(); rig.advance(100);
+  const stale: SimpleSynthObject[] = [];
+  for (const [midi, note] of [[64, "E4"], [69, "A4"], [72, "C5"]] as const) {
+    stale.push(rig.latest.current!.synth);
+    let once = false;
+    const listener = () => committedBridge?.noteOn?.(note, "midi:commit");
+    window.addEventListener("review-midi", listener);
+    commitCleanup = () => { if (!once) { once = true; window.dispatchEvent(new Event("review-midi")); } };
+    const next = recordingAudioContext(), filter = rig.newFilter(next);
+    rig.show({ audio: next, filter }); commitCleanup = null;
+    window.removeEventListener("review-midi", listener);
+    expect(once).toBe(true); expect(cutoffs(filter)).toHaveLength(1);
+    expect(cutoffs(filter)[0]).toBeCloseTo(trackedCutoff(midi), 10);
+    expect(rig.loudnessAttacks(next)).toBe(1); expectSounding(rig, midi, note, next);
+    const graph = [...next.graphEvents], attacks = rig.loudnessAttacks(next);
+    for (const old of stale) {
+      expect(old.noteOn?.("G4", "pointer")).toBeNull();
+      expect(old.noteOff?.(note, "midi:commit")).toBeNull();
+      old.triggerAttack("G4"); old.triggerRelease();
+    }
+    expect(next.graphEvents).toEqual(graph); expect(rig.loudnessAttacks(next)).toBe(attacks);
+    act(() => rig.latest.current!.synth.noteOff?.(note, "midi:commit"));
+    expectSilent(rig, next); expect(releases(filter)).toBe(1); // Never hands back to retired G4.
+  }
+  const current = rig.latest.current!.synth;
+  rig.show({ audio: null, filter: null });
+  expect(current.noteOn?.("G4", "pointer")).toBeNull();
+  rig.on(60); const next = recordingAudioContext(), filter = rig.newFilter(next);
+  rig.show({ audio: next, filter }); expect(cutoffs(filter)).toEqual([trackedCutoff(60)]);
+  expectSounding(rig, 60, "C4", next); rig.off(60); expectSilent(rig, next);
+  const last = rig.latest.current!.synth; rig.unmount();
+  expect(last.noteOn?.("G4", "pointer")).toBeNull();
+});
+
+
+it("retires a closed context and preserves only newly pending notes on reinitialization", async () => {
+  const rig = await start(true); rig.on(67); rig.ready(); rig.advance(100);
+  const stale = rig.latest.current!.synth;
+  // The shared node mock's close() is a spy; publish the native closed state
+  // explicitly so this fixture exercises the context-state guard.
+  vi.mocked(rig.audio.context.close).mockImplementationOnce(async () => {
+    Object.defineProperty(rig.audio.context, "state", { value: "closed", configurable: true });
+  });
+  await act(async () => { await rig.audio.context.close(); });
+  expect(stale.noteOn?.("C5", "midi:closed")).toBeNull();
+  rig.show({ audio: null, filter: null }); rig.on(60);
+  const next = recordingAudioContext(), filter = rig.newFilter(next); rig.show({ audio: next, filter });
+  expect(cutoffs(filter)).toEqual([trackedCutoff(60)]); expectSounding(rig, 60, "C4", next);
+  rig.off(60); expectSilent(rig, next); rig.unmount();
+  expect(stale.noteOn?.("C5", "pointer")).toBeNull();
 });

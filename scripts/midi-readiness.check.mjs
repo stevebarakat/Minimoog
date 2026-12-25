@@ -46,7 +46,13 @@ const page = async scenario => {
   const until = async (predicate, label) => { const end = performance.now() + 10000; while (!predicate()) { if (performance.now() > end) throw Error(`${scenario} timed out: ${label}`); await wait(5); } };
   const hz = midi => 440 * 2 ** ((midi - 69) / 12) / 2, C4 = 60, G4 = 67, A4 = 69, C5 = 72, checks = [];
   const midi = (on, note, input = 0) => readiness.inputs[input].onmidimessage({ data: new Uint8Array([on ? 0x90 : 0x80, note, on ? 100 : 0]) });
-  const connect = (state, input = 0) => { readiness.inputs[input].state = state; readiness.access.onstatechange({ port: readiness.inputs[input] }); };
+  const connect = (state, input = 0, fresh = false) => {
+    if (fresh) readiness.inputs[input] = { ...readiness.inputs[input], onmidimessage: null };
+    const port = readiness.inputs[input]; port.state = state;
+    if (state === 'connected') readiness.access.inputs.set(port.id, port);
+    else readiness.access.inputs.delete(port.id);
+    readiness.access.onstatechange({ port });
+  };
   const releases = () => readiness.filterEvents.filter(e => e.envelopeRelease).length;
   const qwerty = (on, key) => window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { key, code: 'Key' + key.toUpperCase(), bubbles: true }));
   const pointer = (on, note) => document.querySelector(`[data-testid="key-${note}"]`).dispatchEvent(new PointerEvent(on ? 'pointerdown' : 'pointerup', { bubbles: true, pointerId: 1 }));
@@ -103,18 +109,31 @@ const page = async scenario => {
     assertAttacks([C4], 'only the owned note reaches the late filter');
     await assertPitch(record, C4, 'still sounding through the filter'); midi(false, C4); await assertSilent(record, 'release after late filter');
   } else if (scenario === 'disconnect') {
-    midi(true, C5); midi(true, C4, 1); midi(true, G4); connect('disconnected');
+    midi(true, C5); midi(true, C4, 1); midi(true, G4);
+    const retired = readiness.inputs[0], lateMessage = retired.onmidimessage;
+    connect('disconnected'); assert(retired.onmidimessage === null, 'disconnect detaches the input');
+    lateMessage({ data: new Uint8Array([0x90, C5, 100]) });
     record = await powerOn(); await until(() => readiness.filterHeld, 'filter download held');
     await assertPitch(record, C4, 'only the connected input sounds at readiness');
-    connect('connected'); midi(true, G4); await assertPitch(record, G4, 'reconnected input plays while the filter loads');
+    connect('connected', 0, true); midi(true, G4); await assertPitch(record, G4, 'fresh same-ID input plays while the filter loads');
     connect('disconnected'); await assertPitch(record, C4, 'handback after a disconnect while the filter loads');
     readiness.releaseFilter(); await until(() => attacks().length, 'queued filter attack'); await wait(300); assertAttacks([C4], 'late filter');
-    connect('connected'); midi(true, C5); midi(true, G4); await assertPitch(record, G4, 'normal playback'); connect('disconnected');
+    connect('connected', 0, true);
+    readiness.access.onstatechange({ port: retired }); // Late event for the old object.
+    midi(true, C5); midi(true, G4); await assertPitch(record, G4, 'normal playback'); connect('disconnected');
     await assertPitch(record, C4, 'one handback, skipping the other lost note'); assertAttacks([C4, C5, G4, C4], 'active input disconnected');
     connect('connected'); midi(true, G4); qwerty(true, 'h'); await assertPitch(record, A4, 'QWERTY is active'); connect('disconnected');
     await assertPitch(record, A4, 'inactive input disconnected'); assertAttacks([C4, C5, G4, C4, G4, A4], 'inactive input disconnected'); assert(releases() === 0, 'no release yet');
     qwerty(false, 'h'); await assertPitch(record, C4, 'handback to the connected input');
     connect('disconnected', 1); await assertSilent(record, 'last input disconnected'); assert(releases() === 1, 'exactly one filter release');
+    connect('connected', 0, true); connect('connected', 1, true);
+    midi(true, G4); const count = attacks().length; midi(true, G4, 1);
+    await assertPitch(record, G4, 'same pitch has two device owners'); assert(attacks().length === count + 1, 'second input retriggers once');
+    const stale = readiness.inputs[0].onmidimessage; connect('disconnected');
+    stale({ data: new Uint8Array([0x90, C5, 100]) });
+    await assertPitch(record, G4, 'one disconnected owner leaves the other sounding');
+    connect('disconnected', 1); connect('disconnected', 1);
+    await assertSilent(record, 'both owners disconnected'); assert(releases() === 2, 'one additional release, repeated disconnect ignored');
   } else if (scenario === 'orphan') {
     midi(true, C4); connect('disconnected'); connect('connected'); midi(true, G4);
     button().click(); await until(() => readiness.contexts[0], 'context created'); assert(readiness.contexts[0].voices.length === 0, 'the instrument is still initializing');

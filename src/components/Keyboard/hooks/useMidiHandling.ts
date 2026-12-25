@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useSynthStore } from "@/store/synthStore";
 import { useMidiDeviceSetup } from "./useMidiDeviceSetup";
 import { useMidiInputRelease, useMidiMessageHandler } from "./useMidiMessageHandler";
@@ -26,7 +26,7 @@ export function useMidiHandling(
   const activeKeysRef = useRef(activeKeys);
 
   // Update refs when store values change
-  useEffect(() => {
+  useLayoutEffect(() => {
     setActiveKeysRef.current = setActiveKeys;
     setPitchWheelRef.current = setPitchWheel;
     setModWheelRef.current = setModWheel;
@@ -39,6 +39,12 @@ export function useMidiHandling(
     synthObj,
     activeKeys,
   ]);
+
+  useEffect(() => () => {
+    pressedKeysRef.current.clear();
+    synthObjRef.current = null;
+    pendingMod.current = pendingPitch.current = null;
+  }, []);
 
   // Use extracted MIDI message handler
   const handleMidiMessage = useMidiMessageHandler({

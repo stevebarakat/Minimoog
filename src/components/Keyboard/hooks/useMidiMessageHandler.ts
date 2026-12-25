@@ -48,6 +48,11 @@ function changeMidiNote(
   let next: string | null;
   if (synth.noteOn && synth.noteOff) {
     next = down ? synth.noteOn(note, source) : synth.noteOff(note, source);
+    // The ownership gate publishes accepted transitions. A retired gate's
+    // null result must not clear a replacement instrument's global note.
+    if (down && next === null) pressed.delete(key);
+    activeKeysRef.current = next;
+    return;
   } else {
     next = [...pressed.values()].slice(-1)[0] ?? null;
     if (down || previous === key) {
