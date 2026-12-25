@@ -185,7 +185,7 @@ const patch = scenario => {
   return params;
 };
 const scenarios = process.argv.includes('--volume-urls')
-  ? [1, 2, 3].flatMap(n => ['bad', 'NaN', 'Infinity', '', '-1', '11', '5junk'].map(value => `volume:${n}:${value}`))
+  ? [1, 2, 3].flatMap(n => ['bad', 'NaN', 'Infinity', '', '-1', '11', '7junk'].map(value => `volume:${n}:${value}`))
   : ['held', 'released', 'filter', 'osc3', 'disconnect', 'orphan', 'publication'];
 const results = [];
 let failed = false;

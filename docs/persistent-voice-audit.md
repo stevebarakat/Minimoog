@@ -6,6 +6,8 @@ Original investigation record (historical), 2026-12-25. Baseline is `origin/main
 
 These decisions supersede all earlier pending-policy and alternative-acceptance notes in this historical investigation. They are explicitly approved. PR #19 implemented the first-note attack fix and PR #20 implemented released-tail power lifecycle (#7). PR #21 supplied the reviewed test foundation. PR #22 resolved pitch findings #2/#3/#9 and PR #23 resolved OSC3 activation #4. PR #24 resolved #5 and the preexisting first-note tracking defect. PR #25 resolved MIDI readiness #8. The URL-volume correction below resolves #6, completing all nine original architecture-audit findings; none remains an expected failure. Historical investigation and preparation results remain labeled as such.
 
+**`VOICE_AUDIT_RED=1` is obsolete.** It exposed expected failures as ordinary failures. PR #26 resolved the last one and removed that mode, so the flag no longer changes the audit tests. Every command or red-mode result below that mentions it is a historical record, not a current verification step.
+
 | Decision | Acceptance criteria for its focused stabilization PR |
 | --- | --- |
 | Power-off during an already released tail | Retire that tail on explicit application power-off; it must remain silent on power-on. Preserve still-held source ownership and sounding held notes. |
@@ -53,7 +55,8 @@ The nine finding groups in `voiceArchitectureAudit.test.ts` run the actual voice
 Each diagnostic was run as an ordinary test before being marked as an expected failure. All nine originally failed at the intended behavioral assertion. After the shared-model correction below, there are **11 expected-failure cases for those same nine findings**: mid-glide bend now covers positive, negative and centering gestures. The first-attack case no longer overrides a getter. Fifteen additional ordinary passing cases exercise live controls during attack, sustain and release. The known-defect cases use `it.fails`; `VOICE_AUDIT_RED=1` exposes the original failures for repeat verification. The power-tail assertion describes a proposed policy, not an approved change. The OSC3 diagnostic now accepts joining the held note or waiting silently until the next attack; remaining permanently silent is rejected.
 
 ```sh
-VOICE_AUDIT_RED=1 npx vitest run src/components/Minimoog/hooks/__tests__/voiceArchitectureAudit.test.ts
+# Obsolete since PR #26: no expected failures remain, so this flag has no effect.
+# VOICE_AUDIT_RED=1 npx vitest run src/components/Minimoog/hooks/__tests__/voiceArchitectureAudit.test.ts
 npx vitest run src/components/Minimoog/hooks/__tests__/voiceArchitectureAudit.test.ts
 ```
 
@@ -505,7 +508,8 @@ The complete quality gate passes **716 tests / 62 files**, comprising **712 ordi
 ```sh
 # Vite on 5181, isolated CDP Chromium on 9231; hardware output is muted.
 VOICE_BROWSER_URL=http://127.0.0.1:9231 VOICE_APP_URL=http://localhost:5181/ node scripts/voice-browser.check.mjs /tmp/osc3-native.json
-VOICE_AUDIT_RED=1 npx vitest run src/components/Minimoog/hooks/__tests__/voiceArchitectureAudit.test.ts
+# Obsolete since PR #26: no expected failures remain, so this flag has no effect.
+# VOICE_AUDIT_RED=1 npx vitest run src/components/Minimoog/hooks/__tests__/voiceArchitectureAudit.test.ts
 ```
 
 Native signal verification exits unsuccessfully on assertion/fixture errors. This is rendered hook-graph audio, not full compiled-application control gestures or listening. The recording model does not render waveforms or simulate general audio-thread interleaving; its effective pitch includes intrinsic automation plus connected control signals. Firefox/Safari, audible clicks/timbre, physical MIDI, microphone, OS interruption recovery and memory/GC remain unverified. Main-thread modulation cadence/jitter and all approved frequency bounds are unchanged. The three persistent voice oscillators and three persistent control sources keep their existing lifecycle ownership. OSC3 **drone/free-running mixer behavior remains unimplemented**, as do all other outstanding stabilization findings, footage corrections and DSP/branding work.
@@ -544,7 +548,8 @@ The driver now waits, bounded, for the application's power button instead of ass
 ```sh
 # Vite on 5181; isolated Chromium CDP on 9231. Repeat for 48000 and 96000.
 VOICE_BROWSER_URL=http://127.0.0.1:9231 VOICE_APP_URL=http://localhost:5181/ node scripts/voice-app.check.mjs /tmp/filter-native-44100.json --rate=44100
-VOICE_AUDIT_RED=1 npx vitest run src/components/Minimoog/hooks/__tests__/voiceArchitectureAudit.test.ts
+# Obsolete since PR #26: no expected failures remain, so this flag has no effect.
+# VOICE_AUDIT_RED=1 npx vitest run src/components/Minimoog/hooks/__tests__/voiceArchitectureAudit.test.ts
 ```
 
 **Validation limit:** the filter result is the correct note-specific envelope request at the native worklet message boundary, not proof that the current WASM produces the intended envelope/cutoff trajectory. Known Phase 6 envelope lifecycle and competing cutoff-writer behavior can ignore/overwrite controls; resonance, spectral tracking, rendered filter attack/release shape and sample-rate accuracy are not certified here. The separate rendered pitch/silence checks do not establish filter DSP fidelity. `useFilterParameters` remains its existing reactive parameter writer; this PR neither adds a writer nor fixes Phase 6 ownership. No worklet, WASM, 200 ms policy, sample-rate correction, OSC3 drone, MIDI readiness, URL or branding code is changed. Physical MIDI/microphone, Firefox/Safari, compiled-build filter gestures, listening/click/timbre judgment, OS interruptions and memory/GC remain unverified. The recording model supplies schedule/topology assertions, not rendered filter audio.
@@ -740,11 +745,13 @@ Replacement ordering, unmount/remount, immediate reclaim and publication mutatio
 
 Baseline: clean latest main `04eb7e2`, after PR #25; baseline suite: 809 tests. The fix is confined to the URL decoder. All three oscillator-volume fields share one complete-decimal parser: trim whitespace, require a whole numeric string, reject non-finite results and values outside 0–10, and use the established **URL default 5** for invalid or missing values. Startup patch defaults (9.5/5.5/6) are distinct and unchanged. Zero, fractional values, boundaries and decimal exponent notation remain valid. No audio component duplicates this validation; other URL fields and branded constructors are unchanged. This does not certify arbitrary programmatic state writes or implement the Phase 7 URL schema.
 
-Regression coverage includes all three fields with nonnumeric strings, NaN, positive/negative Infinity, empty/whitespace, range violations, partial numbers, overflow and nondecimal syntax; valid zero/boundaries/fractions/exponents, missing fields, absent oscillator objects, and every shipped preset serialized through the real share-link encoder. The original #6 effect-escape diagnostic is an ordinary passing contract; its now-redundant expected-failure integrity companion is removed. No behavioral assertion is weakened. Against a scratch archive of baseline main, the final tests produce **28 intended failures / 188 passes**: 27 parser assertions plus the named native-nonfinite effect escape assertion. No fixture exceptions substitute for the intended failures.
+Regression coverage includes all three fields with nonnumeric strings, NaN, positive/negative Infinity, empty/whitespace, range violations, partial numbers, overflow and nondecimal syntax; valid zero/boundaries/fractions/exponents, missing fields, absent oscillator objects, and every shipped preset serialized through the real share-link encoder. The original #6 effect-escape diagnostic is an ordinary passing contract; its now-redundant expected-failure integrity companion is removed. No behavioral assertion is weakened. Against a scratch archive of baseline main, the final tests produce **34 intended failures / 191 passes**: 33 parser assertions plus the named native-nonfinite effect escape assertion. No fixture exceptions substitute for the intended failures.
 
-Complete quality gate: **894 ordinary tests / 65 files**, zero expected failures, ESLint, CSS, app/test TypeScript, byte-for-byte filter rebuild, 37 filter runtime checks, production build, distribution/source/notices and six audio/offline checks pass. All original nine findings are resolved; remaining roadmap and DSP work is independent.
+**Strengthened after independent review.** `5junk` could not detect partial parsing, because both `parseFloat` and the default give 5; it is now `7junk`. Three incorrect parsers had passed every test: one built on `Number()` that accepts hexadecimal, one that rejects negative exponents and one that rejects leading decimals. Each now fails exactly three cases, one per oscillator, at `0x7`, `1e-7` and `.5` respectively. A parser that accepts trailing junk also fails at `7junk`.
 
-Native validation uses the production app and `scripts/midi-readiness.check.mjs --volume-urls`. Each of three oscillator fields is loaded with bad, NaN, Infinity, empty, -1, 11 and 5junk. The affected oscillator is the sole enabled voice (OSC3 keyboard control enabled); its fixed detune is accounted for in effective rendered pitch. Each page powers on, sounds G4, releases to silence, sounds C5 and releases, while rejecting page errors and unhandled promise rejections and checking three voices/three control sources with no stops. Output is routed to a zero-gain hardware sink. Pitch sampling waits for the recorded filter-attack message and the existing analyser window; early exploratory samples taken before that readiness boundary included filter startup transients. The existing pitch error bound is unchanged. See validation results below.
+Complete quality gate: **903 ordinary tests / 65 files**, zero expected failures, ESLint, CSS, app/test TypeScript, byte-for-byte filter rebuild, 37 filter runtime checks, production build, distribution/source/notices and six audio/offline checks pass. All original nine findings are resolved; remaining roadmap and DSP work is independent.
+
+Native validation uses the production app and `scripts/midi-readiness.check.mjs --volume-urls`. Each of three oscillator fields is loaded with bad, NaN, Infinity, empty, -1, 11 and 7junk. The affected oscillator is the sole enabled voice (OSC3 keyboard control enabled); its fixed detune is accounted for in effective rendered pitch. Each page powers on, sounds G4, releases to silence, sounds C5 and releases, while rejecting page errors and unhandled promise rejections and checking three voices/three control sources with no stops. Output is routed to a zero-gain hardware sink. Pitch sampling waits for the recorded filter-attack message and the existing analyser window; early exploratory samples taken before that readiness boundary included filter startup transients. The existing pitch error bound is unchanged. See validation results below.
 
 ### Deferred PR #25 observations (non-blocking)
 
@@ -758,11 +765,15 @@ These are recorded review observations, not implemented improvements in this PR.
 
 ### Final native results and limitations
 
-Production-build headless Chrome for Testing 143.0.7499.4 on macOS passed **63 malformed-URL startup pages and 252 rendered pitch/silence assertions**, sequentially at actual 44.1, 48 and 96 kHz (21 pages / 84 checks per rate). No page error or unhandled promise rejection occurred; all pages retained one context, three voice oscillators and three modulation sources with zero source stops. Reproduce against an isolated CDP browser and built preview:
+Production-build headless Chrome for Testing 143.0.7499.4 on macOS passed **63 malformed-URL startup pages and 252 rendered pitch/silence assertions**, sequentially at actual 44.1, 48 and 96 kHz (21 pages / 84 checks per rate). No page error or unhandled promise rejection occurred; all pages retained one context, three voice oscillators and three modulation sources with zero source stops. After `7junk` replaced `5junk`, the full matrix was rerun on the production build with the same result; that rerun used one isolated browser per rate, with the three rates in parallel. Reproduce against an isolated CDP browser and built preview:
 
 ```sh
 VOICE_BROWSER_URL=http://127.0.0.1:9238 VOICE_APP_URL=http://127.0.0.1:5188/ node scripts/midi-readiness.check.mjs /tmp/url-native-44100.json --volume-urls --rate=44100
 # Repeat sequentially for 48000 and 96000.
 ```
 
-MIDI note events are simulated; physical hardware, Firefox/Safari, listening, permission UI, OS interruption and memory/GC were not verified. Hardware output was muted through the graph, without changing system volume/mute. The checks establish startup and final-path playability for these malformed volume fields, not comprehensive URL safety or filter/effects DSP fidelity. Existing unfiltered readiness fallback is unchanged. Unit tests additionally cover negative Infinity, whitespace, overflow, nondecimal syntax and valid/missing/preset values not individually repeated in the native malformed-page matrix.
+MIDI note events are simulated; physical hardware, Firefox/Safari, listening, permission UI, OS interruption and memory/GC were not verified. Hardware output was muted through the graph, without changing system volume/mute. The checks establish startup and final-path playability for these malformed volume fields, not comprehensive URL safety or filter/effects DSP fidelity. Existing unfiltered readiness fallback is unchanged.
+
+**What each layer proves:** the native checks establish successful initialization, pitch and silence. They do not measure loudness, so they cannot confirm which volume was applied. The unit tests establish that the fallback volume is exactly 5. The empty value and `7junk` also initialize and sound with the old decoder, so natively they are controls; the unit tests are what reject partial parsing.
+
+Unit tests additionally cover negative Infinity, whitespace, overflow, nondecimal syntax and valid/missing/preset values not individually repeated in the native malformed-page matrix.

@@ -95,13 +95,13 @@ describe("oscillator URL volume validation", () => {
   afterEach(() => window.history.replaceState({}, "", "/"));
   for (const key of ["oscillator1", "oscillator2", "oscillator3"] as const) {
     const prefix = `osc${key.slice(-1)}`;
-    it.each(["bad", "NaN", "Infinity", "-Infinity", "", "   ", "-1", "10.01", "5junk", "1e999", "0x10"])(`${key} defaults invalid %j to 5`, value => {
+    it.each(["bad", "NaN", "Infinity", "-Infinity", "", "   ", "-1", "10.01", "7junk", "1e999", "0x7", "0x10"])(`${key} defaults invalid %j to 5`, value => {
       const params = new URLSearchParams({ [`${prefix}_waveform`]: "triangle", [`${prefix}_volume`]: value });
       openLink(params.toString());
       expect(loadStateFromURL()?.[key]?.volume).toBe(5);
       expect(loadStateFromURL()?.[key]?.waveform).toBe("triangle");
     });
-    it.each(["0", "10", "5.5", "1e0", " 2.5 "])(`${key} preserves valid %j`, value => {
+    it.each(["0", "10", "5.5", ".5", "1e0", "1e-7", " 2.5 "])(`${key} preserves valid %j`, value => {
       openLink(new URLSearchParams({ [`${prefix}_waveform`]: "triangle", [`${prefix}_volume`]: value }).toString());
       expect(loadStateFromURL()?.[key]?.volume).toBe(Number(value));
     });
