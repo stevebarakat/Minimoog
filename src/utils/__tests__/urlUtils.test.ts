@@ -66,4 +66,14 @@ describe("shared links and master effects output", () => {
     openLink("delay_enabled=true&reverb_enabled=false");
     expect(loadStateFromURL()?.effectsEnabled).toBe(true);
   });
+
+  it("ignores query strings that hold no synth settings", () => {
+    openLink("utm_source=codrops&fbclid=abc");
+    expect(loadStateFromURL()).toEqual({});
+  });
+
+  it("restores master bypass from a link that also has tracking parameters", () => {
+    openLink("effects_enabled=false&utm_source=codrops");
+    expect(loadStateFromURL()).toEqual({ effectsEnabled: false });
+  });
 });

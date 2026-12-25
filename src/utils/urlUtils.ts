@@ -282,9 +282,6 @@ export function loadStateFromURL(): Partial<SynthState> | null {
     };
   }
 
-  // Older links preserve the original behavior: effects output enabled.
-  state.effectsEnabled = !params.has("effects_enabled") || params.get("effects_enabled") === "true";
-
   // Load effects settings
   if (params.has("effects_volume")) {
     state.effectsVolume = createVolumeRange(
@@ -315,6 +312,13 @@ export function loadStateFromURL(): Partial<SynthState> | null {
         parseOrDefault(params.get("reverb_tone"), 5)
       ),
     };
+  }
+
+  if (params.has("effects_enabled")) {
+    state.effectsEnabled = params.get("effects_enabled") === "true";
+  } else if (Object.keys(state).length > 0) {
+    // Older synth links preserve the original behavior: effects output enabled.
+    state.effectsEnabled = true;
   }
 
   return state;
