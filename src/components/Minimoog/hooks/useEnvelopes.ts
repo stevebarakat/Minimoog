@@ -5,7 +5,6 @@ import type { EnvelopeProps } from "@/types";
 import type { NoteSource, SimpleSynthObject } from "@/types/audio";
 
 export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, osc3, filterEnvelope }: EnvelopeProps): SimpleSynthObject {
-  const osc3Control = useSynthStore((state) => state.osc3Control);
   const setActiveKeys = useSynthStore((state) => state.setActiveKeys);
   const held = useRef(new Map<string, string>());
   const loudness = useLoudnessEnvelope({ audioContext, loudnessEnvelopeGain });
@@ -21,7 +20,9 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
       if (!graph.active || !loudnessEnvelopeGain) return;
       osc1?.triggerAttack?.(note);
       osc2?.triggerAttack?.(note);
-      if (osc3Control) osc3?.triggerAttack?.(note);
+      // Track the same note/glide while muted. Keyboard control owns mixer
+      // gain only, so enabling OSC3 exposes its current pitch without an attack.
+      osc3?.triggerAttack?.(note);
       filterEnvelope?.triggerAttack?.();
       loudness.triggerAttack();
     };
@@ -57,7 +58,7 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
         return [...held.current.values()].slice(-1)[0] ?? null;
       },
     };
-  }, [osc1, osc2, osc3, osc3Control, loudness, filterEnvelope, graph, loudnessEnvelopeGain, setActiveKeys]);
+  }, [osc1, osc2, osc3, loudness, filterEnvelope, graph, loudnessEnvelopeGain, setActiveKeys]);
   const latestSynth = useRef(synth);
   useEffect(() => { latestSynth.current = synth; });
   // A note held while core nodes initialize is replayed once for this graph;

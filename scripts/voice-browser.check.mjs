@@ -23,7 +23,7 @@ const browserRun=async()=>{
  const {useModulationManager}=await import('/src/components/Minimoog/hooks/useModulationManager.ts');
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const assert=(condition,message)=>{if(!condition)throw new Error(message);};
- const result={userAgent:navigator.userAgent,offline:[],voices:[],pitch:[]};
+ const result={userAgent:navigator.userAgent,offline:[],voices:[],pitch:[],osc3Activation:[]};
  for(const rate of [44100,48000,96000])for(const native of [true,false]){
   const ctx=new OfflineAudioContext(1,rate,rate); const source=ctx.createConstantSource(); const gain=ctx.createGain();
   gain.gain.setValueAtTime(0,0);source.connect(gain).connect(ctx.destination);source.start();
@@ -47,7 +47,7 @@ const browserRun=async()=>{
    edges.set(node,new Set());
    const connect=node.connect.bind(node),disconnect=node.disconnect.bind(node);
    node.connect=(target,...rest)=>{connects++;edges.get(node).add(target);return connect(target,...rest);};
-   node.disconnect=(...args)=>{disconnects++;edges.get(node).clear();return disconnect(...args);};
+   node.disconnect=(...args)=>{disconnects++;if(args.length)edges.get(node).delete(args[0]);else edges.get(node).clear();return disconnect(...args);};
    if(osc){const start=node.start.bind(node),stop=node.stop.bind(node);node.start=(...args)=>{starts++;live.add(node);return start(...args);};node.stop=(...args)=>{stops++;live.delete(node);return stop(...args);};}
    return node;
   }
@@ -91,8 +91,41 @@ const browserRun=async()=>{
     while(h.render===previous){if(performance.now()>timeout)throw new Error('pitch patch did not render');await wait(5);}
     await waitAudio(32);
   };
+  // OSC3 joins an existing priority/glide trajectory through gain alone.
+  const reference=ctx.createAnalyser(),joined=ctx.createAnalyser();reference.fftSize=joined.fftSize=4096;
+  h.a.getNode().connect(reference);const voice3Gain=[...edges.get(h.c.getNode())][0];voice3Gain.connect(joined);
+  reference.connect(silent);joined.connect(silent);
+  const tone=m=>{const a=new Float32Array(m.fftSize);m.getFloatTimeDomainData(a);const z=[];for(let i=1;i<a.length;i++)if(a[i-1]<=0&&a[i]>0)z.push(i-1-a[i-1]/(a[i]-a[i-1]));assert(z.length>3,'Activation needs rendered audio');const span=z.at(-1)-z[0];return {midFrame:(z[0]+z.at(-1))/2,hz:(z.length-1)*rate/span,bound:1200*Math.log2(1+2/(span-2))};};
+  const writes=[];
+  for(const param of [vca.gain,...[h.a,h.b,h.c].flatMap(v=>[v.getNode().frequency,v.getNode().detune])])for(const name of ['setValueAtTime','linearRampToValueAtTime','cancelScheduledValues','cancelAndHoldAtTime'])if(param[name]){const fn=param[name].bind(param);param[name]=(...args)=>{writes.push([name,...args]);return fn(...args);};}
+  for(const path of ['sustain','overlap','handback']){
+    const state=useSynthStore.getState();
+    await patch({osc3Control:false,glideOn:false,masterTune:2,pitchWheel:75,oscillatorModulationOn:true,modWheel:50,
+      oscillator1:{...state.oscillator1,waveform:'triangle',frequency:0,range:'8'},
+      oscillator3:{...state.oscillator3,waveform:'triangle',frequency:-1,range:'4'}});
+    h.synth.noteOn('A4','pointer');await waitAudio(150);
+    if(path!=='sustain'){await patch({glideOn:true,glideTime:10});h.synth.noteOn('A5','midi');await waitAudio(300);if(path==='handback'){h.synth.noteOff('A5','midi');await waitAudio(300);}}
+    assert(voice3Gain.gain.value===0,'OSC3 stays muted until keyboard control is enabled');
+    assert(Math.abs(computed(h.c.getNode().detune)-137.5)<1e-5,'Nonzero bend and modulation established');
+    const snapshot=JSON.stringify({createdOsc,createdGain,connects,disconnects,starts,stops,createdControls,controlStarts,controlStops}),schedule=writes.length;
+    await patch({osc3Control:true});
+    assert(voice3Gain.gain.value>0,'OSC3 joins immediately');assert(writes.length===schedule,'Activation cannot retrigger gate or rewrite pitch');
+    assert(JSON.stringify({createdOsc,createdGain,connects,disconnects,starts,stops,createdControls,controlStarts,controlStops})===snapshot,'Activation preserves graph and registrations');
+    await waitAudio(4096/rate*1000+ctx.baseLatency*1000+128/rate*1000);
+    // Freeze both analyser windows at the same render boundary. Their zero
+    // crossings can still have different midpoints; bound that difference by
+    // the maximum relative slope of this octave / two-second linear glide.
+    await ctx.suspend();
+    const a=tone(reference),c=tone(joined),error=1200*Math.log2(c.hz/a.hz/(4*2**(-1/12)));
+    const bound=a.bound+c.bound+1200*Math.log2(1+.5*Math.abs(c.midFrame-a.midFrame)/rate);
+    assert(Math.abs(error)<=bound,'Rendered OSC3 activation follows effective held pitch: '+JSON.stringify({rate,path,a,c,error}));
+    result.osc3Activation.push({rate,path,referenceHz:a.hz,joinedHz:c.hz,errorCents:error,boundCents:bound});
+    await ctx.resume();
+    h.synth.noteOff('A5','midi');h.synth.noteOff('A4','pointer');await waitAudio(400);
+  }
+  h.a.getNode().disconnect(reference);voice3Gain.disconnect(joined);reference.disconnect();joined.disconnect();
   const patchState=useSynthStore.getState();
-  await patch({glideOn:false,pitchWheel:50,oscillatorModulationOn:false,modWheel:0,
+  await patch({osc3Control:true,masterTune:0,glideOn:false,pitchWheel:50,oscillatorModulationOn:false,modWheel:0,
     oscillator1:{...patchState.oscillator1,waveform:'triangle'},
     oscillator2:{...patchState.oscillator2,enabled:false},oscillator3:{...patchState.oscillator3,enabled:false}});
   meter.fftSize=32768;
