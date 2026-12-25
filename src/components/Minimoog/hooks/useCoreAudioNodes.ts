@@ -16,7 +16,9 @@ export function useCoreAudioNodes(audioContext: AudioContext | null) {
     const mixerNode = getPooledNode("gain", audioContext) as GainNode;
     const masterGain = getPooledNode("gain", audioContext) as GainNode;
     const loudnessEnvelopeGain = getPooledNode("gain", audioContext) as GainNode;
-    loudnessEnvelopeGain.gain.setValueAtTime(0, audioContext.currentTime);
+    // Initialize the readable value as well as scheduling zero. Scheduling
+    // alone can leave .value at its default when the envelope captures it.
+    loudnessEnvelopeGain.gain.value = 0;
     masterGain.gain.setValueAtTime(1, audioContext.currentTime);
     masterGain.connect(audioContext.destination);
     const current = { context: audioContext, mixerNode, masterGain, loudnessEnvelopeGain };

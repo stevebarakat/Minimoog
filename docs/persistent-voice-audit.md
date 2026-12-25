@@ -1,6 +1,40 @@
 # Persistent voice architecture investigation
 
-Investigation only, 2026-12-25. Baseline is `origin/main` at `c2a21c247103fbe75f234e838180c37e82383de1`, after PRs #15 and #16. Review branch: `test/persistent-voice-regressions` (consolidated from the local investigation). PR #17 and `fix/qwerty-key-ownership` are unchanged. No production files have been modified. Implementation awaits approval.
+Original investigation record (historical), 2026-12-25. Baseline is `origin/main` at `c2a21c247103fbe75f234e838180c37e82383de1`, after PRs #15 and #16. Review branch: `test/persistent-voice-regressions` (consolidated from the local investigation). PR #17 and `fix/qwerty-key-ownership` are unchanged. No production files have been modified. Implementation awaits approval.
+
+## Approved stabilization decisions
+
+These decisions supersede all earlier pending-policy and alternative-acceptance notes in this historical investigation. They are explicitly approved; only the first-note attack fix is implemented in this PR.
+
+| Decision | Acceptance criteria for its focused stabilization PR |
+| --- | --- |
+| Power-off during an already released tail | Retire that tail on explicit application power-off; it must remain silent on power-on. Preserve still-held source ownership and sounding held notes. |
+| Enable OSC3 keyboard control mid-note | Join the currently held note at its correct effective pitch before exposing gain, without retriggering the shared envelopes. Waiting for the next attack is no longer an accepted final behavior. |
+| MIDI held before readiness | Preserve source ownership and sound the active still-held note when the first graph is ready. Never revive a note released before readiness; preserve last-held priority. |
+| Master tuning and oscillator frequency knobs | Apply immediately to sounding notes, preserving the existing pitch smoothing, glide trajectory/deadline and ownership. An unrelated wheel event must contribute only its own bend. Deferred-until-next-note behavior is no longer accepted. |
+| Invalid URL volume | Use the documented default volume **5** for the invalid field, preserve other valid patch fields and keep native gains finite. |
+
+Follow the existing six-part stabilization breakdown. The envelope-lifecycle item is split into **1a: first-note initialization (this PR)** and **1b: released-tail power lifecycle (a subsequent PR)**. Pitch/tuning, modulation continuity, note/readiness handoff, OSC3 activation and invalid-volume containment retain their separate PRs. Existing neutral diagnostics will be tightened to these approved criteria in their corresponding fix PRs; unrelated expected failures are unchanged here.
+
+## First-note implementation
+
+Baseline: latest main `ad0899b`, merging PR #18 and PR #17. The clean baseline passed the complete gate (607 tests, including 14 expected failures). The first-note case failed at its designated zero-level assertion in ordinary red mode.
+
+`useCoreAudioNodes` now initializes VCA gain through the native `.value` setter. Unlike only scheduling a set event, this setter initializes the synchronous current-value slot and queues the zero on the AudioContext timeline. The subsequently constructed loudness schedule therefore captures zero even when a scheduled-only initialization would still expose default gain 1. Graph initialization owns this operation; attacks and interrupted automation are unchanged. No oscillator creation, lifetime, connections, timers or pitch behavior changes.
+
+The first-note case is now an ordinary passing test. Its original zero assertion is retained, with additional exact halfway-attack and peak checks to reject permanent silence. The former companion integrity test is redundant for this ordinary test and is no longer generated; all other diagnostics and companions are retained. There remain 13 unrelated expected failures, including preexisting first-note filter tracking.
+
+Native validation uses `scripts/first-note-startup.check.mjs` against a **production build**, not a hook harness or development StrictMode replay. It loads the real page via URL state, clicks its real power control and dispatches a pointer note. It records the real VCA's native schedules. Oscillator/noise inputs are disabled; a DC calibration source connected to that actual VCA makes its envelope directly measurable through an analyser. All hardware destination connections are redirected through a zero-gain sink. This measures the application envelope and startup path, not full-patch filter/effects timbre or listening quality.
+
+Before the fix, this production-page check exited unsuccessfully at all three requested/actual rates (44.1, 48 and 96 kHz): the first attack scheduled gain **1**. The corrected build must start at zero, produce nonzero rising output during the selected 0.866-second attack, continue rising later, and retain three oscillator starts with zero stops. No arbitrary timing slack is added to the unit contract; native measurements use the actual elapsed AudioContext time and configured attack mapping.
+
+Run an isolated Chromium debugging profile on port 9224 and serve `npm run build` with `npm run preview -- --host 127.0.0.1 --port 4173`, then:
+
+```sh
+node scripts/first-note-startup.check.mjs /tmp/first-note-startup.json
+```
+
+`VOICE_APP_URL` overrides the page URL; `VOICE_BROWSER_URL` overrides the CDP target-list endpoint. The script navigates the isolated browser, clears its local storage and uses a fresh page/context per rate. Firefox/Safari, audible output, physical MIDI, OS interruptions and memory profiling remain unverified. The other stabilization defects are deliberately still present.
 
 ## Independent review scope
 
@@ -176,3 +210,17 @@ Scratch experiments, with repository production files untouched:
 **Still undecided:** the power-off tail (#7), OSC3 activation (#4), sounding early-held MIDI at readiness (#8), live versus next-note tuning (#9) and the malformed-volume default (#6). See "Product decisions before those fixes". #7's assertion remains a candidate policy; the other tests accept the listed alternatives.
 
 Quality gate: **574 tests across 58 files: 560 ordinary passes and 14 verified expected failures**. ESLint, Stylelint, app/test TypeScript checks, exact filter rebuild, 37 filter runtime checks, production build/distribution validation and six audio/offline checks passed. Production files and PR #17 remain unchanged.
+
+### First-note verification results
+
+The focused change passed the complete local quality gate: **606 tests / 59 files, comprising 593 ordinary passes and the same 13 unrelated expected failures**. ESLint, Stylelint, application/test TypeScript checks, byte-for-byte filter rebuild, 37 filter checks, production build/distribution validation and six audio/offline checks passed. The core-node test retains its scheduled zero and master-one assertions, using the shared recording model to represent the native setter; it additionally asserts the readable zero. The added midpoint check uses double-precision arithmetic tolerance, while the original zero and peak assertions are exact. No timing deadline was relaxed.
+
+Chrome for Testing 143.0.7499.4, headless macOS, production preview, fresh browser storage/service workers and disabled HTTP cache per page:
+
+| Requested / actual rate | First scheduled gain | Early VCA RMS | Later VCA RMS | Oscillator starts / stops | Page errors |
+| --- | --- | --- | --- | --- | --- |
+| 44,100 Hz | 0 | 0.057094 | 0.291594 | 3 / 0 | 0 |
+| 48,000 Hz | 0 | 0.061675 | 0.298692 | 3 / 0 | 0 |
+| 96,000 Hz | 0 | 0.064682 | 0.298682 | 3 / 0 | 0 |
+
+Each attack retained the configured 0.8660254038-second deadline. Early output was positive and below the gain implied by the actual elapsed AudioContext time, then continued rising. This same production-page check failed before the fix at each rate with first scheduled gain 1. Raw local evidence: `/tmp/attack-startup-before.json` and `/tmp/attack-startup-after.json`. Measurements are DC calibration of the application's real VCA, not listening tests or full filter/effects validation. The remaining stabilization items are unimplemented.
