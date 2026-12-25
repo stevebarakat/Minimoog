@@ -8,12 +8,20 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
   const setActiveKeys = useSynthStore((state) => state.setActiveKeys);
   const held = useRef(new Map<string, string>());
   const loudness = useLoudnessEnvelope({ audioContext, loudnessEnvelopeGain });
-  const graph = useMemo(() => ({ active: false, context: audioContext, gain: loudnessEnvelopeGain }), [audioContext, loudnessEnvelopeGain]);
+  // Ownership is recorded for any graph that is not retired; only an active
+  // graph sounds. A graph is committed slightly before it becomes active.
+  const graph = useMemo(() => ({ active: false, retired: false, context: audioContext, gain: loudnessEnvelopeGain }), [audioContext, loudnessEnvelopeGain]);
   useEffect(() => {
     graph.active = true;
-    return () => { graph.active = false; };
+    graph.retired = false;
+    return () => { graph.active = false; graph.retired = true; };
   }, [graph]);
-  useEffect(() => () => { held.current.clear(); }, [audioContext]);
+  // Replacing or closing a real context ends its notes. Waiting for the first
+  // context is initialization, so notes held through it keep their owners.
+  useEffect(() => {
+    const notes = held.current;
+    if (audioContext) return () => { notes.clear(); };
+  }, [audioContext]);
 
   const synth = useMemo(() => {
     const triggerAttack = (note: string) => {
@@ -36,7 +44,7 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
       // One ordered gate across input sources. Releasing a source cannot end
       // another source's note, including when they hold the very same pitch.
       noteOn: (note: string, source: NoteSource) => {
-        if (!graph.active) return null;
+        if (graph.retired) return null;
         const key = `${source}:${note}`;
         if (!held.current.has(key)) {
           held.current.set(key, note);
@@ -46,7 +54,7 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
         return [...held.current.values()].slice(-1)[0] ?? null;
       },
       noteOff: (note: string, source: NoteSource) => {
-        if (!graph.active) return null;
+        if (graph.retired) return null;
         const key = `${source}:${note}`;
         const active = [...held.current.keys()].slice(-1)[0];
         if (held.current.delete(key) && key === active) {
@@ -61,7 +69,7 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
   }, [osc1, osc2, osc3, loudness, filterEnvelope, graph, loudnessEnvelopeGain, setActiveKeys]);
   const latestSynth = useRef(synth);
   useEffect(() => { latestSynth.current = synth; });
-  // A note held while core nodes initialize is replayed once for this graph;
+  // A note held while the graph initializes is replayed once for this graph;
   // a note already released is never revived by readiness.
   useEffect(() => {
     const note = [...held.current.values()].slice(-1)[0];
