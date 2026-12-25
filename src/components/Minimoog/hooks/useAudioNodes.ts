@@ -17,6 +17,7 @@ export function useAudioNodes(audioContext: AudioContext | null): AudioNodes {
     effectsGain,
     masterGain,
     isMixerReady,
+    engineError,
   } = useAudioNodeCreation(audioContext);
 
   // Create filter envelope
@@ -30,6 +31,7 @@ export function useAudioNodes(audioContext: AudioContext | null): AudioNodes {
     audioContext,
     filterNode,
     delayNode,
+    reverbNode,
     reverbToneFilter,
     delayMixGain,
     reverbMixGain,
@@ -51,6 +53,7 @@ export function useAudioNodes(audioContext: AudioContext | null): AudioNodes {
     effectsGain,
     masterGain,
     isMixerReady,
+    engineError,
     filterEnvelope,
   };
 }

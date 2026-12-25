@@ -54,7 +54,7 @@ export function Keyboard({
       : allKeys;
 
   // Use extracted state hook
-  const { isMouseDown, setIsMouseDown, pressedKeys, setPressedKeys } =
+  const { isMouseDown, setIsMouseDown, pressedKeysRef, setPressedKeys } =
     useKeyboardState();
 
   // Use extracted handlers hook
@@ -69,7 +69,7 @@ export function Keyboard({
   } = useKeyboardHandlers({
     isMouseDown,
     setIsMouseDown,
-    pressedKeys,
+    pressedKeysRef,
     setPressedKeys,
     synth,
     activeKeys,
@@ -84,6 +84,7 @@ export function Keyboard({
   const [octaveOffset, setOctaveOffset] = useState(0);
   const octaveOffsetRef = useRef(octaveOffset);
   const isDisabledRef = useRef(isDisabled);
+  const heldNotesRef = useRef(new Map<string, string>());
 
   // Update refs when values change
   useEffect(() => {
@@ -142,9 +143,9 @@ export function Keyboard({
   // Prevent stuck keys by releasing all pressed keys when window loses focus or becomes hidden
   useEffect(() => {
     const handleWindowBlur = () => {
-      if (pressedKeys.length > 0) {
+      if (pressedKeysRef.current.length > 0) {
         // Release all currently pressed keys
-        pressedKeys.forEach((note) => {
+        pressedKeysRef.current.forEach((note) => {
           if (synth) {
             synth.triggerRelease();
           }
@@ -155,9 +156,9 @@ export function Keyboard({
     };
 
     const handleVisibilityChange = () => {
-      if (document.hidden && pressedKeys.length > 0) {
+      if (document.hidden && pressedKeysRef.current.length > 0) {
         // Release all currently pressed keys when page becomes hidden
-        pressedKeys.forEach((note) => {
+        pressedKeysRef.current.forEach((note) => {
           if (synth) {
             synth.triggerRelease();
           }
@@ -174,14 +175,14 @@ export function Keyboard({
       window.removeEventListener("blur", handleWindowBlur);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [pressedKeys, synth, onKeyUp, setPressedKeys]);
+  }, [pressedKeysRef, synth, onKeyUp, setPressedKeys]);
 
   // Periodic cleanup to catch any stuck keys (runs every 5 seconds)
   useEffect(() => {
     const interval = setInterval(() => {
       // Only cleanup if we have pressed keys and the window is not focused
-      if (pressedKeys.length > 0 && !document.hasFocus()) {
-        pressedKeys.forEach((note) => {
+      if (pressedKeysRef.current.length > 0 && !document.hasFocus()) {
+        pressedKeysRef.current.forEach((note) => {
           if (synth) {
             synth.triggerRelease();
           }
@@ -192,7 +193,7 @@ export function Keyboard({
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [pressedKeys, synth, onKeyUp, setPressedKeys]);
+  }, [pressedKeysRef, synth, onKeyUp, setPressedKeys]);
 
   // QWERTY keyboard event handlers - use refs to avoid recreation
   const handleQwertyKeyDown = useCallback(
@@ -210,9 +211,9 @@ export function Keyboard({
 
       // Handle Escape key to reset stuck keys
       if (e.key === "Escape") {
-        if (pressedKeys.length > 0) {
+        if (pressedKeysRef.current.length > 0) {
           // Release all currently pressed keys
-          pressedKeys.forEach((note) => {
+          pressedKeysRef.current.forEach((note) => {
             if (synth) {
               synth.triggerRelease();
             }
@@ -268,6 +269,7 @@ export function Keyboard({
       // Map QWERTY key to note
       const note = getNoteForKey(e.key, octaveOffsetRef.current);
       if (note) {
+        heldNotesRef.current.set(e.code || e.key, note);
         handleKeyPress(note);
       }
     },
@@ -276,7 +278,7 @@ export function Keyboard({
       rampPitchTo,
       setModWheel,
       onKeyUp,
-      pressedKeys,
+      pressedKeysRef,
       setPressedKeys,
       synth,
     ]
@@ -284,7 +286,14 @@ export function Keyboard({
 
   const handleQwertyKeyUp = useCallback(
     (e: KeyboardEvent) => {
-      if (isDisabledRef.current) return;
+      // End the note this key started, even if focus, octave or modifiers
+      // have changed since; clicking the power lamp focuses its checkbox.
+      const heldNote = heldNotesRef.current.get(e.code || e.key);
+      if (heldNote) {
+        heldNotesRef.current.delete(e.code || e.key);
+        handleKeyRelease(heldNote);
+        return;
+      }
 
       // Check if we should intercept this keyboard event
       if (!shouldInterceptKeyboardEvent(e) || !isSynthFocused()) {
@@ -296,21 +305,9 @@ export function Keyboard({
         PITCH_BEND_DOWN_KEYS.includes(e.key) ||
         PITCH_BEND_UP_KEYS.includes(e.key)
       ) {
+        if (isDisabledRef.current) return;
         rampPitchTo(50, 0.8); // Ramp back to center in 800ms
         return;
-      }
-
-      // Modulation keys don't need release handling - they set absolute values
-
-      if (QWERTY_KEYS.includes(e.key)) {
-        // Only prevent default if we successfully intercepted on keydown
-        const shouldPrevent = safePreventDefault(e, QWERTY_KEYS);
-        if (shouldPrevent) {
-          const note = getNoteForKey(e.key, octaveOffsetRef.current);
-          if (note) {
-            handleKeyRelease(note);
-          }
-        }
       }
     },
     [handleKeyRelease, rampPitchTo]

@@ -1,4 +1,4 @@
-import { useMemo, useEffect, useRef } from "react";
+import { useCallback, useMemo, useEffect, useRef } from "react";
 import { useSynthStore } from "@/store/synthStore";
 import {
   mapContourAmount,
@@ -29,18 +29,35 @@ export function useFilterEnvelope({
   // Get keyboard control offset for filter tracking
   const keyboardControlOffset = useKeyboardControl(activeKeys);
 
-  // Track pending envelope triggers when filter node isn't ready
-  const pendingTriggerRef = useRef<boolean>(false);
+  // A queued note belongs to one context and is invalidated by its release.
+  const pendingContextRef = useRef<AudioContext | null>(null);
+  const attackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelScheduledAttack = useCallback(() => {
+    if (attackTimerRef.current !== null) {
+      clearTimeout(attackTimerRef.current);
+      attackTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => {
+    pendingContextRef.current = null;
+    cancelScheduledAttack();
+  }, [audioContext, cancelScheduledAttack]);
+
+  // Never send a delayed attack to a replaced processor or obsolete mode.
+  useEffect(() => cancelScheduledAttack, [filterNode, filterModulationOn, cancelScheduledAttack]);
 
   const filterEnvelope = useMemo(() => {
     return {
       triggerAttack: () => {
+        cancelScheduledAttack();
+        pendingContextRef.current = null;
         if (!audioContext) {
           return;
         }
 
         if (!filterNode) {
-          pendingTriggerRef.current = true;
+          pendingContextRef.current = audioContext;
           return;
         }
 
@@ -68,7 +85,8 @@ export function useFilterEnvelope({
           if (filterModulationOn) {
             // When modulation is ON, send envelope data to the modulation system
             // Wait longer to ensure modulation system is fully ready
-            setTimeout(() => {
+            attackTimerRef.current = setTimeout(() => {
+              attackTimerRef.current = null;
               const message = {
                 envelopeAttack: {
                   startCutoff: baseCutoff,
@@ -98,6 +116,8 @@ export function useFilterEnvelope({
       },
 
       triggerRelease: () => {
+        pendingContextRef.current = null;
+        cancelScheduledAttack();
         if (!audioContext || !filterNode) {
           return;
         }
@@ -138,6 +158,7 @@ export function useFilterEnvelope({
       },
     };
   }, [
+    cancelScheduledAttack,
     audioContext,
     filterNode,
     filterContourAmount,
@@ -151,11 +172,11 @@ export function useFilterEnvelope({
 
   // Handle pending envelope triggers when filter node becomes available
   useEffect(() => {
-    if (filterNode && pendingTriggerRef.current && filterModulationOn) {
-      pendingTriggerRef.current = false;
+    if (audioContext && filterNode && pendingContextRef.current === audioContext) {
+      pendingContextRef.current = null;
       filterEnvelope.triggerAttack();
     }
-  }, [filterNode, filterModulationOn, filterEnvelope]);
+  }, [audioContext, filterNode, filterEnvelope]);
 
   return filterEnvelope;
 }

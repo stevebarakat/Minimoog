@@ -31,6 +31,8 @@ export function createInitialState(): SynthState {
     options,
     // Persistent state - use saved settings if available, otherwise defaults
     ...(savedSynthSettings || DEFAULT_SYNTH_STATE),
+    // Older saved settings predate the independent master effects switch.
+    effectsEnabled: savedSynthSettings?.effectsEnabled ?? true,
   };
 
   // If a default preset is configured and no saved settings exist, apply it

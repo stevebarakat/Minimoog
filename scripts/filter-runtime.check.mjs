@@ -64,6 +64,9 @@ for (const filename of ["huovilainen-worklet-processor.js", "huovilainen-worklet
       await new Promise((resolve) => setTimeout(resolve, 5));
     }
     assert.equal(typeof processor.filter, "function", JSON.stringify(messages));
+    if (filename.includes("optimized")) {
+      assert.ok(messages.some((message) => message.type === "filter-ready"), "Missing initialization acknowledgement");
+    }
     assert.equal(processor.inputBuffer.buffer, processor.wasmMemory.buffer);
     processor.port.onmessage({ data: { cutOff: 500 } });
     processor.port.onmessage({ data: { resonance: 0.5 } });
@@ -93,4 +96,45 @@ test("only the used, licensed filter and matching sources are distributed", asyn
     if (href.startsWith("/") || href.startsWith("https://")) continue;
     assert.ok((await readFile(join(parent, href))).length > 0, `Missing notice target: ${href}`);
   }
+});
+
+
+async function optimizedProcessor(instantiate = WebAssembly.instantiate) {
+  let Processor;
+  const messages = [];
+  class AudioWorkletProcessor {
+    constructor() { this.port = { postMessage: (message) => messages.push(message) }; }
+  }
+  const context = vm.createContext({
+    AudioWorkletProcessor, ArrayBuffer, Float32Array,
+    WebAssembly: { Memory: WebAssembly.Memory, Table: WebAssembly.Table, Global: WebAssembly.Global, instantiate },
+    console: { error() {} },
+    registerProcessor: (_name, value) => { Processor = value; },
+  });
+  vm.runInContext(await readFile(join(filterDirectory, "huovilainen-worklet-processor-optimized.js"), "utf8"), context);
+  return { processor: new Processor(), messages };
+}
+
+test("the optimized worklet reports WASM initialization failure without claiming readiness", async () => {
+  const { processor, messages } = await optimizedProcessor();
+  processor.port.onmessage({ data: new ArrayBuffer(8) });
+  for (let i = 0; i < 100 && !messages.some((message) => message.type === "filter-error"); i++) {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+  assert.ok(messages.some((message) => message.type === "filter-error" && message.error));
+  assert.ok(!messages.some((message) => message.type === "filter-ready"));
+  assert.equal(processor.filter, null);
+});
+
+test("cleanup during WASM initialization prevents late readiness and resurrection", async () => {
+  let finish;
+  const { processor, messages } = await optimizedProcessor(() => new Promise((resolve) => { finish = resolve; }));
+  processor.port.onmessage({ data: new ArrayBuffer(8) });
+  processor.port.onmessage({ data: { type: "cleanup" } });
+  finish({ instance: { exports: {} } });
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(processor.filter, null);
+  assert.equal(processor.wasmMemory, null);
+  assert.ok(!messages.some((message) => message.type === "filter-ready" || message.type === "filter-error"));
 });

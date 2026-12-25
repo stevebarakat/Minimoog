@@ -37,6 +37,14 @@ export function useAudioNodeCreation(audioContext: AudioContext | null) {
 
     // Effects path: effects gain -> master gain
     effectsNodes.effectsGain!.connect(coreNodes.masterGain!);
+
+    return () => {
+      // These nodes' outgoing connections belong to this output chain.
+      // disconnect() also tolerates a sibling hook having cleaned up first.
+      coreNodes.loudnessEnvelopeGain!.disconnect();
+      effectsNodes.dryGain!.disconnect();
+      effectsNodes.effectsGain!.disconnect();
+    };
   }, [
     coreNodes.isMixerReady,
     coreNodes.loudnessEnvelopeGain,
@@ -51,5 +59,6 @@ export function useAudioNodeCreation(audioContext: AudioContext | null) {
     ...coreNodes,
     ...effectsNodes,
     ...filterNode,
+    engineError: [filterNode.filterError, effectsNodes.effectsError].filter(Boolean).join(" ") || null,
   };
 }

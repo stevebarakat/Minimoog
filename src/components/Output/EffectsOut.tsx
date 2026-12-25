@@ -9,25 +9,8 @@ import { Tooltip } from "../Tooltip";
 import { getTooltipContent } from "@/utils";
 
 export default function EffectsOut() {
-  const {
-    effectsVolume,
-    delay,
-    reverb,
-    setEffectsVolume,
-    setDelay,
-    setReverb,
-  } = useSynthStore();
+  const { effectsEnabled = true, effectsVolume, setEffectsEnabled, setEffectsVolume } = useSynthStore();
   const isDisabled = useIsSynthDisabled();
-
-  // Effects bypass state - true when both effects are disabled
-  const effectsBypass = !delay.enabled && !reverb.enabled;
-
-  // Toggle both effects at once
-  const handleEffectsBypassChange = (bypass: boolean) => {
-    const shouldEnable = !bypass;
-    setDelay({ enabled: shouldEnable });
-    setReverb({ enabled: shouldEnable });
-  };
 
   return (
     <Row gap="var(--spacing-md)" style={{ padding: "0.5rem 0" }}>
@@ -64,8 +47,8 @@ export default function EffectsOut() {
         <Tooltip content={getTooltipContent("aux-out-bypass")}>
           <RockerSwitch
             theme="blue"
-            checked={!effectsBypass}
-            onCheckedChange={(checked) => handleEffectsBypassChange(!checked)}
+            checked={effectsEnabled}
+            onCheckedChange={setEffectsEnabled}
             label="Aux Output"
             bottomLabelRight="On"
             disabled={isDisabled}

@@ -1,8 +1,12 @@
+import type { RefObject } from "react";
+
+export type PressedKeysUpdate = string[] | ((prev: string[]) => string[]);
+
 export type UseKeyboardHandlersProps = {
   isMouseDown: boolean;
   setIsMouseDown: (down: boolean) => void;
-  pressedKeys: string[];
-  setPressedKeys: (keys: string[] | ((prev: string[]) => string[])) => void;
+  pressedKeysRef: RefObject<string[]>;
+  setPressedKeys: (keys: PressedKeysUpdate) => void;
   synth: {
     triggerAttack: (note: string) => void;
     triggerRelease: (note: string) => void;

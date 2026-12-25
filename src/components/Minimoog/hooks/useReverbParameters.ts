@@ -3,6 +3,7 @@ import { useSynthStore } from "@/store/synthStore";
 
 type ReverbParametersProps = {
   audioContext: AudioContext | null;
+  reverbNode: ConvolverNode | null;
   reverbMixGain: GainNode | null;
   dryGain: GainNode | null;
   reverbToneFilter: BiquadFilterNode | null;
@@ -10,19 +11,21 @@ type ReverbParametersProps = {
 
 export function useReverbParameters({
   audioContext,
+  reverbNode,
   reverbMixGain,
   dryGain,
   reverbToneFilter,
 }: ReverbParametersProps) {
-  const { reverb } = useSynthStore();
+  const { reverb, effectsEnabled = true } = useSynthStore();
 
   useEffect(() => {
     if (!reverbMixGain || !dryGain || !audioContext) return;
 
     try {
-      const baseMix = reverb.enabled ? reverb.mix / 10 : 0;
+      // Only attenuate dry sound once the wet path can actually produce audio.
+      const baseMix = reverb.enabled && reverbNode ? reverb.mix / 10 : 0;
       const wetLevel = baseMix;
-      const dryLevel = Math.max(0, 1 - wetLevel);
+      const dryLevel = effectsEnabled ? Math.max(0, 1 - wetLevel) : 1;
 
       reverbMixGain.gain.setTargetAtTime(
         wetLevel,
@@ -37,7 +40,7 @@ export function useReverbParameters({
         currentTime: audioContext.currentTime,
       });
     }
-  }, [reverb.enabled, reverb.mix, audioContext, reverbMixGain, dryGain]);
+  }, [effectsEnabled, reverb.enabled, reverb.mix, audioContext, reverbNode, reverbMixGain, dryGain]);
 
   useEffect(() => {
     if (!reverbToneFilter || !audioContext || !reverb.enabled) return;

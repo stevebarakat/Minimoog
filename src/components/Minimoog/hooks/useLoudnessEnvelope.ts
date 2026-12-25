@@ -63,6 +63,18 @@ export function useLoudnessEnvelope({
 
         const now = audioContext.currentTime;
 
+        // A fade scheduled while the power is off would be heard at power-on.
+        if (audioContext.state === "suspended") {
+          loudnessEnvelopeGain.gain.cancelScheduledValues(now);
+          loudnessEnvelopeGain.gain.setValueAtTime(0, now);
+          if (!glideOn) {
+            osc1?.triggerRelease?.();
+            osc2?.triggerRelease?.();
+            osc3?.triggerRelease?.();
+          }
+          return;
+        }
+
         if (decaySwitchOn) {
           loudnessEnvelopeGain.gain.cancelScheduledValues(now);
           const currentGain = loudnessEnvelopeGain.gain.value;

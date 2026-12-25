@@ -1,62 +1,41 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { getPooledNode, releaseNode } from "@/utils/data";
 
-export function useCoreAudioNodes(audioContext: AudioContext | null) {
-  const [isMixerReady, setIsMixerReady] = useState(false);
+type CoreNodes = {
+  context: AudioContext;
+  mixerNode: GainNode;
+  masterGain: GainNode;
+  loudnessEnvelopeGain: GainNode;
+};
 
-  const mixerNodeRef = useRef<GainNode | null>(null);
-  const masterGainRef = useRef<GainNode | null>(null);
-  const loudnessEnvelopeGainRef = useRef<GainNode | null>(null);
+export function useCoreAudioNodes(audioContext: AudioContext | null) {
+  const [nodes, setNodes] = useState<CoreNodes | null>(null);
 
   useEffect(() => {
-    if (!audioContext) {
-      cleanupCoreNodes();
-      setIsMixerReady(false);
-      return;
-    }
+    if (!audioContext) return;
+    const mixerNode = getPooledNode("gain", audioContext) as GainNode;
+    const masterGain = getPooledNode("gain", audioContext) as GainNode;
+    const loudnessEnvelopeGain = getPooledNode("gain", audioContext) as GainNode;
+    loudnessEnvelopeGain.gain.setValueAtTime(0, audioContext.currentTime);
+    masterGain.gain.setValueAtTime(1, audioContext.currentTime);
+    masterGain.connect(audioContext.destination);
+    const current = { context: audioContext, mixerNode, masterGain, loudnessEnvelopeGain };
+    setNodes(current);
 
-    createCoreNodes(audioContext);
-    setIsMixerReady(true);
-
-    return cleanupCoreNodes;
+    return () => {
+      for (const node of [mixerNode, masterGain, loudnessEnvelopeGain]) {
+        node.disconnect();
+        releaseNode(node);
+      }
+      setNodes((previous) => previous === current ? null : previous);
+    };
   }, [audioContext]);
 
-  function cleanupCoreNodes() {
-    if (mixerNodeRef.current) {
-      releaseNode(mixerNodeRef.current);
-      mixerNodeRef.current = null;
-    }
-    if (masterGainRef.current) {
-      releaseNode(masterGainRef.current);
-      masterGainRef.current = null;
-    }
-    if (loudnessEnvelopeGainRef.current) {
-      releaseNode(loudnessEnvelopeGainRef.current);
-      loudnessEnvelopeGainRef.current = null;
-    }
-    setIsMixerReady(false);
-  }
-
-  function createCoreNodes(ctx: AudioContext) {
-    mixerNodeRef.current = getPooledNode("gain", ctx) as GainNode;
-    masterGainRef.current = getPooledNode("gain", ctx) as GainNode;
-    loudnessEnvelopeGainRef.current = getPooledNode("gain", ctx) as GainNode;
-
-    if (loudnessEnvelopeGainRef.current) {
-      loudnessEnvelopeGainRef.current.gain.setValueAtTime(0, ctx.currentTime);
-    }
-
-    if (masterGainRef.current) {
-      masterGainRef.current.connect(ctx.destination);
-      // Set master gain to 1 so audio can pass through
-      masterGainRef.current.gain.setValueAtTime(1, ctx.currentTime);
-    }
-  }
-
+  const current = nodes?.context === audioContext ? nodes : null;
   return {
-    mixerNode: mixerNodeRef.current,
-    masterGain: masterGainRef.current,
-    loudnessEnvelopeGain: loudnessEnvelopeGainRef.current,
-    isMixerReady,
+    mixerNode: current?.mixerNode ?? null,
+    masterGain: current?.masterGain ?? null,
+    loudnessEnvelopeGain: current?.loudnessEnvelopeGain ?? null,
+    isMixerReady: !!current,
   };
 }

@@ -6,6 +6,7 @@ class HuovilainenOptimizedWorkletProcessor extends AudioWorkletProcessor {
   constructor() {
     super();
     this.WEBAUDIO_FRAME_SIZE = 128;
+    this.disposed = false;
     this.frameCount = 0;
     this.lastTime = 0;
 
@@ -146,6 +147,7 @@ class HuovilainenOptimizedWorkletProcessor extends AudioWorkletProcessor {
       },
     })
       .then((result) => {
+        if (this.disposed) return;
         const exports = result.instance.exports;
 
         this.inputStart = exports.inputBufferPtr();
@@ -175,9 +177,12 @@ class HuovilainenOptimizedWorkletProcessor extends AudioWorkletProcessor {
         this.setEnvelopeSustainLevel = exports.setEnvelopeSustainLevel;
         this.updateEnvelope = exports.updateEnvelope;
 
+        this.port.postMessage({ type: "filter-ready" });
         this.reportPerformance("initialized");
       })
       .catch((error) => {
+        if (this.disposed) return;
+        this.port.postMessage({ type: "filter-error", error: error.message });
         console.error("Failed to instantiate WASM module:", error);
         this.filter = null;
         this.reportPerformance("error", { error: error.message });
@@ -334,6 +339,7 @@ class HuovilainenOptimizedWorkletProcessor extends AudioWorkletProcessor {
   }
 
   cleanup() {
+    this.disposed = true;
     // Clear WASM memory reference
     this.wasmMemory = null;
 

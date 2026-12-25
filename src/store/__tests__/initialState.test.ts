@@ -33,3 +33,21 @@ describe("createInitialState", () => {
     );
   });
 });
+
+
+describe("saved master effects output", () => {
+  it("restores saved bypass without changing individual effects", () => {
+    vi.mocked(loadSynthSettings).mockReturnValueOnce({ ...DEFAULT_SYNTH_STATE, effectsEnabled: false });
+    const loaded = createInitialState();
+    expect(loaded.effectsEnabled).toBe(false);
+    expect(loaded.delay).toEqual(DEFAULT_SYNTH_STATE.delay);
+    expect(loaded.reverb).toEqual(DEFAULT_SYNTH_STATE.reverb);
+  });
+
+  it("enables master output when older saved settings have no master flag", () => {
+    const { effectsEnabled: previous, ...legacy } = DEFAULT_SYNTH_STATE;
+    expect(previous).toBe(true);
+    vi.mocked(loadSynthSettings).mockReturnValueOnce(legacy);
+    expect(createInitialState().effectsEnabled).toBe(true);
+  });
+});

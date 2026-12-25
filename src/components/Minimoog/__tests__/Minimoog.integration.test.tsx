@@ -159,6 +159,15 @@ describe("Minimoog - Integration Tests", () => {
     });
   });
 
+  it("shows engine failures with an accessible alert", () => {
+    mockedUseAudio.mockReturnValue({
+      ...mockedUseAudio(null),
+      engineError: "The filter is unavailable. Sound is playing without filtering; reload the app to retry.",
+    });
+    customRender(<Minimoog />, { withToast: true });
+    expect(screen.getByRole("alert")).toHaveTextContent("filter is unavailable");
+  });
+
   it("renders the complete Minimoog synthesizer", () => {
     customRender(<Minimoog />, { withToast: true });
 
