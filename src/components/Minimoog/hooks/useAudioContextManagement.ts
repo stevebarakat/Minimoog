@@ -1,10 +1,11 @@
 import { useCallback } from "react";
 import { useAudioContext } from "@/hooks/useAudioContext";
+import { useIsAudioRunning } from "@/hooks/useInstrumentPower";
 
 export function useAudioContextManagement() {
   const { audioContext, initialize, dispose, suspend, resume } =
     useAudioContext();
-  const isInitialized = audioContext?.state === "running";
+  const isInitialized = useIsAudioRunning(audioContext);
 
   console.log(
     "useAudioContextManagement - audioContext:",
@@ -24,22 +25,9 @@ export function useAudioContextManagement() {
       audioContext?.state
     );
 
-    if (audioContext && audioContext.state === "suspended") {
-      console.log("Resuming suspended audio context");
-      await resume();
-    } else if (!audioContext) {
-      console.log("Initializing new audio context");
-      await initialize();
-    } else {
-      console.log("Audio context already running, state:", audioContext.state);
-    }
+    if (audioContext) await resume();
+    else await initialize();
   }, [audioContext, resume, initialize]);
-
-  const handlePowerOff = useCallback(async () => {
-    if (audioContext && audioContext.state === "running") {
-      await suspend();
-    }
-  }, [audioContext, suspend]);
 
   return {
     audioContext,
@@ -47,6 +35,6 @@ export function useAudioContextManagement() {
     initialize,
     dispose,
     onInitialize: handlePowerOn,
-    onDispose: handlePowerOff,
+    onDispose: suspend,
   };
 }

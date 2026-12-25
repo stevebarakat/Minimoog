@@ -24,6 +24,8 @@ try {
       const Native = AudioContext, connect = AudioNode.prototype.connect;
       window.AudioContext = class extends Native { constructor(options) {
         super({ ...options, sampleRate: ${rate} });
+        // Registered before the app, to hold its power control at a stale state.
+        this.addEventListener('statechange', e => { if (startupAudit.holdStateEvents) e.stopImmediatePropagation(); });
         const mute = this.createGain(); mute.gain.value = 0; connect.call(mute, this.destination);
         startupAudit.contexts.push({ ctx: this, mute, events: [], oscillators: [], starts: 0, stops: 0 });
       }};
@@ -46,12 +48,12 @@ try {
         return connect.call(this, rec && target === this.context.destination ? rec.mute : target, ...args);
       };
     ` });
-    const params = new URLSearchParams({ loudness_attack: '5', loudness_decay: '5', loudness_sustain: '8', filter_mod_on: 'false', osc_mod_on: 'false', effects_enabled: 'false', mix_noise_enabled: 'false', mix_noise_vol: '0', mix_noise_type: 'white' });
+    const params = new URLSearchParams({ loudness_attack: '5', loudness_decay: '5', noise_lfo_switch: 'false', decay_switch: 'true', loudness_sustain: '8', filter_mod_on: 'false', osc_mod_on: 'false', effects_enabled: 'false', mix_noise_enabled: 'false', mix_noise_vol: '0', mix_noise_type: 'white' });
     for (const n of [1, 2, 3]) for (const [k, v] of Object.entries({ waveform: 'triangle', freq: '0', range: '8', enabled: 'false', volume: '5' })) params.set(`osc${n}_${k}`, v);
     await send('Page.navigate', { url: `${process.env.VOICE_APP_URL ?? 'http://localhost:4173/'}?${params}` });
-    const run = async () => {
+    const run = async (verifyPowerTail) => {
       const wait = ms => new Promise(r => setTimeout(r, ms));
-      const until = async predicate => { const timeout = performance.now() + 10000; while (!predicate()) { if (performance.now() > timeout) throw Error('Startup not ready'); await wait(5); } };
+      const until = async (predicate, label = 'Startup ready') => { const timeout = performance.now() + 10000; while (!predicate()) { if (performance.now() > timeout) throw Error('Timed out: ' + label); await wait(5); } };
       const assert = (v, m) => { if (!v) throw Error(m); };
       await until(() => document.querySelector('[data-testid="power-button"]'));
       document.querySelector('[data-testid="power-button"]').click();
@@ -78,16 +80,94 @@ try {
       assert(later > early && later < 1, 'Attack continues rising');
       assert(rec.starts === 3 && rec.stops === 0 && rec.oscillators.length === 3, 'Three persistent application voices');
       assert(startupAudit.errors.length === 0, 'No page errors');
-      dc.stop(); dc.disconnect(); meter.disconnect();
       document.querySelector('[data-testid="key-C4"]').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }));
-      return { rate: ctx.sampleRate, startGain: start.value, attackSeconds: attack, earlyRms: early, earlyElapsedSeconds: elapsed, earlyUpperGain: elapsed / attack, laterRms: later, starts: rec.starts, stops: rec.stops, pageErrors: startupAudit.errors };
+      const power = {};
+      if (verifyPowerTail) {
+        const flush = () => audioWait((meter.fftSize + 128) / ctx.sampleRate + ctx.baseLatency);
+        const button = document.querySelector('[data-testid="power-button"]');
+        const renderedPower = () => button.parentElement.querySelector('[aria-pressed]').getAttribute('aria-pressed') === 'true';
+        const powerIs = on => ctx.state === (on ? 'running' : 'suspended') && renderedPower() === on;
+        const setPower = async on => {
+          // Native state can change before React commits the next button handler.
+          await until(() => renderedPower() === !on, 'power control ready before ' + on);
+          button.click();
+          await until(() => powerIs(on), 'power control committed ' + on);
+        };
+        const key = type => document.querySelector('[data-testid="key-C4"]').dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1 }));
+        // A fresh release whose scheduled end is known, so that a check cannot
+        // pass merely because the tail ran out before it was measured.
+        const startTail = async () => {
+          key('pointerdown'); await audioWait(.3);
+          const before = rec.events.length;
+          key('pointerup'); await audioWait(.05);
+          const end = rec.events.slice(before).find(e => e.node === ramp.node && e.method === 'linearRampToValueAtTime' && e.value === 0)?.time ?? 0;
+          return { rms: read(), end };
+        };
+        const assertInProgress = (tail, label) => assert(tail.rms > 0 && ctx.currentTime < tail.end, 'Inconclusive, no release in progress: ' + label);
+
+        await until(renderedPower, 'power control on before the tail');
+        const tail = await startTail();
+        assertInProgress(tail, 'before power-off');
+        power.releasedTailRms = tail.rms;
+        await setPower(false);
+        const offTime = ctx.currentTime; await wait(1000);
+        assert(ctx.currentTime === offTime, 'Instrument power freezes audio time');
+        assertInProgress(tail, 'at suspension');
+        power.tailRemainingAtOffSeconds = tail.end - offTime;
+        await setPower(true); await flush();
+        power.releasedAfterPowerRms = read();
+        assertInProgress(tail, 'when measured after power-on');
+        assert(power.releasedAfterPowerRms === 0, 'Released tail must not resume on power-on');
+
+        const browserTail = await startTail();
+        await ctx.suspend(); const osTime = ctx.currentTime; await wait(25);
+        assert(ctx.currentTime === osTime, 'Browser suspension freezes time');
+        await ctx.resume(); await flush(); power.browserResumedRms = read();
+        assertInProgress(browserTail, 'after browser suspension');
+        assert(power.browserResumedRms > 0, 'Browser suspension preserves release');
+        await until(() => powerIs(true), 'power control follows the browser');
+
+        const suspend = ctx.suspend.bind(ctx);
+        ctx.suspend = async () => { throw new DOMException('Suspension refused', 'InvalidStateError'); };
+        button.click(); await wait(50); ctx.suspend = suspend;
+        assert(powerIs(true), 'A refused power-off leaves the instrument on');
+        power.releaseAfterRefusedOffRms = (await startTail()).rms;
+        assert(power.releaseAfterRefusedOffRms > 0, 'Releases still ramp after a refused power-off');
+
+        startupAudit.holdStateEvents = true;
+        await ctx.suspend(); assert(renderedPower(), 'Power control has not seen the browser suspension yet');
+        button.click(); await until(() => powerIs(false), 'power-off during browser suspension');
+        startupAudit.holdStateEvents = false;
+        await ctx.resume(); await until(() => powerIs(false), 'power-off outlasts a browser resume');
+        await wait(50); assert(powerIs(false), 'Instrument stays off after a browser resume');
+        await setPower(true);
+        power.releaseAfterBrowserResumeRms = (await startTail()).rms;
+        assert(power.releaseAfterBrowserResumeRms > 0, 'Releases still ramp after power returns');
+        await setPower(false); await setPower(true); await flush();
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', code: 'KeyA', bubbles: true }));
+        await audioWait(.2); power.heldBeforePowerRms = read();
+        assert(power.heldBeforePowerRms > 0, 'Held QWERTY note sounds');
+        await setPower(false);
+        await setPower(true); await flush();
+        power.heldAfterPowerRms = read();
+        assert(power.heldAfterPowerRms > 0, 'Held ownership survives application power cycling');
+        await setPower(false);
+        window.dispatchEvent(new KeyboardEvent('keyup', { key: 'a', code: 'KeyA', bubbles: true }));
+        await setPower(true); await flush();
+        power.releasedWhileOffRms = read();
+        assert(power.releasedWhileOffRms === 0, 'Keyup while off stays silent');
+        assert(startupAudit.contexts.length === 1 && rec.starts === 3 && rec.stops === 0 && rec.oscillators.length === 3, 'Same context and persistent voices across power cycles');
+        assert(startupAudit.errors.length === 0, 'No power-cycle page errors');
+      }
+      dc.stop(); dc.disconnect(); meter.disconnect();
+      return { power, rate: ctx.sampleRate, startGain: start.value, attackSeconds: attack, earlyRms: early, earlyElapsedSeconds: elapsed, earlyUpperGain: elapsed / attack, laterRms: later, starts: rec.starts, stops: rec.stops, pageErrors: startupAudit.errors };
     };
-    const response = await send('Runtime.evaluate', { expression: `(${run.toString()})()`, awaitPromise: true, returnByValue: true });
+    const response = await send('Runtime.evaluate', { expression: `(${run.toString()})(${process.argv.includes('--verify-power-tail')})`, awaitPromise: true, returnByValue: true });
     results.push({ requestedRate: rate, ...response });
     await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: init.identifier });
     if (response.exceptionDetails) process.exitCode = 1;
   }
-  fs.writeFileSync(process.argv[2] ?? '/tmp/first-note-startup.json', JSON.stringify(results, null, 2));
+  fs.writeFileSync(process.argv.slice(2).find(arg => !arg.startsWith('--')) ?? '/tmp/first-note-startup.json', JSON.stringify(results, null, 2));
   console.log(JSON.stringify(results, null, 2));
   await send('Page.navigate', { url: 'about:blank' });
 } finally { clearTimeout(watchdog); ws.close(); }

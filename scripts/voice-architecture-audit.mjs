@@ -196,6 +196,12 @@ const browserRun = async () => {
     await waitAudio(mapEnvelopeTime(5) * 2);
     h.synth.noteOff('A4', 'pointer'); await waitAudio(.1);
     const tailBeforeSuspend = rms();
+    await ctx.suspend();
+    const frozenBrowserTime = ctx.currentTime;
+    await wait(25); assert(ctx.currentTime === frozenBrowserTime, 'Browser suspension freezes time');
+    await ctx.resume(); await waitAudio(512 / ctx.sampleRate);
+    const browserResumedTail = rms();
+    assert(browserResumedTail > 0, 'Browser suspension preserves an unheld tail');
     await h.power.onDispose(); const frozenTime = ctx.currentTime;
     // Longer wall time than the entire release; the audio timeline is paused.
     await wait(mapEnvelopeTime(5) * 1000 + 100);
@@ -203,8 +209,8 @@ const browserRun = async () => {
     await h.power.onInitialize(); await waitAudio(512 / ctx.sampleRate);
     const tailAfterResume = rms();
     result.checks.push({ finding: 7, requestedRate, actualRate: ctx.sampleRate, tailBeforeSuspend, frozenTime,
-      timeAfterWallWait, tailAfterResume,
-      healthy: tailBeforeSuspend > 0 && frozenTime === timeAfterWallWait,
+      timeAfterWallWait, tailAfterResume, browserResumedTail,
+      healthy: tailBeforeSuspend > 0 && frozenTime === timeAfterWallWait && Number.isFinite(tailAfterResume),
       reproduced: tailBeforeSuspend > 0 && tailAfterResume > 0 && frozenTime === timeAfterWallWait });
     // Finish the tail before using the tone fixture; no second release during suspension.
     await waitAudio(mapEnvelopeTime(5)); dc.stop(); dc.disconnect();
@@ -288,8 +294,9 @@ try {
   fs.writeFileSync(process.argv.slice(2).find(arg => !arg.startsWith('--')) ?? '/tmp/voice-architecture-native.json', JSON.stringify(response, null, 2));
   console.log(JSON.stringify(response, null, 2));
   if (response.exceptionDetails) process.exitCode = 1;
-  if (process.argv.includes('--verify') && !response.exceptionDetails) {
-    const { checks } = response.result.value;
+  if ((process.argv.includes('--verify') || process.argv.includes('--verify-power')) && !response.exceptionDetails) {
+    const selected = response.result.value.checks;
+    const checks = process.argv.includes('--verify-power') ? selected.filter(check => check.finding === 7) : selected;
     const defects = checks.filter(check => check.reproduced && check.finding !== 6);
     // Absence of a symptom proves nothing if the feature itself is dead.
     const unhealthy = checks.filter(check => check.healthy === false && !check.reproduced);

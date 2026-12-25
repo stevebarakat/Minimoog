@@ -24,6 +24,7 @@ import {
 import { initializeAudioWorkletPerformanceHandler } from "@/utils/audioWorkletPerformance";
 import { filterSingleton } from "@/utils/filterSingleton";
 import { useToast } from "@/components/Toast/hooks/useToast";
+import { useInstrumentPower } from "./useInstrumentPower";
 
 export function useAudioContext() {
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -160,43 +161,7 @@ export function useAudioContext() {
     }
   }, [setAudioContext]);
 
-  const resume = async () => {
-    if (
-      audioContextRef.current &&
-      audioContextRef.current.state === "suspended"
-    ) {
-      try {
-        await audioContextRef.current.resume();
-        setAudioContextState(audioContextRef.current);
-        setAudioContext({
-          isReady: true,
-          error: null,
-          context: audioContextRef.current,
-        });
-      } catch (error) {
-        logger.warn("Error resuming audio context:", error);
-      }
-    }
-  };
-
-  const suspend = async () => {
-    if (
-      audioContextRef.current &&
-      audioContextRef.current.state === "running"
-    ) {
-      try {
-        await audioContextRef.current.suspend();
-        setAudioContextState(audioContextRef.current);
-        setAudioContext({
-          isReady: false,
-          error: null,
-          context: audioContextRef.current,
-        });
-      } catch (error) {
-        logger.warn("Error suspending audio context:", error);
-      }
-    }
-  };
+  const { suspend, resume } = useInstrumentPower(audioContext);
 
   // Cleanup on component unmount
   useEffect(() => {

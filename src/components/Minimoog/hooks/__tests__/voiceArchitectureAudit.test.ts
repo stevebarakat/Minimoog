@@ -16,6 +16,7 @@ import { useModulationManager } from "../useModulationManager";
 import { useEnvelopes } from "../useEnvelopes";
 import { ToastContext } from "@/components/Toast/hooks/useToast";
 import { useAudioContextManagement } from "../useAudioContextManagement";
+import { notifyInstrumentPowerOff } from "@/utils/audioPowerLifecycle";
 import { useCoreAudioNodes } from "../useCoreAudioNodes";
 import { useLoudnessEnvelope } from "../useLoudnessEnvelope";
 
@@ -31,7 +32,7 @@ vi.mock("@/utils", async (original) => ({
 // Nine finding groups were first run as ordinary tests and verified to fail
 // at the named behavioral assertions on main c2a21c2. Groups #2, #4 and #9
 // have several cases, and first-note filter tracking predates PR #15, giving
-// thirteen remaining expected failures; #1 is an ordinary passing test.
+// twelve remaining expected failures; #1 and #7 are ordinary passing tests.
 // Product policies are approved in docs/persistent-voice-audit.md; their
 // separate stabilization PRs will tighten the remaining acceptance criteria.
 // Set VOICE_AUDIT_RED=1 to expose each original failure without editing tests.
@@ -311,9 +312,9 @@ async function powerControls(h: ReturnType<typeof setup>) {
   return control;
 }
 
-// Suspension freezing automation is native behavior. This candidate contract
-// requires a decision about explicit power-off, distinct from still-held notes.
-regression("#7 candidate power-off policy: an unheld release tail must not resume after suspension", async () => {
+// Explicit instrument power-off discards released tails, while browser
+// suspension and still-held notes have separate preservation contracts.
+it("#7 explicit power-off discards an unheld release tail", async () => {
   const h = setup();
   act(() => h.result.current.synth.noteOn?.("A4", "pointer")); h.advance(500);
   act(() => h.result.current.synth.noteOff?.("A4", "pointer")); h.advance(20);
@@ -328,7 +329,7 @@ regression("#7 candidate power-off policy: an unheld release tail must not resum
   act(() => vi.advanceTimersByTime(1000));
   expect(h.context.currentTime).toBe(pausedTime);
   await switchPower(h, () => control.result.current.onInitialize());
-  defect(() => expect(h.gain.at(h.context.currentTime), "paused release remains positive at resume").toBe(0));
+  expect(h.gain.at(h.context.currentTime), "released tail must remain zero at resume").toBe(0);
 });
 
 regression("#8 MIDI ownership held before context readiness survives a later note's handback", () => {
@@ -455,6 +456,194 @@ it("a held gate survives the application's power cycle", async () => {
   expect(useSynthStore.getState().activeKeys).toBe("A4");
   expect(h.gain.at(h.context.currentTime)).toBeGreaterThan(0);
   expect(h.pitch(h.oscillators[0])).toBe(220);
-  act(() => h.result.current.synth.noteOff?.("A4", "midi")); h.advance(1000);
+  act(() => h.result.current.synth.noteOff?.("A4", "midi"));
+  expect(h.gain.at(h.context.currentTime)).toBeGreaterThan(0);
+  h.advance(1000);
   expect(h.gain.at(h.context.currentTime)).toBe(0);
+});
+
+it("browser suspension freezes a release without discarding it", async () => {
+  const h = setup();
+  act(() => h.result.current.synth.noteOn?.("A4", "midi")); h.advance(500);
+  act(() => h.result.current.synth.noteOff?.("A4", "midi")); h.advance(20);
+  const before = h.gain.at(h.context.currentTime), calls = [...h.gain.calls];
+  await act(async () => { await h.context.suspend(); });
+  h.advance(1000);
+  expect(h.gain.at(h.context.currentTime)).toBe(before);
+  expect(h.gain.calls).toEqual(calls);
+  await act(async () => { await h.context.resume(); });
+  expect(h.gain.at(h.context.currentTime)).toBe(before);
+  h.advance(1000); expect(h.gain.at(h.context.currentTime)).toBe(0);
+});
+
+it("explicit power-off discards a released tail even if the browser already suspended", async () => {
+  const h = setup(), control = await powerControls(h);
+  act(() => h.result.current.synth.noteOn?.("A4", "midi")); h.advance(500);
+  act(() => h.result.current.synth.noteOff?.("A4", "midi")); h.advance(20);
+  await act(async () => { await h.context.suspend(); });
+  expect(h.gain.at(h.context.currentTime)).toBeGreaterThan(0);
+  await switchPower(h, () => control.result.current.onDispose());
+  expect(h.context.state).toBe("suspended");
+  await switchPower(h, () => control.result.current.onInitialize());
+  expect(h.gain.at(h.context.currentTime)).toBe(0);
+});
+
+it("power cycling preserves source priority and handback without graph changes", async () => {
+  const h = setup(), control = await powerControls(h);
+  h.midi(0x90, 69);
+  act(() => h.result.current.synth.noteOn?.("C5", "pointer")); h.advance(500);
+  const graph = [...h.graphEvents];
+  await switchPower(h, () => control.result.current.onDispose());
+  await switchPower(h, () => control.result.current.onInitialize());
+  act(() => h.result.current.synth.noteOff?.("C5", "pointer")); h.advance(3);
+  expect(useSynthStore.getState().activeKeys).toBe("A4");
+  expect(h.pitch(h.oscillators[0])).toBe(220);
+  expect(h.gain.at(h.context.currentTime)).toBeGreaterThan(0);
+  h.midi(0x80, 69); h.advance(20);
+  await switchPower(h, () => control.result.current.onDispose());
+  await switchPower(h, () => control.result.current.onInitialize());
+  expect(h.gain.at(h.context.currentTime)).toBe(0);
+  expect(h.graphEvents).toEqual(graph);
+});
+
+it("a held note released while powered off stays silent on power-on", async () => {
+  const h = setup(), control = await powerControls(h);
+  h.midi(0x90, 69); h.advance(500);
+  await switchPower(h, () => control.result.current.onDispose());
+  h.midi(0x80, 69);
+  await switchPower(h, () => control.result.current.onInitialize());
+  expect(useSynthStore.getState().activeKeys).toBeNull();
+  expect(h.gain.at(h.context.currentTime)).toBe(0);
+});
+
+it("teardown unregisters the retired envelope from instrument power notifications", () => {
+  const audio = recordingAudioContext(), gain = audio.context.createGain();
+  gain.gain.value = 0;
+  const { unmount } = renderHook(() => useLoudnessEnvelope({ audioContext: audio.context, loudnessEnvelopeGain: gain }));
+  unmount();
+  const calls = [...audio.param(gain.gain).calls];
+  notifyInstrumentPowerOff(audio.context);
+  expect(audio.param(gain.gain).calls).toEqual(calls);
+});
+
+it("a final note-off during a pending explicit suspension cannot leave a tail", async () => {
+  const h = setup(), control = await powerControls(h);
+  h.midi(0x90, 69); h.advance(500);
+  const suspend = h.context.suspend.bind(h.context);
+  let finish!: () => void;
+  const pending = new Promise<void>(resolve => { finish = resolve; });
+  vi.mocked(h.context.suspend).mockImplementationOnce(async () => { await pending; await suspend(); });
+  await act(async () => {
+    const off = control.result.current.onDispose();
+    expect(h.context.state).toBe("running");
+    h.midi(0x80, 69);
+    expect(h.gain.at(h.context.currentTime)).toBe(0);
+    finish(); await off;
+  });
+  await switchPower(h, () => control.result.current.onInitialize());
+  expect(h.gain.at(h.context.currentTime)).toBe(0);
+  expect(useSynthStore.getState().activeKeys).toBeNull();
+});
+
+const refuseSuspension = async () => { throw new DOMException("Suspension refused", "InvalidStateError"); };
+
+function expectPower(h: ReturnType<typeof setup>, control: Awaited<ReturnType<typeof powerControls>>, on: boolean) {
+  expect({ state: h.context.state, shownOn: control.result.current.isInitialized, ready: useSynthStore.getState().audioContext.isReady })
+    .toEqual({ state: on ? "running" : "suspended", shownOn: on, ready: on });
+}
+
+function expectOrdinaryRelease(h: ReturnType<typeof setup>) {
+  h.midi(0x90, 72); h.advance(500); h.midi(0x80, 72);
+  const released = h.gain.at(h.context.currentTime);
+  h.advance(5);
+  expect(released).toBeGreaterThan(0);
+  expect(h.gain.at(h.context.currentTime), "release must ramp, not cut").toBeGreaterThan(released * 0.5);
+  expect(h.gain.at(h.context.currentTime)).toBeLessThan(released);
+  h.advance(1000); expect(h.gain.at(h.context.currentTime)).toBe(0);
+}
+
+it("a refused power-off leaves the instrument consistently on, with held notes and releases intact", async () => {
+  const h = setup(), control = await powerControls(h), graph = [...h.graphEvents];
+  h.midi(0x90, 69); h.advance(500);
+  vi.mocked(h.context.suspend).mockImplementationOnce(refuseSuspension);
+  await switchPower(h, () => control.result.current.onDispose());
+  expectPower(h, control, true);
+  expect(useSynthStore.getState().activeKeys).toBe("A4");
+  h.midi(0x80, 69); h.advance(5);
+  expect(h.gain.at(h.context.currentTime)).toBeGreaterThan(0);
+  h.advance(1000);
+  expectOrdinaryRelease(h);
+  await switchPower(h, () => control.result.current.onDispose());
+  expectPower(h, control, false);
+  expect(h.graphEvents).toEqual(graph);
+});
+
+it("power-off during browser suspension stays off when the browser resumes", async () => {
+  const h = setup(), control = await powerControls(h), graph = [...h.graphEvents];
+  h.midi(0x90, 69); h.advance(500);
+  const { onDispose } = control.result.current;
+  await act(async () => { await h.context.suspend(); });
+  await switchPower(h, onDispose);
+  expectPower(h, control, false);
+  await act(async () => { await h.context.resume(); });
+  expectPower(h, control, false);
+  await switchPower(h, () => control.result.current.onInitialize());
+  expectPower(h, control, true);
+  expect(useSynthStore.getState().activeKeys).toBe("A4");
+  expect(h.gain.at(h.context.currentTime)).toBeGreaterThan(0);
+  h.midi(0x80, 69); h.advance(1000);
+  expectOrdinaryRelease(h);
+  expect(h.graphEvents).toEqual(graph);
+});
+
+it("a browser resume that cannot be suspended again returns to a consistent on state", async () => {
+  const h = setup(), control = await powerControls(h), { onDispose } = control.result.current;
+  await act(async () => { await h.context.suspend(); });
+  vi.mocked(h.context.suspend).mockImplementation(refuseSuspension);
+  await switchPower(h, onDispose);
+  await act(async () => { await h.context.resume(); });
+  expectPower(h, control, true);
+  expectOrdinaryRelease(h);
+});
+
+it("a refused power-on stays off and can be retried", async () => {
+  const h = setup(), control = await powerControls(h);
+  await switchPower(h, () => control.result.current.onDispose());
+  vi.mocked(h.context.resume).mockImplementationOnce(async () => { throw new DOMException("Resume refused", "NotAllowedError"); });
+  await switchPower(h, () => control.result.current.onInitialize());
+  expectPower(h, control, false);
+  await switchPower(h, () => control.result.current.onInitialize());
+  expectPower(h, control, true);
+  expectOrdinaryRelease(h);
+});
+
+it("the power control follows browser suspension without treating it as power-off", async () => {
+  const h = setup(), control = await powerControls(h);
+  await act(async () => { await h.context.suspend(); });
+  expect(control.result.current.isInitialized).toBe(false);
+  expect(useSynthStore.getState().audioContext.isReady).toBe(true);
+  await act(async () => { await h.context.resume(); });
+  expectPower(h, control, true);
+  expectOrdinaryRelease(h);
+});
+
+it.each([
+  { name: "off then on", requests: ["off", "on"], refused: false, on: true },
+  { name: "refused off then on", requests: ["off", "on"], refused: true, on: true },
+  { name: "off, on, off", requests: ["off", "on", "off"], refused: false, on: false },
+  { name: "refused off, on, off", requests: ["off", "on", "off"], refused: true, on: false },
+])("the latest request wins when a slow suspension settles late: $name", async ({ requests, refused, on }) => {
+  const h = setup(), control = await powerControls(h), suspend = h.context.suspend.bind(h.context);
+  let settle!: () => void;
+  const settled = new Promise<void>(resolve => { settle = resolve; });
+  const settleLate = async () => { await settled; if (refused) await refuseSuspension(); else await suspend(); };
+  vi.mocked(h.context.suspend).mockImplementationOnce(settleLate);
+  await act(async () => {
+    const transitions = requests.map(request => request === "off" ? control.result.current.onDispose() : control.result.current.onInitialize());
+    settle();
+    await Promise.all(transitions);
+  });
+  expectPower(h, control, on);
+  if (!on) await switchPower(h, () => control.result.current.onInitialize());
+  expectOrdinaryRelease(h);
 });
