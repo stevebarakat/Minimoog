@@ -144,6 +144,8 @@ regression("#3 moving modulation depth must not repeatedly suppress a nonzero mo
   expect(levels.every((value) => value > 0), `nonzero signal/depth was suppressed: ${levels}`).toBe(true);
 });
 
+// Candidate immediate-join contract: the confirmed symptom is unmuting at
+// stale pitch; waiting silently until the next attack is a product alternative.
 regression("#4 enabling OSC3 keyboard control mid-note must not expose its startup pitch", () => {
   const h = setup(); h.patch({ osc3Control: false });
   act(() => h.result.current.synth.noteOn?.("A5", "pointer")); h.advance(5);
@@ -182,6 +184,8 @@ regression("#6 invalid URL volume is contained instead of escaping the voice upd
   expect(() => h.patch(invalid!), "native non-finite parameter error escaped a React effect").not.toThrow();
 });
 
+// Suspension freezing automation is native behavior. This candidate contract
+// requires a decision about explicit power-off, distinct from still-held notes.
 regression("#7 candidate power-off policy: an unheld release tail must not resume after suspension", async () => {
   const h = setup();
   act(() => h.result.current.synth.noteOn?.("A4", "pointer")); h.advance(500);

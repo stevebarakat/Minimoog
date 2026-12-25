@@ -1,6 +1,14 @@
 # Persistent voice architecture investigation
 
-Investigation only, 2026-12-25. Baseline is `origin/main` at `c2a21c247103fbe75f234e838180c37e82383de1`, after PRs #15 and #16. Branch: `investigate/persistent-voice-regressions`. PR #17 and `fix/qwerty-key-ownership` are unchanged. No production files have been modified. Implementation awaits approval.
+Investigation only, 2026-12-25. Baseline is `origin/main` at `c2a21c247103fbe75f234e838180c37e82383de1`, after PRs #15 and #16. Review branch: `test/persistent-voice-regressions` (consolidated from the local investigation). PR #17 and `fix/qwerty-key-ownership` are unchanged. No production files have been modified. Implementation awaits approval.
+
+## Independent review scope
+
+This PR contains diagnostics, shared test infrastructure, native-browser reproductions and this report. Production implementation remains paused. The numbered test groups and attribution table map directly to the original nine findings so they can be independently reviewed before implementation.
+
+The proposed implementation sequence below is review context, not approval to implement it. In particular, #4's current assertion proposes immediate OSC3 joining, and #7's candidate assertion proposes discarding an unheld release tail on power cycling. Their observed symptoms are reproduced; those activation/power policies still require a product decision. The #8 diagnosis asserts ownership handback, not automatic sounding at readiness. The #9 diagnosis rejects an unrelated wheel-triggered tuning jump without choosing live versus next-note tuning. The invalid-volume default is also undecided; #6's NaN guard identifies the current bad-input path rather than prescribing parser behavior.
+
+The native script is a reproduction tool: a successful process exit means its model comparisons and harness completed. Inspect each finding's `reproduced` field; success does not mean the production defects are fixed. Reported `/tmp` paths are local scratch evidence, not files supplied by the PR. The committed measurements and script let another reviewer produce their own JSON.
 
 ## Reproduction and attribution
 
