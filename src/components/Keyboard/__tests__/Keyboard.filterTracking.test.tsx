@@ -21,7 +21,7 @@ function Instrument() {
   const synth = useEnvelopes({ audioContext: audio.context, loudnessEnvelopeGain: gain,
     osc1: null, osc2: null, osc3: null, filterNode: filter, filterEnvelope: envelope });
   const synthRef = useRef(synth); synthRef.current = synth;
-  const pressed = useRef(new Set<string>()), active = useRef<Note | null>(null);
+  const pressed = useRef(new Map<string, string>()), active = useRef<Note | null>(null);
   const midi = useMidiMessageHandler({ synthObjRef: synthRef, pressedKeysRef: pressed, activeKeysRef: active,
     setActiveKeysRef: { current: state.setActiveKeys }, pendingMod: useRef(null), pendingPitch: useRef(null) });
   return <>

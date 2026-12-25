@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useSynthStore } from "@/store/synthStore";
 import { useLoudnessEnvelope } from "./useLoudnessEnvelope";
 import type { EnvelopeProps } from "@/types";
@@ -18,7 +18,9 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
   }, [graph]);
   // Replacing or closing a real context ends its notes. Waiting for the first
   // context is initialization, so notes held through it keep their owners.
-  useEffect(() => {
+  // Layout cleanup runs inside the commit that retires the context, before any
+  // further input, so it can never erase a note accepted for its replacement.
+  useLayoutEffect(() => {
     const notes = held.current;
     if (audioContext) return () => { notes.clear(); };
   }, [audioContext]);

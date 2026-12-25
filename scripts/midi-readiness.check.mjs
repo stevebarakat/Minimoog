@@ -1,5 +1,6 @@
 // Rendered audio and note ownership for MIDI held before the first audio graph.
-// Real page (Vite or a production build), stubbed MIDI port, muted output.
+// Real page (Vite or a production build), stubbed MIDI ports, muted output.
+// Disconnects are simulated state-change events, not physical hardware.
 // See docs/persistent-voice-audit.md.
 import fs from 'node:fs';
 const targets = await (await fetch(`${process.env.VOICE_BROWSER_URL ?? 'http://127.0.0.1:9224'}/json`)).json();
@@ -8,7 +9,7 @@ await new Promise(r => ws.addEventListener('open', r, { once: true }));
 let id = 0; const pending = new Map();
 ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.reject(m.error) : p.resolve(m.result); } });
 const send = (method, params = {}) => new Promise((resolve, reject) => { const key = ++id; pending.set(key, { resolve, reject }); ws.send(JSON.stringify({ id: key, method, params })); });
-const watchdog = setTimeout(() => { console.error('MIDI readiness validation timed out'); process.exit(1); }, 120000);
+const watchdog = setTimeout(() => { console.error('MIDI readiness validation timed out'); process.exit(1); }, 240000);
 const app = process.env.VOICE_APP_URL ?? 'http://localhost:5173/';
 const rates = process.argv.filter(arg => arg.startsWith('--rate=')).map(arg => Number(arg.split('=')[1]));
 await send('Page.enable');
@@ -16,9 +17,9 @@ await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, de
 
 const instrument = rate => `
   localStorage.clear();
-  window.readiness = { contexts: [], errors: [], filterEvents: [], input: { id: 'input', name: 'Stub', type: 'input', state: 'connected', onmidimessage: null } };
+  window.readiness = { contexts: [], errors: [], filterEvents: [], inputs: ['first', 'second'].map(id => ({ id, name: id, type: 'input', state: 'connected', onmidimessage: null })) };
   window.addEventListener('error', e => readiness.errors.push(e.message));
-  navigator.requestMIDIAccess = async () => ({ inputs: new Map([['input', readiness.input]]), onstatechange: null });
+  navigator.requestMIDIAccess = async () => (readiness.access = { inputs: new Map(readiness.inputs.map(input => [input.id, input])), onstatechange: null });
   const nativeFetch = window.fetch;
   window.fetch = async (...args) => { if (readiness.holdFilter && String(args[0]?.url ?? args[0]).includes('.wasm')) { readiness.filterHeld = true; await readiness.holdFilter; } return nativeFetch(...args); };
   if (new URLSearchParams(location.search).has('hold_filter')) readiness.holdFilter = new Promise(resolve => { readiness.releaseFilter = resolve; });
@@ -44,11 +45,13 @@ const page = async scenario => {
   const assert = (value, message) => { if (!value) throw Error(`${scenario}: ${message}`); };
   const until = async (predicate, label) => { const end = performance.now() + 10000; while (!predicate()) { if (performance.now() > end) throw Error(`${scenario} timed out: ${label}`); await wait(5); } };
   const hz = midi => 440 * 2 ** ((midi - 69) / 12) / 2, C4 = 60, G4 = 67, A4 = 69, C5 = 72, checks = [];
-  const midi = (on, note) => readiness.input.onmidimessage({ data: new Uint8Array([on ? 0x90 : 0x80, note, on ? 100 : 0]) });
+  const midi = (on, note, input = 0) => readiness.inputs[input].onmidimessage({ data: new Uint8Array([on ? 0x90 : 0x80, note, on ? 100 : 0]) });
+  const connect = (state, input = 0) => { readiness.inputs[input].state = state; readiness.access.onstatechange({ port: readiness.inputs[input] }); };
+  const releases = () => readiness.filterEvents.filter(e => e.envelopeRelease).length;
   const qwerty = (on, key) => window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { key, code: 'Key' + key.toUpperCase(), bubbles: true }));
   const pointer = (on, note) => document.querySelector(`[data-testid="key-${note}"]`).dispatchEvent(new PointerEvent(on ? 'pointerdown' : 'pointerup', { bubbles: true, pointerId: 1 }));
   const button = () => document.querySelector('[data-testid="power-button"]');
-  await until(() => button() && readiness.input.onmidimessage, 'page and MIDI input');
+  await until(() => button() && readiness.inputs.every(input => input.onmidimessage), 'page and MIDI inputs');
   assert(readiness.contexts.length === 0, 'no audio context may exist before power-on');
   const powerOn = async () => { button().click(); await until(() => readiness.contexts[0]?.voices.length === 3 && readiness.contexts[0].context.state === 'running', 'first graph'); return readiness.contexts[0]; };
   const attacks = () => readiness.filterEvents.filter(e => e.envelopeAttack).map(e => e.envelopeAttack.startCutoff);
@@ -99,6 +102,25 @@ const page = async scenario => {
     readiness.releaseFilter(); await until(() => attacks().length, 'queued filter attack'); await wait(300);
     assertAttacks([C4], 'only the owned note reaches the late filter');
     await assertPitch(record, C4, 'still sounding through the filter'); midi(false, C4); await assertSilent(record, 'release after late filter');
+  } else if (scenario === 'disconnect') {
+    midi(true, C5); midi(true, C4, 1); midi(true, G4); connect('disconnected');
+    record = await powerOn(); await until(() => readiness.filterHeld, 'filter download held');
+    await assertPitch(record, C4, 'only the connected input sounds at readiness');
+    connect('connected'); midi(true, G4); await assertPitch(record, G4, 'reconnected input plays while the filter loads');
+    connect('disconnected'); await assertPitch(record, C4, 'handback after a disconnect while the filter loads');
+    readiness.releaseFilter(); await until(() => attacks().length, 'queued filter attack'); await wait(300); assertAttacks([C4], 'late filter');
+    connect('connected'); midi(true, C5); midi(true, G4); await assertPitch(record, G4, 'normal playback'); connect('disconnected');
+    await assertPitch(record, C4, 'one handback, skipping the other lost note'); assertAttacks([C4, C5, G4, C4], 'active input disconnected');
+    connect('connected'); midi(true, G4); qwerty(true, 'h'); await assertPitch(record, A4, 'QWERTY is active'); connect('disconnected');
+    await assertPitch(record, A4, 'inactive input disconnected'); assertAttacks([C4, C5, G4, C4, G4, A4], 'inactive input disconnected'); assert(releases() === 0, 'no release yet');
+    qwerty(false, 'h'); await assertPitch(record, C4, 'handback to the connected input');
+    connect('disconnected', 1); await assertSilent(record, 'last input disconnected'); assert(releases() === 1, 'exactly one filter release');
+  } else if (scenario === 'orphan') {
+    midi(true, C4); connect('disconnected'); connect('connected'); midi(true, G4);
+    button().click(); await until(() => readiness.contexts[0], 'context created'); assert(readiness.contexts[0].voices.length === 0, 'the instrument is still initializing');
+    connect('disconnected'); await until(() => readiness.contexts[0].voices.length === 3, 'first graph'); record = readiness.contexts[0]; await wait(500);
+    await assertSilent(record, 'lost notes stay silent at readiness'); assert(readiness.filterEvents.length === 0, 'no filter events for lost notes');
+    connect('connected'); midi(true, G4); await assertPitch(record, G4, 'the same key plays after reconnecting'); midi(false, G4); await assertSilent(record, 'and releases');
   } else {
     midi(true, G4); record = await powerOn(); await until(() => attacks().length, 'replayed filter attack');
     await assertSilent(record, 'muted OSC3 is inaudible');
@@ -115,13 +137,13 @@ const patch = scenario => {
   const params = new URLSearchParams({ loudness_attack: '0', loudness_decay: '0', loudness_sustain: '10', decay_switch: 'false', filter_type: 'huovilainen', filter_cutoff: '-2', filter_emphasis: '0', filter_contour: '5', filter_attack: '0', filter_decay: '0', filter_sustain: '10', filter_mod_on: 'false', osc_mod_on: 'false',
     glide_on: 'false', master_tune: '0', effects_enabled: 'false', mix_noise_enabled: 'false', mix_noise_vol: '0', mix_noise_type: 'white', osc3_control: 'false', osc3_filter_eg: 'true', keyboard_control1: 'true', keyboard_control2: 'true' });
   for (const n of [1, 2, 3]) for (const [key, value] of Object.entries({ waveform: 'triangle', freq: '0', range: '8', enabled: String(n === (scenario === 'osc3' ? 3 : 1)), volume: '5' })) params.set(`osc${n}_${key}`, value);
-  if (scenario === 'filter') params.set('hold_filter', '1');
+  if (['filter', 'disconnect'].includes(scenario)) params.set('hold_filter', '1');
   return params;
 };
 const results = [];
 let failed = false;
 try {
-  for (const rate of rates.length ? rates : [44100, 48000, 96000]) for (const scenario of ['held', 'released', 'filter', 'osc3']) {
+  for (const rate of rates.length ? rates : [44100, 48000, 96000]) for (const scenario of ['held', 'released', 'filter', 'osc3', 'disconnect', 'orphan']) {
     const injection = await send('Page.addScriptToEvaluateOnNewDocument', { source: instrument(rate) });
     await send('Page.navigate', { url: `${app}?${patch(scenario)}` });
     await new Promise(r => setTimeout(r, 500));

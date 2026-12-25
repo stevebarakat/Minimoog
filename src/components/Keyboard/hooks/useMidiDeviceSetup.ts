@@ -29,7 +29,8 @@ declare global {
 }
 
 export function useMidiDeviceSetup(
-  handleMidiMessage: (event: MIDIMessageEvent) => void,
+  handleMidiMessage: (event: MIDIMessageEvent, inputId: string) => void,
+  releaseMidiInput: (inputId: string) => void,
   isMobile: boolean
 ) {
   const setupInputs = useRef<Set<string>>(new Set());
@@ -93,7 +94,7 @@ export function useMidiDeviceSetup(
 
       midiAccess.inputs.forEach((input) => {
         if (!setupInputs.current.has(input.id)) {
-          input.onmidimessage = handleMidiMessage;
+          input.onmidimessage = (message) => handleMidiMessage(message, input.id);
           setupInputs.current.add(input.id);
         }
       });
@@ -102,9 +103,12 @@ export function useMidiDeviceSetup(
         const port = event.port;
         if (port && port.type === "input" && port.state === "connected") {
           if (!setupInputs.current.has(port.id)) {
-            (port as MIDIInput).onmidimessage = handleMidiMessage;
+            (port as MIDIInput).onmidimessage = (message) => handleMidiMessage(message, port.id);
             setupInputs.current.add(port.id);
           }
+        } else if (port?.type === "input" && port.state === "disconnected") {
+          // Its note-offs can no longer arrive.
+          releaseMidiInput(port.id);
         }
       };
 
@@ -122,7 +126,7 @@ export function useMidiDeviceSetup(
         );
       }
     }
-  }, [handleMidiMessage]);
+  }, [handleMidiMessage, releaseMidiInput]);
 
   const retryMidiAccess = useCallback(() => {
     if (permissionState === "denied") {

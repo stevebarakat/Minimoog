@@ -568,12 +568,23 @@ Baseline: clean latest main **`962e2c6`**, merging PR #24, on `fix/midi-readines
 
 The gate in `useEnvelopes` already recorded MIDI notes before a context existed, and already replayed the owned note once the core nodes arrived. But it cleared its ledger whenever `audioContext` changed, including the change from no context to the first one. The note was forgotten just before the replay looked for it.
 
-Two changes, both in `useEnvelopes.ts`:
+The readiness fix is two changes in `useEnvelopes.ts`; two corrections from an independent review follow below.
 
 - **Only a real context ends its notes.** The ledger is cleared when an actual context is replaced or closed, not when the first one arrives. Replacement remains the separate invalidation boundary approved earlier.
 - **Ownership no longer depends on graph activation.** A new graph is committed by React slightly before the effect that activates it. On-screen key input in that window was refused: a press was lost, and a release was ignored, so the replay could then sound a note nobody was holding. Notes are now recorded for any graph that is not retired. Sounding still requires an active graph, so the window cannot cause a double attack, and stale callbacks from a retired graph still change nothing.
 
-The existing replay effect, ordered source ledger, MIDI handler, filter readiness slot, pitch owners and envelopes are otherwise unchanged. There is no new ledger, queue, timer, delay, node or graph rebuild.
+The existing replay effect, ordered source ledger, filter readiness slot, pitch owners and envelopes are otherwise unchanged. There is no new ledger, queue, timer, delay, node or graph rebuild.
+
+### Corrections after independent review of `6c3e13e`
+
+Both findings were reproduced as failing tests before the fixes.
+
+- **Replacement race.** When one live context replaced another, the old context's clear ran in a passive effect, slightly after the commit. A pointer or MIDI note accepted in between was erased and never sounded. The clear now runs in a layout-effect cleanup, which React performs inside the commit that retires the context. No input can run during a commit, so everything cleared belongs to the retired context and everything accepted later belongs to its replacement. The application does not replace a live context today; this makes the boundary correct rather than fixing an observed symptom.
+- **Notes orphaned by a disconnected MIDI input.** All inputs shared one `midi` source, so a lost device's notes could not be identified. Each input now owns its notes as `midi:<input id>` in the same ledger. When Web MIDI reports an input as disconnected, its held keys are released through the ordinary `noteOff`, oldest first. Only its newest note can be active, so there is at most one handback or release, and never one through another lost note. Releases recorded before readiness also prevent replay. Other inputs, pointer and QWERTY are untouched.
+
+**Consequence of separate inputs:** if two MIDI inputs hold the same pitch, each is now an owner. The second press retriggers the envelopes, and the note lasts until both are released, exactly as pointer and QWERTY already behave together. Previously the second press was ignored and either release ended the note.
+
+CC 120/123 panic messages are not handled here.
 
 ### Initialization pending versus powered off
 
@@ -587,7 +598,7 @@ The existing replay effect, ordered source ledger, MIDI handler, filter readines
 
 The #8 diagnosis is now an ordinary test. Its handback assertions are kept, and it additionally requires the note to sound at readiness without another event. Its redundant integrity companion is removed. The URL-volume expected failure is unchanged.
 
-`midiReadiness.test.tsx` adds **23 cases**. They render the real MIDI device setup and message handler, `Keyboard`, core nodes, three voices, modulation manager, filter envelope and ownership gate, on the recording context. They cover:
+`midiReadiness.test.tsx` adds **38 cases** (23 in the first version of this PR, 15 with the review corrections). They render the real MIDI device setup and message handler, `Keyboard`, core nodes, three voices, modulation manager, filter envelope and ownership gate, on the recording context. They cover:
 
 - held, released (note-off and velocity 0) and multiple notes, with handback before and after readiness;
 - one held note under root StrictMode, where React replays mount effects before the note arrives (see the correction below);
@@ -596,24 +607,28 @@ The #8 diagnosis is now an ordinary test. Its handback assertions are kept, and 
 - exactly one note-specific filter attack, including a filter that loads later, with and without the 200 ms modulation-mode delay;
 - MIDI, QWERTY and pointer ownership, including the same pitch held by all three;
 - input inside the commit-to-activation window;
-- context replacement, stale callbacks, disposal followed by a new context, power cycling and later parameter edits.
+- context replacement, stale callbacks, disposal followed by a new context, power cycling and later parameter edits;
+- pointer and MIDI notes accepted, and a note released, while a replacement context commits, checked by pitch, filter attack and VCA;
+- input disconnection before readiness, between commit and activation, while the filter loads, during the 200 ms modulation-mode delay and during normal playback; with another input, the same pitch on two inputs, an inactive input, reconnection and an input first connected after page load.
 
-Against the previous production file, **19 tests fail**: 18 new cases and the #8 diagnosis. The five new cases that pass there are controls for behavior that must not change. Fourteen plausible incomplete or incorrect fixes were also tried, and every one is rejected. They include fixing only the first-context clear, replaying the first or every held note, a timer-based replay, replaying on every rerender, ignoring early releases, skipping muted OSC3, dropping the filter's note and letting the ledger survive replacement.
+For the readiness fix, **19 tests fail** against main's production code: 18 of the first 23 cases and the #8 diagnosis; the other five are controls. For the review corrections, **13 of the 15 added cases fail** against `6c3e13e`, all at behavioral assertions; the other two are controls (a release during replacement, and one pitch held on two inputs). Fourteen plausible incomplete or incorrect fixes were also tried, and every one is rejected. They include fixing only the first-context clear, replaying the first or every held note, a timer-based replay, replaying on every rerender, ignoring early releases, skipping muted OSC3, dropping the filter's note and letting the ledger survive replacement. Thirteen more target the corrections, including a passive clear, releasing every MIDI input, matching ids by prefix, releasing newest first and leaving keys marked as pressed. All are rejected; one (an input connected after page load) was missed at first, and a case was added for it.
 
-The complete gate passes **762 tests / 64 files: 761 ordinary passes and one guarded expected failure**, plus lint, Stylelint, app/test TypeScript, filter rebuild and runtime checks, production build, distribution and audio/offline checks. `VOICE_AUDIT_RED=1` fails exactly once, for URL volume.
+The complete gate passes **777 tests / 64 files: 776 ordinary passes and one guarded expected failure**, plus lint, Stylelint, app/test TypeScript, filter rebuild and runtime checks, production build, distribution and audio/offline checks. `VOICE_AUDIT_RED=1` fails exactly once, for URL volume.
 
 **StrictMode correction (review of PR #25).** The case first labeled "StrictMode true" placed StrictMode inside the test providers. React does not replay mount effects there, so the case repeated the ordinary one and validated nothing about StrictMode. StrictMode is now at the root, as in `main.tsx`, and every case asserts how often its mount effect ran (twice under StrictMode, once otherwise). Production code was already correct and is unchanged. Removing `graph.retired = false` from the activation effect previously passed the whole unit suite; it now fails this case, because the replayed cleanup leaves the pre-readiness graph retired and the held note is refused. StrictMode coverage is limited to this one case: mount, one early note, readiness and release. The native checks on the Vite app also run under the application's own root StrictMode; production builds do not replay effects.
 
 ### Native verification
 
-`scripts/midi-readiness.check.mjs` loads the real page with a stubbed MIDI port and the patch supplied by URL, sends MIDI before power-on, then clicks the real power button. It measures pitch and silence **at the application's final output**, with hardware output muted. Because it needs no module access, it runs on both the Vite app and the production build. Four scenarios per rate:
+`scripts/midi-readiness.check.mjs` loads the real page with two stubbed MIDI inputs and the patch supplied by URL, sends MIDI before power-on, then clicks the real power button. It measures pitch and silence **at the application's final output**, with hardware output muted. Because it needs no module access, it runs on both the Vite app and the production build. Six scenarios per rate:
 
 - **held:** C4, C5 and G4 held; G4 sounds, then QWERTY and pointer overlaps, handbacks, a power cycle and final silence, with exactly seven filter attacks and one release;
 - **released:** early-released notes stay silent and send no filter message, and a new note still plays;
 - **filter:** the filter download is held back; the note sounds and hands back meanwhile, and only the owned note reaches the late filter;
-- **osc3:** muted OSC3 is silent, then joins at the replayed pitch without a new attack.
+- **osc3:** muted OSC3 is silent, then joins at the replayed pitch without a new attack;
+- **disconnect:** one of two inputs disconnects before power-on, while the filter loads, while active and while inactive; the other input and QWERTY keep their notes, with exact filter attacks, and the last disconnect ends in silence;
+- **orphan:** the only input disconnects before power-on, and again after the context is created but before the instrument is ready; nothing sounds, and the same key plays after reconnecting.
 
-All **60 rendered checks (20 per rate)** pass at actual 44.1, 48 and 96 kHz on the Vite app, and again on the production build. On unfixed main at 48 kHz, held, filter and osc3 fail; released passes. The existing `voice-app` (three rates), `voice-browser`, `voice-architecture-audit --verify` and compiled `first-note-startup --verify-power-tail` checks also pass. Browser checks ran one at a time, in headless Chrome for Testing 143.0.7499.4 on macOS.
+All **96 rendered checks (32 per rate)** pass at actual 44.1, 48 and 96 kHz on the Vite app, and again on the production build. On unfixed main at 48 kHz, held, filter and osc3 fail; released passes. On `6c3e13e` at 48 kHz, disconnect and orphan fail by sounding the lost note. The replacement race is covered only by unit tests, because the application never replaces a live context. The existing `voice-app` (three rates), `voice-browser`, `voice-architecture-audit --verify` and compiled `first-note-startup --verify-power-tail` checks also pass. Browser checks ran one at a time, in headless Chrome for Testing 143.0.7499.4 on macOS.
 
 ```sh
 # Vite on 5181 or a compiled preview; isolated Chromium CDP on 9231. All three rates by default.
@@ -622,9 +637,9 @@ VOICE_BROWSER_URL=http://127.0.0.1:9231 VOICE_APP_URL=http://localhost:5181/ nod
 
 ### Limits
 
-- **Physical MIDI is unverified.** The port is a stub, so device timing, drivers, permission prompts and hot-plugging are not covered. A key pressed before the page has MIDI access is never reported to the page and cannot be recovered.
-- **An early-held note starts unfiltered.** `useFilterNode` deliberately plays dry sound until the filter has loaded, and readiness replay starts the note as soon as the core nodes exist, so a held note always begins in that gap. With a low cutoff this is a brief bright onset. In three runs of the production build at 48 kHz, served locally in headless Chromium, the brighter onset lasted about 30–50 ms; one Vite development run measured about 160 ms. It lasts as long as the filter takes to load, so a slow download extends it. The fallback is not new: on main, a key pressed right after power-on has the same onset. Replay makes it routine for early-held notes. No change is made here.
-- **Disconnects and panic remain open** (checklist #14), and this fix **newly exposes one case**. If a device is unplugged while a key is held before power-on, its note-off never arrives, so the note sounds at power-on and sticks. In the native probe, another note, Escape and a power cycle did not clear it; playing and releasing the same key did. Closing the context also would. The disconnect work must release the device's notes before readiness as well as after; the ownership gate already accepts such releases. Previously the same unplug left a stuck note only after readiness.
+- **Physical MIDI is unverified.** The inputs are stubs and disconnects are simulated state-change events. Device timing, drivers, permission prompts, real unplugging and sleeping Bluetooth devices are not covered. If the browser does not report a disconnect, the note still sticks. A key pressed before the page has MIDI access is never reported to the page and cannot be recovered.
+- **An early-held note starts unfiltered, for as long as the filter takes to become available.** `useFilterNode` deliberately plays dry sound until the filter has downloaded and initialized, and readiness replay starts the note as soon as the core nodes exist, so a held note always begins in that gap. With a low cutoff this is a bright onset. **There is no fixed upper bound:** a slow download extends it, and if the filter fails to load the sound stays unfiltered. The 30–50 ms (production build) and 160 ms (Vite) measured during review are single-machine observations with local files, not a limit or a typical figure. The fallback is not new; on main, a key pressed right after power-on has the same onset. Replay makes it routine for early-held notes. No change is made here.
+- **MIDI panic remains open** (checklist #14): CC 120 and CC 123 are ignored.
 - The activation-window cases run in the unit suite with real DOM events. The window is too short to hit reliably in a browser check.
 - Filter evidence is the message sent to the worklet. The Phase 6 filter limitations above still apply.
 - Firefox, Safari, listening, OS interruptions and memory remain unverified. URL-volume validation, OSC3 drone, footage, filter DSP and branding are unchanged.

@@ -23,7 +23,7 @@ vi.mock("@vercel/analytics", () => ({ track: vi.fn() }));
 type Audio = ReturnType<typeof recordingAudioContext>;
 type Stage = { audio: Audio | null; filter: AudioWorkletNode | null };
 type Commit = { synth: SimpleSynthObject; vca: GainNode | null };
-type MidiInput = { onmidimessage: ((event: { data: Uint8Array }) => void) | null; id: string; name: string; type: "input"; state: "connected" };
+type MidiInput = { onmidimessage: ((event: { data: Uint8Array }) => void) | null; id: string; name: string; type: "input"; state: "connected" | "disconnected" };
 
 class Worklet { port = { postMessage: vi.fn() }; }
 const standardWaves = () => { throw new Error("Fixture uses standard waves"); };
@@ -56,11 +56,15 @@ function Instrument({ audio, filter, onCommit }: Stage & { onCommit: { current: 
 
 const unison = { frequency: createFrequencyRange(0), range: "8", enabled: true } as const;
 const midiInput: MidiInput = { onmidimessage: null, id: "input", name: "Test input", type: "input", state: "connected" };
+const secondInput: MidiInput = { ...midiInput, id: "input:2", name: "Second test input" };
+const midiAccess = { inputs: new Map([midiInput, secondInput].map(input => [input.id, input])),
+  onstatechange: null as ((event: { port: Pick<MidiInput, "id" | "name" | "state"> & { type: "input" | "output" } }) => void) | null };
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal("AudioWorkletNode", Worklet);
-  midiInput.onmidimessage = null;
-  vi.spyOn(navigator.midi!, "requestAccess").mockResolvedValue({ inputs: new Map([["input", midiInput]]), onstatechange: null });
+  for (const input of [midiInput, secondInput]) Object.assign(input, { onmidimessage: null, state: "connected" });
+  midiAccess.onstatechange = null;
+  vi.spyOn(navigator.midi!, "requestAccess").mockResolvedValue(midiAccess);
   const state = createMockStore({ glideOn: false, glideTime: createGlideTimeRange(10), osc3Control: true, decaySwitchOn: true,
     filterModulationOn: false, keyboardControl1: true, keyboardControl2: true, filterCutoff: createFilterCutoffRange(-2),
     audioContext: { context: null, isReady: false, error: null },
@@ -101,13 +105,16 @@ async function start(strict = false) {
       view.rerender(element());
     });
   };
-  const send = (status: number, note: number, velocity = 100) => midiInput.onmidimessage!({ data: new Uint8Array([status, note, velocity]) });
+  const send = (status: number, note: number, velocity = 100, input = midiInput) => input.onmidimessage!({ data: new Uint8Array([status, note, velocity]) });
+  const connect = (input: MidiInput, state: MidiInput["state"]) => { input.state = state; midiAccess.onstatechange!({ port: input }); };
   const newFilter = (owner = audio) => new AudioWorkletNode(owner.context, "filter");
   return {
     audio, onCommit, latest, show, newFilter, unmount: view.unmount,
-    on: (note: number) => act(() => send(0x90, note)),
-    off: (note: number) => act(() => send(0x80, note, 0)),
-    send,
+    on: (note: number, input = midiInput) => act(() => send(0x90, note, 100, input)),
+    off: (note: number, input = midiInput) => act(() => send(0x80, note, 0, input)),
+    unplug: (input = midiInput) => act(() => connect(input, "disconnected")),
+    plug: (input = midiInput) => act(() => connect(input, "connected")),
+    send, connect,
     ready: () => { const filter = newFilter(); show({ audio, filter }); return filter; },
     advance: (ms: number, owner = audio) => act(() => owner.advance(ms)),
     gate: (owner = audio) => owner.param(latest.current!.vca!.gain).at(owner.context.currentTime),
@@ -289,15 +296,19 @@ describe("ownership across sources", () => {
   });
 });
 
-describe("input between a graph commit and its activation", () => {
-  const during = (rig: Rig, action: () => void) => {
-    let done = false;
-    rig.onCommit.current = commit => {
-      rig.latest.current = commit;
-      if (!commit.vca || done) return;
-      done = true; action();
-    };
+// Acts after the commit that adds the core nodes, or, for a replacement, after
+// the earlier commit that swaps the context. Passive effects have not run yet.
+function during(rig: Rig, action: () => void, commitStage: "core nodes" | "replacement context" = "core nodes") {
+  let done = false;
+  rig.onCommit.current = commit => {
+    rig.latest.current = commit;
+    if (done || (commit.vca !== null) !== (commitStage === "core nodes")) return;
+    done = true; action();
   };
+  return () => done;
+}
+
+describe("input between a graph commit and its activation", () => {
   const key = (type: string) => screen.getByTestId("key-E4").dispatchEvent(new MouseEvent(type, { bubbles: true }));
 
   it("keeps a pointer note pressed in that window and sounds it once", async () => {
@@ -335,6 +346,34 @@ describe("graph replacement", () => {
     rig.off(60); expectSilent(rig, next);
   });
 
+  it.each(["pointer", "midi"] as const)("keeps a %s note accepted while the replacement commits", async source => {
+    const rig = await start();
+    rig.on(67); rig.ready(); rig.advance(100);
+    const next = recordingAudioContext(), filter = rig.newFilter(next);
+    const ran = during(rig, () => {
+      if (source === "pointer") screen.getByTestId("key-E4").dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+      else rig.send(0x90, 64);
+    }, "replacement context");
+    rig.show({ audio: next, filter });
+    expect(ran()).toBe(true);
+    // The retired G4 is gone, and the accepted E4 sounds exactly once.
+    expect(cutoffs(filter)).toEqual([trackedCutoff(64)]); expect(rig.loudnessAttacks(next)).toBe(1);
+    expectSounding(rig, 64, "E4", next);
+    expect(rig.audio.running.size).toBe(0);
+    if (source === "pointer") pointer(false); else rig.off(64);
+    expect(releases(filter)).toBe(1); expectSilent(rig, next); rig.off(67);
+  });
+
+  it("does not replay a note released while the replacement commits", async () => {
+    const rig = await start();
+    rig.ready(); pointer(true); rig.advance(100);
+    const next = recordingAudioContext(), filter = rig.newFilter(next);
+    const ran = during(rig, () => screen.getByTestId("key-E4").dispatchEvent(new MouseEvent("pointerup", { bubbles: true })), "replacement context");
+    rig.show({ audio: next, filter }); rig.advance(300, next);
+    expect(ran()).toBe(true); expect(cutoffs(filter)).toEqual([]); expect(rig.loudnessAttacks(next)).toBe(0);
+    expect(rig.gate(next)).toBe(0);
+  });
+
   it("collects notes again after disposal and replays only those", async () => {
     const rig = await start();
     rig.on(67); rig.ready(); rig.advance(100);
@@ -365,5 +404,100 @@ describe("graph replacement", () => {
     act(() => useSynthStore.setState({ glideOn: true, masterTune: createMasterTuneRange(1), filterCutoff: createFilterCutoffRange(1) }));
     rig.advance(300);
     expect(cutoffs(filter)).toHaveLength(1); expect(rig.loudnessAttacks()).toBe(1);
+  });
+});
+
+describe("MIDI input disconnection", () => {
+  it("never sounds notes whose input disconnected before readiness", async () => {
+    const rig = await start();
+    rig.on(60); rig.on(67); rig.unplug();
+    const filter = rig.ready(); rig.advance(300);
+    expect(messages(filter)).toEqual([]); expect(rig.loudnessAttacks()).toBe(0); expectSilent(rig);
+  });
+
+  it("replays the note still held on another input", async () => {
+    const rig = await start();
+    rig.on(60); rig.on(64, secondInput); rig.on(67); rig.unplug();
+    const filter = rig.ready();
+    expect(cutoffs(filter)).toEqual([trackedCutoff(64)]); expect(rig.loudnessAttacks()).toBe(1);
+    expectSounding(rig, 64, "E4");
+    rig.off(64, secondInput); expect(cutoffs(filter)).toHaveLength(1); expectSilent(rig);
+  });
+
+  it("drops the note when its input disconnects between commit and activation", async () => {
+    const rig = await start();
+    rig.on(67);
+    const ran = during(rig, () => rig.connect(midiInput, "disconnected"));
+    rig.show({ audio: rig.audio });
+    const filter = rig.newFilter(); rig.show({ filter }); rig.advance(300);
+    expect(ran()).toBe(true); expect(messages(filter)).toEqual([]);
+    expect(rig.loudnessAttacks()).toBe(0); expectSilent(rig);
+  });
+
+  it.each([false, true])("does not send a disconnected note to a filter that is still loading (modulation %s)", async modulation => {
+    const rig = await start();
+    act(() => useSynthStore.setState({ filterModulationOn: modulation }));
+    rig.on(64, secondInput); rig.on(67); rig.show({ audio: rig.audio });
+    expectSounding(rig, 67, "G4");
+    rig.unplug(); expectSounding(rig, 64, "E4");
+    const filter = rig.newFilter(); rig.show({ filter }); rig.advance(300);
+    expect(cutoffs(filter)).toEqual([trackedCutoff(64)]);
+    rig.unplug(secondInput); expect(releases(filter)).toBe(1); expectSilent(rig);
+  });
+
+  it("cancels a delayed modulation-mode attack for a disconnected note", async () => {
+    const rig = await start();
+    act(() => useSynthStore.setState({ filterModulationOn: true }));
+    const filter = rig.ready(); rig.on(67); rig.advance(199); rig.unplug(); rig.advance(300);
+    expect(cutoffs(filter)).toEqual([]); expectSilent(rig);
+  });
+
+  it("hands back once, never through another note of the same input", async () => {
+    const rig = await start(); const filter = rig.ready();
+    pointer(true); rig.on(60); rig.on(67); rig.unplug();
+    expect(cutoffs(filter)).toEqual([64, 60, 67, 64].map(trackedCutoff)); expect(releases(filter)).toBe(0);
+    expect(rig.loudnessAttacks()).toBe(4);
+    expectSounding(rig, 64, "E4");
+    pointer(false); expect(releases(filter)).toBe(1); expectSilent(rig);
+  });
+
+  it("falls silent when no other note is held", async () => {
+    const rig = await start(); const filter = rig.ready();
+    rig.on(60); rig.on(67); expectSounding(rig, 67, "G4"); rig.unplug();
+    expect(cutoffs(filter)).toHaveLength(2); expect(releases(filter)).toBe(1); expectSilent(rig);
+  });
+
+  it("leaves the active note alone when an inactive input disconnects", async () => {
+    const rig = await start(); const filter = rig.ready();
+    rig.on(60); rig.on(67, secondInput); expectSounding(rig, 67, "G4");
+    const gate = rig.audio.param(rig.latest.current!.vca!.gain).calls.length, sent = messages(filter).length;
+    rig.unplug(); expectSounding(rig, 67, "G4");
+    expect(messages(filter)).toHaveLength(sent);
+    expect(rig.audio.param(rig.latest.current!.vca!.gain).calls).toHaveLength(gate);
+    rig.off(67, secondInput); // C4 must not come back.
+    expect(cutoffs(filter)).toHaveLength(2); expect(releases(filter)).toBe(1); expectSilent(rig);
+  });
+
+  it("keeps a pitch that another input also holds", async () => {
+    const rig = await start(); const filter = rig.ready();
+    rig.on(67); rig.on(67, secondInput); rig.unplug(); expectSounding(rig, 67, "G4");
+    expect(releases(filter)).toBe(0);
+    rig.off(67, secondInput); expect(releases(filter)).toBe(1); expectSilent(rig);
+  });
+
+  it("plays the same key again after reconnecting", async () => {
+    const rig = await start(); const filter = rig.ready();
+    rig.on(67); rig.unplug(); rig.plug(); rig.on(67);
+    expect(cutoffs(filter)).toEqual([67, 67].map(trackedCutoff)); expectSounding(rig, 67, "G4");
+    rig.off(67); expectSilent(rig);
+  });
+
+  it("tracks an input first connected after the page loaded", async () => {
+    const rig = await start();
+    const late: MidiInput = { ...midiInput, id: "late", onmidimessage: null };
+    rig.plug(late); rig.on(64, late); rig.on(60); rig.on(67, late); rig.unplug(late);
+    const filter = rig.ready();
+    expect(cutoffs(filter)).toEqual([trackedCutoff(60)]); expectSounding(rig, 60, "C4");
+    rig.off(60); expectSilent(rig);
   });
 });
