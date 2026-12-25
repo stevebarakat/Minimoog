@@ -1,112 +1,70 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useSynthStore } from "@/store/synthStore";
 import { useLoudnessEnvelope } from "./useLoudnessEnvelope";
 import type { EnvelopeProps } from "@/types";
+import type { NoteSource, SimpleSynthObject } from "@/types/audio";
 
-/**
- * Hook that manages both filter and loudness envelopes for the Minimoog
- * Creates a unified synth object that handles note triggering and release
- *
- * @param {EnvelopeProps} props - Configuration for envelope setup
- * @param {AudioContext | null} props.audioContext - The Web Audio API context
- * @param {GainNode | null} props.loudnessEnvelopeGain - The gain node for loudness envelope
- * @param {Object} props.osc1 - Oscillator 1 instance with triggerAttack method
- * @param {Object} props.osc2 - Oscillator 2 instance with triggerAttack method
- * @param {Object} props.osc3 - Oscillator 3 instance with triggerAttack method
- * @returns {Object} Synth object with triggerAttack and triggerRelease methods
- * @returns {Function} returns.triggerAttack - Triggers attack phase for all oscillators and envelopes
- * @returns {Function} returns.triggerRelease - Triggers release phase for all envelopes
- *
- * @example
- * ```typescript
- * const synth = useEnvelopes({
- *   audioContext,
- *   filterNode,
- *   loudnessEnvelopeGain,
- *   osc1, osc2, osc3
- * });
- *
- * // Trigger a note
- * synth.triggerAttack('A4');
- *
- * // Release the note
- * synth.triggerRelease();
- * ```
- */
-export function useEnvelopes({
-  audioContext,
-  loudnessEnvelopeGain,
-  osc1,
-  osc2,
-  osc3,
-  filterEnvelope, // Accept the filter envelope
-}: EnvelopeProps) {
-  const glideOn = useSynthStore((state) => state.glideOn);
+export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, osc3, filterEnvelope }: EnvelopeProps): SimpleSynthObject {
   const osc3Control = useSynthStore((state) => state.osc3Control);
+  const setActiveKeys = useSynthStore((state) => state.setActiveKeys);
+  const held = useRef(new Map<string, string>());
+  const loudness = useLoudnessEnvelope({ audioContext, loudnessEnvelopeGain });
+  const graph = useMemo(() => ({ active: false, context: audioContext, gain: loudnessEnvelopeGain }), [audioContext, loudnessEnvelopeGain]);
+  useEffect(() => {
+    graph.active = true;
+    return () => { graph.active = false; };
+  }, [graph]);
+  useEffect(() => () => { held.current.clear(); }, [audioContext]);
 
-  // Use the passed filter envelope instead of creating a new one
-  const loudnessEnvelope = useLoudnessEnvelope({
-    audioContext,
-    loudnessEnvelopeGain,
-    osc1,
-    osc2,
-    osc3,
-  });
-
-  const synthObj = useMemo(() => {
+  const synth = useMemo(() => {
+    const triggerAttack = (note: string) => {
+      if (!graph.active || !loudnessEnvelopeGain) return;
+      osc1?.triggerAttack?.(note);
+      osc2?.triggerAttack?.(note);
+      if (osc3Control) osc3?.triggerAttack?.(note);
+      filterEnvelope?.triggerAttack?.();
+      loudness.triggerAttack();
+    };
+    const triggerRelease = () => {
+      if (!graph.active) return;
+      filterEnvelope?.triggerRelease?.();
+      loudness.triggerRelease();
+    };
     return {
-      /**
-       * Triggers the attack phase for all oscillators and envelopes
-       * @param {string} note - The note to trigger (e.g., 'A4', 'C#5')
-       */
-      triggerAttack: (note: string) => {
-        // Trigger oscillators
-        osc1?.triggerAttack?.(note);
-        osc2?.triggerAttack?.(note);
-
-        // OSC 3 Control: When OFF, OSC 3 is released from keyboard control
-        if (osc3Control) {
-          osc3?.triggerAttack?.(note);
+      triggerAttack, triggerRelease,
+      // One ordered gate across input sources. Releasing a source cannot end
+      // another source's note, including when they hold the very same pitch.
+      noteOn: (note: string, source: NoteSource) => {
+        if (!graph.active) return null;
+        const key = `${source}:${note}`;
+        if (!held.current.has(key)) {
+          held.current.set(key, note);
+          triggerAttack(note);
+          setActiveKeys?.(note);
         }
-
-        // Trigger envelopes (only if they exist)
-        filterEnvelope?.triggerAttack?.();
-        loudnessEnvelope.triggerAttack();
+        return [...held.current.values()].slice(-1)[0] ?? null;
       },
-
-      /**
-       * Triggers the release phase for all envelopes
-       * Envelopes handle the timing of oscillator release
-       * When glide is enabled, oscillators are not stopped immediately
-       */
-      triggerRelease: () => {
-        // Trigger envelopes (they handle oscillator release timing)
-        filterEnvelope?.triggerRelease?.();
-        loudnessEnvelope.triggerRelease();
-
-        // If glide is not enabled, stop oscillators immediately
-        // If glide is enabled, let the envelopes handle the timing
-        if (!glideOn) {
-          // Force stop oscillators when glide is off
-          osc1?.triggerRelease?.();
-          osc2?.triggerRelease?.();
-
-          // OSC 3 Control: When OFF, OSC 3 is released from keyboard control
-          if (osc3Control) {
-            osc3?.triggerRelease?.();
-          }
+      noteOff: (note: string, source: NoteSource) => {
+        if (!graph.active) return null;
+        const key = `${source}:${note}`;
+        const active = [...held.current.keys()].slice(-1)[0];
+        if (held.current.delete(key) && key === active) {
+          const next = [...held.current.values()].slice(-1)[0];
+          if (next !== undefined) triggerAttack(next);
+          else triggerRelease();
+          setActiveKeys?.(next ?? null);
         }
+        return [...held.current.values()].slice(-1)[0] ?? null;
       },
     };
-  }, [
-    osc1,
-    osc2,
-    osc3,
-    filterEnvelope,
-    loudnessEnvelope,
-    glideOn,
-    osc3Control,
-  ]);
-
-  return synthObj;
+  }, [osc1, osc2, osc3, osc3Control, loudness, filterEnvelope, graph, loudnessEnvelopeGain, setActiveKeys]);
+  const latestSynth = useRef(synth);
+  useEffect(() => { latestSynth.current = synth; });
+  // A note held while core nodes initialize is replayed once for this graph;
+  // a note already released is never revived by readiness.
+  useEffect(() => {
+    const note = [...held.current.values()].slice(-1)[0];
+    if (loudnessEnvelopeGain && note !== undefined) latestSynth.current.triggerAttack(note);
+  }, [graph, loudnessEnvelopeGain]);
+  return synth;
 }

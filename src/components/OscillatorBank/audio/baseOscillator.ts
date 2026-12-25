@@ -1,4 +1,4 @@
-import { getPooledNode, releaseNode } from "@/utils/data";
+import { LinearAutomation } from "@/utils/linearAutomation";
 
 export type BaseOscillatorParams = {
   audioContext: AudioContext;
@@ -15,7 +15,7 @@ export type BaseOscillatorInstance = {
   ) => void;
   getNode: () => OscillatorNode | null;
   getGainNode: () => GainNode;
-  setFrequency: (frequency: number) => void;
+  setFrequency: (frequency: number, transitionTime?: number) => void;
   getRangeMultiplier: () => number;
   cleanup: () => void;
 };
@@ -95,10 +95,13 @@ export function createBaseOscillator(
 ): BaseOscillatorInstance {
   let osc: OscillatorNode | null = null;
   let currentParams = { ...params };
-  let currentFrequency = 440; // Store current frequency for drift
+  let disposed = false;
+  let started = false;
+  let pitch: LinearAutomation | null = null;
   let baseFrequency: number | null = null; // Store the base frequency (without range multiplier)
 
-  const gainNode = getPooledNode("gain", params.audioContext) as GainNode;
+  // Graph-owned, never pooled across AudioContexts.
+  const gainNode = params.audioContext.createGain();
   gainNode.gain.setValueAtTime(
     params.gain ?? 1,
     params.audioContext.currentTime
@@ -117,6 +120,7 @@ export function createBaseOscillator(
    * @param {number} frequency - The frequency in Hz to start the oscillator at
    */
   function start(frequency: number): void {
+    if (disposed) throw new DOMException("Voice has been disposed", "InvalidStateError");
     if (!osc) {
       // Create oscillator directly - they're single-use and can't be pooled
       osc = params.audioContext.createOscillator();
@@ -138,7 +142,9 @@ export function createBaseOscillator(
         osc.type = oscType;
       }
       osc.connect(gainNode);
+      pitch = new LinearAutomation(osc.frequency, params.audioContext.currentTime);
       osc.start();
+      started = true;
 
       // Drift disabled for now to prevent noise issues
       // startDrift();
@@ -150,34 +156,29 @@ export function createBaseOscillator(
    * Sets the oscillator frequency, applying the current range multiplier
    * @param {number} frequency - The base frequency in Hz
    */
-  function setFrequency(frequency: number): void {
-    if (osc) {
-      baseFrequency = frequency; // Store the base frequency
-      const multiplier = rangeToMultiplier[currentParams.range];
-      const freq = frequency * multiplier;
-      currentFrequency = isFinite(freq) ? freq : 440; // Store for drift
-
-      // Use smooth frequency transitions to prevent popping
-      const now = params.audioContext.currentTime;
-      const transitionTime = 0.005; // 5ms smooth transition
-
-      osc.frequency.cancelScheduledValues(now);
-      osc.frequency.setValueAtTime(osc.frequency.value, now);
-      osc.frequency.linearRampToValueAtTime(
-        currentFrequency,
-        now + transitionTime
-      );
-    }
+  function setFrequency(frequency: number, transitionTime = 0.005): void {
+    if (!osc || !pitch || disposed) return;
+    baseFrequency = frequency;
+    const value = frequency * rangeToMultiplier[currentParams.range];
+    const now = params.audioContext.currentTime;
+    pitch.hold(now);
+    pitch.ramp(Number.isFinite(value) ? value : 440, now + transitionTime);
   }
 
   /**
-   * Stops the oscillator and releases it back to the node pool
+   * Stops and disconnects the graph-owned oscillator and its gain
    */
+  // Terminal disposal; stopped native sources are never reused.
   function stop(): void {
-    if (osc) {
-      osc.stop();
-      // Don't release oscillator to pool - they're single-use only
+    if (disposed) return;
+    disposed = true;
+    try {
+      if (osc && started) osc.stop();
+    } finally {
+      osc?.disconnect();
       osc = null;
+      pitch = null;
+      gainNode.disconnect();
     }
   }
 
@@ -254,14 +255,10 @@ export function createBaseOscillator(
   }
 
   /**
-   * Cleanup function to release the gain node back to the pool
+   * Idempotent cleanup of this graph-owned voice
    */
   function cleanup(): void {
-    if (osc) {
-      osc.stop();
-      osc = null;
-    }
-    releaseNode(gainNode);
+    stop();
   }
 
   return {

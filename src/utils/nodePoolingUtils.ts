@@ -165,7 +165,7 @@ export function getPooledNode<T extends AudioNode>(
   if (nodesOfType) {
     for (const node of nodesOfType) {
       const metadata = globalPool.nodes.get(node);
-      if (metadata && !metadata.isActive) {
+      if (metadata && !metadata.isActive && node.context === audioContext) {
         // Match based on options hash for better compatibility
         if (metadata.optionsHash !== optionsHash) {
           continue;

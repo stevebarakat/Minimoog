@@ -1,12 +1,12 @@
 import { vi } from "vitest";
 
 export type Automation = {
-  method: "set" | "linear" | "cancel";
+  method: "set" | "linear" | "cancel" | "hold";
   value?: number;
   time: number;
 };
 
-// Deliberately limited to the set/linear/cancel automation used by the voice
+// Deliberately limited to set/linear/cancel/hold automation used by the voice
 // hooks. This evaluates control values, not samples, render quanta or DSP.
 export class RecordingParam {
   readonly calls: Automation[] = [];
@@ -46,6 +46,15 @@ export class RecordingParam {
   cancelScheduledValues(time: number) {
     this.calls.push({ method: "cancel", time });
     this.schedule = this.schedule.filter((event) => event.time < time);
+    return this;
+  }
+  cancelAndHoldAtTime(time: number) {
+    const value = this.at(time);
+    const crossing = this.schedule.find((event) => event.time > time)?.method === "linear";
+    this.calls.push({ method: "hold", time });
+    this.schedule = this.schedule.filter((event) => event.time < time);
+    if (crossing) this.schedule.push({ method: "linear", time, value });
+    this.schedule.push({ method: "set", time, value });
     return this;
   }
   private record(event: Automation) {

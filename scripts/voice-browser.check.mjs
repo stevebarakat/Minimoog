@@ -1,0 +1,146 @@
+// Manual native Web Audio checks. See docs/persistent-oscillators.md.
+import fs from 'node:fs';
+const targets = await (await fetch(`${process.env.VOICE_BROWSER_URL ?? 'http://127.0.0.1:9224'}/json`)).json();
+const ws = new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
+await new Promise(r=>ws.addEventListener('open',r,{once:true}));
+const watchdog=setTimeout(()=>{console.error('Native validation timed out (check for a Vite page reload)');ws.close();process.exitCode=1;},120000);watchdog.unref();
+let id=0; const pending=new Map();
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(m.error):p.resolve(m.result);}});
+const send=(method,params={})=>new Promise((resolve,reject)=>{const key=++id;pending.set(key,{resolve,reject});ws.send(JSON.stringify({id:key,method,params}));});
+await send('Page.enable');
+await send('Page.navigate',{url:process.env.VOICE_APP_URL ?? 'http://localhost:5173/'});
+await new Promise(r=>setTimeout(r,1500));
+const browserRun=async()=>{
+ const {LinearAutomation}=await import('/src/utils/linearAutomation.ts');
+ const React=(await import('/node_modules/.vite/deps/react.js')).default;
+ const {createRoot}=(await import('/node_modules/.vite/deps/react-dom_client.js')).default;
+ const factoryText=await(await fetch('/src/components/OscillatorBank/hooks/useOscillatorFactory.ts')).text();
+ const storeUrl=factoryText.match(/from ["']([^"']*store\/synthStore[^"']*)["']/)[1];
+ const {useSynthStore}=await import(storeUrl);
+ const {useOscillatorFactory}=await import('/src/components/OscillatorBank/hooks/useOscillatorFactory.ts');
+ const {createBaseOscillator}=await import('/src/components/OscillatorBank/audio/baseOscillator.ts');
+ const {useEnvelopes}=await import('/src/components/Minimoog/hooks/useEnvelopes.ts');
+ const {useModulationManager}=await import('/src/components/Minimoog/hooks/useModulationManager.ts');
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const assert=(condition,message)=>{if(!condition)throw new Error(message);};
+ const result={userAgent:navigator.userAgent,offline:[],voices:[],pitch:[]};
+ for(const rate of [44100,48000,96000])for(const native of [true,false]){
+  const ctx=new OfflineAudioContext(1,rate,rate); const source=ctx.createConstantSource(); const gain=ctx.createGain();
+  gain.gain.setValueAtTime(0,0);source.connect(gain).connect(ctx.destination);source.start();
+  if(!native)Object.defineProperty(gain.gain,'cancelAndHoldAtTime',{value:undefined});
+  const a=new LinearAutomation(gain.gain,0,0);a.ramp(1,.5);a.hold(.25);a.ramp(0,.75);
+  const buffer=await ctx.startRendering();const samples=buffer.getChannelData(0);
+  const observed=[.125,.25,.5,.75,.9].map(t=>samples[Math.round(t*rate)]);
+  const expected=[.125,.25,.5,.75,.9].map(t=>{const x=Math.round(t*rate)/rate;return x<=.25?2*x:Math.max(0,.75-x);});
+  observed.forEach((v,i)=>assert(Math.abs(v-expected[i])<1e-6,`native samples ${rate} ${native}: ${observed}`));
+  result.offline.push({rate,nativeHold:native,observed});
+ }
+ for(const rate of [44100,48000,96000]){
+  useSynthStore.setState({masterTune:0,pitchWheel:50,oscillatorModulationOn:false,modWheel:0,glideOn:true,glideTime:.1,loudnessAttack:0,loudnessDecay:2.5,loudnessSustain:8,decaySwitchOn:true,osc3Control:true,
+    oscillator1:{...useSynthStore.getState().oscillator1,enabled:true,volume:5,waveform:'sawtooth',frequency:0,range:'8'},
+    oscillator2:{...useSynthStore.getState().oscillator2,enabled:true,volume:5,waveform:'sawtooth',frequency:0,range:'8'},
+    oscillator3:{...useSynthStore.getState().oscillator3,enabled:true,volume:5,waveform:'triangle',frequency:0,range:'8'}});
+  const ctx=new AudioContext({sampleRate:rate});await ctx.resume();
+  const waitAudio=async(ms)=>{const deadline=ctx.currentTime+ms/1000+256/rate;const timeout=performance.now()+10000;while(ctx.currentTime<deadline){if(performance.now()>timeout)throw new Error('audio clock stalled');await wait(5);}};
+  let createdOsc=0,createdGain=0,connects=0,disconnects=0,starts=0,stops=0;const live=new Set();const edges=new Map();
+  function track(node,osc){
+   edges.set(node,new Set());
+   const connect=node.connect.bind(node),disconnect=node.disconnect.bind(node);
+   node.connect=(target,...rest)=>{connects++;edges.get(node).add(target);return connect(target,...rest);};
+   node.disconnect=(...args)=>{disconnects++;edges.get(node).clear();return disconnect(...args);};
+   if(osc){const start=node.start.bind(node),stop=node.stop.bind(node);node.start=(...args)=>{starts++;live.add(node);return start(...args);};node.stop=(...args)=>{stops++;live.delete(node);return stop(...args);};}
+   return node;
+  }
+  const osc=ctx.createOscillator.bind(ctx),gain=ctx.createGain.bind(ctx);
+  ctx.createOscillator=()=>{createdOsc++;return track(osc(),true);};ctx.createGain=()=>{createdGain++;return track(gain(),false);};
+  const mixer=ctx.createGain(),vca=ctx.createGain();vca.gain.setValueAtTime(0,ctx.currentTime);
+  const meter=ctx.createAnalyser();meter.fftSize=512;mixer.connect(vca).connect(meter);
+  // No connection to hardware output: samples are metered, not listened to.
+  const silent=ctx.createGain();silent.gain.value=0;meter.connect(silent).connect(ctx.destination);
+  const data=new Float32Array(512);const rms=()=>{meter.getFloatTimeDomainData(data);return Math.sqrt(data.reduce((s,v)=>s+v*v,0)/data.length);};
+  const div=document.body.appendChild(document.createElement('div'));const root=createRoot(div);let h;let ready;let renders=0;
+  const initialized=new Promise(r=>ready=r);
+  function Harness(){
+    const manager=useModulationManager(ctx);
+    const setSignal=manager.setModSignalFunction;
+    React.useEffect(()=>setSignal(()=>1),[setSignal]);
+    const config=key=>({oscillatorModulation:manager,oscillatorKey:key,detuneCents:0,volumeBoost:1,createOscillator:(p,m)=>createBaseOscillator(p,()=>{throw new Error('custom wave');},m)});
+    const a=useOscillatorFactory(ctx,mixer,config('oscillator1')),b=useOscillatorFactory(ctx,mixer,config('oscillator2')),c=useOscillatorFactory(ctx,mixer,config('oscillator3'));
+    const synth=useEnvelopes({audioContext:ctx,loudnessEnvelopeGain:vca,osc1:a,osc2:b,osc3:c,filterNode:null,filterEnvelope:null});
+    React.useEffect(()=>{h={a,b,c,synth,render:++renders};ready();});return null;
+  }
+  root.render(React.createElement(React.StrictMode,null,React.createElement(Harness)));await initialized;await waitAudio(50);
+  assert(live.size===3,'exactly three live initialized sources');assert(rms()===0,'idle silence');
+  window.voiceSchedule=[];const f=h.a.getNode().frequency;for(const method of ['setValueAtTime','linearRampToValueAtTime']){const original=f[method].bind(f);f[method]=(...args)=>{window.voiceSchedule.push([method,...args,ctx.currentTime]);return original(...args);};}h.synth.noteOn('A4','pointer');await waitAudio(350);const held=rms();assert(held>0,'held signal');
+  h.synth.noteOn('B4','midi');await waitAudio(40);h.synth.noteOff('B4','midi');await waitAudio(40);
+  const pitch=h.a.getNode().frequency.value;assert(Math.abs(pitch-220)<1e-4,`A4 handback: ${pitch} state ${JSON.stringify({now:ctx.currentTime,master:useSynthStore.getState().masterTune,bend:useSynthStore.getState().pitchWheel,glide:useSynthStore.getState().glideTime,osc:useSynthStore.getState().oscillator1,notes:window.voiceSchedule})}`);
+  h.synth.noteOff('A4','pointer');await waitAudio(50);const tail=rms();assert(tail>0,'audible signal during release');await waitAudio(350);const ended=rms();assert(ended===0,'zero after release');
+  const before={createdOsc,createdGain,connects,disconnects,starts,stops};
+  for(let i=0;i<100;i++){h.synth.triggerAttack(i%2?'A4':'B4');h.synth.triggerRelease();}
+  const after={createdOsc,createdGain,connects,disconnects,starts,stops};assert(JSON.stringify(before)===JSON.stringify(after),'flat graph over 100 notes');
+  h.synth.triggerAttack('A4');await waitAudio(80);h.synth.triggerRelease();await waitAudio(5);h.synth.triggerAttack('B4');await waitAudio(350);assert(rms()>0,'retrigger survives old release deadline');h.synth.triggerRelease();await waitAudio(350);
+  await ctx.suspend();h.synth.triggerRelease();await ctx.resume();await waitAudio(100);assert(rms()===0,'released suspended gate stays zero');assert(live.size===3,'power-cycle sources');
+  // Measure rendered fundamental pitch, not just either AudioParam. Isolate
+  // the first voice and use a triangle for unambiguous zero crossings.
+  const patch=async(values)=>{
+    const previous=h.render;useSynthStore.setState(values);
+    const timeout=performance.now()+5000;
+    while(h.render===previous){if(performance.now()>timeout)throw new Error('pitch patch did not render');await wait(5);}
+    await waitAudio(32);
+  };
+  const patchState=useSynthStore.getState();
+  await patch({glideOn:false,pitchWheel:50,oscillatorModulationOn:false,modWheel:0,
+    oscillator1:{...patchState.oscillator1,waveform:'triangle'},
+    oscillator2:{...patchState.oscillator2,enabled:false},oscillator3:{...patchState.oscillator3,enabled:false}});
+  meter.fftSize=32768;
+  const stablePitchGraph={createdOsc,createdGain,connects,disconnects,starts,stops};
+  async function measurePitch(label,expected){
+    // Fill the entire analyser window after the exact 3/5ms pitch transition.
+    await waitAudio(meter.fftSize/rate*1000+5);
+    const samples=new Float32Array(meter.fftSize);meter.getFloatTimeDomainData(samples);
+    const crossings=[];
+    for(let i=1;i<samples.length;i++)if(samples[i-1]<=0&&samples[i]>0)crossings.push(i-1-samples[i-1]/(samples[i]-samples[i-1]));
+    assert(crossings.length>4,'enough fundamental cycles');
+    const span=crossings[crossings.length-1]-crossings[0];
+    const measured=(crossings.length-1)*rate/span;
+    // Bound two endpoint samples of measurement uncertainty; not timing slack.
+    const quantizationBound=2*expected/span;
+    assert(Math.abs(measured-expected)<=quantizationBound,`${label} at ${rate}: ${measured}, expected ${expected}`);
+    const node=h.a.getNode();const effective=node.frequency.value*2**(node.detune.value/1200);
+    assert(Math.abs(effective-expected)<1e-3,`${label}: effective AudioParam pitch ${effective}`);
+    result.pitch.push({rate,label,expectedHz:expected,measuredHz:measured,effectiveHz:effective,quantizationBoundHz:quantizationBound});
+  }
+  const b4=220*2**(2/12),modRatio=2**(150/1200);
+  h.synth.triggerAttack('A4');
+  await patch({oscillatorModulationOn:true,modWheel:100});
+  await measurePitch('nonzero modulation',220*modRatio);
+  await patch({oscillatorModulationOn:false});
+  await measurePitch('modulation switch off',220);
+  h.synth.triggerAttack('B4');
+  await measurePitch('next note after switch off',b4);
+  await patch({oscillatorModulationOn:true,modWheel:100});
+  assert(h.a.getNode().detune.value!==0,'modulation reapplied before zero wheel');
+  await patch({modWheel:0});
+  await measurePitch('mod wheel zero',b4);
+  for(const wheel of [25,75]){
+    const ratio=2**(((wheel-50)/50)*200/1200);
+    await patch({pitchWheel:wheel});h.synth.triggerAttack('A4');
+    await measurePitch(`bent A4 wheel ${wheel}`,220*ratio);
+    h.synth.triggerAttack('B4');await measurePitch(`successive bent B4 wheel ${wheel}`,b4*ratio);
+    await patch({oscillatorModulationOn:true,modWheel:100});
+    await measurePitch(`bend plus modulation wheel ${wheel}`,b4*ratio*modRatio);
+    await patch({oscillatorModulationOn:false});
+    await measurePitch(`modulation off preserves bend ${wheel}`,b4*ratio);
+    await patch({pitchWheel:50});await measurePitch(`bend centered from ${wheel}`,b4);
+  }
+  assert(JSON.stringify(stablePitchGraph)===JSON.stringify({createdOsc,createdGain,connects,disconnects,starts,stops}),'pitch controls do not allocate or reconnect voices');
+  root.unmount();assert(live.size===0,'no live sources after unmount');
+  assert([...edges].filter(([n])=>n!==mixer&&n!==vca&&n!==silent).every(([,e])=>e.size===0),'no retained voice edges');
+  await ctx.close();div.remove();result.voices.push({requestedRate:rate,actualRate:ctx.sampleRate,heldRms:held,releaseRms:tail,endedRms:ended,handbackHz:pitch,before,after,liveAfterTeardown:live.size});
+ }
+ return result;
+};
+const response=await send('Runtime.evaluate',{expression:`(${browserRun.toString()})()`,awaitPromise:true,returnByValue:true});
+fs.writeFileSync(process.argv[2] ?? '/tmp/minimoog-voice-browser-result.json',JSON.stringify(response,null,2));
+clearTimeout(watchdog);console.log(JSON.stringify(response,null,2));await send('Page.navigate',{url:'about:blank'});ws.close();
+if(response.exceptionDetails)process.exitCode=1;

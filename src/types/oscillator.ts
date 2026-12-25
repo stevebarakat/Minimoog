@@ -29,6 +29,6 @@ export type OscillatorCreateConfig = {
 
 export type UseOscillatorResult = {
   triggerAttack: (note: string) => void;
-  triggerRelease: (forceStop?: boolean) => void;
+  triggerRelease: () => void;
   getNode: () => OscillatorNode | null;
 };

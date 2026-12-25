@@ -66,6 +66,7 @@ export function Keyboard({
     handleMouseLeave,
     handleKeyInteraction,
     handleKeyLeave,
+    cleanupStuckKeys,
   } = useKeyboardHandlers({
     isMouseDown,
     setIsMouseDown,
@@ -140,60 +141,21 @@ export function Keyboard({
     };
   }, []);
 
-  // Prevent stuck keys by releasing all pressed keys when window loses focus or becomes hidden
+  // Release only this keyboard's input owners; MIDI notes remain owned by MIDI.
   useEffect(() => {
-    const handleWindowBlur = () => {
-      if (pressedKeysRef.current.length > 0) {
-        // Release all currently pressed keys
-        pressedKeysRef.current.forEach((note) => {
-          if (synth) {
-            synth.triggerRelease();
-          }
-          onKeyUp(note);
-        });
-        setPressedKeys([]);
-      }
-    };
-
-    const handleVisibilityChange = () => {
-      if (document.hidden && pressedKeysRef.current.length > 0) {
-        // Release all currently pressed keys when page becomes hidden
-        pressedKeysRef.current.forEach((note) => {
-          if (synth) {
-            synth.triggerRelease();
-          }
-          onKeyUp(note);
-        });
-        setPressedKeys([]);
-      }
-    };
-
-    window.addEventListener("blur", handleWindowBlur);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    return () => {
-      window.removeEventListener("blur", handleWindowBlur);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, [pressedKeysRef, synth, onKeyUp, setPressedKeys]);
-
-  // Periodic cleanup to catch any stuck keys (runs every 5 seconds)
-  useEffect(() => {
+    const blur = () => cleanupStuckKeys();
+    const visibility = () => { if (document.hidden) cleanupStuckKeys(); };
+    window.addEventListener("blur", blur);
+    document.addEventListener("visibilitychange", visibility);
     const interval = setInterval(() => {
-      // Only cleanup if we have pressed keys and the window is not focused
-      if (pressedKeysRef.current.length > 0 && !document.hasFocus()) {
-        pressedKeysRef.current.forEach((note) => {
-          if (synth) {
-            synth.triggerRelease();
-          }
-          onKeyUp(note);
-        });
-        setPressedKeys([]);
-      }
+      if (pressedKeysRef.current.length && !document.hasFocus()) cleanupStuckKeys();
     }, 5000);
-
-    return () => clearInterval(interval);
-  }, [pressedKeysRef, synth, onKeyUp, setPressedKeys]);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("blur", blur);
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, [cleanupStuckKeys, pressedKeysRef]);
 
   // QWERTY keyboard event handlers - use refs to avoid recreation
   const handleQwertyKeyDown = useCallback(
@@ -211,16 +173,7 @@ export function Keyboard({
 
       // Handle Escape key to reset stuck keys
       if (e.key === "Escape") {
-        if (pressedKeysRef.current.length > 0) {
-          // Release all currently pressed keys
-          pressedKeysRef.current.forEach((note) => {
-            if (synth) {
-              synth.triggerRelease();
-            }
-            onKeyUp(note);
-          });
-          setPressedKeys([]);
-        }
+        cleanupStuckKeys();
         return;
       }
 
@@ -270,17 +223,14 @@ export function Keyboard({
       const note = getNoteForKey(e.key, octaveOffsetRef.current);
       if (note) {
         heldNotesRef.current.set(e.code || e.key, note);
-        handleKeyPress(note);
+        handleKeyPress(note, "keyboard");
       }
     },
     [
       handleKeyPress,
+      cleanupStuckKeys,
       rampPitchTo,
       setModWheel,
-      onKeyUp,
-      pressedKeysRef,
-      setPressedKeys,
-      synth,
     ]
   );
 
@@ -291,7 +241,7 @@ export function Keyboard({
       const heldNote = heldNotesRef.current.get(e.code || e.key);
       if (heldNote) {
         heldNotesRef.current.delete(e.code || e.key);
-        handleKeyRelease(heldNote);
+        handleKeyRelease(heldNote, "keyboard");
         return;
       }
 

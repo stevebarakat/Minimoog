@@ -16,30 +16,25 @@ function setup(state: AudioContextState, decaySwitchOn = false) {
     setValueAtTime: vi.fn(),
     linearRampToValueAtTime: vi.fn(),
   };
-  const osc = { triggerAttack: vi.fn(), triggerRelease: vi.fn() };
   const { result } = renderHook(() =>
     useLoudnessEnvelope({
       audioContext: { state, currentTime: 2 } as unknown as AudioContext,
       loudnessEnvelopeGain: { gain } as unknown as GainNode,
-      osc1: osc as never,
-      osc2: null,
-      osc3: null,
     })
   );
-  return { gain, osc, release: () => result.current.triggerRelease() };
+  return { gain, release: () => result.current.triggerRelease() };
 }
 
 describe("useLoudnessEnvelope release", () => {
   it.each([false, true])(
     "silences the note at once while suspended (decay switch %s)",
     (decaySwitchOn) => {
-      const { gain, osc, release } = setup("suspended", decaySwitchOn);
+      const { gain, release } = setup("suspended", decaySwitchOn);
       release();
 
       expect(gain.cancelScheduledValues).toHaveBeenCalledWith(2);
       expect(gain.setValueAtTime.mock.calls).toEqual([[0, 2]]);
       expect(gain.linearRampToValueAtTime).not.toHaveBeenCalled();
-      expect(osc.triggerRelease).toHaveBeenCalledOnce();
     }
   );
 
