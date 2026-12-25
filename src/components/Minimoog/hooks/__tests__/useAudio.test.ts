@@ -25,10 +25,8 @@ vi.mock("../useOverflowDirection", () => ({
   useOverflowDirection: vi.fn(() => "containerRef"),
 }));
 vi.mock("@/components/Noise/hooks", () => ({ useNoise: vi.fn() }));
-vi.mock("@/components/OscillatorBank/hooks", () => ({
-  useOscillator1: vi.fn(() => "osc1"),
-  useOscillator2: vi.fn(() => "osc2"),
-  useOscillator3: vi.fn(() => "osc3"),
+vi.mock("@/components/OscillatorBank/hooks/useOscillatorFactory", () => ({
+  useOscillatorFactory: vi.fn(() => ({ triggerAttack: vi.fn(), triggerRelease: vi.fn(), getNode: () => null })),
 }));
 vi.mock("@/components/Tuner/hooks", () => ({ useTuner: vi.fn() }));
 vi.mock("@/components/Output/hooks", () => ({ useAuxOutput: vi.fn() }));

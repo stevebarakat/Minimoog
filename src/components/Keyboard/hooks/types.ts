@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import type { OwnedNotes } from "@/types/audio";
 
 export type PressedKeysUpdate = string[] | ((prev: string[]) => string[]);
 
@@ -7,7 +8,7 @@ export type UseKeyboardHandlersProps = {
   setIsMouseDown: (down: boolean) => void;
   pressedKeysRef: RefObject<string[]>;
   setPressedKeys: (keys: PressedKeysUpdate) => void;
-  synth: {
+  synth: OwnedNotes & {
     triggerAttack: (note: string) => void;
     triggerRelease: (note: string) => void;
   };

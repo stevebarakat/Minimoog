@@ -68,8 +68,10 @@ describe("Keyboard note endings", () => {
 
   it.each([0, 2, 4])("sounds and then ends a note released after %i ms", (ms) => {
     press("C4");
+    expect(events).toEqual(["attack C4"]);
     wait(ms);
     release("C4");
+    expect(events).toEqual(["attack C4", "release"]);
     wait(100);
 
     expect(events).toEqual(["attack C4", "release"]);
@@ -92,14 +94,14 @@ describe("Keyboard note endings", () => {
     press("E4");
     wait(100);
 
-    expect(events).toEqual(["attack C4", "attack E4"]);
+    expect(events).toEqual(["attack C4", "release", "attack E4"]);
     expect(key("E4")).toHaveAttribute("aria-pressed", "true");
   });
 
   it.each([
     ["held", () => {}],
     ["released", () => release("C4")],
-  ])("sounds both notes when the first is %s and the next follows at once", (_, change) => {
+  ])("sounds both notes when the first is %s and the next follows at once", (state, change) => {
     press("C4");
     wait(1);
     change();
@@ -107,7 +109,9 @@ describe("Keyboard note endings", () => {
     press("E4");
     wait(100);
 
-    expect(events).toEqual(["attack C4", "attack E4"]);
+    expect(events).toEqual(state === "held"
+      ? ["attack C4", "attack E4"]
+      : ["attack C4", "release", "attack E4"]);
     expect(key("E4")).toHaveAttribute("aria-pressed", "true");
 
     release("C4");
@@ -131,7 +135,7 @@ describe("Keyboard note endings", () => {
     expect(key("D4")).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("does not start a slid note when focus is lost before React renders", () => {
+  it("ends an immediately started slid note when focus is lost before React renders", () => {
     fireEvent.mouseDown(key("C4"));
     act(() => {
       fireEvent.pointerEnter(key("D4"));
@@ -139,11 +143,11 @@ describe("Keyboard note endings", () => {
       vi.advanceTimersByTime(20);
     });
 
-    expect(events).not.toContain("attack D4");
+    expect(events).toEqual(["attack D4", "release"]);
     expect(key("D4")).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("moves on to the last key still held when a waiting retrigger is released", () => {
+  it("hands back immediately through the keys still held", () => {
     ["C4", "E4", "G4"].forEach((note) => {
       press(note);
       wait(50);
@@ -153,11 +157,11 @@ describe("Keyboard note endings", () => {
     release("E4");
     wait(100);
 
-    expect(events.slice(3)).toEqual(["release", "attack C4"]);
+    expect(events.slice(3)).toEqual(["attack E4", "attack C4"]);
     expect(key("C4")).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("ends the note when both held keys are released before the retrigger", () => {
+  it("ends the note when both held keys are released in quick succession", () => {
     press("C4");
     wait(50);
     press("E4");
@@ -167,7 +171,7 @@ describe("Keyboard note endings", () => {
     release("C4");
     wait(100);
 
-    expect(events).toEqual(["attack C4", "attack E4", "release"]);
+    expect(events).toEqual(["attack C4", "attack E4", "attack C4", "release"]);
     expect(screen.queryByRole("button", { pressed: true })).toBeNull();
   });
 
@@ -182,12 +186,12 @@ describe("Keyboard note endings", () => {
     expect(key("C4")).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("does not start a pending note after the window loses focus", () => {
+  it("ends the immediate attack without a later attack after focus loss", () => {
     press("C4");
     fireEvent.blur(window);
     wait(100);
 
-    expect(events).toEqual(["release"]);
+    expect(events).toEqual(["attack C4", "release"]);
   });
 
   it.each([

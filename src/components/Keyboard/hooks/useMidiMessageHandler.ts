@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { MIDI } from "@/config/constants";
 import type { Note } from "@/types/note";
+import type { SimpleSynthObject } from "@/types/audio";
 
 function midiNoteToNote(midiNote: number): string {
   const octave = Math.floor(midiNote / 12) - 1;
@@ -22,20 +23,15 @@ export function useMidiMessageHandler({
   pressedKeysRef,
   setActiveKeysRef,
   activeKeysRef,
-  glideOnRef,
   pendingMod,
   pendingPitch,
 }: {
   synthObjRef: {
-    current: {
-      triggerAttack: (note: string) => void;
-      triggerRelease: () => void;
-    } | null;
+    current: SimpleSynthObject | null;
   };
   pressedKeysRef: { current: Set<string> };
   setActiveKeysRef: { current: (note: string | null) => void };
   activeKeysRef: { current: Note | null };
-  glideOnRef: { current: boolean };
   pendingMod: { current: number | null };
   pendingPitch: { current: number | null };
 }) {
@@ -54,81 +50,28 @@ export function useMidiMessageHandler({
       let newPitchValue: number;
 
       switch (messageType) {
-        case MIDI.NOTE_ON: {
-          note = midiNoteToNote(data1);
-
-          if (data2 > 0) {
-            const currentActiveKey = activeKeysRef.current;
-            pressedKeysRef.current.add(note);
-            if (currentActiveKey && currentActiveKey !== note) {
-              setActiveKeysRef.current(note);
-              activeKeysRef.current = note;
-
-              if (glideOnRef.current) {
-                synthObjRef.current?.triggerAttack(note);
-              } else {
-                synthObjRef.current?.triggerRelease();
-                setTimeout(() => {
-                  synthObjRef.current?.triggerAttack(note);
-                }, 15);
-              }
-            } else if (!currentActiveKey) {
-              setActiveKeysRef.current(note);
-              activeKeysRef.current = note;
-              synthObjRef.current?.triggerAttack(note);
-            }
-          } else {
-            pressedKeysRef.current.delete(note);
-            const currentActiveKey = activeKeysRef.current;
-            if (currentActiveKey === note) {
-              const remainingKeys = Array.from(pressedKeysRef.current);
-              if (remainingKeys.length > 0) {
-                const nextKey = remainingKeys[remainingKeys.length - 1];
-                setActiveKeysRef.current(nextKey);
-                activeKeysRef.current = nextKey;
-
-                if (glideOnRef.current) {
-                  synthObjRef.current?.triggerAttack(nextKey);
-                } else {
-                  synthObjRef.current?.triggerRelease();
-                  setTimeout(() => {
-                    synthObjRef.current?.triggerAttack(nextKey);
-                  }, 15);
-                }
-              } else {
-                setActiveKeysRef.current(null);
-                activeKeysRef.current = null;
-                synthObjRef.current?.triggerRelease();
-              }
-            }
-          }
-          break;
-        }
+        case MIDI.NOTE_ON:
         case MIDI.NOTE_OFF: {
           note = midiNoteToNote(data1);
-          pressedKeysRef.current.delete(note);
-          const currentActiveKey = activeKeysRef.current;
-          if (currentActiveKey === note) {
-            const remainingKeys = Array.from(pressedKeysRef.current);
-            if (remainingKeys.length > 0) {
-              const nextKey = remainingKeys[remainingKeys.length - 1];
-              setActiveKeysRef.current(nextKey);
-              activeKeysRef.current = nextKey;
-
-              if (glideOnRef.current) {
-                synthObjRef.current?.triggerAttack(nextKey);
-              } else {
-                synthObjRef.current?.triggerRelease();
-                setTimeout(() => {
-                  synthObjRef.current?.triggerAttack(nextKey);
-                }, 15);
-              }
-            } else {
-              setActiveKeysRef.current(null);
-              activeKeysRef.current = null;
-              synthObjRef.current?.triggerRelease();
+          const down = messageType === MIDI.NOTE_ON && data2 > 0;
+          const previous = [...pressedKeysRef.current].slice(-1)[0];
+          const synth = synthObjRef.current;
+          if (down) {
+            if (pressedKeysRef.current.has(note)) break;
+            pressedKeysRef.current.add(note);
+          } else if (!pressedKeysRef.current.delete(note)) break;
+          let next: string | null;
+          if (synth.noteOn && synth.noteOff) {
+            next = down ? synth.noteOn(note, "midi") : synth.noteOff(note, "midi");
+          } else {
+            next = [...pressedKeysRef.current].slice(-1)[0] ?? null;
+            if (down || previous === note) {
+              if (next !== null) synth.triggerAttack(next);
+              else synth.triggerRelease();
             }
           }
+          activeKeysRef.current = next;
+          setActiveKeysRef.current(next);
           break;
         }
         case MIDI.CONTROL_CHANGE: {
@@ -157,7 +100,6 @@ export function useMidiMessageHandler({
       pressedKeysRef,
       setActiveKeysRef,
       activeKeysRef,
-      glideOnRef,
       pendingMod,
       pendingPitch,
     ]

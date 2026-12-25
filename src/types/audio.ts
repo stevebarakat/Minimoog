@@ -17,12 +17,19 @@ export type OscillatorInstance = {
   update: (
     params: Partial<Pick<BaseOscillatorParams, "waveform" | "range" | "gain">>
   ) => void;
-  setFrequency: (frequency: number) => void;
+  setFrequency: (frequency: number, transitionTime?: number) => void;
+  cleanup: () => void;
   getRangeMultiplier: () => number;
 };
 
 // Basic synth object interface for simple usage
-export type SimpleSynthObject = {
+export type NoteSource = "pointer" | "keyboard" | "midi";
+export type OwnedNotes = {
+  noteOn?: (note: string, source: NoteSource) => string | null;
+  noteOff?: (note: string, source: NoteSource) => string | null;
+};
+
+export type SimpleSynthObject = OwnedNotes & {
   triggerAttack: (note: string) => void;
   triggerRelease: () => void;
 };

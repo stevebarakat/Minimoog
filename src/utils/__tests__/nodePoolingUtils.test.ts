@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   initializeNodePool,
   releaseNode,
+  getPooledNode,
   getPooledDelayNode,
   getPooledConvolverNode,
   getPooledBiquadFilterNode,
@@ -78,6 +79,16 @@ describe("Extended Node Pooling", () => {
 
       releaseNode(compressorNode);
     });
+  });
+
+  it("never reuses a gain owned by another AudioContext", () => {
+    const first = getPooledNode("gain", audioContext);
+    releaseNode(first);
+    const replacement = new AudioContext();
+    const second = getPooledNode("gain", replacement);
+    expect(second).not.toBe(first);
+    expect(second.context).toBe(replacement);
+    releaseNode(second);
   });
 
   describe("Node Reuse", () => {

@@ -51,6 +51,22 @@ export function useAudio(audioContext: AudioContext | null) {
   // Set up global modulation manager
   const modulationManager = useModulationManager(audioContext);
 
+  // Memoize modulation configuration
+  const modulationConfig = useMemo(
+    () => ({ audioContext, filterNode }),
+    [audioContext, filterNode]
+  );
+
+  // Set up modulation system and connect it to the modulation manager
+  const { getModulationSignal } = useModulation(modulationConfig);
+
+  // Connect the modulation signal function to the modulation manager
+  useEffect(() => {
+    if (modulationManager && getModulationSignal) {
+      modulationManager.setModSignalFunction(getModulationSignal);
+    }
+  }, [modulationManager, getModulationSignal]);
+
   // Memoize oscillator factory configurations to prevent recreation
   const osc1Config = useMemo(
     () => ({
@@ -89,22 +105,6 @@ export function useAudio(audioContext: AudioContext | null) {
   const osc1 = useOscillatorFactory(audioContext, mixerNode, osc1Config);
   const osc2 = useOscillatorFactory(audioContext, mixerNode, osc2Config);
   const osc3 = useOscillatorFactory(audioContext, mixerNode, osc3Config);
-
-  // Memoize modulation configuration
-  const modulationConfig = useMemo(
-    () => ({ audioContext, filterNode }),
-    [audioContext, filterNode]
-  );
-
-  // Set up modulation system and connect it to the modulation manager
-  const { getModulationSignal } = useModulation(modulationConfig);
-
-  // Connect the modulation signal function to the modulation manager
-  useEffect(() => {
-    if (modulationManager && getModulationSignal) {
-      modulationManager.setModSignalFunction(getModulationSignal);
-    }
-  }, [modulationManager, getModulationSignal]);
 
   // Memoize envelope configuration
   const envelopeConfig = useMemo(
