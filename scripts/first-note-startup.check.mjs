@@ -49,9 +49,9 @@ try {
     const params = new URLSearchParams({ loudness_attack: '5', loudness_decay: '5', loudness_sustain: '8', filter_mod_on: 'false', osc_mod_on: 'false', effects_enabled: 'false', mix_noise_enabled: 'false', mix_noise_vol: '0', mix_noise_type: 'white' });
     for (const n of [1, 2, 3]) for (const [k, v] of Object.entries({ waveform: 'triangle', freq: '0', range: '8', enabled: 'false', volume: '5' })) params.set(`osc${n}_${k}`, v);
     await send('Page.navigate', { url: `${process.env.VOICE_APP_URL ?? 'http://localhost:4173/'}?${params}` });
-    const run = async () => {
+    const run = async (verifyPowerTail) => {
       const wait = ms => new Promise(r => setTimeout(r, ms));
-      const until = async predicate => { const timeout = performance.now() + 10000; while (!predicate()) { if (performance.now() > timeout) throw Error('Startup not ready'); await wait(5); } };
+      const until = async (predicate, label = 'Startup ready') => { const timeout = performance.now() + 10000; while (!predicate()) { if (performance.now() > timeout) throw Error('Timed out: ' + label); await wait(5); } };
       const assert = (v, m) => { if (!v) throw Error(m); };
       await until(() => document.querySelector('[data-testid="power-button"]'));
       document.querySelector('[data-testid="power-button"]').click();
@@ -78,16 +78,54 @@ try {
       assert(later > early && later < 1, 'Attack continues rising');
       assert(rec.starts === 3 && rec.stops === 0 && rec.oscillators.length === 3, 'Three persistent application voices');
       assert(startupAudit.errors.length === 0, 'No page errors');
-      dc.stop(); dc.disconnect(); meter.disconnect();
       document.querySelector('[data-testid="key-C4"]').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }));
-      return { rate: ctx.sampleRate, startGain: start.value, attackSeconds: attack, earlyRms: early, earlyElapsedSeconds: elapsed, earlyUpperGain: elapsed / attack, laterRms: later, starts: rec.starts, stops: rec.stops, pageErrors: startupAudit.errors };
+      const power = {};
+      if (verifyPowerTail) {
+        const flush = () => audioWait((meter.fftSize + 128) / ctx.sampleRate + ctx.baseLatency);
+        await audioWait(.05); power.releasedTailRms = read();
+        assert(power.releasedTailRms > 0, 'Release tail exists before power off');
+        await ctx.suspend(); const osTime = ctx.currentTime; await wait(25);
+        assert(ctx.currentTime === osTime, 'Browser suspension freezes time');
+        await ctx.resume(); await flush(); power.browserResumedRms = read();
+        assert(power.browserResumedRms > 0, 'Browser suspension preserves release');
+        const button = document.querySelector('[data-testid="power-button"]');
+        const renderedPower = () => button.parentElement.querySelector('[aria-pressed]').getAttribute('aria-pressed') === 'true';
+        const setPower = async on => {
+          // Native state can change before React commits the next button handler.
+          await until(() => renderedPower() === !on, 'power control ready before ' + on);
+          button.click();
+          await until(() => ctx.state === (on ? 'running' : 'suspended') && renderedPower() === on, 'power control committed ' + on);
+        };
+        await setPower(false);
+        const offTime = ctx.currentTime; await wait(1000);
+        assert(ctx.currentTime === offTime, 'Instrument power freezes audio time');
+        await setPower(true); await flush();
+        power.releasedAfterPowerRms = read();
+        assert(power.releasedAfterPowerRms === 0, 'Released tail must not resume on power-on');
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', code: 'KeyA', bubbles: true }));
+        await audioWait(.2); power.heldBeforePowerRms = read();
+        assert(power.heldBeforePowerRms > 0, 'Held QWERTY note sounds');
+        await setPower(false);
+        await setPower(true); await flush();
+        power.heldAfterPowerRms = read();
+        assert(power.heldAfterPowerRms > 0, 'Held ownership survives application power cycling');
+        await setPower(false);
+        window.dispatchEvent(new KeyboardEvent('keyup', { key: 'a', code: 'KeyA', bubbles: true }));
+        await setPower(true); await flush();
+        power.releasedWhileOffRms = read();
+        assert(power.releasedWhileOffRms === 0, 'Keyup while off stays silent');
+        assert(startupAudit.contexts.length === 1 && rec.starts === 3 && rec.stops === 0 && rec.oscillators.length === 3, 'Same context and persistent voices across power cycles');
+        assert(startupAudit.errors.length === 0, 'No power-cycle page errors');
+      }
+      dc.stop(); dc.disconnect(); meter.disconnect();
+      return { power, rate: ctx.sampleRate, startGain: start.value, attackSeconds: attack, earlyRms: early, earlyElapsedSeconds: elapsed, earlyUpperGain: elapsed / attack, laterRms: later, starts: rec.starts, stops: rec.stops, pageErrors: startupAudit.errors };
     };
-    const response = await send('Runtime.evaluate', { expression: `(${run.toString()})()`, awaitPromise: true, returnByValue: true });
+    const response = await send('Runtime.evaluate', { expression: `(${run.toString()})(${process.argv.includes('--verify-power-tail')})`, awaitPromise: true, returnByValue: true });
     results.push({ requestedRate: rate, ...response });
     await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: init.identifier });
     if (response.exceptionDetails) process.exitCode = 1;
   }
-  fs.writeFileSync(process.argv[2] ?? '/tmp/first-note-startup.json', JSON.stringify(results, null, 2));
+  fs.writeFileSync(process.argv.slice(2).find(arg => !arg.startsWith('--')) ?? '/tmp/first-note-startup.json', JSON.stringify(results, null, 2));
   console.log(JSON.stringify(results, null, 2));
   await send('Page.navigate', { url: 'about:blank' });
 } finally { clearTimeout(watchdog); ws.close(); }

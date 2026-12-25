@@ -1,6 +1,8 @@
 import { useCallback } from "react";
 import { useAudioContext } from "@/hooks/useAudioContext";
 
+import { notifyInstrumentPowerOff, notifyInstrumentPowerOn } from "@/utils/audioPowerLifecycle";
+
 export function useAudioContextManagement() {
   const { audioContext, initialize, dispose, suspend, resume } =
     useAudioContext();
@@ -17,6 +19,7 @@ export function useAudioContextManagement() {
 
   // Power button should suspend/resume, not dispose/initialize
   const handlePowerOn = useCallback(async () => {
+    if (audioContext) notifyInstrumentPowerOn(audioContext);
     console.log(
       "handlePowerOn called, audioContext:",
       audioContext,
@@ -36,8 +39,10 @@ export function useAudioContextManagement() {
   }, [audioContext, resume, initialize]);
 
   const handlePowerOff = useCallback(async () => {
-    if (audioContext && audioContext.state === "running") {
-      await suspend();
+    if (audioContext && audioContext.state !== "closed") {
+      // Deliver explicit intent even if the browser already suspended audio.
+      notifyInstrumentPowerOff(audioContext);
+      if (audioContext.state === "running") await suspend();
     }
   }, [audioContext, suspend]);
 

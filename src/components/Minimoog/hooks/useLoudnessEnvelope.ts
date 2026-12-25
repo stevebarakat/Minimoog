@@ -1,7 +1,9 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useSynthStore } from "@/store/synthStore";
 import { mapEnvelopeTime } from "@/utils/core";
 import { LinearAutomation } from "@/utils/linearAutomation";
+
+import { isInstrumentPoweredOff, onInstrumentPowerOff } from "@/utils/audioPowerLifecycle";
 
 type LoudnessEnvelopeProps = {
   audioContext: AudioContext | null;
@@ -10,6 +12,7 @@ type LoudnessEnvelopeProps = {
 
 export function useLoudnessEnvelope({ audioContext, loudnessEnvelopeGain }: LoudnessEnvelopeProps) {
   const { decaySwitchOn, loudnessAttack, loudnessDecay, loudnessSustain } = useSynthStore();
+  const gateOpen = useRef(false);
   const attack = mapEnvelopeTime(loudnessAttack);
   const decay = mapEnvelopeTime(loudnessDecay);
   const sustain = loudnessSustain / 10;
@@ -17,14 +20,25 @@ export function useLoudnessEnvelope({ audioContext, loudnessEnvelopeGain }: Loud
     ? new LinearAutomation(loudnessEnvelopeGain.gain, audioContext.currentTime) : null,
   [audioContext, loudnessEnvelopeGain]);
 
-  useEffect(() => () => {
-    if (audioContext) automation?.reset(0, audioContext.currentTime);
+  useEffect(() => {
+    gateOpen.current = false;
+    if (!audioContext || !automation) return;
+    const unsubscribe = onInstrumentPowerOff(audioContext, () => {
+      // Retire only a released envelope. A held gate and its input owners
+      // survive power cycling; ordinary context suspension never calls this.
+      if (!gateOpen.current) automation.reset(0, audioContext.currentTime);
+    });
+    return () => {
+      unsubscribe();
+      automation.reset(0, audioContext.currentTime);
+    };
   }, [audioContext, automation]);
 
   return useMemo(() => ({
     triggerAttack: () => {
       if (!audioContext || !automation) return;
       const now = audioContext.currentTime;
+      gateOpen.current = true;
       // Retrigger from the effective scheduled value, including interrupted
       // attacks/releases. Never jump down to a fraction of the current level.
       automation.hold(now);
@@ -34,7 +48,8 @@ export function useLoudnessEnvelope({ audioContext, loudnessEnvelopeGain }: Loud
     triggerRelease: () => {
       if (!audioContext || !automation) return;
       const now = audioContext.currentTime;
-      if (audioContext.state === "suspended") {
+      gateOpen.current = false;
+      if (isInstrumentPoweredOff(audioContext) || audioContext.state === "suspended") {
         automation.reset(0, now);
         return;
       }
