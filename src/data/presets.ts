@@ -46,6 +46,7 @@ export type Preset = {
   };
   mainVolume: number;
   effects?: {
+    enabled?: boolean;
     volume?: number;
     delay?: {
       enabled: boolean;

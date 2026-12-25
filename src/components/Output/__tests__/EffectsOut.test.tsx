@@ -1,104 +1,90 @@
-import { screen, fireEvent, act } from "@testing-library/react";
-import { vi, describe, it, beforeEach, expect } from "vitest";
+import { screen, fireEvent, act, cleanup } from "@testing-library/react";
+import { vi, describe, it, beforeEach, afterEach, expect } from "vitest";
 import EffectsOut from "../EffectsOut";
 import { useSynthStore } from "@/store/synthStore";
 import { useIsSynthDisabled } from "@/store/selectors";
-import { renderWithProviders } from "@/test/testHelpers";
+import { saveSynthSettings } from "@/utils/data";
+import { createMockSynthState, renderWithProviders } from "@/test/testHelpers";
 
-// Mock the store and selectors
-vi.mock("@/store/synthStore", () => ({
-  useSynthStore: vi.fn(),
+vi.unmock("@/store/synthStore");
+vi.mock("@/store/selectors", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/store/selectors")>(),
+  useIsSynthDisabled: vi.fn(() => false),
 }));
 
-vi.mock("@/store/selectors", () => ({
-  useIsSynthDisabled: vi.fn(),
-  useMagnifyKnobs: vi.fn(() => false),
-  useTooltips: vi.fn(() => true),
-}));
+beforeEach(() => {
+  vi.clearAllMocks();
+  useSynthStore.setState(createMockSynthState());
+  vi.mocked(useIsSynthDisabled).mockReturnValue(false);
+});
+afterEach(cleanup);
 
 describe("EffectsOut", () => {
-  const mockSetEffectsVolume = vi.fn();
-  const mockSetDelay = vi.fn();
-  const mockSetReverb = vi.fn();
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    (useSynthStore as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
-      effectsVolume: 7,
-      delay: { enabled: false },
-      reverb: { enabled: false },
-      setEffectsVolume: mockSetEffectsVolume,
-      setDelay: mockSetDelay,
-      setReverb: mockSetReverb,
-    } as ReturnType<typeof useSynthStore>);
-
-    (useIsSynthDisabled as unknown as ReturnType<typeof vi.fn>).mockReturnValue(
-      false
-    );
+  it("renders the volume and independent master effects switch", () => {
+    renderWithProviders(<EffectsOut />, { withToast: true });
+    expect(screen.getByRole("slider", { name: "Volume" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Aux Output" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("renders effects controls", () => {
-    renderWithProviders(<EffectsOut />, { withToast: true });
+  it.each([[true, false], [false, true], [true, true], [false, false]])(
+    "preserves delay=%s and reverb=%s across master off/on cycles",
+    (delayEnabled, reverbEnabled) => {
+      const state = useSynthStore.getState();
+      useSynthStore.setState({ delay: { ...state.delay, enabled: delayEnabled }, reverb: { ...state.reverb, enabled: reverbEnabled } });
+      const { delay, reverb, effectsVolume } = useSynthStore.getState();
+      renderWithProviders(<EffectsOut />, { withToast: true });
+      const toggle = screen.getByRole("button", { name: "Aux Output" });
+      for (let cycle = 0; cycle < 2; cycle++) {
+        fireEvent.click(toggle);
+        expect(toggle).toHaveAttribute("aria-pressed", "false");
+        expect(useSynthStore.getState().effectsEnabled).toBe(false);
+        expect(useSynthStore.getState().delay).toEqual(delay);
+        expect(useSynthStore.getState().reverb).toEqual(reverb);
+        fireEvent.click(toggle);
+        expect(toggle).toHaveAttribute("aria-pressed", "true");
+        expect(useSynthStore.getState().delay).toEqual(delay);
+        expect(useSynthStore.getState().reverb).toEqual(reverb);
+        expect(useSynthStore.getState().effectsVolume).toBe(effectsVolume);
+      }
+    }
+  );
 
-    expect(screen.getByText("Volume")).toBeInTheDocument();
-    expect(screen.getByText("Aux Output")).toBeInTheDocument();
+  it("keeps edits made to an individual effect while the master is off", () => {
+    renderWithProviders(<EffectsOut />, { withToast: true });
+    const toggle = screen.getByRole("button", { name: "Aux Output" });
+    fireEvent.click(toggle);
+    act(() => useSynthStore.getState().setReverb({ enabled: true }));
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(toggle);
+    expect(useSynthStore.getState().delay.enabled).toBe(false);
+    expect(useSynthStore.getState().reverb.enabled).toBe(true);
   });
 
-  it("displays current effects state", () => {
-    (useSynthStore as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
-      effectsVolume: 5,
-      delay: { enabled: true },
-      reverb: { enabled: true },
-      setEffectsVolume: mockSetEffectsVolume,
-      setDelay: mockSetDelay,
-      setReverb: mockSetReverb,
-    } as ReturnType<typeof useSynthStore>);
-
+  it("persists the master switch without replacing the individual settings", () => {
     renderWithProviders(<EffectsOut />, { withToast: true });
-
-    // The volume knob should be accessible and show the current value
-    const knob = screen.getByRole("slider", { name: "Volume" });
-    expect(knob).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Aux Output" }));
+    expect(saveSynthSettings).toHaveBeenLastCalledWith(expect.objectContaining({
+      effectsEnabled: false,
+      delay: expect.objectContaining({ enabled: false }),
+      reverb: expect.objectContaining({ enabled: false }),
+    }));
   });
 
-  it("calls setEffectsVolume when volume changes", () => {
+  it("changes the volume independently", () => {
     renderWithProviders(<EffectsOut />, { withToast: true });
-
     const knob = screen.getByRole("slider");
-    // Simulate keyboard event for accessibility (ArrowUp)
+    const previous = useSynthStore.getState().effectsVolume;
     act(() => knob.focus());
     fireEvent.keyDown(knob, { key: "ArrowUp" });
-    // We can't guarantee the value, but we can check the callback was called
-    expect(mockSetEffectsVolume).toHaveBeenCalled();
+    expect(useSynthStore.getState().effectsVolume).toBeGreaterThan(previous);
+    expect(useSynthStore.getState().effectsEnabled).toBe(true);
   });
 
-  it("calls setDelay and setReverb when effects bypass changes", () => {
+  it("does not toggle the master when the synth controls are disabled", () => {
+    vi.mocked(useIsSynthDisabled).mockReturnValue(true);
     renderWithProviders(<EffectsOut />, { withToast: true });
-
-    const switchButton = screen.getByRole("button", { name: "Aux Output" });
-    fireEvent.click(switchButton);
-
-    // Should enable both effects when bypass is turned off
-    expect(mockSetDelay).toHaveBeenCalledWith({ enabled: true });
-    expect(mockSetReverb).toHaveBeenCalledWith({ enabled: true });
-  });
-
-  it("is disabled when synth is disabled", () => {
-    (useIsSynthDisabled as unknown as ReturnType<typeof vi.fn>).mockReturnValue(
-      true
-    );
-
-    renderWithProviders(<EffectsOut />, { withToast: true });
-
-    const knob = screen.getByRole("slider");
-    const switchButton = screen.getByRole("button", { name: "Aux Output" });
-
-    // Check for the 'disabled' class instead of 'aria-disabled' attribute
-    expect(knob.className).toEqual(expect.stringContaining("disabled"));
-
-    // The RockerSwitch component has the disabled class on the inner switch div
-    // which has role="button" and aria-label
-    const switchDiv = switchButton;
-    expect(switchDiv.className).toEqual(expect.stringContaining("disabled"));
+    fireEvent.click(screen.getByRole("button", { name: "Aux Output" }));
+    expect(useSynthStore.getState().effectsEnabled).toBe(true);
+    expect(screen.getByRole("slider").className).toContain("disabled");
   });
 });

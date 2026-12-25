@@ -48,6 +48,7 @@ export function useCopyUrl() {
   const isMainActive = useSynthStore((state) => state.isMainActive);
   const tunerOn = useSynthStore((state) => state.tunerOn);
   const auxOutput = useSynthStore((state) => state.auxOutput);
+  const effectsEnabled = useSynthStore((state) => state.effectsEnabled);
   const effectsVolume = useSynthStore((state) => state.effectsVolume);
   const delay = useSynthStore((state) => state.delay);
   const reverb = useSynthStore((state) => state.reverb);
@@ -90,6 +91,7 @@ export function useCopyUrl() {
         isMainActive,
         tunerOn,
         auxOutput,
+        effectsEnabled,
         effectsVolume,
         delay: {
           enabled: delay.enabled,

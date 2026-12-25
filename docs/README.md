@@ -1,9 +1,13 @@
 # 📚 Minimoog Documentation
 
+## Release planning
+
+- [Minimoog Release Checklist](release-checklist.md) - Codrops Discover status, remaining work and release verification
+- [Audio Graph Readiness](audio-graph-readiness.md) - Phase 4 behavior and browser checks
+
 ## Core
 
 - [Offline Use and Updates](offline-updates.md) - Release caching, update behavior and browser verification
-
 - [Performance Optimization Guide](performance-optimization-guide.md) - Performance optimizations
 - [Audio Worklet Integration Guide](audio-worklet-integration-guide.md) - Audio worklets
 - [Effects Guide](effects-guide.md) - Effects overview

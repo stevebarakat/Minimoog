@@ -45,7 +45,8 @@ export function isSynthFocused(): boolean {
 
   // Don't capture keys when user is typing in inputs
   if (
-    activeElement.tagName === "INPUT" ||
+    (activeElement.tagName === "INPUT" &&
+      activeElement.getAttribute("type") !== "checkbox") ||
     activeElement.tagName === "TEXTAREA" ||
     activeElement.tagName === "SELECT" ||
     activeElement.hasAttribute("contenteditable")

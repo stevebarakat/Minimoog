@@ -22,6 +22,7 @@ import {
   disposeAudioWorkletOptimizer,
 } from "@/utils/audioWorkletOptimization";
 import { initializeAudioWorkletPerformanceHandler } from "@/utils/audioWorkletPerformance";
+import { filterSingleton } from "@/utils/filterSingleton";
 import { useToast } from "@/components/Toast/hooks/useToast";
 
 export function useAudioContext() {
@@ -123,6 +124,7 @@ export function useAudioContext() {
 
   const dispose = useCallback(async () => {
     if (audioContextRef.current) {
+      filterSingleton.dispose(audioContextRef.current);
       try {
         if (audioContextRef.current.state === "running") {
           await audioContextRef.current.suspend();

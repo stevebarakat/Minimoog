@@ -383,6 +383,7 @@ export const DEFAULT_SYNTH_STATE = {
     enabled: false,
     volume: createVolumeRange(SYNTH_CONFIG.VOLUME.AUX.DEFAULT),
   },
+  effectsEnabled: true,
   effectsVolume: createVolumeRange(SYNTH_CONFIG.VOLUME.EFFECTS.DEFAULT),
 
   // Delay effect state

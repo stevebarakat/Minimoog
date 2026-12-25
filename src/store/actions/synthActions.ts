@@ -208,6 +208,9 @@ export function createSynthActions(
         },
       })),
 
+    setEffectsEnabled: (enabled: boolean) =>
+      setWithSave(set, () => ({ effectsEnabled: enabled })),
+
     setEffectsVolume: (value: number) =>
       setWithSave(set, () => ({ effectsVolume: createVolumeRange(value) })),
 
