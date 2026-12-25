@@ -132,14 +132,30 @@ describe("filter initialization", () => {
     await expect(retry).resolves.toBe(node);
   });
 
-  it("times out even if a worklet module never finishes downloading", async () => {
+  it("keeps waiting for slow downloads and still connects the filter", async () => {
     vi.useFakeTimers();
     const context = new AudioContext();
-    vi.mocked(context.audioWorklet.addModule).mockReturnValue(new Promise(() => {}));
-    const pending = filterSingleton.getFilter(context);
+    vi.mocked(context.audioWorklet.addModule).mockReturnValue(
+      new Promise((resolve) => setTimeout(resolve, 16000))
+    );
+    fetchMock.mockImplementation(
+      () => new Promise((resolve) => setTimeout(() => resolve(okResponse()), 16000))
+    );
+    const outcome = filterSingleton.getFilter(context).catch((error: Error) => error);
+    await vi.advanceTimersByTimeAsync(32000);
+    const [node] = FakeAudioWorkletNode.instances;
+    node?.message({ type: "filter-ready" });
+    expect(await outcome).toBe(node);
+    expect(filterSingleton.isReady()).toBe(true);
+  });
+
+  it("times out when a downloaded filter never acknowledges initialization", async () => {
+    vi.useFakeTimers();
+    const pending = filterSingleton.getFilter(new AudioContext());
     const rejected = expect(pending).rejects.toThrow("timed out");
     await vi.advanceTimersByTimeAsync(15000);
     await rejected;
+    expect(FakeAudioWorkletNode.instances[0].port.close).toHaveBeenCalled();
     expect(filterSingleton.isReady()).toBe(false);
   });
 

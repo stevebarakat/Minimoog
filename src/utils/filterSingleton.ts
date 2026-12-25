@@ -6,6 +6,7 @@ type FilterRequest = {
   controller: AbortController;
   node: AudioWorkletNode | null;
   ready: boolean;
+  timeout?: ReturnType<typeof setTimeout>;
 };
 
 class FilterSingleton {
@@ -23,7 +24,6 @@ class FilterSingleton {
     const controller = new AbortController();
     const request: FilterRequest = { context, controller, node: null, ready: false };
     const { signal } = controller;
-    const timeout = setTimeout(() => controller.abort(new Error("Filter initialization timed out")), INITIALIZATION_TIMEOUT_MS);
     let onAbort: () => void;
     const aborted = new Promise<never>((_, reject) => {
       onAbort = () => reject(signal.reason);
@@ -42,7 +42,7 @@ class FilterSingleton {
         throw error;
       })
       .finally(() => {
-        clearTimeout(timeout);
+        clearTimeout(request.timeout);
         signal.removeEventListener("abort", onAbort);
       });
     this.current = { request, promise };
@@ -78,6 +78,11 @@ class FilterSingleton {
         }
       };
       node.onprocessorerror = () => failed(new Error("Filter processor stopped working"));
+      // Slow downloads must not cost the filter, so only initialization is timed.
+      request.timeout = setTimeout(
+        () => controller.abort(new Error("Filter initialization timed out")),
+        INITIALIZATION_TIMEOUT_MS
+      );
       node.port.postMessage(bytes);
     });
   }
