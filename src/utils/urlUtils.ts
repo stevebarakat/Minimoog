@@ -98,6 +98,7 @@ export function saveStateToURL(state: PersistentSynthState): string {
   params.set("aux_volume", state.auxOutput.volume.toString());
 
   // Save effects settings
+  params.set("effects_enabled", (state.effectsEnabled ?? true).toString());
   params.set("effects_volume", state.effectsVolume.toString());
 
   // Save delay settings
@@ -311,6 +312,13 @@ export function loadStateFromURL(): Partial<SynthState> | null {
         parseOrDefault(params.get("reverb_tone"), 5)
       ),
     };
+  }
+
+  if (params.has("effects_enabled")) {
+    state.effectsEnabled = params.get("effects_enabled") === "true";
+  } else if (Object.keys(state).length > 0) {
+    // Older synth links preserve the original behavior: effects output enabled.
+    state.effectsEnabled = true;
   }
 
   return state;

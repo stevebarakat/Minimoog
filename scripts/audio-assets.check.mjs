@@ -57,6 +57,7 @@ async function worker({ network = true, failPath, initial = {}, workerSource = s
 }
 
 test("the build precaches every shipped file and all content-versioned audio URLs with correct integrity", async () => {
+  assert.ok(build.precache.every(({ url }) => !url.split("/").includes(".DS_Store")), "Finder metadata must not be precached");
   const runtime = await worker();
   await runtime.dispatch("install"); // Actually read and verify every entry, not just its name.
   const entries = runtime.caches.get(`minimoog-release-${build.version}`);

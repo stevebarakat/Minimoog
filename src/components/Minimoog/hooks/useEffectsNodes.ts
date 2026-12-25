@@ -1,213 +1,129 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { getPooledNode, releaseNode } from "@/utils/nodePoolingUtils";
 import type { CustomDelayNode } from "@/types/audio";
-import {
-  AUDIO_ASSET_PATHS,
-  audioAssetUrl,
-  fetchAudioAsset,
-} from "@/utils/audioAssets";
+import { AUDIO_ASSET_PATHS, audioAssetUrl, fetchAudioAsset } from "@/utils/audioAssets";
+
+type EffectsNodes = {
+  context: AudioContext;
+  delayNode: CustomDelayNode | DelayNode | null;
+  reverbNode: ConvolverNode | null;
+  reverbToneFilter: BiquadFilterNode | null;
+  delayMixGain: GainNode;
+  reverbMixGain: GainNode;
+  dryGain: GainNode;
+  effectsGain: GainNode;
+  delayError: string | null;
+  reverbError: string | null;
+};
 
 export function useEffectsNodes(audioContext: AudioContext | null) {
-  const delayNodeRef = useRef<CustomDelayNode | DelayNode | null>(null);
-  const reverbNodeRef = useRef<ConvolverNode | null>(null);
-  const reverbToneFilterRef = useRef<BiquadFilterNode | null>(null);
-  const delayMixGainRef = useRef<GainNode | null>(null);
-  const reverbMixGainRef = useRef<GainNode | null>(null);
-  const dryGainRef = useRef<GainNode | null>(null);
-  const effectsGainRef = useRef<GainNode | null>(null);
-
-  const preloadImpulseResponse = useCallback(async (ctx: AudioContext) => {
-    try {
-      const arrayBuffer = await fetchAudioAsset(
-        AUDIO_ASSET_PATHS.impulseResponse
-      );
-      const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
-      return audioBuffer;
-    } catch (error) {
-      console.error("Failed to load impulse response:", error);
-      return null;
-    }
-  }, []);
-
-  const createDelay = useCallback(async (ctx: AudioContext) => {
-    try {
-      // Load the custom delay processor
-      await ctx.audioWorklet.addModule(audioAssetUrl(AUDIO_ASSET_PATHS.delay));
-
-      // Create the custom delay node
-      delayNodeRef.current = new AudioWorkletNode(ctx, "delay-processor", {
-        numberOfInputs: 1,
-        numberOfOutputs: 1,
-        outputChannelCount: [1], // Mono output for now
-        processorOptions: {
-          delayTime: 0.25, // 250ms default
-          feedback: 0.3,
-          wetLevel: 0.5,
-          dryLevel: 0.5,
-          enabled: true,
-        },
-      }) as CustomDelayNode;
-    } catch (error) {
-      console.error("Failed to create custom delay processor:", error);
-      // Fallback to native delay node
-      delayNodeRef.current = getPooledNode("delay", ctx, {
-        maxDelayTime: 2.0,
-      }) as DelayNode;
-    }
-  }, []);
-
-  const createReverb = useCallback(
-    async (ctx: AudioContext) => {
-      try {
-        // Load impulse response for reverb
-        const impulseBuffer = await preloadImpulseResponse(ctx);
-
-        if (impulseBuffer) {
-          // Use native ConvolverNode for reverb
-          const convolverNode = getPooledNode(
-            "convolver",
-            ctx
-          ) as ConvolverNode;
-          reverbNodeRef.current = convolverNode;
-          convolverNode.buffer = impulseBuffer;
-
-          // Create tone filter for reverb
-          reverbToneFilterRef.current = ctx.createBiquadFilter();
-          reverbToneFilterRef.current.type = "highpass";
-          reverbToneFilterRef.current.frequency.setValueAtTime(
-            200,
-            ctx.currentTime
-          );
-          reverbToneFilterRef.current.Q.setValueAtTime(1.0, ctx.currentTime);
-        } else {
-          console.warn("Failed to load impulse response, skipping reverb");
-        }
-      } catch (error) {
-        console.error("Failed to create reverb:", error);
-      }
-    },
-    [preloadImpulseResponse]
-  );
-
-  const createMixGainNodes = useCallback((ctx: AudioContext) => {
-    delayMixGainRef.current = getPooledNode("gain", ctx) as GainNode;
-    delayMixGainRef.current.gain.setValueAtTime(0.5, ctx.currentTime);
-
-    reverbMixGainRef.current = getPooledNode("gain", ctx) as GainNode;
-    reverbMixGainRef.current.gain.setValueAtTime(1.0, ctx.currentTime);
-
-    dryGainRef.current = getPooledNode("gain", ctx) as GainNode;
-    dryGainRef.current.gain.setValueAtTime(1.0, ctx.currentTime);
-
-    effectsGainRef.current = getPooledNode("gain", ctx) as GainNode;
-    effectsGainRef.current.gain.setValueAtTime(1.0, ctx.currentTime);
-  }, []);
-
-  const createEffectsNodes = useCallback(
-    async (ctx: AudioContext) => {
-      await createDelay(ctx);
-      await createReverb(ctx);
-      createMixGainNodes(ctx);
-    },
-    [createDelay, createReverb, createMixGainNodes]
-  );
-
-  const setupEffectsChain = useCallback(() => {
-    if (
-      delayNodeRef.current &&
-      reverbNodeRef.current &&
-      delayMixGainRef.current &&
-      reverbMixGainRef.current &&
-      dryGainRef.current &&
-      effectsGainRef.current
-    ) {
-      delayMixGainRef.current.connect(delayNodeRef.current);
-      delayNodeRef.current.connect(effectsGainRef.current);
-
-      reverbMixGainRef.current.connect(reverbNodeRef.current);
-      if (reverbToneFilterRef.current) {
-        reverbNodeRef.current.connect(reverbToneFilterRef.current);
-        reverbToneFilterRef.current.connect(effectsGainRef.current);
-      } else {
-        reverbNodeRef.current.connect(effectsGainRef.current);
-        console.warn(
-          "Reverb tone filter not available, connecting reverb directly"
-        );
-      }
-    } else {
-      console.warn("Cannot setup effects chain - missing nodes:", {
-        delayNode: !!delayNodeRef.current,
-        reverbNode: !!reverbNodeRef.current,
-        delayMixGain: !!delayMixGainRef.current,
-        reverbMixGain: !!reverbMixGainRef.current,
-        dryGain: !!dryGainRef.current,
-        effectsGain: !!effectsGainRef.current,
-      });
-    }
-  }, []);
-
-  const cleanupEffectsNodes = useCallback(() => {
-    if (delayNodeRef.current) {
-      delayNodeRef.current.disconnect();
-      releaseNode(delayNodeRef.current);
-      delayNodeRef.current = null;
-    }
-    if (delayMixGainRef.current) {
-      releaseNode(delayMixGainRef.current);
-      delayMixGainRef.current = null;
-    }
-    if (reverbNodeRef.current) {
-      reverbNodeRef.current.disconnect();
-      releaseNode(reverbNodeRef.current);
-      reverbNodeRef.current = null;
-    }
-    if (reverbToneFilterRef.current) {
-      reverbToneFilterRef.current.disconnect();
-      releaseNode(reverbToneFilterRef.current);
-      reverbToneFilterRef.current = null;
-    }
-    if (reverbMixGainRef.current) {
-      releaseNode(reverbMixGainRef.current);
-      reverbMixGainRef.current = null;
-    }
-    if (dryGainRef.current) {
-      releaseNode(dryGainRef.current);
-      dryGainRef.current = null;
-    }
-    if (effectsGainRef.current) {
-      releaseNode(effectsGainRef.current);
-      effectsGainRef.current = null;
-    }
-  }, []);
+  const [nodes, setNodes] = useState<EffectsNodes | null>(null);
 
   useEffect(() => {
-    if (!audioContext) {
-      cleanupEffectsNodes();
-      return;
-    }
-
-    const setupEffects = async () => {
-      await createEffectsNodes(audioContext);
-      setupEffectsChain();
+    if (!audioContext) return;
+    const ctx = audioContext;
+    const controller = new AbortController();
+    const owned: AudioNode[] = [];
+    const own = <T extends AudioNode>(node: T): T => { owned.push(node); return node; };
+    const gain = () => own(getPooledNode("gain", ctx) as GainNode);
+    const current: EffectsNodes = {
+      context: ctx,
+      delayNode: null, reverbNode: null, reverbToneFilter: null,
+      delayMixGain: gain(), reverbMixGain: gain(), dryGain: gain(), effectsGain: gain(),
+      delayError: null, reverbError: null,
+    };
+    // Publish the dry/output path without waiting for any network requests.
+    current.delayMixGain.gain.setValueAtTime(0, ctx.currentTime);
+    current.reverbMixGain.gain.setValueAtTime(0, ctx.currentTime);
+    current.dryGain.gain.setValueAtTime(1, ctx.currentTime);
+    current.effectsGain.gain.setValueAtTime(0, ctx.currentTime);
+    setNodes({ ...current });
+    const publish = () => {
+      if (!controller.signal.aborted) setNodes({ ...current });
     };
 
-    setupEffects();
+    const createDelay = async () => {
+      try {
+        await ctx.audioWorklet.addModule(audioAssetUrl(AUDIO_ASSET_PATHS.delay));
+        if (controller.signal.aborted) return;
+        const node = own(new AudioWorkletNode(ctx, "delay-processor", {
+          numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
+          processorOptions: { delayTime: 0.25, feedback: 0.3, wetLevel: 0.5, dryLevel: 0.5, enabled: true },
+        }) as CustomDelayNode);
+        node.onprocessorerror = () => {
+          if (controller.signal.aborted) return;
+          current.delayMixGain.disconnect();
+          node.disconnect();
+          current.delayNode = null;
+          current.delayError = "Delay stopped working. Reload the app to retry.";
+          publish();
+        };
+        current.delayNode = node;
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        console.error("Custom delay unavailable:", error);
+        current.delayError = "Custom delay could not load. A basic delay is being used; reload the app to retry.";
+        current.delayNode = own(getPooledNode("delay", ctx, { maxDelayTime: 2 }) as DelayNode);
+      }
+      if (controller.signal.aborted || !current.delayNode) return;
+      current.delayMixGain.connect(current.delayNode);
+      current.delayNode.connect(current.effectsGain);
+      publish();
+    };
 
-    return cleanupEffectsNodes;
-  }, [
-    audioContext,
-    createEffectsNodes,
-    setupEffectsChain,
-    cleanupEffectsNodes,
-  ]);
+    const createReverb = async () => {
+      try {
+        const bytes = await fetchAudioAsset(AUDIO_ASSET_PATHS.impulseResponse, undefined, controller.signal);
+        if (controller.signal.aborted) return;
+        const buffer = await ctx.decodeAudioData(bytes);
+        if (controller.signal.aborted) return;
+        const node = own(getPooledNode("convolver", ctx) as ConvolverNode);
+        node.buffer = buffer;
+        const tone = own(ctx.createBiquadFilter());
+        tone.type = "highpass";
+        tone.frequency.setValueAtTime(200, ctx.currentTime);
+        tone.Q.setValueAtTime(1, ctx.currentTime);
+        current.reverbMixGain.connect(node);
+        node.connect(tone);
+        tone.connect(current.effectsGain);
+        current.reverbNode = node;
+        current.reverbToneFilter = tone;
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        console.error("Reverb unavailable:", error);
+        current.reverbError = "Reverb could not load. Dry sound and delay remain available; reload the app to retry.";
+      }
+      publish();
+    };
 
+    // Each branch can finish or fail independently.
+    void createDelay().catch((error) => {
+      if (controller.signal.aborted) return;
+      console.error("Delay unavailable:", error);
+      current.delayError = "Delay could not load. Reload the app to retry.";
+      publish();
+    });
+    void createReverb();
+    return () => {
+      controller.abort();
+      for (const node of owned) {
+        if (typeof AudioWorkletNode !== "undefined" && node instanceof AudioWorkletNode) node.onprocessorerror = null;
+        node.disconnect();
+        releaseNode(node);
+      }
+      setNodes((previous) => previous?.context === ctx ? null : previous);
+    };
+  }, [audioContext]);
+
+  const current = nodes?.context === audioContext ? nodes : null;
   return {
-    delayNode: delayNodeRef.current,
-    delayMixGain: delayMixGainRef.current,
-    reverbNode: reverbNodeRef.current,
-    reverbToneFilter: reverbToneFilterRef.current,
-    reverbMixGain: reverbMixGainRef.current,
-    dryGain: dryGainRef.current,
-    effectsGain: effectsGainRef.current,
+    delayNode: current?.delayNode ?? null,
+    reverbNode: current?.reverbNode ?? null,
+    reverbToneFilter: current?.reverbToneFilter ?? null,
+    delayMixGain: current?.delayMixGain ?? null,
+    reverbMixGain: current?.reverbMixGain ?? null,
+    dryGain: current?.dryGain ?? null,
+    effectsGain: current?.effectsGain ?? null,
+    effectsError: [current?.delayError, current?.reverbError].filter(Boolean).join(" ") || null,
   };
 }

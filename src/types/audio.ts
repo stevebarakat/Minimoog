@@ -60,6 +60,7 @@ export type CustomDelayNode = AudioWorkletNode & {
 
 // Audio nodes collection interface
 export type AudioNodes = {
+  engineError?: string | null;
   // Core nodes
   masterGain: GainNode | null;
   mixerNode: GainNode | null;

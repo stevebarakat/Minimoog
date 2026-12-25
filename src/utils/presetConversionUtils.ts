@@ -72,6 +72,9 @@ export function convertPresetToStoreFormat(
     // Main volume
     mainVolume: createVolumeRange(preset.mainVolume),
 
+    // Older presets have no independent master switch.
+    effectsEnabled: preset.effects?.enabled ?? true,
+
     // Effects volume
     ...(preset.effects?.volume !== undefined && {
       effectsVolume: createVolumeRange(preset.effects.volume),
@@ -180,6 +183,7 @@ export function convertStateToPresetFormat(
     },
     mainVolume: state.mainVolume || 0,
     effects: {
+      enabled: state.effectsEnabled ?? true,
       ...(state.effectsVolume !== undefined && {
         volume: state.effectsVolume,
       }),

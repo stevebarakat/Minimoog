@@ -66,7 +66,7 @@ const Minimoog = memo(function Minimoog() {
   const countdownToast = useURLSync();
 
   // Audio processing
-  const { mixerNode, synthObj } = useAudio(audioContext);
+  const { mixerNode, synthObj, engineError } = useAudio(audioContext);
 
   // Keyboard control for filter tracking
   useKeyboardControl(activeKeys);
@@ -86,6 +86,7 @@ const Minimoog = memo(function Minimoog() {
 
   return (
     <>
+      {engineError && <p role="alert" className={styles.engineError}>{engineError}</p>}
       <Container className={styles.container}>
         <Side />
         <div className={styles.synth}>

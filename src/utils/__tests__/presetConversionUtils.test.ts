@@ -250,3 +250,20 @@ describe("convertPresetToStoreFormat effect defaults", () => {
     });
   });
 });
+
+
+describe("master effects output in presets", () => {
+  it("round-trips bypass without changing the individual effects", () => {
+    const state = createMockSynthState({ effectsEnabled: false });
+    const preset = convertStateToPresetFormat(state, "bypass", "Bypass", "Master bypass", "Test");
+    expect(preset.effects?.enabled).toBe(false);
+    const loaded = convertPresetToStoreFormat(preset);
+    expect(loaded.effectsEnabled).toBe(false);
+    expect(loaded.delay?.enabled).toBe(state.delay.enabled);
+    expect(loaded.reverb?.enabled).toBe(state.reverb.enabled);
+  });
+
+  it("defaults older presets to enabled master effects output", () => {
+    expect(convertPresetToStoreFormat({ ...presets[0], effects: { delay: { enabled: true } } }).effectsEnabled).toBe(true);
+  });
+});
