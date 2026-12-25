@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { loadStateFromURL, saveStateToURL } from "../urlUtils";
+import { presets } from "@/data/presets";
+import { convertPresetToStoreFormat } from "../presetConversionUtils";
 import { DEFAULT_SYNTH_STATE } from "@/config";
 import { createExternalInputVolumeRange } from "@/store/types/synth";
 
@@ -85,5 +87,35 @@ describe("oscillator URL volume decoding", () => {
     const decoded = loadStateFromURL();
     expect(decoded?.oscillator1?.volume).toBe(volume);
     expect(decoded?.oscillator1?.enabled).toBe(true);
+  });
+});
+
+
+describe("oscillator URL volume validation", () => {
+  afterEach(() => window.history.replaceState({}, "", "/"));
+  for (const key of ["oscillator1", "oscillator2", "oscillator3"] as const) {
+    const prefix = `osc${key.slice(-1)}`;
+    it.each(["bad", "NaN", "Infinity", "-Infinity", "", "   ", "-1", "10.01", "5junk", "1e999", "0x10"])(`${key} defaults invalid %j to 5`, value => {
+      const params = new URLSearchParams({ [`${prefix}_waveform`]: "triangle", [`${prefix}_volume`]: value });
+      openLink(params.toString());
+      expect(loadStateFromURL()?.[key]?.volume).toBe(5);
+      expect(loadStateFromURL()?.[key]?.waveform).toBe("triangle");
+    });
+    it.each(["0", "10", "5.5", "1e0", " 2.5 "])(`${key} preserves valid %j`, value => {
+      openLink(new URLSearchParams({ [`${prefix}_waveform`]: "triangle", [`${prefix}_volume`]: value }).toString());
+      expect(loadStateFromURL()?.[key]?.volume).toBe(Number(value));
+    });
+    it(`${key} defaults missing volume and leaves an absent oscillator untouched`, () => {
+      openLink(`${prefix}_waveform=triangle`);
+      expect(loadStateFromURL()?.[key]?.volume).toBe(5);
+      openLink("utm_source=test");
+      expect(loadStateFromURL()?.[key]).toBeUndefined();
+    });
+  }
+  it.each(presets.map(p => [p.id, p] as const))("preserves oscillator settings in shared preset %s", (_id, preset) => {
+    const state = { ...DEFAULT_SYNTH_STATE, ...convertPresetToStoreFormat(preset) };
+    openLink(saveStateToURL(state));
+    const loaded = loadStateFromURL();
+    for (const key of ["oscillator1", "oscillator2", "oscillator3"] as const) expect(loaded?.[key]).toEqual(state[key]);
   });
 });

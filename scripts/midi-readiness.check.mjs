@@ -19,6 +19,7 @@ const instrument = rate => `
   localStorage.clear();
   window.readiness = { contexts: [], errors: [], filterEvents: [], inputs: ['first', 'second'].map(id => ({ id, name: id, type: 'input', state: 'connected', onmidimessage: null })) };
   window.addEventListener('error', e => readiness.errors.push(e.message));
+  window.addEventListener('unhandledrejection', e => readiness.errors.push(String(e.reason)));
   navigator.requestMIDIAccess = async () => (readiness.access = { inputs: new Map(readiness.inputs.map(input => [input.id, input])), onstatechange: null });
   const nativeFetch = window.fetch;
   window.fetch = async (...args) => { if (readiness.holdFilter && String(args[0]?.url ?? args[0]).includes('.wasm')) { readiness.filterHeld = true; await readiness.holdFilter; } return nativeFetch(...args); };
@@ -87,7 +88,15 @@ const page = async scenario => {
   const assertSilent = async (record, label) => { await wait(400); await settle(record); assert(rms(record) === 0, `${label}: rms ${rms(record)}`); checks.push({ label, rms: 0 }); };
 
   let record;
-  if (scenario === 'held') {
+  if (scenario.startsWith('volume:')) {
+    record = await powerOn();
+    const fine = [2, -1, 0][Number(scenario.split(':')[1]) - 1];
+    midi(true, G4); await until(() => attacks().length, 'volume URL filter readiness');
+    await assertPitch(record, G4, 'malformed URL initializes and sounds', fine);
+    midi(false, G4); await assertSilent(record, 'malformed URL releases');
+    midi(true, C5); await assertPitch(record, C5, 'subsequent note remains playable', fine);
+    midi(false, C5); await assertSilent(record, 'subsequent note releases');
+  } else if (scenario === 'held') {
     midi(true, C4); midi(true, C5); midi(true, G4);
     record = await powerOn(); await until(() => attacks().length, 'replayed filter attack');
     await assertPitch(record, G4, 'last held MIDI note sounds at readiness'); assertAttacks([G4], 'readiness');
@@ -170,14 +179,18 @@ const page = async scenario => {
 const patch = scenario => {
   const params = new URLSearchParams({ loudness_attack: '0', loudness_decay: '0', loudness_sustain: '10', decay_switch: 'false', filter_type: 'huovilainen', filter_cutoff: '-2', filter_emphasis: '0', filter_contour: '5', filter_attack: '0', filter_decay: '0', filter_sustain: '10', filter_mod_on: 'false', osc_mod_on: 'false',
     glide_on: 'false', master_tune: '0', effects_enabled: 'false', mix_noise_enabled: 'false', mix_noise_vol: '0', mix_noise_type: 'white', osc3_control: 'false', osc3_filter_eg: 'true', keyboard_control1: 'true', keyboard_control2: 'true' });
-  for (const n of [1, 2, 3]) for (const [key, value] of Object.entries({ waveform: 'triangle', freq: '0', range: '8', enabled: String(n === (scenario === 'osc3' ? 3 : 1)), volume: '5' })) params.set(`osc${n}_${key}`, value);
+  for (const n of [1, 2, 3]) for (const [key, value] of Object.entries({ waveform: 'triangle', freq: '0', range: '8', enabled: String(n === (scenario.startsWith('volume:') ? Number(scenario.split(':')[1]) : scenario === 'osc3' ? 3 : 1)), volume: '5' })) params.set(`osc${n}_${key}`, value);
+  if (scenario.startsWith('volume:')) { const [, n, value] = scenario.split(':'); params.set(`osc${n}_volume`, value); if (n === '3') params.set('osc3_control', 'true'); }
   if (['filter', 'disconnect'].includes(scenario)) params.set('hold_filter', '1');
   return params;
 };
+const scenarios = process.argv.includes('--volume-urls')
+  ? [1, 2, 3].flatMap(n => ['bad', 'NaN', 'Infinity', '', '-1', '11', '5junk'].map(value => `volume:${n}:${value}`))
+  : ['held', 'released', 'filter', 'osc3', 'disconnect', 'orphan', 'publication'];
 const results = [];
 let failed = false;
 try {
-  for (const rate of rates.length ? rates : [44100, 48000, 96000]) for (const scenario of ['held', 'released', 'filter', 'osc3', 'disconnect', 'orphan', 'publication']) {
+  for (const rate of rates.length ? rates : [44100, 48000, 96000]) for (const scenario of scenarios) {
     const injection = await send('Page.addScriptToEvaluateOnNewDocument', { source: instrument(rate) });
     await send('Page.navigate', { url: `${app}?${patch(scenario)}` });
     await new Promise(r => setTimeout(r, 500));

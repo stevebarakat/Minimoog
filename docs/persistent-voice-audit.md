@@ -4,7 +4,7 @@ Original investigation record (historical), 2026-12-25. Baseline is `origin/main
 
 ## Approved stabilization decisions
 
-These decisions supersede all earlier pending-policy and alternative-acceptance notes in this historical investigation. They are explicitly approved. PR #19 implemented the first-note attack fix and PR #20 implemented released-tail power lifecycle (#7). PR #21 supplied the reviewed test foundation. PR #22 resolved pitch findings #2/#3/#9 and PR #23 resolved OSC3 activation #4. PR #24 resolved #5 and the preexisting first-note tracking defect. The current follow-up resolves MIDI readiness #8, leaving invalid URL volume (#6) as the only expected failure; implementation and validation are recorded below. Historical investigation and preparation results remain labeled as such.
+These decisions supersede all earlier pending-policy and alternative-acceptance notes in this historical investigation. They are explicitly approved. PR #19 implemented the first-note attack fix and PR #20 implemented released-tail power lifecycle (#7). PR #21 supplied the reviewed test foundation. PR #22 resolved pitch findings #2/#3/#9 and PR #23 resolved OSC3 activation #4. PR #24 resolved #5 and the preexisting first-note tracking defect. PR #25 resolved MIDI readiness #8. The URL-volume correction below resolves #6, completing all nine original architecture-audit findings; none remains an expected failure. Historical investigation and preparation results remain labeled as such.
 
 | Decision | Acceptance criteria for its focused stabilization PR |
 | --- | --- |
@@ -734,3 +734,35 @@ VOICE_BROWSER_URL=http://127.0.0.1:9238 VOICE_APP_URL=http://localhost:5188/ nod
 ```
 
 Replacement ordering, unmount/remount, immediate reclaim and publication mutations are deterministic integration/scratch tests; the application has no live-context replacement UI. Native validation checks closure and ordinary held-note power behavior, not actual OS interruptions or automatic reinitialization of a closed context. MIDI events/disconnects remain simulated. Physical MIDI, Firefox/Safari, permission UI, listening, memory/GC and filter DSP fidelity are unverified. The existing unfiltered loading/failure fallback and all unrelated deferred work remain unchanged.
+
+
+## URL oscillator-volume containment (finding #6)
+
+Baseline: clean latest main `04eb7e2`, after PR #25; baseline suite: 809 tests. The fix is confined to the URL decoder. All three oscillator-volume fields share one complete-decimal parser: trim whitespace, require a whole numeric string, reject non-finite results and values outside 0–10, and use the established **URL default 5** for invalid or missing values. Startup patch defaults (9.5/5.5/6) are distinct and unchanged. Zero, fractional values, boundaries and decimal exponent notation remain valid. No audio component duplicates this validation; other URL fields and branded constructors are unchanged. This does not certify arbitrary programmatic state writes or implement the Phase 7 URL schema.
+
+Regression coverage includes all three fields with nonnumeric strings, NaN, positive/negative Infinity, empty/whitespace, range violations, partial numbers, overflow and nondecimal syntax; valid zero/boundaries/fractions/exponents, missing fields, absent oscillator objects, and every shipped preset serialized through the real share-link encoder. The original #6 effect-escape diagnostic is an ordinary passing contract; its now-redundant expected-failure integrity companion is removed. No behavioral assertion is weakened. Against a scratch archive of baseline main, the final tests produce **28 intended failures / 188 passes**: 27 parser assertions plus the named native-nonfinite effect escape assertion. No fixture exceptions substitute for the intended failures.
+
+Complete quality gate: **894 ordinary tests / 65 files**, zero expected failures, ESLint, CSS, app/test TypeScript, byte-for-byte filter rebuild, 37 filter runtime checks, production build, distribution/source/notices and six audio/offline checks pass. All original nine findings are resolved; remaining roadmap and DSP work is independent.
+
+Native validation uses the production app and `scripts/midi-readiness.check.mjs --volume-urls`. Each of three oscillator fields is loaded with bad, NaN, Infinity, empty, -1, 11 and 5junk. The affected oscillator is the sole enabled voice (OSC3 keyboard control enabled); its fixed detune is accounted for in effective rendered pitch. Each page powers on, sounds G4, releases to silence, sounds C5 and releases, while rejecting page errors and unhandled promise rejections and checking three voices/three control sources with no stops. Output is routed to a zero-gain hardware sink. Pitch sampling waits for the recorded filter-attack message and the existing analyser window; early exploratory samples taken before that readiness boundary included filter startup transients. The existing pitch error bound is unchanged. See validation results below.
+
+### Deferred PR #25 observations (non-blocking)
+
+- Add explicit regression coverage for statechange listener removal, beyond the existing closure and stale-cleanup behavior contracts.
+- Strengthen MIDI retry/reset and late permission-rejection coverage. Existing tests cover portions of session teardown, but are not a complete retry/reset matrix.
+- Generation identity currently relies on useMemo retention; review that identity guarantee in a future lifecycle-focused change.
+- The shared active-note store assumes one instrument. The publication token protects newer ownership; it is not a multi-instrument state model.
+
+These are recorded review observations, not implemented improvements in this PR. CC120/123, OSC3 drone, footage, filter DSP, branding and comprehensive URL validation remain out of scope.
+
+
+### Final native results and limitations
+
+Production-build headless Chrome for Testing 143.0.7499.4 on macOS passed **63 malformed-URL startup pages and 252 rendered pitch/silence assertions**, sequentially at actual 44.1, 48 and 96 kHz (21 pages / 84 checks per rate). No page error or unhandled promise rejection occurred; all pages retained one context, three voice oscillators and three modulation sources with zero source stops. Reproduce against an isolated CDP browser and built preview:
+
+```sh
+VOICE_BROWSER_URL=http://127.0.0.1:9238 VOICE_APP_URL=http://127.0.0.1:5188/ node scripts/midi-readiness.check.mjs /tmp/url-native-44100.json --volume-urls --rate=44100
+# Repeat sequentially for 48000 and 96000.
+```
+
+MIDI note events are simulated; physical hardware, Firefox/Safari, listening, permission UI, OS interruption and memory/GC were not verified. Hardware output was muted through the graph, without changing system volume/mute. The checks establish startup and final-path playability for these malformed volume fields, not comprehensive URL safety or filter/effects DSP fidelity. Existing unfiltered readiness fallback is unchanged. Unit tests additionally cover negative Infinity, whitespace, overflow, nondecimal syntax and valid/missing/preset values not individually repeated in the native malformed-page matrix.

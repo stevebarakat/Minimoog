@@ -25,6 +25,15 @@ export type PersistentSynthState = Omit<
   "audioContext" | "activeKeys" | "options"
 >;
 
+// Shared-link oscillator volume default is 5 (independent of the startup patch).
+// Require a complete decimal number: parseFloat would accept e.g. "5junk".
+function parseOscillatorVolume(raw: string | null) {
+  const text = raw?.trim() ?? "";
+  const value = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(text)
+    ? Number(text) : NaN;
+  return createVolumeRange(Number.isFinite(value) && value >= 0 && value <= 10 ? value : 5);
+}
+
 /**
  * Save the complete synth state to URL parameters for sharing and persistence.
  * @param state - The persistent synth state to serialize
@@ -135,7 +144,7 @@ export function loadStateFromURL(): Partial<SynthState> | null {
       frequency: parseFloat(params.get("osc1_freq") || "0"),
       range: params.get("osc1_range") as OscillatorRange,
       enabled: params.get("osc1_enabled") === "true",
-      volume: createVolumeRange(parseFloat(params.get("osc1_volume") || "5")),
+      volume: parseOscillatorVolume(params.get("osc1_volume")),
     };
   }
 
@@ -145,7 +154,7 @@ export function loadStateFromURL(): Partial<SynthState> | null {
       frequency: parseFloat(params.get("osc2_freq") || "0"),
       range: params.get("osc2_range") as OscillatorRange,
       enabled: params.get("osc2_enabled") === "true",
-      volume: createVolumeRange(parseFloat(params.get("osc2_volume") || "5")),
+      volume: parseOscillatorVolume(params.get("osc2_volume")),
     };
   }
 
@@ -155,7 +164,7 @@ export function loadStateFromURL(): Partial<SynthState> | null {
       frequency: parseFloat(params.get("osc3_freq") || "0"),
       range: params.get("osc3_range") as OscillatorRange,
       enabled: params.get("osc3_enabled") === "true",
-      volume: createVolumeRange(parseFloat(params.get("osc3_volume") || "5")),
+      volume: parseOscillatorVolume(params.get("osc3_volume")),
     };
   }
 
