@@ -29,7 +29,7 @@ const smoke=async()=>{
  const rms=()=>{const a=new Float32Array(1024);record.meter.getFloatTimeDomainData(a);return Math.sqrt(a.reduce((s,v)=>s+v*v,0)/a.length);};
  assert(record.oscillators.length===3&&record.starts===3&&record.stops===0,'three live voices in app');assert(rms()===0,'noise-on idle silence');
  const key=n=>document.querySelector('[data-testid="key-'+n+'"]');const press=n=>key(n).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}));const lift=n=>key(n).dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));
- press('C4');await wait(200);const sounding=rms();assert(sounding>0,'app sounds through full filter graph');lift('C4');await wait(350);assert(rms()===0,'app release to zero with noise on');
+ press('C4');await wait(200);const sounding=rms();assert(sounding>0,'app output chain produces signal');lift('C4');await wait(350);assert(rms()===0,'app release to zero with noise on');
  for(let i=0;i<100;i++){press(i%2?'E4':'C4');lift(i%2?'E4':'C4');}
  await wait(350);assert(record.oscillators.length===3&&record.starts===3&&record.stops===0,'flat app voices over 100 pointer notes');assert(rms()===0,'rapid app silence');
  window.dispatchEvent(new KeyboardEvent('keydown',{key:'a',code:'KeyA',bubbles:true}));await wait(100);assert(rms()>0,'QWERTY note signal');window.dispatchEvent(new KeyboardEvent('keyup',{key:'a',code:'KeyA',bubbles:true}));await wait(350);assert(rms()===0,'QWERTY release zero');

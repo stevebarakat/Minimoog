@@ -56,7 +56,7 @@ At each rate, held output and intermediate release output were nonzero; retrigge
 
 Six native OfflineAudioContext renders separately checked interrupted linear automation with native hold and the compatibility fallback at these same rates. Samples before/at/after the hold matched the expected continuous ramp to Float32 precision; the endpoint and subsequent samples were zero. Expected values use actual sample indices, accounting for fractional timestamps at 44.1 kHz.
 
-`voice-app.check.mjs` additionally exercised the full app at its actual 48 kHz rate: noise enabled while idle yielded RMS 0; a pointer note through the filter/output graph yielded nonzero signal; pointer/QWERTY releases and 100 rapid pointer presses ended at RMS 0. Power off suspended and power on resumed one context, with the same three sources, three starts and zero stops. No page errors were observed. Delay/reverb were disabled and filter modulation was off for this smoke check.
+`voice-app.check.mjs` additionally exercised the full app at its actual 48 kHz rate: noise enabled while idle yielded RMS 0; a pointer note through the app output chain yielded nonzero signal; pointer/QWERTY releases and 100 rapid pointer presses ended at RMS 0. Power off suspended and power on resumed one context, with the same three sources, three starts and zero stops. No page errors were observed. Delay/reverb were disabled and filter modulation was off for this smoke check.
 
 To reproduce, run Vite on port 5173 and launch an isolated Chromium profile with `--headless --remote-debugging-port=9224 --autoplay-policy=no-user-gesture-required`. The scripts use Node's built-in WebSocket client, with no browser package dependency:
 
