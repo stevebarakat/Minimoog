@@ -66,7 +66,6 @@ export function Keyboard({
     handleMouseLeave,
     handleKeyInteraction,
     handleKeyLeave,
-    cleanupStuckKeys,
   } = useKeyboardHandlers({
     isMouseDown,
     setIsMouseDown,
@@ -141,39 +140,40 @@ export function Keyboard({
     };
   }, []);
 
-  // Release only this keyboard's input owners; MIDI notes remain owned by MIDI.
+  // The code-to-note map bridges physical keys to the existing keyboard
+  // source ownership. Other sources are not part of QWERTY cleanup.
+  const releaseQwertyNotes = useCallback(() => {
+    const notes = new Set(heldNotesRef.current.values());
+    heldNotesRef.current.clear();
+    for (const note of notes) handleKeyRelease(note, "keyboard");
+  }, [handleKeyRelease]);
+
   useEffect(() => {
-    const blur = () => cleanupStuckKeys();
-    const visibility = () => { if (document.hidden) cleanupStuckKeys(); };
+    const blur = () => releaseQwertyNotes();
+    const visibility = () => { if (document.hidden) releaseQwertyNotes(); };
     window.addEventListener("blur", blur);
     document.addEventListener("visibilitychange", visibility);
     const interval = setInterval(() => {
-      if (pressedKeysRef.current.length && !document.hasFocus()) cleanupStuckKeys();
+      if (heldNotesRef.current.size && !document.hasFocus()) releaseQwertyNotes();
     }, 5000);
     return () => {
       clearInterval(interval);
       window.removeEventListener("blur", blur);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [cleanupStuckKeys, pressedKeysRef]);
+  }, [releaseQwertyNotes]);
 
   // QWERTY keyboard event handlers - use refs to avoid recreation
   const handleQwertyKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      // Only handle if not disabled
       if (isDisabledRef.current) return;
 
-      // Ignore repeated keydown events to prevent sound looping when keys are held
-      if (e.repeat) return;
+      const physicalKey = e.code || e.key;
+      // Protect the original mapping even for duplicate events without repeat.
+      if (e.repeat || heldNotesRef.current.has(physicalKey)) return;
 
       // Check if we should intercept this keyboard event
       if (!shouldInterceptKeyboardEvent(e) || !isSynthFocused()) {
-        return;
-      }
-
-      // Handle Escape key to reset stuck keys
-      if (e.key === "Escape") {
-        cleanupStuckKeys();
         return;
       }
 
@@ -222,13 +222,12 @@ export function Keyboard({
       // Map QWERTY key to note
       const note = getNoteForKey(e.key, octaveOffsetRef.current);
       if (note) {
-        heldNotesRef.current.set(e.code || e.key, note);
+        heldNotesRef.current.set(physicalKey, note);
         handleKeyPress(note, "keyboard");
       }
     },
     [
       handleKeyPress,
-      cleanupStuckKeys,
       rampPitchTo,
       setModWheel,
     ]
@@ -241,7 +240,11 @@ export function Keyboard({
       const heldNote = heldNotesRef.current.get(e.code || e.key);
       if (heldNote) {
         heldNotesRef.current.delete(e.code || e.key);
-        handleKeyRelease(heldNote, "keyboard");
+        // Two physical keys can map to one pitch after an octave edit. The
+        // source-specific gate owns that pitch until its last key is released.
+        if (![...heldNotesRef.current.values()].includes(heldNote)) {
+          handleKeyRelease(heldNote, "keyboard");
+        }
         return;
       }
 
@@ -264,13 +267,21 @@ export function Keyboard({
   );
 
   useEffect(() => {
-    window.addEventListener("keydown", handleQwertyKeyDown);
-    window.addEventListener("keyup", handleQwertyKeyUp);
-    return () => {
-      window.removeEventListener("keydown", handleQwertyKeyDown);
-      window.removeEventListener("keyup", handleQwertyKeyUp);
+    // Ending owned notes must work even if a focused editor/modal consumes
+    // its events. Capture releases only; note-on still respects bubbling and
+    // focus/shortcut guards. Escape keeps its normal browser/default action.
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") releaseQwertyNotes();
     };
-  }, [handleQwertyKeyDown, handleQwertyKeyUp]);
+    window.addEventListener("keydown", handleEscape, true);
+    window.addEventListener("keydown", handleQwertyKeyDown);
+    window.addEventListener("keyup", handleQwertyKeyUp, true);
+    return () => {
+      window.removeEventListener("keydown", handleEscape, true);
+      window.removeEventListener("keydown", handleQwertyKeyDown);
+      window.removeEventListener("keyup", handleQwertyKeyUp, true);
+    };
+  }, [handleQwertyKeyDown, handleQwertyKeyUp, releaseQwertyNotes]);
 
   // Calculate white key width based on container width
   const whiteKeyWidth = 100 / keys.filter((key) => !key.isSharp).length;
