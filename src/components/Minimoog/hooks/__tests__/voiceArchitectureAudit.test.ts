@@ -30,11 +30,11 @@ vi.mock("@/utils", async (original) => ({
 }));
 
 // Findings #2/#3/#9 (24 cases) are ordinary contracts after composition.
-// Findings #4/#5 and preexisting first-note tracking are also ordinary.
-// VOICE_AUDIT_RED=1 exposes the two unrelated intended behavioral failures.
+// Findings #4/#5/#8 and preexisting first-note tracking are also ordinary.
+// VOICE_AUDIT_RED=1 exposes the one unrelated intended behavioral failure.
 const teardownFailures = new Map<string, unknown>();
 function regression(name: string, body: () => unknown) {
-  if (/^#(?:2|3|4|5|9) /.test(name) || name.startsWith("preexisting: first MIDI")) { it(name, body); return; }
+  if (/^#(?:2|3|4|5|8|9) /.test(name) || name.startsWith("preexisting: first MIDI")) { it(name, body); return; }
   let unexpected: unknown;
   let unexpectedRaised = false;
   let settled = false;
@@ -122,7 +122,7 @@ function setup(options: { ready?: boolean; renderInitialZero?: boolean; filter?:
       osc1: a, osc2: b, osc3: c, filterNode: filter, filterEnvelope: envelope });
     const synthRef = useRef(synth);
     useEffect(() => { synthRef.current = synth; });
-    const pressed = useRef(new Set<string>());
+    const pressed = useRef(new Map<string, string>());
     const active = useRef<Note | null>(null);
     const midi = useMidiMessageHandler({ synthObjRef: synthRef, pressedKeysRef: pressed,
       activeKeysRef: active, setActiveKeysRef: { current: useSynthStore.getState().setActiveKeys },
@@ -378,10 +378,13 @@ it("#7 explicit power-off discards an unheld release tail", async () => {
 regression("#8 MIDI ownership held before context readiness survives a later note's handback", () => {
   const h = setup({ ready: false });
   h.midi(0x90, 60);
-  expect([...h.result.current.pressed.current]).toEqual(["C4"]);
+  expect([...h.result.current.pressed.current.values()]).toEqual(["C4"]);
   h.ready();
+  // Approved policy: readiness itself sounds the note, without another event.
+  expect(h.param(h.oscillators[0].frequency).at(h.context.currentTime + .005), "held C4 must sound at readiness").toBeCloseTo(261.6255653005986 / 2, 10);
+  expect(h.gain.at(h.context.currentTime + .1)).toBeGreaterThan(0);
   h.midi(0x90, 72); h.midi(0x80, 72);
-  expect([...h.result.current.pressed.current]).toEqual(["C4"]);
+  expect([...h.result.current.pressed.current.values()]).toEqual(["C4"]);
   h.advance(5);
   const currentPitch = h.param(h.oscillators[0].frequency).at(h.context.currentTime);
   defect(() => {

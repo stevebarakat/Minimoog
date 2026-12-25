@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useRef, useEffect, useLayoutEffect, useState, useCallback } from "react";
 import { logger } from "@/utils/core";
 
 type MIDIMessageEvent = { data: Uint8Array };
@@ -29,10 +29,17 @@ declare global {
 }
 
 export function useMidiDeviceSetup(
-  handleMidiMessage: (event: MIDIMessageEvent) => void,
+  handleMidiMessage: (event: MIDIMessageEvent, inputId: string) => void,
+  releaseMidiInput: (inputId: string) => void,
   isMobile: boolean
 ) {
-  const setupInputs = useRef<Set<string>>(new Set());
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const [attempt, setAttempt] = useState(0);
+  const session = useRef<{ restart: () => void } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [permissionState, setPermissionState] = useState<
     "granted" | "denied" | "prompt" | "unknown" | "unsupported"
@@ -40,91 +47,92 @@ export function useMidiDeviceSetup(
   const [isRetrying, setIsRetrying] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
 
-  const setupMidi = useCallback(async () => {
-    try {
-      setIsRetrying(false);
-      let midiAccess: MIDIAccess;
-
-      // Try the newer Web MIDI API first
-      if (navigator.midi) {
-        try {
-          midiAccess = await navigator.midi.requestAccess();
-          setPermissionState("granted");
-          setRetryCount(0); // Reset retry count on success
-        } catch (permissionError) {
-          if (
-            permissionError instanceof Error &&
-            permissionError.name === "NotAllowedError"
-          ) {
-            setPermissionState("denied");
-            setError(
-              "MIDI access was denied. You can reset this in Page Info (click the tune icon next to the URL) or refresh the page to try again."
-            );
-            return;
-          }
-          throw permissionError;
+  useEffect(() => {
+    if (isMobile) return;
+    let active = true;
+    let access: MIDIAccess | null = null;
+    type Registration = { input: MIDIInput; live: boolean; handler: (event: MIDIMessageEvent) => void };
+    const inputs = new Map<string, Registration>();
+    const retire = (registration: Registration, release: boolean) => {
+      if (!registration.live) return;
+      registration.live = false;
+      const input = registration.input;
+      const ownsHandler = input.onmidimessage === registration.handler;
+      if (ownsHandler) input.onmidimessage = null;
+      if (inputs.get(input.id) === registration) inputs.delete(input.id);
+      if (release && active && ownsHandler) releaseMidiInput(input.id);
+    };
+    const bind = (input: MIDIInput) => {
+      if (!active || input.state !== "connected") return;
+      const previous = inputs.get(input.id);
+      if (previous?.input === input) return;
+      if (previous) retire(previous, true);
+      // Releasing can synchronously cause another registration. Do not
+      // overwrite a newer binding established by that callback.
+      if (!active || inputs.has(input.id)) return;
+      const registration: Registration = { input, live: true, handler: message => {
+        if (active && registration.live && inputs.get(input.id) === registration &&
+            input.onmidimessage === registration.handler && input.state === "connected") {
+          handleMidiMessage(message, input.id);
         }
-      } else if (navigator.requestMIDIAccess) {
-        // Fallback to the older API if newer one isn't available
-        try {
-          midiAccess = await navigator.requestMIDIAccess({ sysex: false });
-          setPermissionState("granted");
-          setRetryCount(0); // Reset retry count on success
-        } catch (permissionError) {
-          if (
-            permissionError instanceof Error &&
-            permissionError.name === "NotAllowedError"
-          ) {
-            setPermissionState("denied");
-            setError(
-              "MIDI access was denied. You can reset this in Page Info (click the tune icon next to the URL) or refresh the page to try again."
-            );
-            return;
-          }
-          throw permissionError;
-        }
-      } else {
-        // Web MIDI API not supported - this is normal on mobile devices
-        console.warn("Web MIDI API not supported in this browser");
-        setPermissionState("unsupported");
-        setError(null);
-        return;
+      } };
+      inputs.set(input.id, registration);
+      input.onmidimessage = registration.handler;
+    };
+    const stateChanged = ({ port }: { port: MIDIPort }) => {
+      if (!active || access?.onstatechange !== stateChanged || port.type !== "input") return;
+      if (port.state === "connected") bind(port as MIDIInput);
+      else {
+        const registration = inputs.get(port.id);
+        // An old object's delayed disconnect must not release a replacement.
+        if (registration?.input === port) retire(registration, true);
       }
-
-      midiAccess.inputs.forEach((input) => {
-        if (!setupInputs.current.has(input.id)) {
-          input.onmidimessage = handleMidiMessage;
-          setupInputs.current.add(input.id);
+    };
+    const current = { restart: () => {
+      if (!active) return;
+      for (const registration of [...inputs.values()]) retire(registration, true);
+      if (active) setAttempt(value => value + 1);
+    } };
+    session.current = current;
+    setIsRetrying(false);
+    void (async () => {
+      try {
+        if (navigator.midi) access = await navigator.midi.requestAccess();
+        else if (navigator.requestMIDIAccess) access = await navigator.requestMIDIAccess({ sysex: false });
+        else {
+          if (active) { setPermissionState("unsupported"); setError(null); }
+          return;
         }
-      });
-
-      midiAccess.onstatechange = (event) => {
-        const port = event.port;
-        if (port && port.type === "input" && port.state === "connected") {
-          if (!setupInputs.current.has(port.id)) {
-            (port as MIDIInput).onmidimessage = handleMidiMessage;
-            setupInputs.current.add(port.id);
-          }
-        }
-      };
-
-      setError(null);
-    } catch (error) {
-      logger.error("MIDI access error:", error);
-      if (error instanceof Error && error.name === "NotAllowedError") {
-        setPermissionState("denied");
-        setError(
-          "MIDI access was denied. You can reset this in Page Info (click the tune icon next to the URL) or refresh the page to try again."
-        );
-      } else {
-        setError(
-          "Failed to connect to MIDI devices. Please check your MIDI settings and try again."
-        );
+        // A permission request cannot be cancelled, but its result can retire
+        // without attaching handlers or publishing component state.
+        if (!active) return;
+        access.onstatechange = stateChanged;
+        access.inputs.forEach(bind);
+        setPermissionState("granted"); setRetryCount(0); setError(null);
+      } catch (error) {
+        if (!active) return;
+        logger.error("MIDI access error:", error);
+        if (error instanceof Error && error.name === "NotAllowedError") {
+          setPermissionState("denied");
+          setError("MIDI access was denied. You can reset this in Page Info (click the tune icon next to the URL) or refresh the page to try again.");
+        } else setError("Failed to connect to MIDI devices. Please check your MIDI settings and try again.");
       }
-    }
-  }, [handleMidiMessage]);
+    })();
+    return () => {
+      // A disabled/reconfigured live adapter releases its input owners. On
+      // component unmount, the instrument generation retires them instead;
+      // MIDI teardown must not publish over another instrument's active note.
+      const ownedIds = [...inputs.values()].filter(reg => reg.input.onmidimessage === reg.handler).map(reg => reg.input.id);
+      active = false;
+      if (access?.onstatechange === stateChanged) access.onstatechange = null;
+      for (const registration of [...inputs.values()]) retire(registration, false);
+      if (session.current === current) session.current = null;
+      if (mounted.current) for (const id of ownedIds) releaseMidiInput(id);
+    };
+  }, [handleMidiMessage, releaseMidiInput, isMobile, attempt]);
 
   const retryMidiAccess = useCallback(() => {
+    if (!session.current) return;
     if (permissionState === "denied") {
       // If permissions are denied, we can't retry without a page refresh
       // Show user how to reset permissions
@@ -148,17 +156,17 @@ export function useMidiDeviceSetup(
     setError(null);
 
     // Attempt to reconnect
-    setupMidi();
-  }, [setupMidi, permissionState]);
+    session.current?.restart();
+  }, [permissionState]);
 
   const resetMidiState = useCallback(() => {
+    if (!session.current) return;
     // Reset all MIDI state and try again
     setError(null);
     setPermissionState("unknown");
     setRetryCount(0);
-    setupInputs.current.clear();
-    setupMidi();
-  }, [setupMidi]);
+    session.current?.restart();
+  }, []);
 
   // Listen for page visibility changes to auto-retry when user returns from settings
   useEffect(() => {
@@ -178,11 +186,6 @@ export function useMidiDeviceSetup(
     };
   }, [permissionState, resetMidiState]);
 
-  useEffect(() => {
-    if (!isMobile) {
-      setupMidi();
-    }
-  }, [setupMidi, isMobile]);
 
   return {
     error,

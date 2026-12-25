@@ -1,8 +1,9 @@
-import { screen, act } from "@testing-library/react";
+import { screen, act, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import Minimoog from "../Minimoog";
 import { useSynthStore } from "@/store/synthStore";
+import { useKeyboardState } from "@/store/selectors";
 import { useAudioContext } from "@/hooks/useAudioContext";
 import { useAudio } from "../hooks/useAudio";
 import { createMockStore, customRender } from "@/test/testHelpers";
@@ -113,6 +114,7 @@ describe("Minimoog - Integration Tests", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(useKeyboardState).mockReturnValue({ activeKeys: null, isDisabled: false });
 
     // Create mock state with the new audioContext structure
     const mockState = createMockStore({
@@ -157,6 +159,22 @@ describe("Minimoog - Integration Tests", () => {
       osc3: createMockOscillator(),
       synthObj: mockSynthObj,
     });
+  });
+
+  it("lets the owned-note gate publish without duplicate keyboard writes", () => {
+    const state = createMockStore({ audioContext: { context: mockAudioContext, isReady: true, error: null } });
+    mockedUseSynthStore.mockImplementation(selector => typeof selector === "function" ? selector(state) : state);
+    vi.mocked(useKeyboardState).mockReturnValue({ activeKeys: "G4", isDisabled: false });
+    const synth = { ...mockSynthObj, noteOn: vi.fn(() => "G4"), noteOff: vi.fn(() => null) };
+    mockedUseAudio.mockReturnValue({ ...mockedUseAudio(null), synthObj: synth });
+    const view = customRender(<Minimoog />, { withToast: true });
+    fireEvent.pointerDown(screen.getByTestId("key-G4"));
+    expect(synth.noteOn).toHaveBeenCalledWith("G4", "pointer");
+    fireEvent.pointerUp(screen.getByTestId("key-G4"));
+    expect(synth.noteOff).toHaveBeenCalledWith("G4", "pointer");
+    expect(state.setActiveKeys, "Keyboard notifications must not publish over gate ownership").not.toHaveBeenCalled();
+    fireEvent.pointerDown(screen.getByTestId("key-G4")); view.unmount();
+    expect(state.setActiveKeys).not.toHaveBeenCalled();
   });
 
   it("shows engine failures with an accessible alert", () => {

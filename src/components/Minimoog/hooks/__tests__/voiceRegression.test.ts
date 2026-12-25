@@ -338,7 +338,7 @@ describe("MIDI handovers on the persistent graph", () => {
   it.each([false, true])("handles overlap and velocity-zero release immediately (glide %s)", (glideOn) => {
     const h = setup({ glideOn });
     const active = { current: null as Note | null };
-    const held = { current: new Set<string>() };
+    const held = { current: new Map<string, string>() };
     const { result } = renderHook(() => useMidiMessageHandler({
       synthObjRef: { current: h.result.current.synth }, pressedKeysRef: held,
       setActiveKeysRef: { current: vi.fn() }, activeKeysRef: active,
