@@ -20,7 +20,7 @@ import { notifyInstrumentPowerOff } from "@/utils/audioPowerLifecycle";
 import { useCoreAudioNodes } from "../useCoreAudioNodes";
 import { useLoudnessEnvelope } from "../useLoudnessEnvelope";
 
-import { ConfirmedDefect, defect, diagnose } from "@/test/expectedDefect";
+import { defect } from "@/test/expectedDefect";
 
 vi.unmock("@/store/synthStore");
 vi.mock("@/utils", async (original) => ({
@@ -29,32 +29,8 @@ vi.mock("@/utils", async (original) => ({
   ...await import("@/utils/nodePoolingUtils"),
 }));
 
-// Findings #2/#3/#9 (24 cases) are ordinary contracts after composition.
-// Findings #4/#5/#8 and preexisting first-note tracking are also ordinary.
-// VOICE_AUDIT_RED=1 exposes the one unrelated intended behavioral failure.
-const teardownFailures = new Map<string, unknown>();
-function regression(name: string, body: () => unknown) {
-  if (/^#(?:2|3|4|5|8|9) /.test(name) || name.startsWith("preexisting: first MIDI")) { it(name, body); return; }
-  let unexpected: unknown;
-  let unexpectedRaised = false;
-  let settled = false;
-  const register = process.env.VOICE_AUDIT_RED === "1" ? it : it.fails;
-  register(name, async () => {
-    try {
-      const failure = await diagnose(body);
-      settled = true;
-      if (failure) throw failure;
-    } catch (error) {
-      if (!(error instanceof ConfirmedDefect)) { unexpected = error; unexpectedRaised = true; return; }
-      throw error;
-    }
-  });
-  it(`${name}: fixture integrity`, () => {
-    expect({ unexpectedRaised, unexpected }).toEqual({ unexpectedRaised: false, unexpected: undefined });
-    expect(settled, "diagnostic never finished, so it confirms nothing").toBe(true);
-    expect(teardownFailures.has(name), "unexpected diagnostic teardown failure").toBe(false);
-  });
-}
+// All original architecture findings are ordinary passing contracts.
+const regression = it;
 
 class AuditWorklet {
   port = { postMessage: vi.fn() };
@@ -72,9 +48,8 @@ beforeEach(() => {
   state.oscillator3 = { ...state.oscillator3, frequency: createFrequencyRange(0) };
   useSynthStore.setState(state);
 });
-afterEach(({ task }) => {
-  try { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); window.history.replaceState({}, "", "/"); }
-  catch (error) { teardownFailures.set(task.name, error); throw error; }
+afterEach(() => {
+  cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); window.history.replaceState({}, "", "/");
 });
 
 function setup(options: { ready?: boolean; renderInitialZero?: boolean; filter?: boolean; signal?: (time: number) => number } = {}) {
