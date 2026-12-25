@@ -105,7 +105,12 @@ export function recordingAudioContext() {
     const node = instrumentNode(createOscillator());
     instrumentParam(node, "frequency", 440);
     instrumentParam(node, "detune", 0);
+    let hasStarted = false;
     vi.spyOn(node, "start").mockImplementation(() => {
+      if (hasStarted) {
+        throw new DOMException("OscillatorNode can only be started once", "InvalidStateError");
+      }
+      hasStarted = true;
       running.add(node);
       graphEvents.push({ kind: "start", node, time });
     });

@@ -48,3 +48,25 @@ it("advances the audio clock before a due wall-clock callback runs", () => {
   audio.advance(2);
   expect(callback).toHaveReturnedWith(0.002);
 });
+
+it.each([false, true])("rejects a second oscillator start (stopped: %s)", (stopped) => {
+  const audio = recordingAudioContext();
+  const osc = audio.context.createOscillator();
+  osc.start();
+  if (stopped) osc.stop();
+  const events = [...audio.graphEvents];
+
+  expect(() => osc.start()).toThrowError(
+    expect.objectContaining({
+      name: "InvalidStateError",
+      message: "OscillatorNode can only be started once",
+    })
+  );
+  expect(audio.graphEvents).toEqual(events);
+  expect(audio.running.has(osc)).toBe(!stopped);
+
+  // The single-use state belongs to each node, not to the context.
+  const next = audio.context.createOscillator();
+  expect(() => next.start()).not.toThrow();
+  expect(audio.running.has(next)).toBe(true);
+});

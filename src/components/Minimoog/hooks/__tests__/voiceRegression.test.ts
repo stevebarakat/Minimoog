@@ -123,6 +123,9 @@ describe("voice regression contracts before persistent oscillators", () => {
     h.advance(20); h.press("B4"); h.advance(5);
     h.lift("B4");
     expect(h.result.current.pressed.current).toEqual(["A4"]);
+    h.advance(Math.ceil(calculateGlideTime(h.state.glideTime) * 1000));
+    // Oscillator 1's current 8-foot range maps A4 (440 Hz) to 220 Hz.
+    expect(original[0].frequency.value, "glide handover returns to held A4").toBe(220);
     expect(h.oscillators).toEqual(original);
     expect(h.graphEvents.filter((event) => event.kind === "stop")).toEqual([]);
     h.lift("A4"); h.advance(h.tailMs);
