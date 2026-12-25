@@ -22,12 +22,17 @@ export function useOscillatorFactory(
   const { oscillatorKey, detuneCents, volumeBoost, oscillatorModulation } = config;
   const state = useSynthStore((store) => store[oscillatorKey]);
   const { glideOn, glideTime, masterTune, pitchWheel, osc3Control } = useSynthStore();
-  const voiceRef = useRef<{ context: AudioContext; mixer: AudioNode; voice: OscillatorInstance; played: boolean } | null>(null);
+  const voiceRef = useRef<{ context: AudioContext; mixer: AudioNode; voice: OscillatorInstance; played: boolean; note: string | null } | null>(null);
   // Configuration updates never own graph lifetime (even if callers construct
   // a fresh config/factory function each render).
   const configRef = useRef(config);
   const stateRef = useRef(state);
-  useEffect(() => { configRef.current = config; stateRef.current = state; });
+  const tuningRef = useRef({ masterTune });
+  useEffect(() => {
+    configRef.current = config;
+    stateRef.current = state;
+    tuningRef.current = { masterTune };
+  });
 
   useEffect(() => {
     if (!audioContext || !mixerNode) return;
@@ -42,7 +47,7 @@ export function useOscillatorFactory(
       voice.cleanup();
       throw error;
     }
-    const owned = { context: audioContext, mixer: mixerNode, voice, played: false };
+    const owned = { context: audioContext, mixer: mixerNode, voice, played: false, note: null as string | null };
     voiceRef.current = owned;
     return () => {
       voice.cleanup();
@@ -67,10 +72,14 @@ export function useOscillatorFactory(
 
   useEffect(() => {
     const owned = voiceRef.current;
-    // Preserve the existing bend writer; composition with base frequency and
-    // modulation is a separate Phase 5 change.
-    const node = owned?.played ? owned.voice.getNode() : null;
-    if (node) node.detune.setValueAtTime(((pitchWheel - 50) / 50) * 200, audioContext!.currentTime);
+    if (!owned?.note || !audioContext) return;
+    // calculateFrequency already includes bend. Retune that same parameter on
+    // wheel movement instead of applying bend a second time through detune.
+    // Detune remains owned by the existing modulation manager.
+    owned.voice.setFrequency(calculateFrequency(
+      owned.note, tuningRef.current.masterTune, stateRef.current.frequency || 0,
+      pitchWheel, configRef.current.detuneCents
+    ), 0.003);
   }, [audioContext, mixerNode, pitchWheel]);
 
   const triggerAttack = useCallback((note: string) => {
@@ -80,6 +89,7 @@ export function useOscillatorFactory(
     owned.voice.setFrequency(frequency, glideOn && owned.played
       ? calculateGlideTime(glideTime) : owned.played ? 0.003 : 0.005);
     owned.played = true;
+    owned.note = note;
   }, [audioContext, mixerNode, masterTune, state.frequency, pitchWheel, detuneCents, glideOn, glideTime]);
 
   return useMemo(() => ({

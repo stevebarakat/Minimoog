@@ -76,6 +76,10 @@ export function useModulationManager(audioContext: AudioContext | null) {
 
         const cleanup = () => {
           clearInterval(interval);
+          // Sources now outlive registration: retire the last modulation value
+          // as well as its writer. Bend stays in the voice's base frequency.
+          oscillatorNode.detune.cancelScheduledValues(audioContext.currentTime);
+          oscillatorNode.detune.setValueAtTime(0, audioContext.currentTime);
           modulationCleanupRef.current.delete(oscillatorId);
         };
 
