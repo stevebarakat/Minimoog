@@ -1,101 +1,60 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { logger } from "@/utils/core";
 import { useSynthStore } from "@/store/synthStore";
 import { filterSingleton } from "@/utils/filterSingleton";
+
+type FilterState = {
+  context: AudioContext;
+  mixer: GainNode;
+  node: AudioWorkletNode | null;
+  error: string | null;
+};
 
 export function useFilterNode(
   audioContext: AudioContext | null,
   mixerNode: GainNode | null,
   loudnessEnvelopeGain: GainNode | null
 ) {
-  const filterNodeRef = useRef<AudioWorkletNode | BiquadFilterNode | null>(
-    null
-  );
-  const filterType = useSynthStore((state) => state.filterType);
-
-  const connectFilterChain = useCallback(
-    (
-      mixer: GainNode | null,
-      filter: AudioWorkletNode | BiquadFilterNode | null,
-      envelope: GainNode | null
-    ) => {
-      if (!mixer || !filter || !envelope) return;
-
-      mixer.disconnect();
-      filter.disconnect();
-      mixer.connect(filter);
-      filter.connect(envelope);
-    },
-    []
-  );
-
-  const connectFallbackChain = useCallback(
-    (mixer: GainNode | null, envelope: GainNode | null) => {
-      if (!mixer || !envelope) return;
-
-      mixer.disconnect();
-      mixer.connect(envelope);
-    },
-    []
-  );
+  const [state, setState] = useState<FilterState | null>(null);
+  const filterType = useSynthStore((value) => value.filterType);
 
   useEffect(() => {
-    if (!audioContext || !mixerNode || !loudnessEnvelopeGain) {
-      // Clean up existing filter when dependencies are missing
-      if (filterNodeRef.current) {
-        filterNodeRef.current.disconnect();
-        filterNodeRef.current = null;
-      }
-      return;
-    }
-
+    if (!audioContext || !mixerNode || !loudnessEnvelopeGain) return;
     let cancelled = false;
-
-    async function setupFilter() {
-      const ctx = audioContext!;
-
-      try {
-        // Use singleton to get or create filter
-        const workletNode = await filterSingleton.getFilter(ctx);
-
-        if (cancelled) return;
-
-        if (workletNode) {
-          filterNodeRef.current = workletNode;
-          connectFilterChain(mixerNode, workletNode, loudnessEnvelopeGain);
-        } else {
-          connectFallbackChain(mixerNode, loudnessEnvelopeGain);
-        }
-      } catch (error) {
-        logger.error("Failed to create filter node:", error);
-        connectFallbackChain(mixerNode, loudnessEnvelopeGain);
-      }
-    }
-
-    setupFilter();
+    let connected: AudioWorkletNode | null = null;
+    const failed = (error: unknown) => {
+      if (cancelled) return;
+      logger.error("Filter unavailable:", error);
+      mixerNode.disconnect();
+      connected?.disconnect();
+      connected = null;
+      mixerNode.connect(loudnessEnvelopeGain);
+      setState({ context: audioContext, mixer: mixerNode, node: null,
+        error: "The filter is unavailable. Sound is playing without filtering; reload the app to retry." });
+    };
+    const unsubscribe = filterSingleton.subscribe((context, error) => {
+      if (context === audioContext) failed(error);
+    });
+    // Allow dry sound while the filter is loading; the closed VCA still gates notes.
+    mixerNode.connect(loudnessEnvelopeGain);
+    setState({ context: audioContext, mixer: mixerNode, node: null, error: null });
+    void filterSingleton.getFilter(audioContext).then((node) => {
+      if (cancelled) return;
+      mixerNode.disconnect();
+      mixerNode.connect(node);
+      node.connect(loudnessEnvelopeGain);
+      connected = node;
+      setState({ context: audioContext, mixer: mixerNode, node, error: null });
+    }).catch(failed);
 
     return () => {
       cancelled = true;
-      // Don't dispose the filter here - let it persist for reuse
+      unsubscribe();
+      mixerNode.disconnect();
+      connected?.disconnect();
     };
-  }, [
-    audioContext,
-    filterType, // Only recreate when filter type actually changes
-    mixerNode,
-    loudnessEnvelopeGain,
-    connectFilterChain,
-    connectFallbackChain,
-  ]);
+  }, [audioContext, mixerNode, loudnessEnvelopeGain, filterType]);
 
-  // Cleanup effect for component unmount - only clear the ref, don't dispose the singleton
-  useEffect(() => {
-    return () => {
-      // Just clear the ref, let the singleton manage the filter lifecycle
-      filterNodeRef.current = null;
-    };
-  }, []);
-
-  return {
-    filterNode: filterNodeRef.current,
-  };
+  const current = state?.context === audioContext && state?.mixer === mixerNode ? state : null;
+  return { filterNode: current?.node ?? null, filterError: current?.error ?? null };
 }

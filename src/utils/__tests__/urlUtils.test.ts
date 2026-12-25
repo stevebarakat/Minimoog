@@ -46,3 +46,24 @@ describe("shared links and External Input", () => {
     });
   });
 });
+
+
+describe("shared links and master effects output", () => {
+  afterEach(() => window.history.replaceState({}, "", "/"));
+
+  it("round-trips master bypass separately from individual effect switches", () => {
+    const state = { ...DEFAULT_SYNTH_STATE, effectsEnabled: false,
+      delay: { ...DEFAULT_SYNTH_STATE.delay, enabled: true },
+      reverb: { ...DEFAULT_SYNTH_STATE.reverb, enabled: false } };
+    openLink(saveStateToURL(state));
+    const loaded = loadStateFromURL();
+    expect(loaded?.effectsEnabled).toBe(false);
+    expect(loaded?.delay?.enabled).toBe(true);
+    expect(loaded?.reverb?.enabled).toBe(false);
+  });
+
+  it("keeps effects output enabled for an old link without the new master flag", () => {
+    openLink("delay_enabled=true&reverb_enabled=false");
+    expect(loadStateFromURL()?.effectsEnabled).toBe(true);
+  });
+});

@@ -16,7 +16,7 @@ import { useEffect, useMemo } from "react";
  * @param {AudioContext | null} audioContext - The Web Audio API context, or null if not initialized
  * @returns {Object} Audio system configuration containing all audio nodes and synth object
  * @returns {GainNode} returns.mixerNode - Main mixer node for combining oscillator outputs
- * @returns {null} returns.filterNode - Filter node (removed, returns null)
+ * @returns {AudioWorkletNode | null} returns.filterNode - Initialized filter, or null while loading/unavailable
  * @returns {GainNode} returns.loudnessEnvelopeGain - Gain node controlled by loudness envelope
  * @returns {DelayNode} returns.delayNode - Delay effect node between envelope and master gain
  * @returns {GainNode} returns.delayMixGain - Delay mix control gain node
@@ -42,6 +42,7 @@ export function useAudio(audioContext: AudioContext | null) {
     effectsGain,
     masterGain,
     filterEnvelope,
+    engineError,
   } = useAudioNodes(audioContext);
 
   // Set up noise, tuner, and aux output
@@ -134,6 +135,7 @@ export function useAudio(audioContext: AudioContext | null) {
   useMidiHandling(synthObj, isMobile);
 
   return {
+    ...(engineError ? { engineError } : {}),
     mixerNode,
     filterNode,
     loudnessEnvelopeGain,

@@ -149,3 +149,12 @@
   font-size: 1rem;
   font-weight: 400;
 }
+
+.engineError {
+  margin: 8px;
+  padding: 12px;
+  background: #321;
+  border: 1px solid #ca8;
+  border-radius: 4px;
+  color: #fff;
+}

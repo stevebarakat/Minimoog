@@ -8,6 +8,7 @@ type AudioNodeParametersProps = {
   audioContext: AudioContext | null;
   filterNode: AudioWorkletNode | BiquadFilterNode | null;
   delayNode: CustomDelayNode | DelayNode | null;
+  reverbNode: ConvolverNode | null;
   reverbToneFilter: BiquadFilterNode | null;
   delayMixGain: GainNode | null;
   reverbMixGain: GainNode | null;
@@ -21,6 +22,7 @@ export function useAudioNodeParameters({
   audioContext,
   filterNode,
   delayNode,
+  reverbNode,
   reverbToneFilter,
   delayMixGain,
   reverbMixGain,
@@ -30,10 +32,11 @@ export function useAudioNodeParameters({
   mixerNode,
 }: AudioNodeParametersProps) {
   useMasterVolume({ audioContext, masterGain, mixerNode });
-  useEffectsVolume({ audioContext, effectsGain, dryGain });
+  useEffectsVolume({ audioContext, effectsGain });
   useDelayParameters({ audioContext, delayNode, delayMixGain });
   useReverbParameters({
     audioContext,
+    reverbNode,
     reverbMixGain,
     dryGain,
     reverbToneFilter,

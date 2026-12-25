@@ -64,8 +64,8 @@ export const effectsStorage = typedLocalStorage<
 // Synth Settings Storage
 export type SynthSettings = Omit<
   SynthState,
-  "audioContext" | "activeKeys" | "options"
->;
+  "audioContext" | "activeKeys" | "options" | "effectsEnabled"
+> & { effectsEnabled?: boolean };
 
 export const synthSettingsStorage = typedLocalStorage<
   "synth-settings",

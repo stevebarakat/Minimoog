@@ -130,6 +130,7 @@ const createMockStoreState = (
   decaySwitchOn: false,
   tunerOn: false,
   auxOutput: { enabled: false, volume: createVolumeRange(0) },
+  effectsEnabled: true,
   effectsVolume: createVolumeRange(7),
   delay: {
     enabled: false,

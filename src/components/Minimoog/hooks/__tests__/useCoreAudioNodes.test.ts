@@ -10,7 +10,8 @@ function lastScheduledValue(param: AudioParam) {
 }
 
 function renderCoreNodes() {
-  const { result } = renderHook(() => useCoreAudioNodes(new AudioContext()));
+  const context = new AudioContext();
+  const { result } = renderHook(() => useCoreAudioNodes(context));
   return result.current;
 }
 

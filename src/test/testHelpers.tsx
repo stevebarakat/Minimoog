@@ -163,6 +163,7 @@ export function createMockSynthState(
       enabled: false,
       volume: createVolumeRange(0),
     },
+    effectsEnabled: true,
     effectsVolume: createVolumeRange(7),
 
     // Delay effect state
@@ -224,6 +225,7 @@ export function createMockStore(
     setDecaySwitchOn: vi.fn(),
     setTunerOn: vi.fn(),
     setAuxOutput: vi.fn(),
+    setEffectsEnabled: vi.fn(),
     setEffectsVolume: vi.fn(),
     setDelay: vi.fn(),
     setReverb: vi.fn(),

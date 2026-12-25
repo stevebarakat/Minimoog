@@ -121,7 +121,7 @@ export const TOOLTIP_DESCRIPTIONS = {
   "delay-time": "Control the time between the original signal and its echo.",
   "delay-feedback": "Control how many times the delay repeats.",
   "aux-out-volume": "Control the volume level of the effects.",
-  "aux-out-bypass": "Bypass the effects.",
+  "aux-out-bypass": "Enable or bypass the effects output. Delay and reverb keep their individual on/off settings.",
 
   tuner:
     "<h3>A-440 TUNER SWITCH</h3>A reference tuner pitched at A-440Hz is built into Minimoog, providing a convenient way to keep all of the oscillators in tune.",

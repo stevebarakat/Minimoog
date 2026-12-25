@@ -1,130 +1,110 @@
-import { logger } from "@/utils/core";
-import {
-  AUDIO_ASSET_PATHS,
-  audioAssetUrl,
-  fetchAudioAsset,
-} from "@/utils/audioAssets";
+import { AUDIO_ASSET_PATHS, audioAssetUrl, fetchAudioAsset } from "@/utils/audioAssets";
 
-type FilterInstance = {
-  node: AudioWorkletNode | BiquadFilterNode | null;
-  audioContext: AudioContext | null;
-  isInitialized: boolean;
+const INITIALIZATION_TIMEOUT_MS = 15000;
+type FilterRequest = {
+  context: AudioContext;
+  controller: AbortController;
+  node: AudioWorkletNode | null;
+  ready: boolean;
 };
 
 class FilterSingleton {
-  private static instance: FilterSingleton | null = null;
-  private filterInstance: FilterInstance = {
-    node: null,
-    audioContext: null,
-    isInitialized: false,
-  };
+  private current: { request: FilterRequest; promise: Promise<AudioWorkletNode> } | null = null;
+  private listeners = new Set<(context: AudioContext, error: Error) => void>();
 
-  private constructor() {}
-
-  static getInstance(): FilterSingleton {
-    if (!FilterSingleton.instance) {
-      FilterSingleton.instance = new FilterSingleton();
-    }
-    return FilterSingleton.instance;
+  subscribe(listener: (context: AudioContext, error: Error) => void): () => void {
+    this.listeners.add(listener);
+    return () => { this.listeners.delete(listener); };
   }
 
-  async getFilter(
-    audioContext: AudioContext
-  ): Promise<AudioWorkletNode | BiquadFilterNode | null> {
-    // If we already have a filter for this audio context, return it
-    if (
-      this.filterInstance.node &&
-      this.filterInstance.audioContext === audioContext &&
-      this.filterInstance.isInitialized
-    ) {
-      return this.filterInstance.node;
-    }
-
-    // Clean up existing filter if audio context changed
-    if (
-      this.filterInstance.node &&
-      this.filterInstance.audioContext !== audioContext
-    ) {
-      this.dispose();
-    }
-
-    // Create new filter
-    try {
-      const workletNode = await this.createHuovilainenFilter(audioContext);
-      this.filterInstance = {
-        node: workletNode,
-        audioContext,
-        isInitialized: true,
-      };
-      return workletNode;
-    } catch (error) {
-      logger.error("Failed to create filter node:", error);
-      return null;
-    }
-  }
-
-  private async createHuovilainenFilter(
-    ctx: AudioContext
-  ): Promise<AudioWorkletNode> {
-    const processorUrl = audioAssetUrl(AUDIO_ASSET_PATHS.filterProcessor);
-    const processorName = "huovilainen-worklet-processor-optimized";
-
-    logger.info(`Loading AudioWorklet processor: ${processorUrl}`);
-    await ctx.audioWorklet.addModule(processorUrl);
-    logger.info(`Successfully loaded processor: ${processorName}`);
-
-    const wasmBuffer = await fetchAudioAsset(AUDIO_ASSET_PATHS.filterKernel);
-    logger.info(
-      `Successfully loaded WASM module, size: ${wasmBuffer.byteLength} bytes`
-    );
-
-    logger.info(`Creating AudioWorkletNode: ${processorName}`);
-    const workletNode = new AudioWorkletNode(ctx, processorName, {
-      numberOfInputs: 1,
-      numberOfOutputs: 1,
-      outputChannelCount: [1],
+  getFilter(context: AudioContext): Promise<AudioWorkletNode> {
+    if (this.current?.request.context === context) return this.current.promise;
+    this.dispose();
+    const controller = new AbortController();
+    const request: FilterRequest = { context, controller, node: null, ready: false };
+    const { signal } = controller;
+    const timeout = setTimeout(() => controller.abort(new Error("Filter initialization timed out")), INITIALIZATION_TIMEOUT_MS);
+    let onAbort: () => void;
+    const aborted = new Promise<never>((_, reject) => {
+      onAbort = () => reject(signal.reason);
+      signal.addEventListener("abort", onAbort, { once: true });
     });
-
-    workletNode.port.onmessage = (e) => {
-      if (e.data && e.data.error) {
-        logger.error(`Worklet error: ${e.data.error}`, e.data.details);
-        throw new Error(`Worklet error: ${e.data.error} - ${e.data.details}`);
-      }
-    };
-
-    workletNode.port.postMessage(wasmBuffer);
-
-    return workletNode;
+    const promise = Promise.race([this.initialize(request), aborted])
+      .then((node) => {
+        signal.throwIfAborted();
+        request.ready = true;
+        return node;
+      })
+      .catch((error: unknown) => {
+        if (this.current?.request === request) this.current = null;
+        controller.abort(error);
+        this.cleanNode(request);
+        throw error;
+      })
+      .finally(() => {
+        clearTimeout(timeout);
+        signal.removeEventListener("abort", onAbort);
+      });
+    this.current = { request, promise };
+    return promise;
   }
 
-  dispose(): void {
-    if (this.filterInstance.node) {
-      try {
-        this.filterInstance.node.disconnect();
-        // Send cleanup message to worklet (only for AudioWorkletNode)
-        if (
-          this.filterInstance.node instanceof AudioWorkletNode &&
-          this.filterInstance.node.port
-        ) {
-          this.filterInstance.node.port.postMessage({ type: "cleanup" });
+  private async initialize(request: FilterRequest): Promise<AudioWorkletNode> {
+    const { context, controller } = request;
+    const { signal } = controller;
+    await context.audioWorklet.addModule(audioAssetUrl(AUDIO_ASSET_PATHS.filterProcessor));
+    signal.throwIfAborted();
+    const bytes = await fetchAudioAsset(AUDIO_ASSET_PATHS.filterKernel, undefined, signal);
+    signal.throwIfAborted();
+    const node = new AudioWorkletNode(context, "huovilainen-worklet-processor-optimized", {
+      numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
+    });
+    request.node = node;
+    return new Promise((resolve, reject) => {
+      const failed = (error: Error) => {
+        const wasReady = request.ready;
+        controller.abort(error);
+        reject(error);
+        if (wasReady && this.current?.request === request) {
+          this.current = null;
+          this.cleanNode(request);
+          this.listeners.forEach((listener) => listener(context, error));
         }
-      } catch (error) {
-        logger.warn("Error cleaning up filter node:", error);
-      }
-    }
+      };
+      node.port.onmessage = ({ data }) => {
+        if (data?.type === "filter-ready") resolve(node);
+        else if (data?.type === "filter-error" || data?.error) {
+          failed(new Error(String(data.error ?? "Filter initialization failed")));
+        }
+      };
+      node.onprocessorerror = () => failed(new Error("Filter processor stopped working"));
+      node.port.postMessage(bytes);
+    });
+  }
 
-    this.filterInstance = {
-      node: null,
-      audioContext: null,
-      isInitialized: false,
-    };
+  private cleanNode(request: FilterRequest): void {
+    const node = request.node;
+    if (!node) return;
+    request.node = null;
+    request.ready = false;
+    node.onprocessorerror = null;
+    node.port.onmessage = null;
+    node.disconnect();
+    node.port.postMessage({ type: "cleanup" });
+    node.port.close();
+  }
+
+  dispose(context?: AudioContext): void {
+    const request = this.current?.request;
+    if (!request || (context && request.context !== context)) return;
+    this.current = null;
+    request.controller.abort(new DOMException("Filter setup cancelled", "AbortError"));
+    this.cleanNode(request);
   }
 
   isReady(): boolean {
-    return (
-      this.filterInstance.isInitialized && this.filterInstance.node !== null
-    );
+    return this.current?.request.ready ?? false;
   }
 }
 
-export const filterSingleton = FilterSingleton.getInstance();
+export const filterSingleton = new FilterSingleton();
