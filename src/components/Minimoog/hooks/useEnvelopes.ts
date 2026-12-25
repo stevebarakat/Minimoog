@@ -7,6 +7,15 @@ import type { NoteSource, SimpleSynthObject } from "@/types/audio";
 type OwnershipGeneration = { context: AudioContext | null; previous: OwnershipGeneration | null; retired: boolean };
 type HeldNote = { note: string; generation: OwnershipGeneration };
 
+// Publication ownership is metadata for this store, not another note ledger.
+// In particular, note-value comparison cannot protect a same-pitch successor.
+const publishedOwner = new WeakMap<object, OwnershipGeneration>();
+function clearPublication(generation: OwnershipGeneration, publish: (note: string | null) => void) {
+  if (publishedOwner.get(useSynthStore) !== generation) return;
+  publishedOwner.delete(useSynthStore);
+  publish(null);
+}
+
 export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, osc3, filterEnvelope }: EnvelopeProps): SimpleSynthObject {
   const setActiveKeys = useSynthStore((state) => state.setActiveKeys);
   const held = useRef(new Map<string, HeldNote>());
@@ -26,9 +35,21 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
     if (previous) previous.retired = true;
     owner.current = generation;
     generation.previous = null; // Do not retain a chain of retired contexts.
+    const note = [...held.current.values()].slice(-1)[0]?.note;
+    if (note !== undefined && (!publishedOwner.has(useSynthStore) || publishedOwner.get(useSynthStore) === previous)) {
+      publishedOwner.set(useSynthStore, generation);
+      setActiveKeys(note);
+    } else if (previous) clearPublication(previous, setActiveKeys);
     return true;
-  }, [generation]);
+  }, [generation, setActiveKeys]);
   const ownedNotes = useMemo(() => () => [...held.current.values()].filter(entry => entry.generation === generation).map(entry => entry.note), [generation]);
+  const publishOwnedNote = useMemo(() => (note: string | null) => {
+    if (note === null) clearPublication(generation, setActiveKeys);
+    else {
+      publishedOwner.set(useSynthStore, generation);
+      setActiveKeys(note);
+    }
+  }, [generation, setActiveKeys]);
   const loudness = useLoudnessEnvelope({ audioContext, loudnessEnvelopeGain });
   // Ownership is recorded for any graph that is not retired; only an active
   // graph sounds. A graph is committed slightly before it becomes active.
@@ -39,14 +60,29 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
     return () => { graph.active = false; graph.retired = true; };
   }, [graph]);
   useEffect(() => {
-    // StrictMode may reconnect this same generation. A real successor has
-    // already changed owner, so it cannot be displaced by an old setup.
+    // StrictMode may reconnect the same generation after retiring it. Restore
+    // its derived publication only if a successor has not already published.
     if (owner.current === generation || owner.current === generation.previous) {
       generation.retired = false;
-      enterGeneration();
+      if (enterGeneration() && (!publishedOwner.has(useSynthStore) || publishedOwner.get(useSynthStore) === generation)) {
+        const note = ownedNotes().slice(-1)[0];
+        if (note !== undefined) publishOwnedNote(note);
+      }
     }
-    return () => { generation.retired = true; };
-  }, [generation, enterGeneration]);
+    const closed = () => {
+      if (audioContext?.state !== "closed") return;
+      generation.retired = true;
+      for (const [key, entry] of held.current) if (entry.generation === generation) held.current.delete(key);
+      clearPublication(generation, setActiveKeys);
+    };
+    audioContext?.addEventListener("statechange", closed);
+    closed();
+    return () => {
+      audioContext?.removeEventListener("statechange", closed);
+      generation.retired = true;
+      clearPublication(generation, setActiveKeys);
+    };
+  }, [audioContext, generation, enterGeneration, ownedNotes, publishOwnedNote, setActiveKeys]);
 
   const synth = useMemo(() => {
     const triggerAttack = (note: string) => {
@@ -74,7 +110,7 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
         if (!held.current.has(key)) {
           held.current.set(key, { note, generation });
           triggerAttack(note);
-          setActiveKeys?.(note);
+          publishOwnedNote(note);
         }
         return ownedNotes().slice(-1)[0] ?? null;
       },
@@ -86,12 +122,12 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
           const next = ownedNotes().slice(-1)[0];
           if (next !== undefined) triggerAttack(next);
           else triggerRelease(note);
-          setActiveKeys?.(next ?? null);
+          publishOwnedNote(next ?? null);
         }
         return ownedNotes().slice(-1)[0] ?? null;
       },
     };
-  }, [osc1, osc2, osc3, loudness, filterEnvelope, graph, loudnessEnvelopeGain, setActiveKeys, generation, enterGeneration, ownedNotes]);
+  }, [osc1, osc2, osc3, loudness, filterEnvelope, graph, loudnessEnvelopeGain, generation, enterGeneration, ownedNotes, publishOwnedNote]);
   const latestSynth = useRef(synth);
   useEffect(() => { latestSynth.current = synth; });
   // A note held while the graph initializes is replayed once for this graph;

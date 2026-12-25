@@ -44,7 +44,7 @@ const page = async scenario => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const assert = (value, message) => { if (!value) throw Error(`${scenario}: ${message}`); };
   const until = async (predicate, label) => { const end = performance.now() + 10000; while (!predicate()) { if (performance.now() > end) throw Error(`${scenario} timed out: ${label}`); await wait(5); } };
-  const hz = midi => 440 * 2 ** ((midi - 69) / 12) / 2, C4 = 60, G4 = 67, A4 = 69, C5 = 72, checks = [];
+  const hz = midi => 440 * 2 ** ((midi - 69) / 12) / 2, C4 = 60, G4 = 67, A4 = 69, C5 = 72, checks = [], publicationChecks = [];
   const midi = (on, note, input = 0) => readiness.inputs[input].onmidimessage({ data: new Uint8Array([on ? 0x90 : 0x80, note, on ? 100 : 0]) });
   const connect = (state, input = 0, fresh = false) => {
     if (fresh) readiness.inputs[input] = { ...readiness.inputs[input], onmidimessage: null };
@@ -57,6 +57,11 @@ const page = async scenario => {
   const qwerty = (on, key) => window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { key, code: 'Key' + key.toUpperCase(), bubbles: true }));
   const pointer = (on, note) => document.querySelector(`[data-testid="key-${note}"]`).dispatchEvent(new PointerEvent(on ? 'pointerdown' : 'pointerup', { bubbles: true, pointerId: 1 }));
   const button = () => document.querySelector('[data-testid="power-button"]');
+  const assertPublished = async (note, label) => {
+    const active = () => [...document.querySelectorAll('[data-testid^="key-"][aria-pressed="true"]')].map(key => key.dataset.testid.slice(4));
+    await until(() => JSON.stringify(active()) === JSON.stringify(note === null ? [] : [note]), label);
+    publicationChecks.push({ label, active: active() });
+  };
   await until(() => button() && readiness.inputs.every(input => input.onmidimessage), 'page and MIDI inputs');
   assert(readiness.contexts.length === 0, 'no audio context may exist before power-on');
   const powerOn = async () => { button().click(); await until(() => readiness.contexts[0]?.voices.length === 3 && readiness.contexts[0].context.state === 'running', 'first graph'); return readiness.contexts[0]; };
@@ -108,6 +113,16 @@ const page = async scenario => {
     readiness.releaseFilter(); await until(() => attacks().length, 'queued filter attack'); await wait(300);
     assertAttacks([C4], 'only the owned note reaches the late filter');
     await assertPitch(record, C4, 'still sounding through the filter'); midi(false, C4); await assertSilent(record, 'release after late filter');
+  } else if (scenario === 'publication') {
+    midi(true, G4); record = await powerOn(); await until(() => attacks().length, 'replayed filter attack');
+    await assertPitch(record, G4, 'held note before closure');
+    await assertPublished('G4', 'held ownership is published');
+    button().click(); await until(() => record.context.state === 'suspended', 'power off');
+    await assertPublished('G4', 'power off preserves held publication');
+    button().click(); await until(() => record.context.state === 'running', 'power on');
+    await assertPublished('G4', 'power on preserves held publication');
+    await record.context.close();
+    await assertPublished(null, 'native context closure clears published ownership');
   } else if (scenario === 'disconnect') {
     midi(true, C5); midi(true, C4, 1); midi(true, G4);
     const retired = readiness.inputs[0], lateMessage = retired.onmidimessage;
@@ -149,7 +164,7 @@ const page = async scenario => {
   }
   assert(readiness.contexts.length === 1 && record.voices.length === 3 && record.controls.length === 3 && record.stops === 0, 'one graph, three voices, three control sources');
   assert(readiness.errors.length === 0, 'page errors: ' + readiness.errors.join('; '));
-  return { scenario, rate: record.context.sampleRate, checks, filterAttacks: attacks() };
+  return { scenario, rate: record.context.sampleRate, checks, publicationChecks, filterAttacks: attacks() };
 };
 
 const patch = scenario => {
@@ -162,7 +177,7 @@ const patch = scenario => {
 const results = [];
 let failed = false;
 try {
-  for (const rate of rates.length ? rates : [44100, 48000, 96000]) for (const scenario of ['held', 'released', 'filter', 'osc3', 'disconnect', 'orphan']) {
+  for (const rate of rates.length ? rates : [44100, 48000, 96000]) for (const scenario of ['held', 'released', 'filter', 'osc3', 'disconnect', 'orphan', 'publication']) {
     const injection = await send('Page.addScriptToEvaluateOnNewDocument', { source: instrument(rate) });
     await send('Page.navigate', { url: `${app}?${patch(scenario)}` });
     await new Promise(r => setTimeout(r, 500));

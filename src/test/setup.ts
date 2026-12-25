@@ -271,7 +271,13 @@ function createWaveShaperNodeMock() {
 }
 
 function createAudioContextMock() {
+  // Native contexts are EventTargets; lifecycle state remains explicitly
+  // controlled by fixtures, but listeners must be independently removable.
+  const events = new EventTarget();
   const context = {
+    addEventListener: events.addEventListener.bind(events),
+    removeEventListener: events.removeEventListener.bind(events),
+    dispatchEvent: events.dispatchEvent.bind(events),
     sampleRate: AUDIO.TEST_SAMPLE_RATE,
     currentTime: 0,
     state: "running",

@@ -4,9 +4,7 @@ import { useEnvelopes } from "../useEnvelopes";
 
 describe("useEnvelopes", () => {
   it("returns a synthObj with triggerAttack and triggerRelease", () => {
-    const mockAudioContext = {
-      currentTime: 0,
-    } as unknown as AudioContext;
+    const mockAudioContext = new AudioContext();
     const mockFilterNode = {
       parameters: new Map([
         ["cutoff", { setValueAtTime: vi.fn() }],
@@ -50,9 +48,7 @@ describe("useEnvelopes", () => {
   });
 
   it("handles null filterEnvelope gracefully", () => {
-    const mockAudioContext = {
-      currentTime: 0,
-    } as unknown as AudioContext;
+    const mockAudioContext = new AudioContext();
     const mockFilterNode = {
       parameters: new Map([
         ["cutoff", { setValueAtTime: vi.fn() }],

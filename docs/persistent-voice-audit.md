@@ -678,7 +678,7 @@ The existing per-device source names (`midi:<input id>`) and physical-key Map ar
 
 The final tests were copied into a scratch archive of **`fe41b25`**: **16 fail and 41 pass** across those two files. Failures occur at the intended ownership, handler/subscription identity and stale-state assertions, without fixture TypeErrors or missing imports. Four original review probes specifically reproduce lost replacement E4, a null fresh-port handler, stale message resurrection and a retained disconnect clearing C5. The new analytical A4 comparison uses the established double-precision numerical bound; no timing tolerance or existing numerical target changed. The shared mock's `close()` is a spy, so the closure case explicitly publishes its native closed state instead of assuming the fake does that automatically.
 
-Complete final quality gate: **796 tests / 65 files**, comprising **795 ordinary passes and the one preserved URL-volume expected failure**. ESLint, Stylelint, application/test TypeScript, byte-for-byte filter rebuild, 37 filter runtime checks, production build/distribution/source/notices checks and six audio/offline checks pass. Red audit mode still fails exactly once at the named URL-volume `ConfirmedDefect` assertion; all 120 ordinary audit cases pass. No expectation for the unrelated bug is weakened.
+At `064d6cc`, the complete quality gate passed **796 tests / 65 files**, comprising **795 ordinary passes and the one preserved URL-volume expected failure**. ESLint, Stylelint, application/test TypeScript, byte-for-byte filter rebuild, 37 filter runtime checks, production build/distribution/source/notices checks and six audio/offline checks pass. Red audit mode still fails exactly once at the named URL-volume `ConfirmedDefect` assertion; all 120 ordinary audit cases pass. No expectation for the unrelated bug is weakened.
 
 ### Native validation and limits
 
@@ -691,3 +691,46 @@ VOICE_BROWSER_URL=http://127.0.0.1:9238 VOICE_APP_URL=http://localhost:5188/ nod
 ```
 
 These are **simulated MIDI events/state changes**, not physical hardware verification. Context-replacement commit ordering, retained subscriptions and pending permission races are deterministic integration tests; the production application still has no UI path for live context replacement. Browser output proves final-path sounding pitch/silence, not complete filter DSP accuracy. The early dry/unfiltered interval remains the existing unbounded fallback until the filter loads (or indefinitely if it fails). Firefox/Safari, actual USB/Bluetooth unplugging or sleep, permission UI, listening/click/timbre, real OS interruption recovery and memory/GC remain unverified. No claim is made of audio-rate modulation, eliminated main-thread jitter or DSP/sample-rate corrections.
+
+
+## PR #25: published active note and immediate reclaim regression
+
+Follow-up to **`064d6cc`**, on the existing PR branch. This change addresses stale **published** active-note state and the missing immediate reclaim test. The held-note ledger, predecessor boundary, MIDI registration/session design and power policy are retained; MIDI retry/reset, CC120/CC123, URL volume and DSP remain outside this correction.
+
+### Publication follows ownership
+
+Previously, retiring a real context dropped its owned notes but left `activeKeys` reporting the old note. Native closure and instrument unmount could leave the same stale publication. Publication is now associated with its generation by a store-scoped **owner token**, containing no second note value or held-note collection. Retirement clears `activeKeys` only if that generation still owns its publication. Comparing note values would be insufficient: a valid successor can own the same G4.
+
+A real-context successor clears retired publication when it discards retired ownership. Initial no-context MIDI adoption instead transfers the pending note's publication to its new generation. Context `statechange` handling retires and clears only the closed generation's entries and publication; suspension does not. Cleanup removes that listener, retires its own generation and conditionally clears its publication. A closed or unmounted old instrument therefore cannot publish null over a successor, whether its note is different or identical. StrictMode's reconnection restores the derived publication from the existing ledger only when another generation has not already published; it does not retrigger an envelope for that restoration.
+
+The application also had a redundant writer: `Minimoog` mapped Keyboard input notifications back to `setActiveKeys`, even though the source-aware synth already publishes accepted transitions. A retired Keyboard's unmount cleanup could call that wrapper after the gate rejected its release, clearing a same-pitch successor. Those application-level writes are removed. The generic Keyboard notification API and legacy consumers are unchanged. The real Keyboard/ownership fixture now follows that application wiring, and an actual `Minimoog` integration test rejects reintroducing duplicate writes on press, release or cleanup.
+
+### Immediate reclaim contract
+
+The controlled React-commit fixture invokes the retired synth's `noteOn` **immediately after** the replacement accepts E4, before passive cleanup can mask a missing ownership check. It requires: accepted E4; a null reclaim result; published E4; no retired filter or loudness attack; one replacement attack; and the correct sounding pitch. A separate timeline assertion rejects even a transient null publication after successor acceptance, rather than allowing later effects to repair it silently.
+
+In a temporary scratch copy, removing **both** `if (owner.current !== generation.previous) return false` and `if (previous) previous.retired = true` makes this test fail at its named assertion: **“retired generation cannot reclaim immediately after E4 acceptance: expected 'G4' to be null.”** The generation design itself was not changed to make the test pass.
+
+Removing the publication-owner check separately fails both same/different-pitch successor cases and the transient-publication timeline (which observes E4 → null → E4 under that mutation). The final tests against `064d6cc`, with event-capable fixtures, give **nine intended failures and four passing controls** for the selected new contracts. There are no fixture TypeErrors or missing-import failures in those runs.
+
+### Quality gate and fixture changes
+
+**13 ordinary tests added:** replacement with/without root StrictMode, native closed-state notification, ready/pending unmount, same/different-pitch successor instruments, successor acceptance during old closure/cleanup, immediate reclaim, pending publication through StrictMode replay, serial remount, retired Keyboard cleanup and application duplicate-writer rejection. Existing assertions and the single URL-volume expected failure are retained. No arbitrary timing tolerance is introduced.
+
+The shared AudioContext mock lacked event methods. It now delegates `addEventListener`, `removeEventListener` and `dispatchEvent` to a real EventTarget. It still does not automatically advance lifecycle state or implement Web Audio scheduling; closure fixtures explicitly set `closed` and dispatch `statechange`. Two older smoke fixtures now use that shared typed context instead of a cast object with only `currentTime`. This is an event-model correction, not a production compatibility fallback that hides broken fixtures.
+
+Complete quality gate: **809 tests / 65 files: 808 ordinary passes and one guarded URL-volume expected failure**, plus ESLint, Stylelint, application/test TypeScript, byte-for-byte filter rebuild, 37 runtime filter checks, production build/distribution/source/notices checks and six audio/offline checks. Red audit mode retains exactly one designated URL-volume failure and 120 ordinary passes.
+
+### Targeted native validation
+
+The production-build `midi-readiness.check.mjs` retains its previous six scenarios and adds native closure/publication coverage. Keyboard `aria-pressed` state observes the real application's derived `activeKeys` without importing a test store. A held MIDI G4 remains published through explicit power-off/suspend and resume, then a direct native `AudioContext.close()` must clear the published key. DOM publication assertions are reported separately from rendered audio measurements.
+
+At requested and actual **44.1, 48 and 96 kHz**, run sequentially in isolated headless Chrome for Testing 143.0.7499.4 on macOS, all seven scenarios passed: **36 rendered pitch/silence checks and four DOM publication checks per rate (108 rendered + 12 publication total)**, along with the existing filter-message, registration and source-count checks. A fresh browser profile is used for the final production build to avoid validating a cached earlier release. Destination output is muted; system volume/mute is unchanged.
+
+```sh
+# Production preview on 5188; isolated CDP Chromium on 9238. Run sequentially.
+VOICE_BROWSER_URL=http://127.0.0.1:9238 VOICE_APP_URL=http://localhost:5188/ node scripts/midi-readiness.check.mjs /tmp/pr25-publication-native-final-44100.json --rate=44100
+# Repeat for 48000 and 96000.
+```
+
+Replacement ordering, unmount/remount, immediate reclaim and publication mutations are deterministic integration/scratch tests; the application has no live-context replacement UI. Native validation checks closure and ordinary held-note power behavior, not actual OS interruptions or automatic reinitialization of a closed context. MIDI events/disconnects remain simulated. Physical MIDI, Firefox/Safari, permission UI, listening, memory/GC and filter DSP fidelity are unverified. The existing unfiltered loading/failure fallback and all unrelated deferred work remain unchanged.

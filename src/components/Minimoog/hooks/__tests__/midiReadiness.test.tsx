@@ -10,6 +10,7 @@ import { createFilterCutoffRange, createFrequencyRange, createGlideTimeRange, cr
 import { recordingAudioContext } from "@/test/recordingAudioContext";
 import { createMockStore, customRender } from "@/test/testHelpers";
 import type { SimpleSynthObject } from "@/types/audio";
+import type { Note } from "@/types/note";
 import { calculateKeyboardControlledCutoff } from "@/utils/core";
 import { notifyInstrumentPowerOff, notifyInstrumentPowerOn } from "@/utils/audioPowerLifecycle";
 import { useCoreAudioNodes } from "../useCoreAudioNodes";
@@ -44,7 +45,7 @@ function CommitCleanupProbe({ context, synth }: { context: AudioContext | null; 
 
 function Instrument({ audio, filter, onCommit }: Stage & { onCommit: { current: ((commit: Commit) => void) | null } }) {
   const context = audio?.context ?? null;
-  const { activeKeys, setActiveKeys } = useSynthStore();
+  const { activeKeys } = useSynthStore();
   const core = useCoreAudioNodes(context);
   const modulation = useModulationManager(context);
   const { setModSignalFunction } = modulation;
@@ -64,8 +65,10 @@ function Instrument({ audio, filter, onCommit }: Stage & { onCommit: { current: 
   // Runs between a commit and its passive effects, where native input can land.
   useLayoutEffect(() => onCommit.current?.({ synth, vca: core.loudnessEnvelopeGain }));
   const active = typeof activeKeys === "string" ? activeKeys : activeKeys?.note ?? null;
-  return <><Keyboard synth={synth} activeKeys={active} octaveRange={{ min: 3, max: 5 }}
-    onKeyDown={setActiveKeys} onKeyUp={note => { if (note === active) setActiveKeys(null); }} /><CommitCleanupProbe context={context} synth={synth} /></>;
+  // Match the application: the source-aware gate owns publication; Keyboard
+  // notifications must not write active state again after a rejected cleanup.
+  return <><Keyboard synth={synth} activeKeys={active} octaveRange={{ min: 3, max: 5 }} />
+    <CommitCleanupProbe context={context} synth={synth} /></>;
 }
 
 const unison = { frequency: createFrequencyRange(0), range: "8", enabled: true } as const;
@@ -611,4 +614,120 @@ it("retires a closed context and preserves only newly pending notes on reinitial
   expect(cutoffs(filter)).toEqual([trackedCutoff(60)]); expectSounding(rig, 60, "C4", next);
   rig.off(60); expectSilent(rig, next); rig.unmount();
   expect(stale.noteOn?.("C5", "pointer")).toBeNull();
+});
+
+it.each([false, true])("clears published ownership when a real context is replaced (StrictMode %s)", async strict => {
+  const rig = await start(strict); rig.on(67); rig.ready(); expectSounding(rig, 67, "G4");
+  const next = recordingAudioContext(), filter = rig.newFilter(next);
+  rig.show({ audio: next, filter });
+  expect(activeNote(), "retired context must not remain published").toBeNull();
+  expect(cutoffs(filter)).toEqual([]); expectSilent(rig, next);
+});
+
+it("clears published ownership on the context's closed event", async () => {
+  const rig = await start(true); rig.on(67); rig.ready(); expectSounding(rig, 67, "G4");
+  act(() => {
+    Object.defineProperty(rig.audio.context, "state", { value: "closed", configurable: true });
+    rig.audio.context.dispatchEvent(new Event("statechange"));
+  });
+  expect(activeNote(), "closed context must not remain published").toBeNull();
+  expect(rig.latest.current!.synth.noteOn?.("C5", "pointer")).toBeNull();
+});
+
+it.each([false, true])("clears published ownership on unmount (audio ready %s)", async ready => {
+  const rig = await start(true); rig.on(67); if (ready) rig.ready();
+  expect(activeNote()).toBe("G4"); rig.unmount();
+  expect(activeNote(), "unmounted ownership must not remain published").toBeNull();
+});
+
+it.each(["G4", "C5"])("old cleanup preserves a successor instrument's %s publication", async note => {
+  const old = await start(); old.on(67); old.ready(); expectSounding(old, 67, "G4");
+  const successor = await start(); successor.ready();
+  act(() => successor.latest.current!.synth.noteOn?.(note, "pointer"));
+  expect(activeNote()).toBe(note);
+  old.unmount();
+  expect(activeNote(), "old cleanup cannot clear a successor, even at the same pitch").toBe(note);
+  expectSounding(successor, note === "G4" ? 67 : 72, note);
+  successor.unmount(); expect(activeNote()).toBeNull();
+});
+
+it("old closure and cleanup cannot clear E4 accepted inside the replacement commit", async () => {
+  const rig = await start(); rig.on(67); rig.ready(); expectSounding(rig, 67, "G4");
+  let once = false;
+  const publications: (Note | null)[] = [];
+  const unsubscribe = useSynthStore.subscribe(state => { publications.push(state.activeKeys); });
+  const listener = () => {
+    committedBridge?.noteOn?.("E4", "midi:commit");
+    Object.defineProperty(rig.audio.context, "state", { value: "closed", configurable: true });
+    rig.audio.context.dispatchEvent(new Event("statechange"));
+  };
+  window.addEventListener("review-midi", listener);
+  commitCleanup = () => { if (!once) { once = true; window.dispatchEvent(new Event("review-midi")); } };
+  const next = recordingAudioContext(), filter = rig.newFilter(next);
+  rig.show({ audio: next, filter }); commitCleanup = null; window.removeEventListener("review-midi", listener);
+  unsubscribe();
+  expect(once).toBe(true);
+  expect(publications).toContain("E4");
+  expect(publications.slice(publications.indexOf("E4")), "retired closure/cleanup cannot transiently clear a successor").not.toContain(null);
+  expectSounding(rig, 64, "E4", next);
+  expect(cutoffs(filter)).toEqual([trackedCutoff(64)]); expect(rig.loudnessAttacks(next)).toBe(1);
+});
+
+it("rejects ownership reclaim immediately after the replacement accepts E4", async () => {
+  const rig = await start(); rig.on(67); const oldFilter = rig.ready(); expectSounding(rig, 67, "G4");
+  const retired = rig.latest.current!.synth, retiredGain = rig.latest.current!.vca!;
+  let oldGainBefore = 0, oldGainAfter = 0;
+  let accepted: string | null | undefined, reclaimed: string | null | undefined;
+  let publication: Note | null = null, oldAttackCount = 0, oldAttacksAfter = 0, once = false;
+  const listener = () => {
+    accepted = committedBridge?.noteOn?.("E4", "midi:commit");
+    oldAttackCount = cutoffs(oldFilter).length;
+    oldGainBefore = rig.audio.param(retiredGain.gain).calls.length;
+    reclaimed = retired.noteOn?.("G4", "midi:retired"); // Before passive cleanup retires the old graph.
+    publication = activeNote(); oldAttacksAfter = cutoffs(oldFilter).length;
+    oldGainAfter = rig.audio.param(retiredGain.gain).calls.length;
+  };
+  window.addEventListener("review-midi", listener);
+  commitCleanup = () => { if (!once) { once = true; window.dispatchEvent(new Event("review-midi")); } };
+  const next = recordingAudioContext(), filter = rig.newFilter(next);
+  rig.show({ audio: next, filter }); commitCleanup = null; window.removeEventListener("review-midi", listener);
+  expect(once).toBe(true); expect(accepted).toBe("E4");
+  expect(reclaimed, "retired generation cannot reclaim immediately after E4 acceptance").toBeNull();
+  expect(publication, "reclaim cannot replace E4 publication").toBe("E4");
+  expect(oldAttacksAfter).toBe(oldAttackCount);
+  expect(oldGainAfter, "reclaim cannot schedule a loudness attack").toBe(oldGainBefore);
+  expect(cutoffs(filter)).toEqual([trackedCutoff(64)]); expect(rig.loudnessAttacks(next)).toBe(1);
+  expectSounding(rig, 64, "E4", next);
+});
+
+
+it("restores pending publication through root StrictMode effect replay", async () => {
+  let once = false;
+  commitCleanup = () => {
+    if (once) return; once = true;
+    committedBridge?.noteOn?.("G4", "pointer");
+  };
+  const rig = await start(true); commitCleanup = null;
+  expect(once).toBe(true); expect(activeNote()).toBe("G4");
+  const filter = rig.ready(); expectSounding(rig, 67, "G4");
+  expect(cutoffs(filter)).toEqual([trackedCutoff(67)]); expect(rig.loudnessAttacks()).toBe(1);
+  act(() => rig.latest.current!.synth.noteOff?.("G4", "pointer")); expectSilent(rig);
+});
+
+it("starts a remounted instrument without retired publication or ownership", async () => {
+  const old = await start(); old.on(67); old.ready(); expectSounding(old, 67, "G4");
+  old.unmount(); expect(activeNote()).toBeNull();
+  const current = await start(); const filter = current.ready(); expect(activeNote()).toBeNull();
+  expect(cutoffs(filter)).toEqual([]);
+  current.on(67); expectSounding(current, 67, "G4");
+  current.off(67); expectSilent(current); current.unmount(); expect(activeNote()).toBeNull();
+});
+
+it("retired keyboard cleanup cannot clear a same-pitch successor publication", async () => {
+  const old = await start(); old.ready(); pointer(true, "G4"); expectSounding(old, 67, "G4");
+  const successor = await start(); successor.ready();
+  act(() => successor.latest.current!.synth.noteOn?.("G4", "midi:successor"));
+  old.unmount();
+  expect(activeNote(), "retired keyboard cleanup cannot publish over the successor").toBe("G4");
+  expectSounding(successor, 67, "G4"); successor.unmount();
 });

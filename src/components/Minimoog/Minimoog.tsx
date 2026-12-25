@@ -1,5 +1,4 @@
 import { memo, useEffect } from "react";
-import { useSynthStore } from "@/store/synthStore";
 import { useKeyboardState } from "@/store/selectors";
 import Container from "../Container";
 import Side from "../Side";
@@ -21,7 +20,6 @@ import { useFirstClickDetection } from "@/hooks/useFirstClickDetection";
 const Minimoog = memo(function Minimoog() {
   const isMobile = useIsMobile();
   const { activeKeys } = useKeyboardState();
-  const { setActiveKeys } = useSynthStore();
 
   // UI state management
   const { view } = useUIState();
@@ -107,16 +105,6 @@ const Minimoog = memo(function Minimoog() {
               activeKeys={safeActiveKeys}
               octaveRange={{ min: 3, max: 5 }}
               extraKeys={8}
-              onKeyDown={(note) => {
-                setActiveKeys(note);
-              }}
-              onKeyUp={(note) => {
-                // Only set activeKeys to null if this was the currently active note
-                // and there are no other keys still pressed
-                if (note === safeActiveKeys) {
-                  setActiveKeys(null);
-                }
-              }}
               synth={synthObj}
               view={view}
             />
