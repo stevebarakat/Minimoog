@@ -13,49 +13,53 @@ import { logger } from "@/utils/core";
 export function useKeyboardControl(activeKeys: Note | null) {
   const { keyboardControl1, keyboardControl2 } = useSynthStore();
 
-  return useMemo(() => {
-    // If no active keys or no keyboard control switches are on, return no offset
-    if (!activeKeys || (!keyboardControl1 && !keyboardControl2)) {
-      return 0;
-    }
+  return useMemo(() => calculateKeyboardControlOffset(activeKeys, keyboardControl1, keyboardControl2),
+    [activeKeys, keyboardControl1, keyboardControl2]);
+}
 
-    try {
-      // Calculate the tracking amount based on which switches are on
-      let trackingAmount = 0;
-      if (keyboardControl1) trackingAmount += 1 / 3; // 1/3 tracking
-      if (keyboardControl2) trackingAmount += 2 / 3; // 2/3 tracking
+// Shared by reactive parameter updates and synchronous owned-note envelopes.
+export function calculateKeyboardControlOffset(activeKeys: Note | null, keyboardControl1: boolean, keyboardControl2: boolean) {
+  // If no active keys or no keyboard control switches are on, return no offset
+  if (!activeKeys || (!keyboardControl1 && !keyboardControl2)) {
+    return 0;
+  }
 
-      if (trackingAmount === 0) return 0;
+  try {
+    // Calculate the tracking amount based on which switches are on
+    let trackingAmount = 0;
+    if (keyboardControl1) trackingAmount += 1 / 3; // 1/3 tracking
+    if (keyboardControl2) trackingAmount += 2 / 3; // 2/3 tracking
 
-      // Extract note string from activeKeys (handle both string and object types)
-      const noteString =
-        typeof activeKeys === "string" ? activeKeys : activeKeys.note;
+    if (trackingAmount === 0) return 0;
 
-      // Use middle C (C4) as the reference note (no offset)
-      const referenceFreq = noteToFrequency("C4"); // ~261.63 Hz
-      const activeFreq = noteToFrequency(noteString);
+    // Extract note string from activeKeys (handle both string and object types)
+    const noteString =
+      typeof activeKeys === "string" ? activeKeys : activeKeys.note;
 
-      // Calculate the octave difference from the reference note
-      const octaveDifference = Math.log2(activeFreq / referenceFreq);
+    // Use middle C (C4) as the reference note (no offset)
+    const referenceFreq = noteToFrequency("C4"); // ~261.63 Hz
+    const activeFreq = noteToFrequency(noteString);
 
-      // Apply the tracking amount to get the filter cutoff offset
-      // Positive offset for higher notes, negative for lower notes
-      const keyboardOffset = octaveDifference * trackingAmount;
+    // Calculate the octave difference from the reference note
+    const octaveDifference = Math.log2(activeFreq / referenceFreq);
 
-      // Enhanced keyboard control - make it much more noticeable with dramatic harmonic enhancement
-      // This doesn't change the tracking amount but makes the effect very dramatic
-      const harmonicMultiplier = 1 + Math.abs(keyboardOffset) * 0.25; // Much more dramatic
-      const enhancedOffset = keyboardOffset * harmonicMultiplier;
+    // Apply the tracking amount to get the filter cutoff offset
+    // Positive offset for higher notes, negative for lower notes
+    const keyboardOffset = octaveDifference * trackingAmount;
 
-      // Add additional enhancement based on note frequency for more dramatic effect
-      const noteEnhancement = Math.abs(octaveDifference) > 1 ? 1.3 : 1.0; // Extra boost for notes far from C4
-      const finalOffset = enhancedOffset * noteEnhancement;
+    // Enhanced keyboard control - make it much more noticeable with dramatic harmonic enhancement
+    // This doesn't change the tracking amount but makes the effect very dramatic
+    const harmonicMultiplier = 1 + Math.abs(keyboardOffset) * 0.25; // Much more dramatic
+    const enhancedOffset = keyboardOffset * harmonicMultiplier;
 
-      return finalOffset;
-    } catch (error) {
-      logger.error("Error calculating keyboard control offset:", error);
-      // If note parsing fails, return no offset
-      return 0;
-    }
-  }, [activeKeys, keyboardControl1, keyboardControl2]);
+    // Add additional enhancement based on note frequency for more dramatic effect
+    const noteEnhancement = Math.abs(octaveDifference) > 1 ? 1.3 : 1.0; // Extra boost for notes far from C4
+    const finalOffset = enhancedOffset * noteEnhancement;
+
+    return finalOffset;
+  } catch (error) {
+    logger.error("Error calculating keyboard control offset:", error);
+    // If note parsing fails, return no offset
+    return 0;
+  }
 }

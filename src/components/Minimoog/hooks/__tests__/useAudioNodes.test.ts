@@ -379,3 +379,22 @@ describe("queued filter envelope lifecycle", () => {
     expect(node.port.postMessage).not.toHaveBeenCalled();
   });
 });
+
+
+it.each([false, true])("retains the latest queued note payload at readiness (modulation %s)", modulation => {
+  vi.useFakeTimers();
+  useSynthStore.setState({ activeKeys: "G4", filterCutoff: createFilterCutoffRange(-2), filterModulationOn: modulation,
+    keyboardControl1: true, keyboardControl2: true });
+  const context = testContext();
+  const initialProps: { filter: AudioWorkletNode | null } = { filter: null };
+  const { result, rerender } = renderHook(({ filter }) => useFilterEnvelope({ audioContext: context, filterNode: filter }), { initialProps });
+  act(() => { result.current.triggerAttack("G4"); result.current.triggerAttack("C5"); });
+  const node = new AudioWorkletNode(context, "test-filter"); rerender({ filter: node });
+  if (modulation) {
+    act(() => vi.advanceTimersByTime(199)); expect(node.port.postMessage).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1));
+  }
+  expect(node.port.postMessage).toHaveBeenCalledWith(expect.objectContaining({ envelopeAttack: expect.objectContaining({
+    startCutoff: calculateKeyboardControlledCutoff(-2, 1.25),
+  }) }));
+});

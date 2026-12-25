@@ -53,8 +53,8 @@ export type AudioNodeParametersProps = {
 
 // Filter envelope interface
 export type FilterEnvelope = {
-  triggerAttack: () => void;
-  triggerRelease: () => void;
+  triggerAttack: (note?: string) => void;
+  triggerRelease: (note?: string) => void;
 };
 
 export type CustomDelayNode = AudioWorkletNode & {

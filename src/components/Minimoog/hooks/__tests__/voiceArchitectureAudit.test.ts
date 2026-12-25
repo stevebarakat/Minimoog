@@ -30,11 +30,11 @@ vi.mock("@/utils", async (original) => ({
 }));
 
 // Findings #2/#3/#9 (24 cases) are ordinary contracts after composition.
-// Finding #4 is also ordinary; four unrelated diagnoses retain guarded failures.
-// VOICE_AUDIT_RED=1 exposes the four remaining intended behavioral failures.
+// Findings #4/#5 and preexisting first-note tracking are also ordinary.
+// VOICE_AUDIT_RED=1 exposes the two unrelated intended behavioral failures.
 const teardownFailures = new Map<string, unknown>();
 function regression(name: string, body: () => unknown) {
-  if (/^#(?:2|3|4|9) /.test(name)) { it(name, body); return; }
+  if (/^#(?:2|3|4|5|9) /.test(name) || name.startsWith("preexisting: first MIDI")) { it(name, body); return; }
   let unexpected: unknown;
   let unexpectedRaised = false;
   let settled = false;
@@ -917,4 +917,38 @@ it.each(tuningControls.flatMap(control => [500, 1999].map(time => [control, time
       h.oscillators.forEach((node, index) => expect(h.pitch(node, time) / reference.pitch(reference.oscillators[index], time))
         .toBeCloseTo(1 - Math.min(1, (time - start) / 2) / 2, 10));
     }
+  });
+
+
+it.each((["pointer", "keyboard", "midi"] as const).flatMap(source => [false, true].flatMap(glide => [1, 2, 3].map(tracking => [source, glide, tracking] as const))))(
+  "filter note payload: %s, glide %s, tracking %s", (source, glide, tracking) => {
+    const h = setup({ filter: true });
+    h.patch({ glideOn: glide, keyboardControl1: tracking !== 2, keyboardControl2: tracking !== 1 });
+    const weight = tracking === 1 ? 1 / 3 : tracking === 2 ? 2 / 3 : 1;
+    const cutoff = (semitones: number) => {
+      const offset = semitones / 12 * weight;
+      return calculateKeyboardControlledCutoff(useSynthStore.getState().filterCutoff, offset * (1 + Math.abs(offset) * .25));
+    };
+    const on = (note: string, midi: number) => source === "midi" ? h.midi(0x90, midi) : act(() => h.result.current.synth.noteOn?.(note, source));
+    const off = (note: string, midi: number) => source === "midi" ? h.midi(0x80, midi) : act(() => h.result.current.synth.noteOff?.(note, source));
+    const last = () => { const values = filterAttackCutoffs(h); return values[values.length - 1]; };
+    on("G4", 67); expect(last(), "first note tracking").toBe(cutoff(7));
+    const graph = [...h.graphEvents];
+    on("C5", 72); expect(last(), "overlap/legato tracking").toBe(cutoff(12));
+    off("C5", 72); expect(last(), "handback tracking").toBe(cutoff(7));
+    act(() => h.result.current.synth.noteOn?.("A4", source === "pointer" ? "keyboard" : "pointer"));
+    expect(last(), "cross-source priority tracking").toBeCloseTo(cutoff(9), 10);
+    off("G4", 67); // Non-active owner release must not retrigger either envelope.
+    expect(filterAttackCutoffs(h)).toHaveLength(4);
+    act(() => h.result.current.synth.noteOff?.("A4", source === "pointer" ? "keyboard" : "pointer"));
+    on("G4", 67); expect(last(), "retrigger tracking").toBe(cutoff(7));
+    expect(filterAttackCutoffs(h)).toHaveLength(5);
+    const attacks = vi.mocked(h.filter!.port.postMessage).mock.calls.flatMap(([m]) => m.envelopeAttack ? [m.envelopeAttack] : []);
+    for (const attack of attacks) {
+      expect(attack.attackTime).toBe(Math.max(.005, mapEnvelopeTime(useSynthStore.getState().filterAttack)));
+      expect(attack.decayTime).toBe(Math.max(.02, mapEnvelopeTime(useSynthStore.getState().filterDecay)));
+      expect(attack.sustainLevel).toBe(Math.max(.01, useSynthStore.getState().filterSustain / 10));
+    }
+    expect(h.graphEvents).toEqual(graph); expect(h.running.size).toBe(3); expect(h.runningControls.size).toBe(3);
+    off("G4", 67); h.advance(3000); expect(h.gain.at(h.context.currentTime)).toBe(0);
   });
