@@ -8,7 +8,7 @@ Core, filter and effects nodes are published through React state, tied to their 
 
 Once the AudioContext reaches the graph hooks, the mixer initially connects through the VCA to the dry output. Delay and reverb load independently. A slow or failed impulse response does not prevent delay or dry sound, and a slow delay module does not prevent reverb. Effect setup aborts on cleanup and ignores late module/decode results. The output chain disconnects on teardown.
 
-The filter singleton shares one initialization promise per current AudioContext. The optimized worklet sends `filter-ready` after WASM initialization and `filter-error` on failure. The singleton publishes a filter only after acknowledgement, rejects failures and times out after 15 seconds, including asset downloads. A context change or explicit disposal cancels setup and closes any created worklet port. Worklet cleanup also prevents late WASM initialization from resurrecting the processor.
+The filter singleton shares one initialization promise per current AudioContext. The optimized worklet sends `filter-ready` after WASM initialization and `filter-error` on failure. The singleton publishes a filter only after acknowledgement, rejects failures and times out if initialization takes more than 15 seconds after the assets have downloaded. Downloads have no time limit: dry sound plays while they continue, and a request that never finishes shows no warning. A context change or explicit disposal cancels setup and closes any created worklet port. Worklet cleanup also prevents late WASM initialization from resurrecting the processor.
 
 Publishing the initialized filter reruns the existing parameter effect, applying the current resonance and cutoff (including edits made during loading). Cutoff ownership while filter modulation is enabled remains Phase 6 work.
 
@@ -16,7 +16,7 @@ Initialization and runtime processor failures appear in an accessible engine ale
 
 ## Automated verification
 
-Local checks passed: **436 unit/UI tests across 52 files**, **37 filter runtime/source checks**, **6 production audio/offline checks**, production build, application/test type checks, ESLint, Stylelint and published filter source/notices validation.
+Local checks passed: **442 unit/UI tests across 52 files**, **37 filter runtime/source checks**, **6 production audio/offline checks**, production build, application/test type checks, ESLint, Stylelint and published filter source/notices validation.
 
 The regression tests exercise graph wiring and settings without forced UI rerenders, slow modules and impulse responses, impulse download/decode failures, native-delay fallback, filter and delay processor errors, disposal, StrictMode, and AudioContext replacement. Singleton tests cover acknowledgement, shared initialization, worklet/WASM fetch failures, integrity errors, timeout and retry. The Minimoog component test checks the visible engine alert. Real optimized-worklet tests verify acknowledgement, failure reporting and cleanup during initialization.
 
@@ -117,7 +117,7 @@ Same browser and method as above: signal levels, not listening, and one run per 
 
 **Interrupted startup.** The app was powered off with the filter WASM and impulse response still pending; both arrived while it was off. After power-on the output was 0 at rest, and a note matched the normal-start reference (0.114), with one filter attack and the same number of oscillator starts. Level and silence at rest were unchanged after five more power cycles, all in one AudioContext. Closing the page while both files were pending cancelled both requests, and reopening it gave a normal note. No page errors occurred. Power-off suspends the context, so replacing the engine within one page was not exercised here.
 
-**Blocked filter files.** With the worklet script or the WASM returning 404, the filter alert appeared, output was 0 at rest and after release, and a noise note played unfiltered (brightness 1.41, against about 0.055 filtered). After restoring the file and reloading, the alert was gone and the filtered level returned. With the WASM request left unanswered, a note played during the wait, the alert appeared after 15 s and notes still played afterwards.
+**Blocked filter files.** With the worklet script or the WASM returning 404, the filter alert appeared, output was 0 at rest and after release, and a noise note played unfiltered (brightness 1.41, against about 0.055 filtered). After restoring the file and reloading, the alert was gone and the filtered level returned. With the WASM request left unanswered (before the timeout stopped covering downloads), a note played during the wait, the alert appeared after 15 s and notes still played afterwards.
 
 **Saved filter settings.** After a reload, with no control touched, the cutoff and resonance sent to the filter matched the saved cutoff −2 and emphasis 6, and the first note matched the reference level. Changing them to 0 and 4.5 while the WASM was held sent nothing until the filter was ready, then the latest values. The next note matched a normal load of the same settings (0.146, brightness 0.16). This checks that settings are applied, not that the filter's DSP is accurate.
 
@@ -137,6 +137,17 @@ In Chromium on the dev server, all 13 sequences were silent after key-up: lever,
 
 **Safari and Firefox.** The maintainer confirmed on 2026-12-25 that the stuck-note fixes work in Safari and Firefox; browser versions and individual runs were not recorded.
 
+### Pull request review fixes
+
+A review of PR #8 found four bugs, each reproduced by a failing test before it was fixed:
+
+- Any query string, such as `?utm_source=...`, was treated as a shared link: it switched the effects master on and showed the loaded-settings message. The default for older links now applies only when the URL holds synth settings.
+- The 15-second filter timeout included downloads, so a slow connection lost the filter until reload. It now starts after the files have downloaded.
+- Sliding to another key could leave it silent when React took longer than 5 ms to render. Pressed keys are now tracked synchronously, and focus loss and Escape use the same record.
+- With glide off, releasing two held keys within 10 ms briefly replayed the first. The waiting retrigger is now cancelled, or moves to another key still held.
+
+These have automated coverage only. The Safari and Firefox confirmation above predates the two keyboard fixes.
+
 ### Merge checklist
 
 - [x] Recheck the review fixes in a browser: a fully wet reverb patch with delay off must keep dry audio while its impulse response is loading/blocked, and a note released before filter readiness must not produce a late filter-envelope attack.
@@ -148,6 +159,7 @@ In Chromium on the dev server, all 13 sequences were silent after key-up: lever,
   - [x] Saved settings applied and silence at rest, with signal evidence in Chromium.
   - [x] Fix the note left on when a key is held through power-off.
   - [x] Short-press fix and corrected power-off fix confirmed by the maintainer in Safari and Firefox.
+  - [ ] Recheck slides and near-simultaneous releases in Safari and Firefox after the review fixes.
 - [x] Verify master Effects/Aux bypass with all delay/reverb combinations; confirm settings survive toggles, edits while bypassed, saved settings and shared links.
   - [x] Signal evidence in Chromium for all four combinations, volume restoration, a volume edit while bypassed, reload and saved-preset round trip.
   - [x] Signal evidence for individual effect-switch edits while bypassed and an Aux-off shared link.
@@ -174,7 +186,7 @@ Use a fresh development-server page (development does not register a service wor
 
 - [ ] Load a patch with noticeable cutoff/resonance, delay, reverb and a non-default effects volume. Power on and play the first note without first moving another control. Check the saved settings and silence at rest.
 - [x] (Chromium, signal level) Throttle or delay the filter worklet/WASM requests. Confirm dry notes can play while the filter loads, then the saved filter settings take effect after initialization. Change cutoff/resonance during loading and check the latest values are applied.
-- [x] (Chromium, signal level) Block the filter worklet, then the WASM request in separate cold loads. Confirm the visible filter warning and working dry path. If a request stalls, confirm the timeout warning. Restore requests and reload to recover.
+- [x] (Chromium, signal level) Block the filter worklet, then the WASM request in separate cold loads. Confirm the visible filter warning and working dry path. If a request stalls, confirm dry sound continues and the filter connects once it finishes. Restore requests and reload to recover.
 - [ ] Delay or block the impulse response. Confirm delay and dry sound remain available and a failed reverb load is reported. Restore it and reload to recover. Delay the delay module separately and confirm reverb can still load.
 - [ ] During slow startup, close the page or recreate the engine; check for late connections, duplicate sound, uncaught errors and unexpected noise. Power-cycle repeatedly and test a suspended/resumed audio context.
 - [ ] Run the normal-start checks in Chromium, Firefox and Safari where supported. Build/preview and confirm the phase 3 offline/update flow still works with the new versioned worklet.
