@@ -811,6 +811,25 @@ describe("channel-scoped MIDI panic", () => {
     panic(rig, 120); expect(rig.gate()).toBe(before);
     expect(rig.audio.param(rig.latest.current!.vca!.gain).calls.length).toBe(calls);
   });
+  it.each([["different pitches", 60, "C4"], ["the same pitch", 67, "G4"]] as const)(
+    "after handback between channels on %s, CC120 cuts only the last sounded owner's tail", async (_, survivor, name) => {
+      const rig = await start(); rig.ready();
+      channelNote(rig, true, survivor, 1); channelNote(rig, true, 67); expectSounding(rig, 67, "G4");
+      channelNote(rig, false, 67); expectSounding(rig, survivor, name);
+      channelNote(rig, false, survivor, 1); rig.advance(1);
+      const before = rig.gate(); expect(before, "tail must be sounding").toBeGreaterThan(0);
+      panic(rig, 120); expect(rig.gate(), "earlier owner cannot cut the tail").toBe(before);
+      panic(rig, 120, 1); expect(rig.gate(), "last sounded owner cuts the tail").toBe(0);
+    }
+  );
+  it("disconnect of the last owner keeps the normal release envelope", async () => {
+    const rig = await start(); const filter = rig.ready(); rig.on(67); expectSounding(rig, 67, "G4");
+    const held = rig.gate(); rig.unplug();
+    expect(activeNote()).toBeNull(); expect(releases(filter)).toBe(1);
+    expect(rig.gate(), "disconnect must not cut immediately").toBe(held);
+    rig.advance(1); expect(rig.gate()).toBeGreaterThan(0); expect(rig.gate()).toBeLessThan(held);
+    expectSilent(rig);
+  });
   it("disconnect retires all channels once; retained panic and note callbacks are inert", async () => {
     const rig = await start(); const filter = rig.ready(); rig.on(64, secondInput);
     channelNote(rig, true, 67, 0); channelNote(rig, true, 72, 15);
