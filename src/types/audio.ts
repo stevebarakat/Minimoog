@@ -25,9 +25,10 @@ export type OscillatorInstance = {
 };
 
 // Basic synth object interface for simple usage
-// Each MIDI input owns its notes separately, as `midi:<input id>`.
+// MIDI source strings encode an input/channel tuple; other sources are unchanged.
 export type NoteSource = "pointer" | "keyboard" | "midi" | `midi:${string}`;
 export type OwnedNotes = {
+  releaseSources?: (sources: readonly NoteSource[], immediate?: boolean) => string | null;
   noteOn?: (note: string, source: NoteSource) => string | null;
   noteOff?: (note: string, source: NoteSource) => string | null;
 };

@@ -4,8 +4,8 @@ import { useLoudnessEnvelope } from "./useLoudnessEnvelope";
 import type { EnvelopeProps } from "@/types";
 import type { NoteSource, SimpleSynthObject } from "@/types/audio";
 
-type OwnershipGeneration = { context: AudioContext | null; previous: OwnershipGeneration | null; retired: boolean };
-type HeldNote = { note: string; generation: OwnershipGeneration };
+type OwnershipGeneration = { context: AudioContext | null; previous: OwnershipGeneration | null; retired: boolean; voiceSource: NoteSource | null };
+type HeldNote = { source: NoteSource; note: string; generation: OwnershipGeneration };
 
 // Publication ownership is metadata for this store, not another note ledger.
 // In particular, note-value comparison cannot protect a same-pitch successor.
@@ -20,7 +20,7 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
   const setActiveKeys = useSynthStore((state) => state.setActiveKeys);
   const held = useRef(new Map<string, HeldNote>());
   const owner = useRef<OwnershipGeneration | null>(null);
-  const generation = useMemo<OwnershipGeneration>(() => ({ context: audioContext, previous: owner.current, retired: false }), [audioContext]);
+  const generation = useMemo<OwnershipGeneration>(() => ({ context: audioContext, previous: owner.current, retired: false, voiceSource: null }), [audioContext]);
   const enterGeneration = useMemo(() => () => {
     if (generation.retired || generation.context?.state === "closed") return false;
     if (owner.current === generation) return true;
@@ -87,6 +87,10 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
   const synth = useMemo(() => {
     const triggerAttack = (note: string) => {
       if (!enterGeneration() || !graph.active || !loudnessEnvelopeGain) return;
+      // Provenance of the shared sounding voice survives removal of its last
+      // held owner, so a later CC120 can target only that release tail.
+      const active = [...held.current.values()].slice(-1)[0];
+      generation.voiceSource = active?.note === note ? active.source : null;
       osc1?.triggerAttack?.(note);
       osc2?.triggerAttack?.(note);
       // Track the same note/glide while muted. Keyboard control owns mixer
@@ -102,13 +106,36 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
     };
     return {
       triggerAttack, triggerRelease,
+      releaseSources: (sources: readonly NoteSource[], immediate = false) => {
+        if (graph.retired || !enterGeneration()) return null;
+        const active = [...held.current.values()].slice(-1)[0];
+        const affected = (source: NoteSource) => sources.includes(source);
+        for (const [key, entry] of held.current) {
+          if (entry.generation === generation && affected(entry.source)) held.current.delete(key);
+        }
+        const next = ownedNotes().slice(-1)[0] ?? null;
+        if (active && affected(active.source)) {
+          if (next !== null) triggerAttack(next);
+          else {
+            triggerRelease(active.note);
+            if (immediate) { loudness.silence(); generation.voiceSource = null; }
+          }
+          publishOwnedNote(next);
+        } else if (!active && immediate && generation.voiceSource && affected(generation.voiceSource)) {
+          // No held owner remains: cut only the affected release tail. Effects
+          // buffers are shared and intentionally retain their existing tails.
+          loudness.silence();
+          generation.voiceSource = null;
+        }
+        return next;
+      },
       // One ordered gate across input sources. Releasing a source cannot end
       // another source's note, including when they hold the very same pitch.
       noteOn: (note: string, source: NoteSource) => {
         if (graph.retired || !enterGeneration()) return null;
         const key = `${source}:${note}`;
         if (!held.current.has(key)) {
-          held.current.set(key, { note, generation });
+          held.current.set(key, { note, source, generation });
           triggerAttack(note);
           publishOwnedNote(note);
         }

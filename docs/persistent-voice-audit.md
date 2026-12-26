@@ -777,3 +777,59 @@ MIDI note events are simulated; physical hardware, Firefox/Safari, listening, pe
 **What each layer proves:** the native checks establish successful initialization, pitch and silence. They do not measure loudness, so they cannot confirm which volume was applied. The unit tests establish that the fallback volume is exactly 5. The empty value and `7junk` also initialize and sound with the old decoder, so natively they are controls; the unit tests are what reject partial parsing.
 
 Unit tests additionally cover negative Infinity, whitespace, overflow, nondecimal syntax and valid/missing/preset values not individually repeated in the native malformed-page matrix.
+
+
+## MIDI panic preparation after PR #26
+
+Baseline: main `6cb81a7` (PR #26), 903 ordinary tests / 65 files, no expected failures. Physical MIDI verification remains open.
+
+At the baseline, the MIDI adapter masked the status byte to its message type and used `midi:<input id>` ownership without the channel nibble. Consequently same-pitch notes from different channels on one device collapsed. Channel identity must be included consistently in note-on/off, device disconnect and panic selection. This can extend the existing source representation and single generation-scoped ledger; no second ownership ledger is proposed. Existing device-registration liveness checks must continue to guard panic messages as well as note messages.
+
+CC123 should bulk-release only the sending device/channel, preserving release-envelope behavior and producing at most one handback or release. CC120 must additionally bypass the affected voice's release envelope. The current VCA and downstream delay/reverb paths are shared across all sources. Closing the VCA cannot erase buffered effects; globally clearing those effects would also discard unaffected sources' tails. Strict source-selective removal of already-mixed tails is unavailable in the current graph.
+
+**Product decision approved:** source-scoped CC120 removes affected owners, cuts the affected active voice immediately (or hands back to the remaining highest-priority owner), and preserves already-mixed shared effects tails. It must not interrupt an unaffected active owner. A release-tail cutoff also needs narrowly scoped provenance metadata after the held ledger becomes empty. This does not require retaining a second collection of held notes. This is an intentional application-specific interpretation of CC120: it terminates the affected shared voice, not all audio at the output. Separate effects lanes, master muting and shared-buffer clearing are not approved.
+
+
+### MIDI panic implementation
+
+The MIDI adapter encodes a device/channel tuple (zero-based channel nibble) as a JSON source key. JSON encoding avoids collisions with arbitrary port IDs. Note-on, note-off and panic use that same identity; disconnect enumerates all 16 channel identities for its device. Existing registration/session guards reject stale or disconnected callbacks before dispatch. Modulation and pitch-wheel behavior are unchanged.
+
+The existing generation gate exposes one bulk `releaseSources` operation. It removes matching entries from its single ordered Map, then performs at most one normal handback or release and publishes the selected note once. CC123 keeps normal envelope release; CC120 with no remaining owner resets only the existing VCA automation to zero on the current AudioContext timeline. Both cancel any affected queued filter attack through the existing release path. There are no timers, graph reconnections, source stops, new audio nodes, or shared effects writes in this implementation.
+
+Each generation retains only the source identity of its last actually triggered voice, not another active-note value or held-note ledger. This provenance survives normal note-off, allowing CC120 to silence an already released tail only when its source matches. Any new attack updates provenance; a cutoff clears it, so repeated panic is inert. A retired generation cannot enter the gate or cut a successor's VCA. Channel/device panic never releases unrelated pointer/QWERTY owners; handback uses the existing attack/filter/glide policy.
+
+CC120 shared delay/reverb tails are deliberately preserved. The VCA is upstream of both effects, so old buffered audio may remain audible after a panic. This is not a claim of standards-complete immediate silence of all output. CC123 also preserves shared tails. Physical MIDI verification remains open.
+
+
+### Panic regression and quality-gate evidence
+
+**33 ordinary cases added** to the established readiness/real Keyboard fixture. They exercise both CCs before readiness and during the controlled commit, all affected pending notes, queued filter readiness, distinct release behavior, repeated commands, multiple notes per device, same-pitch ownership on channels 1/16 and separate devices, active/inactive owners, pointer/QWERTY handback, unrelated release tails, tail ownership after channel handback, normal release on disconnect, device disconnect across channels, stale callbacks after reconnect/unmount/remount, a retired generation callback, recovery and stable gain/oscillator/control-source/connection allocation over 100 notes. Existing readiness, lifecycle, URL and pitch regressions are preserved.
+
+The final tests against a scratch archive of main `6cb81a7` yield **26 intended assertion failures / 66 passes** in that file. Only the optional API's type declaration is supplied in scratch; runtime production code is historical. Failures identify missing ownership removal, collapsed channel ownership, continued release after CC120, missing handback and replayed pending notes. There are no TypeError or ReferenceError fixture failures; unaffected-tail and lifecycle controls also pass historically and complement the positive cutoff contracts.
+
+Complete quality gate passes: **936 ordinary tests / 65 files**, zero expected failures; ESLint, CSS, app/test TypeScript, byte-for-byte filter rebuild, 37 runtime filter checks, production build/distribution/source/notices and six audio/offline checks. The release checklist header/table now records the PR #26 merge `6cb81a7` and 903-test baseline, and identifies PR #26 as resolving malformed oscillator-volume finding #6.
+
+### Native panic verification
+
+The production-build `midi-readiness.check.mjs --panic` runs a dry scope/release scenario and separate delay-only and reverb-only scenarios. It checks actual sample rate, pending channel handback at readiness, native long release under CC123, CC120 cutoff of that released voice, same-pitch channel/device priority, pointer/QWERTY handback, stale reconnect callbacks, 100 note/panic sequences with stable connections, subsequent playback and repeated panic. It locates the real application VCA by its dry/delay/reverb connections and measures dry VCA output separately from final output. Each isolated wet-path check requires a sounding precondition, VCA zero and dry silence after CC120, nonzero surviving wet audio and unchanged routing. No graph/effects state is reset by the fixture.
+
+Pitch measurements use the existing numerical bound and subsequent analyser windows after filter transitions; exploratory startup-window pitch estimates included filter transients and were excluded from steady pitch measurement. CC120 is scheduled on the AudioContext timeline at currentTime; native observations occur at render/analyser granularity, not a guaranteed zero-latency sample deadline. Unit tests assert the immediate zero automation independently.
+
+
+Final production-build Chrome for Testing 143.0.7499.4 on macOS passed **nine scenarios, 48 signal assertions and 18 DOM publication assertions**, sequentially at requested/actual **44.1, 48 and 96 kHz**. A fresh isolated profile avoids cached exploratory builds. Each rate passes 14 dry-scope/release/playback signal checks plus an isolated surviving-delay check and an isolated surviving-reverb check. At each rate, both effects tests measure VCA gain **0** and dry RMS **0** after CC120, with final-path wet RMS as follows:
+
+| Actual sample rate | Delay-only output RMS | Reverb-only output RMS |
+| --- | --- | --- |
+| 44,100 | 0.006818 | 0.000744 |
+| 48,000 | 0.006973 | 0.000769 |
+| 96,000 | 0.008035 | 0.000944 |
+
+These are observed nonzero tails, not loudness/timbre reference targets. The tests assert zero dry output and nonzero wet output rather than those exact RMS values. The instrumentation adds analyser probes, not production nodes. Three voice oscillators and three modulation sources remain live with no stops; native note/panic stress preserves connection counts.
+
+```sh
+# Production preview and isolated CDP Chromium; run rates sequentially.
+VOICE_BROWSER_URL=http://127.0.0.1:9238 VOICE_APP_URL=http://127.0.0.1:5188/ node scripts/midi-readiness.check.mjs /tmp/panic-native-44100.json --panic --rate=44100
+# Repeat for 48000, then 96000.
+```
+
+MIDI and disconnects are simulated; physical device/channel delivery, USB/Bluetooth behavior and hardware panic buttons remain unverified. Hardware output is muted with a zero-gain sink, without changing system volume/mute. No Firefox/Safari, listening/click/timbre, OS interruption, memory/GC or full filter DSP certification is claimed. Immediate VCA cutoff intentionally bypasses release smoothing; audible click behavior was not assessed. Initialization commit races and stale/unmounted generation behavior are deterministic React tests. The known unfiltered readiness interval and Phase 6 filter-envelope/cutoff defects are unchanged. CC120's preserved effects tails are deliberate application behavior, not a promise of total output silence.
