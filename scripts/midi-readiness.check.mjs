@@ -291,9 +291,14 @@ const page = async scenario => {
     connect('connected'); midi(true, G4); await assertPitch(record, G4, 'the same key plays after reconnecting'); midi(false, G4); await assertSilent(record, 'and releases');
   } else {
     midi(true, G4); record = await powerOn(); await until(() => attacks().length, 'replayed filter attack');
-    await assertSilent(record, 'muted OSC3 is inaudible');
+    record.meter.fftSize = 32768;
+    const [, range = '8', tuneText = '0', masterText = '0', bendText = '50', modText = '0'] = scenario.split(':');
+    const tune = Number(tuneText), master = Number(masterText), bend = (Number(bendText) - 50) * 4, modulation = Number(modText) ? 150 : 0;
+    const factor = { '32': .25, '16': .5, '8': 1, '4': 2, '2': 4, lo: .5 }[range];
+    const fixed = Math.max(20, 440 * 2 ** (tune * 3 / 8 + master / 12)) * factor * 2 ** ((bend + modulation) / 1200);
+    await assertPitch(record, 69 + 12 * Math.log2(fixed / 440), 'keyboard-off OSC3 sounds its fixed application pitch', 0);
     const toggle = document.querySelector('[aria-label="Osc. 3 Control"]'); assert(toggle, 'OSC3 control switch'); toggle.click();
-    await assertPitch(record, G4, 'OSC3 joins at the replayed pitch', 0); assertAttacks([G4], 'activation does not retrigger');
+    await assertPitch(record, G4 + tune + master + 12 * Math.log2(factor), 'OSC3 joins at the replayed pitch', bend + modulation); assertAttacks([G4], 'activation does not retrigger');
     midi(false, G4); await assertSilent(record, 'OSC3 releases');
   }
   assert(readiness.contexts.length === 1 && record.voices.length === 3 && record.controls.length === 3 && record.stops === 0, 'one graph, three voices, three control sources');
@@ -304,7 +309,11 @@ const page = async scenario => {
 const patch = scenario => {
   const params = new URLSearchParams({ loudness_attack: '0', loudness_decay: '0', loudness_sustain: '10', decay_switch: 'false', filter_type: 'huovilainen', filter_cutoff: '-2', filter_emphasis: '0', filter_contour: '5', filter_attack: '0', filter_decay: '0', filter_sustain: '10', filter_mod_on: 'false', osc_mod_on: 'false',
     glide_on: 'false', master_tune: '0', effects_enabled: 'false', mix_noise_enabled: 'false', mix_noise_vol: '0', mix_noise_type: 'white', osc3_control: 'false', osc3_filter_eg: 'true', keyboard_control1: 'true', keyboard_control2: 'true' });
-  for (const n of [1, 2, 3]) for (const [key, value] of Object.entries({ waveform: 'triangle', freq: '0', range: '8', enabled: String(n === (scenario.startsWith('volume:') ? Number(scenario.split(':')[1]) : scenario === 'osc3' ? 3 : 1)), volume: '5' })) params.set(`osc${n}_${key}`, value);
+  for (const n of [1, 2, 3]) for (const [key, value] of Object.entries({ waveform: 'triangle', freq: '0', range: '8', enabled: String(n === (scenario.startsWith('volume:') ? Number(scenario.split(':')[1]) : scenario.startsWith('osc3') ? 3 : 1)), volume: '5' })) params.set(`osc${n}_${key}`, value);
+  if (scenario.startsWith('osc3:')) {
+    const [, range, frequency, master, bend, modulation] = scenario.split(':');
+    for (const [key, value] of Object.entries({ lfo_waveform: 'triangle', osc3_range: range, osc3_freq: frequency, master_tune: master, pitch_wheel: bend, osc_mod_on: String(Boolean(Number(modulation))), mod_wheel: modulation, mod_mix: '0' })) params.set(key, value);
+  }
   if (scenario.startsWith('volume:')) { const [, n, value] = scenario.split(':'); params.set(`osc${n}_volume`, value); if (n === '3') params.set('osc3_control', 'true'); }
   if (scenario.startsWith('panic')) params.set('loudness_decay', '10');
   if (['panic-delay', 'panic-reverb'].includes(scenario)) for (const [key, value] of Object.entries({ effects_enabled: 'true', effects_volume: '7', delay_enabled: String(scenario === 'panic-delay'), delay_mix: '5', delay_time: '1', delay_feedback: '7', reverb_enabled: String(scenario === 'panic-reverb'), reverb_mix: '5', reverb_tone: '5' })) params.set(key, value);
@@ -312,7 +321,7 @@ const patch = scenario => {
   if (scenario.includes('pending') || ['filter', 'disconnect'].includes(scenario)) params.set('hold_filter', '1');
   return params;
 };
-const scenarios = process.argv.includes('--filter-timing') ? ['filter-timing-off', 'filter-timing-on', 'filter-timing-pending-held-off', 'filter-timing-pending-held-on', 'filter-timing-pending-released-off', 'filter-timing-pending-released-on'] : process.argv.includes('--panic') ? ['panic', 'panic-delay', 'panic-reverb'] : process.argv.includes('--volume-urls')
+const scenarios = process.argv.includes('--osc3') ? ['osc3', 'osc3:8:-8:0:50:0', 'osc3:8:8:0:50:0', 'osc3:8:-12:0:50:0', 'osc3:8:12:0:50:0', 'osc3:32:0:0:50:0', 'osc3:2:0:0:50:0', 'osc3:8:4:1:75:0', 'osc3:8:4:1:75:100'] : process.argv.includes('--filter-timing') ? ['filter-timing-off', 'filter-timing-on', 'filter-timing-pending-held-off', 'filter-timing-pending-held-on', 'filter-timing-pending-released-off', 'filter-timing-pending-released-on'] : process.argv.includes('--panic') ? ['panic', 'panic-delay', 'panic-reverb'] : process.argv.includes('--volume-urls')
   ? [1, 2, 3].flatMap(n => ['bad', 'NaN', 'Infinity', '', '-1', '11', '7junk'].map(value => `volume:${n}:${value}`))
   : ['held', 'released', 'filter', 'osc3', 'disconnect', 'orphan', 'publication'];
 const results = [];

@@ -19,6 +19,7 @@ export type OscillatorInstance = {
   ) => void;
   setFrequency: (frequency: number, transitionTime?: number) => void;
   setTuning: (ratio: number) => void;
+  setPitchControls: (ratio: number, fixedHz: number | null) => void;
   setBend: (cents: number) => void;
   cleanup: () => void;
   getRangeMultiplier: () => number;

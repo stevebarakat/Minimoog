@@ -323,13 +323,13 @@ describe("persistent graph and input ownership", () => {
     expect(h.gain.at(h.context.currentTime)).toBe(0);
   });
 
-  it("keeps OSC3's mixer silent with keyboard control off", () => {
+  it("keeps OSC3 mixer-enabled independently of keyboard control", () => {
     const h = setup({ osc3Control: false });
     h.attack(); h.settle();
     expect(h.running.size).toBe(3);
     const [gain] = h.edges.get(h.oscillators[2])!;
     const node = h.gains.find((node) => node === gain)!;
-    expect(h.param(node.gain).at(h.context.currentTime)).toBe(0);
+    expect(h.param(node.gain).at(h.context.currentTime)).toBeGreaterThan(0);
   });
 });
 

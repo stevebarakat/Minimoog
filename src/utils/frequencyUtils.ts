@@ -14,6 +14,13 @@ export function calculateTuningRatio(masterTune: number, oscillatorTune: number,
   return 2 ** ((semitones * 100 + clampParameter(finite(fineCents, 0), -1200, 1200)) / 1200);
 }
 
+// Approved application approximation, not verified Model D calibration/taper.
+// Six octaves across visible -8..+8; valid saved values extend to +/-12.
+export function osc3FixedFrequency(masterTune: number, oscillatorTune: number) {
+  return 440 * 2 ** (clampParameter(finite(oscillatorTune, 0), -12, 12) * 3 / 8
+    + clampParameter(finite(masterTune, 0), -12, 12) / 12);
+}
+
 // This guard is independent of bend. At the voice boundary, reserve enough
 // headroom for the full connected +/-150 cents AND intrinsic +/-200 cents,
 // after footage scaling. A base-frequency clamp alone is not a Nyquist guard.

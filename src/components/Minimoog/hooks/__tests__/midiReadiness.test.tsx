@@ -230,20 +230,20 @@ describe("MIDI held before readiness", () => {
     for (const pitch of rig.pitches()) expect(pitch).toBeCloseTo(pitchOf(68) * 2 ** ((100 + 150) / 1200), 9);
   });
 
-  it("gives muted OSC3 the replayed note, so enabling it joins at the correct pitch", async () => {
+  it("maintains the replayed note behind fixed-pitch OSC3 and rejoins without retriggering", async () => {
     const rig = await start();
     act(() => useSynthStore.setState({ osc3Control: false }));
     rig.on(67); const filter = rig.ready(); rig.advance(100);
     const osc3 = rig.audio.oscillators[2];
     const mixerGain = [...rig.audio.edges.get(osc3)!][0] as GainNode;
     const level = () => rig.audio.param(mixerGain.gain).at(rig.audio.context.currentTime);
-    expect(level()).toBe(0);
-    expect(rig.audio.effectivePitch(osc3)).toBeCloseTo(pitchOf(67), 9);
+    expect(level()).toBeGreaterThan(0);
+    expect(rig.audio.effectivePitch(osc3)).toBe(440);
     const writes = rig.audio.oscillators.map(node => rig.audio.param(node.frequency).calls.length);
     act(() => useSynthStore.setState({ osc3Control: true })); rig.advance(20);
     expect(level()).toBeGreaterThan(0);
     expect(rig.audio.effectivePitch(osc3)).toBeCloseTo(pitchOf(67), 9);
-    expect(rig.audio.oscillators.map(node => rig.audio.param(node.frequency).calls.length)).toEqual(writes);
+    expect(rig.audio.oscillators.slice(0, 2).map(node => rig.audio.param(node.frequency).calls.length)).toEqual(writes.slice(0, 2));
     expect(cutoffs(filter)).toHaveLength(1); expect(rig.loudnessAttacks()).toBe(1);
   });
 });

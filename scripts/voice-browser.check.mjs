@@ -23,7 +23,7 @@ const browserRun=async()=>{
  const {useModulationManager}=await import('/src/components/Minimoog/hooks/useModulationManager.ts');
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const assert=(condition,message)=>{if(!condition)throw new Error(message);};
- const result={userAgent:navigator.userAgent,offline:[],voices:[],pitch:[],osc3Activation:[]};
+ const result={userAgent:navigator.userAgent,offline:[],voices:[],pitch:[],osc3Activation:[],frequencyModes:[]};
  for(const rate of [44100,48000,96000])for(const native of [true,false]){
   const ctx=new OfflineAudioContext(1,rate,rate); const source=ctx.createConstantSource(); const gain=ctx.createGain();
   gain.gain.setValueAtTime(0,0);source.connect(gain).connect(ctx.destination);source.start();
@@ -34,6 +34,44 @@ const browserRun=async()=>{
   const expected=[.125,.25,.5,.75,.9].map(t=>{const x=Math.round(t*rate)/rate;return x<=.25?2*x:Math.max(0,.75-x);});
   observed.forEach((v,i)=>assert(Math.abs(v-expected[i])<1e-6,`native samples ${rate} ${native}: ${observed}`));
   result.offline.push({rate,nativeHold:native,observed});
+ }
+ // Render the actual frequency owner's automation as DC, so bridge shape and
+ // deadline fidelity are measured per sample, independently of waveform pitch.
+ const {VoiceFrequency}=await import('/src/components/OscillatorBank/audio/voiceFrequency.ts');
+ for(const rate of [44100,48000,96000])for(const native of [true,false])for(const near of [false,true]){
+  const ctx=new OfflineAudioContext(2,Math.ceil(rate*1.6),rate),merge=ctx.createChannelMerger(2);
+  merge.connect(ctx.destination);
+  const sources=[ctx.createConstantSource(),ctx.createConstantSource()];
+  const owners=sources.map((source,i)=>{source.offset.value=440;if(!native)Object.defineProperty(source.offset,'cancelAndHoldAtTime',{value:undefined});source.connect(merge,0,i);source.start();return new VoiceFrequency(source.offset,ctx,()=>1);});
+  owners.forEach(owner=>owner.setNote(440,.005));owners[0].setControls(1,660);
+  const events=[];let deadline;
+  const at=async(time,run)=>{await ctx.suspend(time);events.push({time:ctx.currentTime});run(ctx.currentTime);await ctx.resume();};
+  const first=at(.25,()=>owners.forEach(owner=>owner.setNote(880,1)));
+  const second=at(.5,now=>{deadline=near ? .901 : now+.75;owners.forEach(owner=>owner.setNote(220,deadline-now));});
+  const third=at(.75,()=>{owners[0].setControls(2,1320);owners[1].setTuning(2);});
+  let rejoin;
+  const fourth=at(.9,now=>{rejoin=now;owners[0].setControls(2,null);});
+  const rendered=ctx.startRendering();await Promise.all([first,second,third,fourth]);
+  const buffer=await rendered,a=buffer.getChannelData(0),b=buffer.getChannelData(1);
+  const sample=time=>a[Math.ceil(time*rate)],epsilon=.0002;
+  assert(ctx.sampleRate===rate,'Actual offline rate');
+  assert(Math.abs(sample(.1)-660)<epsilon&&Math.abs(sample(.6)-660)<epsilon,'Fixed pitch survives note and handback');
+  assert(Math.abs(sample(.8)-1320)<epsilon,'Wide fixed target edits do not use tracked tuning twice');
+  const end=deadline>rejoin?Math.min(rejoin+.003,deadline):rejoin+.003;
+  const startFrame=Math.round(rejoin*rate),endFrame=Math.ceil(end*rate);
+  const from=a[startFrame],target=b[endFrame];
+  assert(Math.abs(from-1320)<epsilon,'Mode switch starts at the scheduled fixed pitch');
+  let maxBridgeError=0,maxTrackedError=0;
+  for(let i=startFrame;i<endFrame;i++){
+   const predicted=from+(target-from)*(i-startFrame)/(endFrame-startFrame);
+   // Endpoint rounding is at most one sample of the bridge's Hz slope.
+   maxBridgeError=Math.max(maxBridgeError,Math.abs(a[i]-predicted));
+  }
+  const bridgeBound=Math.abs(target-from)/Math.max(1,endFrame-startFrame)+epsilon;
+  for(let i=endFrame+1;i<a.length;i++)maxTrackedError=Math.max(maxTrackedError,Math.abs(a[i]-b[i]));
+  assert(maxBridgeError<=bridgeBound,'Continuous native mode bridge: '+JSON.stringify({rate,native,near,maxBridgeError,bridgeBound}));
+  assert(maxTrackedError<epsilon,'Hidden glide rejoins reference without extending its deadline: '+maxTrackedError);
+  result.frequencyModes.push({rate,actualRate:ctx.sampleRate,nativeHold:native,nearDeadline:near,events,rejoin,deadline,bridgeEnd:end,maxBridgeError,bridgeBound,maxTrackedError});
  }
  for(const rate of [44100,48000,96000]){
   useSynthStore.setState({masterTune:0,pitchWheel:50,oscillatorModulationOn:false,modWheel:0,glideOn:true,glideTime:.1,loudnessAttack:0,loudnessDecay:2.5,loudnessSustain:8,decaySwitchOn:true,osc3Control:true,
@@ -91,13 +129,13 @@ const browserRun=async()=>{
     while(h.render===previous){if(performance.now()>timeout)throw new Error('pitch patch did not render');await wait(5);}
     await waitAudio(32);
   };
-  // OSC3 joins an existing priority/glide trajectory through gain alone.
+  // OSC3 changes from audible fixed pitch to its maintained priority/glide trajectory.
   const reference=ctx.createAnalyser(),joined=ctx.createAnalyser();reference.fftSize=joined.fftSize=4096;
   h.a.getNode().connect(reference);const voice3Gain=[...edges.get(h.c.getNode())][0];voice3Gain.connect(joined);
   reference.connect(silent);joined.connect(silent);
   const tone=m=>{const a=new Float32Array(m.fftSize);m.getFloatTimeDomainData(a);const z=[];for(let i=1;i<a.length;i++)if(a[i-1]<=0&&a[i]>0)z.push(i-1-a[i-1]/(a[i]-a[i-1]));assert(z.length>3,'Activation needs rendered audio');const span=z.at(-1)-z[0];return {midFrame:(z[0]+z.at(-1))/2,hz:(z.length-1)*rate/span,bound:1200*Math.log2(1+2/(span-2))};};
   const writes=[];
-  for(const param of [vca.gain,...[h.a,h.b,h.c].flatMap(v=>[v.getNode().frequency,v.getNode().detune])])for(const name of ['setValueAtTime','linearRampToValueAtTime','cancelScheduledValues','cancelAndHoldAtTime'])if(param[name]){const fn=param[name].bind(param);param[name]=(...args)=>{writes.push([name,...args]);return fn(...args);};}
+  for(const param of [vca.gain,...[h.a,h.b].map(v=>v.getNode().frequency),...[h.a,h.b,h.c].map(v=>v.getNode().detune)])for(const name of ['setValueAtTime','linearRampToValueAtTime','cancelScheduledValues','cancelAndHoldAtTime'])if(param[name]){const fn=param[name].bind(param);param[name]=(...args)=>{writes.push([name,...args]);return fn(...args);};}
   for(const path of ['sustain','overlap','handback']){
     const state=useSynthStore.getState();
     await patch({osc3Control:false,glideOn:false,masterTune:2,pitchWheel:75,oscillatorModulationOn:true,modWheel:50,
@@ -105,11 +143,11 @@ const browserRun=async()=>{
       oscillator3:{...state.oscillator3,waveform:'triangle',frequency:-1,range:'4'}});
     h.synth.noteOn('A4','pointer');await waitAudio(150);
     if(path!=='sustain'){await patch({glideOn:true,glideTime:10});h.synth.noteOn('A5','midi');await waitAudio(300);if(path==='handback'){h.synth.noteOff('A5','midi');await waitAudio(300);}}
-    assert(voice3Gain.gain.value===0,'OSC3 stays muted until keyboard control is enabled');
+    assert(voice3Gain.gain.value>0,'OSC3 mixer stays audible with keyboard control off');
     assert(Math.abs(computed(h.c.getNode().detune)-137.5)<1e-5,'Nonzero bend and modulation established');
     const snapshot=JSON.stringify({createdOsc,createdGain,connects,disconnects,starts,stops,createdControls,controlStarts,controlStops}),schedule=writes.length;
     await patch({osc3Control:true});
-    assert(voice3Gain.gain.value>0,'OSC3 joins immediately');assert(writes.length===schedule,'Activation cannot retrigger gate or rewrite pitch');
+    assert(voice3Gain.gain.value>0,'OSC3 joins immediately');assert(writes.length===schedule,'Mode changes preserve gate, OSC1/2 frequency and every detune schedule');
     assert(JSON.stringify({createdOsc,createdGain,connects,disconnects,starts,stops,createdControls,controlStarts,controlStops})===snapshot,'Activation preserves graph and registrations');
     await waitAudio(4096/rate*1000+ctx.baseLatency*1000+128/rate*1000);
     // Freeze both analyser windows at the same render boundary. Their zero
