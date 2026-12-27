@@ -8,7 +8,7 @@ This guide explains how to integrate the optimized AudioWorklets with your exist
 
 ### **1. Huovilainen Moog Filter Worklet**
 
-- **File**: `public/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js`
+- **File**: `public/audio/moog-filters/huovilainen/huovilainen-worklet-processor-optimized.js`
 - **Optimizations**: Parameter batching, memory pooling, performance monitoring
 - **Benefits**: 80-90% reduction in parameter update overhead, efficient buffer management
 
@@ -28,35 +28,15 @@ This guide explains how to integrate the optimized AudioWorklets with your exist
 
 ### **Step 1: Update AudioWorklet Registration**
 
-Replace your existing AudioWorklet registrations with the optimized versions:
+Use the retained processor module and its matching registered name. The former non-optimized module has been removed; there is no fallback alias.
 
 ```typescript
-// Before (original)
 await audioContext.audioWorklet.addModule(
-  "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js"
+  "/audio/moog-filters/huovilainen/huovilainen-worklet-processor-optimized.js"
 );
-
-// After (optimized)
-await audioContext.audioWorklet.addModule(
-  "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js"
-);
-```
-
-### **Step 2: Update Worklet Names**
-
-Update the processor names in your code:
-
-```typescript
-// Before (original)
 const filterNode = new AudioWorkletNode(
   audioContext,
-  "huovilainen-worklet-processor"
-);
-
-// After (optimized)
-const filterNode = new AudioWorkletNode(
-  audioContext,
-  "huovilainen-worklet-processor"
+  "huovilainen-worklet-processor-optimized"
 );
 ```
 

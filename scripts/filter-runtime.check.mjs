@@ -46,7 +46,7 @@ for (const scenario of scenarios.filter(({ name }) => !["envelope", "manual-enve
   });
 }
 
-for (const filename of ["huovilainen-worklet-processor.js", "huovilainen-worklet-processor-optimized.js"]) {
+for (const filename of ["huovilainen-worklet-processor-optimized.js"]) {
   test(`actual AudioWorklet initializes and filters audio: ${filename}`, async () => {
     let Processor;
     const messages = [];
@@ -65,9 +65,7 @@ for (const filename of ["huovilainen-worklet-processor.js", "huovilainen-worklet
       await new Promise((resolve) => setTimeout(resolve, 5));
     }
     assert.equal(typeof processor.filter, "function", JSON.stringify(messages));
-    if (filename.includes("optimized")) {
-      assert.ok(messages.some((message) => message.type === "filter-ready"), "Missing initialization acknowledgement");
-    }
+    assert.ok(messages.some((message) => message.type === "filter-ready"), "Missing initialization acknowledgement");
     assert.equal(processor.inputBuffer.buffer, processor.wasmMemory.buffer);
     processor.port.onmessage({ data: { cutOff: 500 } });
     processor.port.onmessage({ data: { resonance: 0.5 } });
@@ -88,6 +86,7 @@ test("only the used, licensed filter and matching sources are distributed", asyn
   const entries = await readdir(parent, { withFileTypes: true });
   assert.deepEqual(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name), ["huovilainen"]);
   const files = await readdir(filterDirectory);
+  assert.deepEqual(files.filter((name) => name.endsWith(".js")), ["huovilainen-worklet-processor-optimized.js"]);
   assert.deepEqual(files.filter((name) => name.includes(".wasm")), ["huovilainenFilterKernel.wasm"]);
   for (const file of ["COPYING.LESSER", "LICENSE.MIT", "UNLICENSE", "THIRD_PARTY_NOTICES.md", "NOTICE.html"]) {
     assert.ok((await readFile(join(parent, file))).length > 0);
