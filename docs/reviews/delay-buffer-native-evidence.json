@@ -1,0 +1,103 @@
+{
+  "result": {
+    "type": "object",
+    "value": [
+      {
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "seconds": 0.001,
+        "firstEchoFrame": 44,
+        "measuredSeconds": 0.000997732426303855,
+        "nonfinite": 0
+      },
+      {
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "seconds": 0.1,
+        "firstEchoFrame": 4410,
+        "measuredSeconds": 0.1,
+        "nonfinite": 0
+      },
+      {
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "seconds": 1,
+        "firstEchoFrame": 44100,
+        "measuredSeconds": 1,
+        "nonfinite": 0
+      },
+      {
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "seconds": 2,
+        "firstEchoFrame": 88200,
+        "measuredSeconds": 2,
+        "nonfinite": 0
+      },
+      {
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "seconds": 0.001,
+        "firstEchoFrame": 48,
+        "measuredSeconds": 0.001,
+        "nonfinite": 0
+      },
+      {
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "seconds": 0.1,
+        "firstEchoFrame": 4800,
+        "measuredSeconds": 0.1,
+        "nonfinite": 0
+      },
+      {
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "seconds": 1,
+        "firstEchoFrame": 48000,
+        "measuredSeconds": 1,
+        "nonfinite": 0
+      },
+      {
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "seconds": 2,
+        "firstEchoFrame": null,
+        "measuredSeconds": null,
+        "nonfinite": 144000
+      },
+      {
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "seconds": 0.001,
+        "firstEchoFrame": 96,
+        "measuredSeconds": 0.001,
+        "nonfinite": 0
+      },
+      {
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "seconds": 0.1,
+        "firstEchoFrame": 9600,
+        "measuredSeconds": 0.1,
+        "nonfinite": 0
+      },
+      {
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "seconds": 1,
+        "firstEchoFrame": null,
+        "measuredSeconds": null,
+        "nonfinite": 288000
+      },
+      {
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "seconds": 2,
+        "firstEchoFrame": null,
+        "measuredSeconds": null,
+        "nonfinite": 288000
+      }
+    ]
+  }
+}

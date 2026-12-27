@@ -1,5 +1,7 @@
 # Actual-rate Huovilainen implementation and verification
 
+Merged PR #36 (`6687c31`). [Subsequent independent review evidence](pr36-independent-follow-ups.md) qualifies the cross-rate measurements and documents remaining corrected-native intermittence. The seven passing runs below are historical evidence, not a reliability guarantee.
+
 Baseline `6f8b71d` (merged PR #35), following explicit approval of the [proposal](filter-sample-rate-proposal.md). This focused change implements actual-rate ladder normalization, reference-time DC/block smoothing and the retained implementation's filename rename. It does not change ladder constants, resonance mapping, two-iteration oversampling, the normalized 0.48 clamp, cutoff ownership, envelope timing, oscillator scheduling, delay buffers, presets or warmth.
 
 ## Implementation and compatibility

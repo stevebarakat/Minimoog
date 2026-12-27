@@ -14,6 +14,8 @@ function reject(name,env,pattern){
 for(const [name,before,after,pattern]of [
  ['fixed-44100','float nextRate = (float)rate;','float nextRate = 44100.0f;','actual-rate response.*96000'],
  ['double-oversampling','double f = fc * 0.5;','double f = fc * 0.25;','actual-rate response.*44100'],
+ ['fixed-resonance-smoothing','cutoffSmoothing = resonanceSmoothing = nextSmoothing;','cutoffSmoothing = nextSmoothing; resonanceSmoothing = 0.1f;','actual-rate resonance smoothing.*96000'],
+ ['fixed-Hz-clamp','fc = fmin(fc, 0.48);','fc = fmin(fc, 21168.0 / rate);','normalized cutoff clamp.*96000'],
  ['omit-DC','(float)pow((double)0.995f, 44100.0 / nextRate)','0.995f','time constants.*96000'],
  ['omit-smoothing','(float)(1.0 - pow(1.0 - (double)0.1f, 44100.0 / nextRate))','0.1f','time constants.*96000'],
 ]){
