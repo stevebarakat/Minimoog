@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useEffect, useRef } from "react";
+import { useMemo, useEffect, useRef } from "react";
 import { useSynthStore } from "@/store/synthStore";
 import {
   mapContourAmount,
   mapEnvelopeTime,
   calculateKeyboardControlledCutoff,
+  noteToFrequency,
 } from "@/utils";
 import { calculateKeyboardControlOffset } from "./useKeyboardControl";
 
@@ -33,27 +34,14 @@ export function useFilterEnvelope({
 
   // A queued note belongs to one context and is invalidated by its release.
   const pendingAttackRef = useRef<{ context: AudioContext; note?: string } | null>(null);
-  const attackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cancelScheduledAttack = useCallback(() => {
-    if (attackTimerRef.current !== null) {
-      clearTimeout(attackTimerRef.current);
-      attackTimerRef.current = null;
-    }
-  }, []);
-
   useEffect(() => () => {
     pendingAttackRef.current = null;
-    cancelScheduledAttack();
-  }, [audioContext, cancelScheduledAttack]);
-
-  // Never send a delayed attack to a replaced processor or obsolete mode.
-  useEffect(() => cancelScheduledAttack, [filterNode, filterModulationOn, cancelScheduledAttack]);
+  }, [audioContext]);
 
   const filterEnvelope = useMemo(() => {
     const offsetFor = (note: string | undefined) => calculateKeyboardControlOffset(note ?? activeKeys, keyboardControl1, keyboardControl2);
     return {
       triggerAttack: (note?: string) => {
-        cancelScheduledAttack();
         pendingAttackRef.current = null;
         if (!audioContext) {
           return;
@@ -64,10 +52,6 @@ export function useFilterEnvelope({
           return;
         }
 
-        // Only trigger envelope if contour amount is greater than 0
-        if (filterContourAmount <= 0) {
-          return;
-        }
 
         // Apply keyboard control offset to the base cutoff
         // Use the single source of truth for keyboard-controlled cutoff calculation
@@ -85,50 +69,32 @@ export function useFilterEnvelope({
         const sustainLevel = Math.max(0.01, filterSustain / 10); // Convert 0-10 to 0.01-1
 
         if (filterNode instanceof AudioWorkletNode) {
-          if (filterModulationOn) {
-            // When modulation is ON, send envelope data to the modulation system
-            // Wait longer to ensure modulation system is fully ready
-            attackTimerRef.current = setTimeout(() => {
-              attackTimerRef.current = null;
-              const message = {
-                envelopeAttack: {
-                  startCutoff: baseCutoff,
-                  peakCutoff,
-                  attackTime,
-                  decayTime,
-                  sustainLevel,
-                },
-                forModulation: true,
-              };
-
-              filterNode.port.postMessage(message);
-            }, 200); // Longer delay to ensure modulation system is ready
-          } else {
-            // Normal envelope operation when modulation is OFF
-            filterNode.port.postMessage({
-              envelopeAttack: {
-                startCutoff: baseCutoff,
-                peakCutoff,
-                attackTime,
-                decayTime,
-                sustainLevel,
-              },
-            });
+          const selected = note ?? (typeof activeKeys === "string" ? activeKeys : activeKeys?.note);
+          const noteOctaves = selected ? Math.log2(noteToFrequency(selected) / noteToFrequency("C4")) : 0;
+          if (filterContourAmount <= 0) {
+            filterNode.port.postMessage({ noteTracking: { octaves: noteOctaves } });
+            return;
           }
+          filterNode.port.postMessage({
+            noteOctaves,
+            envelopeAttack: {
+              startCutoff: baseCutoff,
+              peakCutoff,
+              attackTime,
+              decayTime,
+              sustainLevel,
+            },
+            ...(filterModulationOn ? { forModulation: true } : {}),
+          });
         }
       },
 
       triggerRelease: (note?: string) => {
         pendingAttackRef.current = null;
-        cancelScheduledAttack();
         if (!audioContext || !filterNode) {
           return;
         }
 
-        // Only trigger envelope if contour amount is greater than 0
-        if (filterContourAmount <= 0) {
-          return;
-        }
 
         // Apply keyboard control offset to the base cutoff
         // Use the single source of truth for keyboard-controlled cutoff calculation
@@ -161,7 +127,6 @@ export function useFilterEnvelope({
       },
     };
   }, [
-    cancelScheduledAttack,
     audioContext,
     filterNode,
     filterContourAmount,

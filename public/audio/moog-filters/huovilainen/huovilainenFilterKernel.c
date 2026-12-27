@@ -63,131 +63,121 @@ static float dcBlockInput = 0.0f;
 static float dcBlockOutput = 0.0f;
 static const float dcBlockCoeff = 0.995f;
 
-// Envelope state
 static float manualCutoff = 1000.0f;
-static float envelopeCutoff = 1000.0f;
-static int envelopeActive = 0;
-
-// Envelope timing
-static float envelopeStartCutoff = 1000.0f;
-static float envelopeTargetCutoff = 1000.0f;
-static float envelopeStartTime = 0.0f;
-static float envelopeDuration = 0.0f;
-static float envelopeDecayTime = 0.5f;
-static float envelopeSustainLevel = 0.5f;
-static int envelopePhase = 0;
-static float currentTime = 0.0f;
-
-// Precomputed constants
+static float contourValue = 0.0f, segmentFrom = 0.0f;
+static double segmentStart = 0.0, currentTime = 0.0;
+static float duration = 0.05f, decayTime = 0.5f, sustain = 0.5f;
+static float peakRatio = 1.0f;
+static int phase = 0, gateOn = 0, controlsEnabled = 0;
+static float cutoffKnob = 0.0f, contourKnob = 0.0f;
+static float keyOctaves = 0.0f, keyWeight = 0.0f;
+static float modSignal = 0.0f, modWheel = 0.0f;
+static int modEnabled = 0;
 static const float PI = 3.14159265359f;
 static const float SAMPLE_RATE = 44100.0f;
-static const float INV_SAMPLE_RATE = 1.0f / SAMPLE_RATE;
 
-// Forward declaration
 void updateFilterCoefficients();
-
-EMSCRIPTEN_KEEPALIVE
-float* inputBufferPtr() {
-    return inputBuffer;
-}
-
-EMSCRIPTEN_KEEPALIVE
-float* outputBufferPtr() {
-    return outputBuffer;
-}
-
-EMSCRIPTEN_KEEPALIVE
-void setCutoff(float c) {
-    manualCutoff = c;
-    if (!envelopeActive) {
-        targetCutoff = c;
-        updateFilterCoefficients();
-    }
-}
-
-EMSCRIPTEN_KEEPALIVE
-void setResonance(float r) {
-    targetResonance = r;
-    updateFilterCoefficients();
-}
-
-EMSCRIPTEN_KEEPALIVE
-void setEnvelopeActive(int active) {
-    envelopeActive = active;
-    if (!active) {
-        targetCutoff = manualCutoff;
-        envelopePhase = 0;
-        updateFilterCoefficients();
-    }
-}
-
-EMSCRIPTEN_KEEPALIVE
-void setEnvelopeCutoff(float c) {
-    envelopeCutoff = c;
-    if (envelopeActive) {
-        targetCutoff = c;
-        updateFilterCoefficients();
-    }
-}
-
-EMSCRIPTEN_KEEPALIVE
-void setEnvelopeDecayTime(float decayTime) {
-    envelopeDecayTime = decayTime;
-}
-
-EMSCRIPTEN_KEEPALIVE
-void setEnvelopeSustainLevel(float sustainLevel) {
-    envelopeSustainLevel = sustainLevel;
-}
-
-EMSCRIPTEN_KEEPALIVE
-void setEnvelopeAttack(float startCutoff, float peakCutoff, float attackTime) {
-    envelopeStartCutoff = startCutoff;
-    envelopeTargetCutoff = peakCutoff * 2.0f;
-    envelopeStartTime = currentTime;
-    envelopeDuration = attackTime;
-    envelopePhase = 1;
-    envelopeActive = 1;
-}
-
-EMSCRIPTEN_KEEPALIVE
-void setEnvelopeRelease(float targetCutoff, float releaseTime) {
-    envelopeStartCutoff = envelopeCutoff;
-    envelopeTargetCutoff = targetCutoff;
-    envelopeStartTime = currentTime;
-    envelopeDuration = releaseTime;
-    envelopePhase = 0;
-}
-
-EMSCRIPTEN_KEEPALIVE
-void updateEnvelope(float time) {
-    currentTime = time;
-
-    if (envelopePhase == 0) return;
-
-    float elapsed = currentTime - envelopeStartTime;
-    float progress = elapsed / envelopeDuration;
-
-    if (progress >= 1.0f) {
-        if (envelopePhase == 1) {
-            envelopeStartCutoff = envelopeTargetCutoff;
-            float sustainCutoff = envelopeStartCutoff + (manualCutoff - envelopeStartCutoff) * (1.0f - envelopeSustainLevel);
-            envelopeTargetCutoff = sustainCutoff;
-            envelopeStartTime = currentTime;
-            envelopeDuration = envelopeDecayTime;
-            envelopePhase = 2;
-        } else if (envelopePhase == 2) {
-            envelopePhase = 3;
-        } else if (envelopePhase == 3) {
-            return;
+static float bounded(float x, float low, float high) { return fminf(high, fmaxf(low, x)); }
+static void composeCutoff() {
+    float base = manualCutoff;
+    if (controlsEnabled) {
+        base = 10.0f * expf(powf((cutoffKnob + 5.0f) / 10.0f, 0.6f) * logf(3200.0f));
+        base = bounded(base, 10.0f, 32000.0f);
+        float offset = keyOctaves * keyWeight;
+        offset *= 1.0f + fabsf(offset) * 0.25f;
+        if (fabsf(keyOctaves) > 1.0f) offset *= 1.3f;
+        if (offset != 0.0f) {
+            float curve = copysignf(powf(fabsf(offset), 0.4f), offset);
+            base = bounded(base * powf(2.0f, curve) * (1.0f + fabsf(offset) * 0.4f)
+                * (base > 100.0f && base < 8000.0f ? 1.5f : 1.0f), 10.0f, 32000.0f);
         }
-        progress = 1.0f;
     }
-
-    envelopeCutoff = envelopeStartCutoff + (envelopeTargetCutoff - envelopeStartCutoff) * progress;
-    targetCutoff = envelopeCutoff;
+    float ratio = controlsEnabled ? (contourKnob > 0.0f ? 1.0f + 8.0f * sqrtf(contourKnob / 10.0f) : 0.0f) : peakRatio;
+    float excursion = base * ratio * contourValue;
+    float modulation = 0.0f;
+    if (modEnabled && modWheel > 0.0f) {
+        float coupling = contourKnob > 0.0f ? 0.01f + contourKnob / 10.0f * 19.99f : 1.0f;
+        float raw = modSignal * base * 3.0f * (modWheel / 100.0f) * (modWheel / 100.0f) * coupling;
+        modulation = bounded(base + raw, 20.0f, 20000.0f) - base;
+    }
+    float composed = base + excursion + modulation;
+    if (isfinite(composed)) targetCutoff = composed;
+}
+EMSCRIPTEN_KEEPALIVE float* inputBufferPtr() { return inputBuffer; }
+EMSCRIPTEN_KEEPALIVE float* outputBufferPtr() { return outputBuffer; }
+EMSCRIPTEN_KEEPALIVE void setCutoff(float c) {
+    if (isfinite(c) && c > 0.0f) { manualCutoff = c; controlsEnabled = 0; }
+    composeCutoff();
     updateFilterCoefficients();
 }
+EMSCRIPTEN_KEEPALIVE void setResonance(float r) {
+    if (isfinite(r)) targetResonance = r;
+    updateFilterCoefficients();
+}
+EMSCRIPTEN_KEEPALIVE void setFilterControls(float knob, float first, float second, float contour) {
+    if (isfinite(knob)) cutoffKnob = bounded(knob, -5.0f, 5.0f);
+    keyWeight = (isfinite(first) && first != 0.0f ? 1.0f / 3.0f : 0.0f) + (isfinite(second) && second != 0.0f ? 2.0f / 3.0f : 0.0f);
+    if (isfinite(contour)) contourKnob = bounded(contour, 0.0f, 10.0f);
+    controlsEnabled = 1;
+    composeCutoff();
+}
+EMSCRIPTEN_KEEPALIVE void setKeyboardOctaves(float octaves) {
+    if (isfinite(octaves)) keyOctaves = octaves;
+    gateOn = 1;
+    composeCutoff();
+}
+EMSCRIPTEN_KEEPALIVE void setFilterModulation(float enabled, float signal, float wheel) {
+    modEnabled = enabled != 0.0f && isfinite(enabled);
+    modSignal = isfinite(signal) ? bounded(signal, -1.0f, 1.0f) : 0.0f;
+    modWheel = isfinite(wheel) ? bounded(wheel, 0.0f, 100.0f) : 0.0f;
+    composeCutoff();
+}
+EMSCRIPTEN_KEEPALIVE void setEnvelopeActive(int active) { (void)active; }
+EMSCRIPTEN_KEEPALIVE void setEnvelopeCutoff(float c) { setCutoff(c); }
+EMSCRIPTEN_KEEPALIVE void setEnvelopeDecayTime(float seconds) { if (isfinite(seconds)) decayTime = fmaxf(0.000001f, seconds); }
+EMSCRIPTEN_KEEPALIVE void setEnvelopeSustainLevel(float value) { if (isfinite(value)) sustain = bounded(value, 0.0f, 1.0f); }
+EMSCRIPTEN_KEEPALIVE void setEnvelopeAttack(float start, float peak, float seconds) {
+    if (!isfinite(start) || start <= 0 || !isfinite(peak) || !isfinite(seconds)) return;
+    manualCutoff = start;
+    peakRatio = fmaxf(0.0f, 2.0f * peak / start - 1.0f);
+    segmentFrom = contourValue;
+    segmentStart = currentTime;
+    duration = fmaxf(0.000001f, seconds);
+    phase = 1;
+    gateOn = 1;
+    composeCutoff();
+}
+EMSCRIPTEN_KEEPALIVE void setEnvelopeRelease(float target, float seconds) {
+    if (!isfinite(target) || target <= 0 || !isfinite(seconds)) return;
+    manualCutoff = target;
+    segmentFrom = contourValue;
+    segmentStart = currentTime;
+    duration = fmaxf(0.000001f, seconds);
+    phase = 4;
+    gateOn = 0;
+    composeCutoff();
+}
+EMSCRIPTEN_KEEPALIVE void updateEnvelope(double time) {
+    if (!isfinite(time)) return;
+    currentTime = time;
+    while (phase == 1 || phase == 2 || phase == 4) {
+        double elapsed = fmax(0.0, time - segmentStart);
+        float endpoint = phase == 1 ? 1.0f : phase == 2 ? sustain : 0.0f;
+        if (elapsed < duration) {
+            contourValue = segmentFrom + (endpoint - segmentFrom) * (float)(elapsed / duration);
+            break;
+        }
+        contourValue = endpoint;
+        segmentStart += duration;
+        if (phase == 1) { phase = 2; segmentFrom = 1.0f; duration = decayTime; }
+        else if (phase == 2) { phase = 3; break; }
+        else { phase = 0; if (!gateOn) keyOctaves = 0.0f; break; }
+    }
+    composeCutoff();
+}
+EMSCRIPTEN_KEEPALIVE float getContourValue() { return contourValue; }
+EMSCRIPTEN_KEEPALIVE float getEffectiveCutoff() { return targetCutoff; }
+EMSCRIPTEN_KEEPALIVE int getEnvelopePhase() { return phase; }
 
 // Update filter coefficients based on current cutoff and resonance
 void updateFilterCoefficients() {
@@ -220,11 +210,12 @@ void init() {
     setCutoff(1000.0f);
     setResonance(0.1f);
     manualCutoff = 1000.0f;
-    envelopeCutoff = 1000.0f;
-    envelopeActive = 0;
-    envelopePhase = 0;
-    currentTime = 0.0f;
-    envelopeSustainLevel = 0.5f;
+    contourValue = segmentFrom = 0.0f;
+    segmentStart = currentTime = 0.0;
+    duration = 0.05f; decayTime = 0.5f; sustain = 0.5f;
+    phase = gateOn = controlsEnabled = modEnabled = 0;
+    keyOctaves = keyWeight = modSignal = modWheel = 0.0f;
+    peakRatio = 1.0f;
 
     cutoffSmoothing = 0.1f;
     resonanceSmoothing = 0.1f;

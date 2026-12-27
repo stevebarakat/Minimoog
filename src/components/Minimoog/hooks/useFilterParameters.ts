@@ -1,50 +1,20 @@
 import { useEffect } from "react";
 import { useSynthStore } from "@/store/synthStore";
-import { mapResonance, calculateKeyboardControlledCutoff } from "@/utils/core";
-import { useKeyboardControl } from "./useKeyboardControl";
+import { mapResonance } from "@/utils/core";
 
 type FilterParametersProps = {
   audioContext: AudioContext | null;
   filterNode: AudioWorkletNode | BiquadFilterNode | null;
 };
 
-export function useFilterParameters({
-  audioContext,
-  filterNode,
-}: FilterParametersProps) {
-  const { filterCutoff, filterEmphasis, activeKeys, filterModulationOn } =
-    useSynthStore();
-
-  const keyboardControlOffset = useKeyboardControl(activeKeys);
-
+export function useFilterParameters({ audioContext, filterNode }: FilterParametersProps) {
+  const { filterCutoff, filterEmphasis, filterContourAmount, keyboardControl1, keyboardControl2 } = useSynthStore();
   useEffect(() => {
-    if (!filterNode || !audioContext) return;
-
-    if (filterNode instanceof AudioWorkletNode) {
-      filterNode.port.postMessage({
-        type: "parameter-update",
-        parameter: "resonance",
-        value: mapResonance(filterEmphasis),
-      });
-
-      if (!filterModulationOn) {
-        const keyboardControlledCutoff = calculateKeyboardControlledCutoff(
-          filterCutoff,
-          keyboardControlOffset
-        );
-        filterNode.port.postMessage({
-          type: "parameter-update",
-          parameter: "cutOff",
-          value: keyboardControlledCutoff,
-        });
-      }
-    }
-  }, [
-    filterCutoff,
-    filterEmphasis,
-    filterNode,
-    audioContext,
-    keyboardControlOffset,
-    filterModulationOn,
-  ]);
+    if (!audioContext || !(filterNode instanceof AudioWorkletNode)) return;
+    filterNode.port.postMessage({ type: "parameter-update", parameter: "resonance", value: mapResonance(filterEmphasis) });
+  }, [audioContext, filterNode, filterEmphasis]);
+  useEffect(() => {
+    if (!audioContext || !(filterNode instanceof AudioWorkletNode)) return;
+    filterNode.port.postMessage({ filterControls: { cutoff: filterCutoff, contour: filterContourAmount, keyboardControl1, keyboardControl2 } });
+  }, [audioContext, filterNode, filterCutoff, filterContourAmount, keyboardControl1, keyboardControl2]);
 }

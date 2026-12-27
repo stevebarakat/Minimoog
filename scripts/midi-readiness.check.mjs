@@ -24,6 +24,14 @@ const instrument = rate => `
   const nativeFetch = window.fetch;
   window.fetch = async (...args) => { if (readiness.holdFilter && String(args[0]?.url ?? args[0]).includes('.wasm')) { readiness.filterHeld = true; await readiness.holdFilter; } return nativeFetch(...args); };
   if (new URLSearchParams(location.search).has('hold_filter')) readiness.holdFilter = new Promise(resolve => { readiness.releaseFilter = resolve; });
+  if (new URLSearchParams(location.search).has('filter_timing')) {
+    const Worklet = AudioWorkletNode;
+    window.AudioWorkletNode = class extends Worklet { constructor(...args) {
+      super(...args);
+      this.port.addEventListener('message', event => { if (event.data?.type === 'filter-ready') readiness.filterAcknowledged = true; });
+      this.port.start();
+    } };
+  }
   const post = MessagePort.prototype.postMessage;
   MessagePort.prototype.postMessage = function (message, ...args) { if (message?.envelopeAttack || message?.envelopeRelease) readiness.filterEvents.push(structuredClone(message)); return post.call(this, message, ...args); };
   const Native = AudioContext, connect = AudioNode.prototype.connect;
@@ -90,7 +98,64 @@ const page = async scenario => {
   const assertSilent = async (record, label) => { await wait(400); await settle(record); assert(rms(record) === 0, `${label}: rms ${rms(record)}`); checks.push({ label, rms: 0 }); };
 
   let record;
-  if (scenario.startsWith('panic')) {
+  if (scenario.startsWith('filter-timing')) {
+    const modulation = scenario.endsWith('-on');
+    const check = (label, note, action, release = false) => {
+      const count = readiness.filterEvents.length;
+      action();
+      const fresh = readiness.filterEvents.slice(count);
+      assert(fresh.length === 1, `${label}: exactly one synchronous event, got ${fresh.length}`);
+      const payload = release ? fresh[0].envelopeRelease : fresh[0].envelopeAttack;
+      assert(payload, `${label}: correct attack/release order`);
+      assert(fresh[0].forModulation === (modulation ? true : undefined), `${label}: mode flag`);
+      const observed = release ? payload.targetCutoff : payload.startCutoff;
+      assert(Math.abs(observed - cutoff[note]) < 1e-5, `${label}: owned-note cutoff`);
+      if (!release) assert(payload.attackTime === .05 && payload.decayTime === .05 && payload.sustainLevel === 1, `${label}: contour timing unchanged`);
+      checks.push({ label, observed, synchronous: true, modulation, payload });
+    };
+    if (scenario.includes('pending')) {
+      midi(true, G4); record = await powerOn();
+      await until(() => readiness.filterHeld, 'held filter download');
+      midi(true, C5); midi(false, C5);
+      if (scenario.includes('released')) midi(false, G4);
+      assert(readiness.filterEvents.length === 0, 'no messages before readiness');
+      readiness.releaseFilter();
+      await until(() => readiness.filterAcknowledged, 'native filter acknowledgement');
+      if (scenario.includes('released')) {
+        await wait(500);
+        assert(readiness.filterEvents.length === 0, 'released readiness request never attacks');
+        checks.push({ label: 'release before readiness', events: 0 });
+      } else {
+        await until(() => attacks().length === 1, 'held-note replay');
+        assertAttacks([G4], 'latest held note after readiness');
+        assert(readiness.filterEvents[0].forModulation === (modulation ? true : undefined), 'replay mode flag');
+        checks.push({ label: 'readiness replays only the held G4', cutoff: attacks()[0] });
+        check('replayed G4 release', G4, () => midi(false, G4), true);
+      }
+    } else {
+      midi(true, C4); record = await powerOn(); await until(() => attacks().length === 1, 'warmup readiness');
+      midi(false, C4); await assertSilent(record, 'warmup release');
+      const before = record.connections.length;
+      for (const glide of [false, true]) {
+        if (glide) {
+          const toggle = document.querySelector('[aria-label="Glide (On/Off)"]'); assert(toggle, 'glide switch'); toggle.click(); await wait(50);
+        }
+        check(`MIDI G4 first glide ${glide}`, G4, () => midi(true, G4));
+        check('pointer C5 overlap', C5, () => pointer(true, 'C5'));
+        check('G4 handback', G4, () => pointer(false, 'C5'));
+        check('G4 final release', G4, () => midi(false, G4), true);
+        check('pointer G4 short press', G4, () => pointer(true, 'G4'));
+        check('pointer G4 short release', G4, () => pointer(false, 'G4'), true);
+        check('QWERTY A4 retrigger', A4, () => qwerty(true, 'h'));
+        check('QWERTY A4 release', A4, () => qwerty(false, 'h'), true);
+      }
+      const count = readiness.filterEvents.length;
+      await wait(500);
+      assert(readiness.filterEvents.length === count, 'no attacks after former timer deadline');
+      assert(record.connections.length === before, 'note events preserve routing');
+    }
+    await assertSilent(record, 'filter timing final silence');
+  } else if (scenario.startsWith('panic')) {
     midi(true, C4, 0, 1); midi(true, G4); midi(true, C5);
     panic(123); await assertPublished('C4', 'pending panic preserves the other channel');
     record = await powerOn(); await until(() => attacks().length, 'panic readiness attack');
@@ -238,10 +303,11 @@ const patch = scenario => {
   if (scenario.startsWith('volume:')) { const [, n, value] = scenario.split(':'); params.set(`osc${n}_volume`, value); if (n === '3') params.set('osc3_control', 'true'); }
   if (scenario.startsWith('panic')) params.set('loudness_decay', '10');
   if (['panic-delay', 'panic-reverb'].includes(scenario)) for (const [key, value] of Object.entries({ effects_enabled: 'true', effects_volume: '7', delay_enabled: String(scenario === 'panic-delay'), delay_mix: '5', delay_time: '1', delay_feedback: '7', reverb_enabled: String(scenario === 'panic-reverb'), reverb_mix: '5', reverb_tone: '5' })) params.set(key, value);
-  if (['filter', 'disconnect'].includes(scenario)) params.set('hold_filter', '1');
+  if (scenario.startsWith('filter-timing')) { params.set('filter_timing', '1'); params.set('filter_mod_on', String(scenario.endsWith('-on'))); }
+  if (scenario.includes('pending') || ['filter', 'disconnect'].includes(scenario)) params.set('hold_filter', '1');
   return params;
 };
-const scenarios = process.argv.includes('--panic') ? ['panic', 'panic-delay', 'panic-reverb'] : process.argv.includes('--volume-urls')
+const scenarios = process.argv.includes('--filter-timing') ? ['filter-timing-off', 'filter-timing-on', 'filter-timing-pending-held-off', 'filter-timing-pending-held-on', 'filter-timing-pending-released-off', 'filter-timing-pending-released-on'] : process.argv.includes('--panic') ? ['panic', 'panic-delay', 'panic-reverb'] : process.argv.includes('--volume-urls')
   ? [1, 2, 3].flatMap(n => ['bad', 'NaN', 'Infinity', '', '-1', '11', '7junk'].map(value => `volume:${n}:${value}`))
   : ['held', 'released', 'filter', 'osc3', 'disconnect', 'orphan', 'publication'];
 const results = [];
@@ -259,5 +325,5 @@ try {
   }
 } finally { clearTimeout(watchdog); await send('Page.navigate', { url: 'about:blank' }); ws.close(); }
 fs.writeFileSync(process.argv.slice(2).find(arg => !arg.startsWith('--')) ?? '/tmp/minimoog-midi-readiness.json', JSON.stringify(results, null, 2));
-for (const result of results) console.log(result.rate, result.scenario, result.error ? `FAIL ${result.error.split('\n')[0]}` : `ok, ${result.checks.length} rendered checks`);
+for (const result of results) console.log(result.rate, result.scenario, result.error ? `FAIL ${result.error.split('\n')[0]}` : `ok, ${result.checks.length} ${result.scenario.startsWith('filter-timing') ? 'message/silence' : 'rendered'} checks`);
 if (failed) process.exitCode = 1;
