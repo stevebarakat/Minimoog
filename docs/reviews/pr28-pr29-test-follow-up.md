@@ -1,5 +1,7 @@
 # PR #28/#29 test-only review follow-up
 
+Implementation: [PR #30](https://github.com/stevebarakat/Minimoog/pull/30), open for independent review; not merged.
+
 Baseline: latest main `72d836c`, merged PR #29, **980 ordinary tests / 66 files**, **78 DSP/runtime checks**. The original timer-only PR #29 section in the audit is explicitly superseded by the merged cutoff-owner implementation. This follow-up changes tests, native harnesses and documentation only. Production TypeScript, processors, C/WASM, coefficients, audio fixtures and architecture remain unchanged.
 
 ## Focused corrections

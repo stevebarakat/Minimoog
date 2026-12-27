@@ -904,4 +904,6 @@ Evidence: 980 ordinary Vitest tests / 66 files; 78 DSP/runtime checks; exact zer
 
 ## PR #28/#29 test-only review follow-up
 
+[PR #30](https://github.com/stevebarakat/Minimoog/pull/30) is open for independent review; not merged.
+
 Baseline: latest main `72d836c`, merged PR #29, 980 ordinary tests / 66 files and 78 DSP/runtime checks. The [focused follow-up](reviews/pr28-pr29-test-follow-up.md) corrects the two stale native 8′ expectations and source lookup, strengthens noteOctaves/noteTracking payload assertions, verifies resending each changed filter control, and verifies source-function replacement without restarting the modulation sampler. No production source, WASM, coefficient or static audio fixture changes are included. Validation and mutation/native evidence are recorded in the linked document. Mixed-range patch interval changes and the precise factory-fixture coverage are corrected above; listening and release-end tracking behavior remain explicitly separate observations.
