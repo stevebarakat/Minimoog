@@ -866,6 +866,8 @@ These are native hook-graph measurements, not compiled-app UI gestures, listenin
 
 ## Immediate filter attacks after PR #28
 
+Implementation: [PR #29](https://github.com/stevebarakat/Minimoog/pull/29), open for independent review; not merged.
+
 Baseline: merged main `6710a93`, PR #28, **957 ordinary tests / 66 files**, no expected failures. The footage correction is merged. The earlier footage implementation section's pending-review status describes its pre-merge record.
 
 `useFilterEnvelope` already waits for an acknowledged filter node via its existing context-scoped pending-request slot. Its additional 200 ms wall-clock timer in modulation mode did not establish readiness. Removing that timer sends a ready filter's attack message synchronously at the existing ownership event boundary, just as in non-modulation mode. A short press now delivers attack then release in order rather than losing the contour attack. Every rapid retrigger/handback is delivered with its own owned-note tracking payload, without waiting for a React commit or coalescing events behind the timer.
