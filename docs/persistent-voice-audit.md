@@ -939,3 +939,6 @@ AST inspection confirms 36 factory definitions including the development-only st
 ## Approved LO implementation
 
 The maintainer approved the 1/128 application approximation, retained guards/.15625 Hz minimum, independent synthetic 5 Hz LO rate and six-octave saved audible patch change without migration. Production changes are one table entry and one source compatibility expression; `VoiceFrequency`, guards, DSP, normal footage and presets remain untouched. The [implementation record](reviews/lo-range-proposal.md#approved-implementation-and-verification) records the 1,035-test/67-file and 78-DSP-check gate, mutation rejection and long actual-rate native renders. PR #31's range-only test/comment corrections are retained. Startup-harness readiness replacement, the three preset listening checks, source unification and processor cleanup remain deferred.
+
+
+LO implementation: [PR #32](https://github.com/stevebarakat/Minimoog/pull/32), commit `14073c3`, is open for independent review; not merged.

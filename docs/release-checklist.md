@@ -171,3 +171,6 @@ _Manual passes before calling it ready._
 - [ ] **Tablet layouts** — 761–979 px, landscape height, touch wheels, sliding across keys, pointer cancel, zoom.
 - [ ] **Accessibility** — Keyboard-only use, VoiceOver/NVDA, onboarding focus, control names, visible focus, contrast, reduced motion.
 - [ ] **Deployment and install** — Upgrade from a release with the legacy service worker; verify offline cold load and installed-app reopen, complete-release caching, failed-update rollback, explicit update/reload across windows, failed impulse response, storage clearing/eviction and install metadata. Phase 3 browser verification was completed by the maintainer; repeat against the final release candidate. See [Offline use and updates](offline-updates.md).
+
+
+LO implementation: [PR #32](https://github.com/stevebarakat/Minimoog/pull/32), commit `14073c3`, is open for independent review; not merged.
