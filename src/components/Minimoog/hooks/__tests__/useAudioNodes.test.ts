@@ -331,39 +331,67 @@ describe("queued filter envelope lifecycle", () => {
     return { ...hook, node };
   }
 
-  it("cancels the delayed attack if the note is released after readiness", () => {
+  it.each([false, true])("sends a short note's attack then release synchronously (modulation %s)", modulation => {
+    useSynthStore.setState({ filterModulationOn: modulation });
     const { result, node } = readyEnvelope();
-    act(() => result.current.triggerAttack());
-    act(() => result.current.triggerRelease());
-    act(() => vi.advanceTimersByTime(250));
-    expect(node.port.postMessage).not.toHaveBeenCalledWith(expect.objectContaining({ envelopeAttack: expect.any(Object) }));
-    expect(node.port.postMessage).toHaveBeenCalledWith(expect.objectContaining({ envelopeRelease: expect.any(Object) }));
+    act(() => { result.current.triggerAttack("G4"); result.current.triggerRelease("G4"); });
+    const calls = vi.mocked(node.port.postMessage).mock.calls.map(([message]) => message);
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toHaveProperty("envelopeAttack");
+    expect(calls[1]).toHaveProperty("envelopeRelease");
+    expect(calls[0].forModulation).toBe(modulation ? true : undefined);
+    expect(calls[1].forModulation).toBe(modulation ? true : undefined);
+    act(() => vi.advanceTimersByTime(500));
+    expect(node.port.postMessage).toHaveBeenCalledTimes(2);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("replaces an obsolete scheduled attack when a new note starts", () => {
+  it("delivers every rapid retrigger with its own tracking before React commits", () => {
+    useSynthStore.setState({ activeKeys: "G4", filterCutoff: createFilterCutoffRange(-2), keyboardControl1: true, keyboardControl2: true });
     const { result, node } = readyEnvelope();
-    act(() => result.current.triggerAttack());
-    act(() => vi.advanceTimersByTime(100));
-    act(() => result.current.triggerAttack());
-    act(() => vi.advanceTimersByTime(150));
-    expect(node.port.postMessage).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(100));
-    expect(node.port.postMessage).toHaveBeenCalledTimes(1);
+    act(() => { result.current.triggerAttack("G4"); result.current.triggerAttack("C5"); result.current.triggerAttack("G4"); });
+    expect(node.port.postMessage).toHaveBeenCalledTimes(3);
+    const messages = vi.mocked(node.port.postMessage).mock.calls.map(([message]) => message);
+    expect(messages.map(message => message.envelopeAttack.startCutoff)).toEqual([
+      calculateKeyboardControlledCutoff(-2, (7 / 12) * (1 + (7 / 12) * .25)),
+      calculateKeyboardControlledCutoff(-2, 1.25),
+      calculateKeyboardControlledCutoff(-2, (7 / 12) * (1 + (7 / 12) * .25)),
+    ]);
+    act(() => vi.advanceTimersByTime(500));
+    expect(node.port.postMessage).toHaveBeenCalledTimes(3);
   });
 
-  it.each(["context", "node", "unmount"])("drops delayed attacks on %s replacement/cleanup", (change) => {
+  it.each(["context", "node", "unmount", "mode"])("cannot emit another attack after %s replacement/cleanup", change => {
     const context = testContext();
     const node = new AudioWorkletNode(context, "test-filter");
     const { result, rerender, unmount } = renderHook(({ ctx, filter }) => useFilterEnvelope({ audioContext: ctx, filterNode: filter }), {
       initialProps: { ctx: context, filter: node },
     });
-    act(() => result.current.triggerAttack());
+    act(() => result.current.triggerAttack("G4"));
+    expect(node.port.postMessage).toHaveBeenCalledTimes(1);
     if (change === "unmount") unmount();
+    else if (change === "mode") act(() => useSynthStore.setState({ filterModulationOn: false }));
     else {
       const nextContext = change === "context" ? testContext() : context;
-      rerender({ ctx: nextContext, filter: new AudioWorkletNode(nextContext, "replacement-filter") });
+      const nextNode = new AudioWorkletNode(nextContext, "replacement-filter");
+      rerender({ ctx: nextContext, filter: nextNode });
+      expect(nextNode.port.postMessage).not.toHaveBeenCalled();
     }
-    act(() => vi.advanceTimersByTime(250));
+    act(() => vi.advanceTimersByTime(500));
+    expect(node.port.postMessage).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each([false, true])("forgets a released readiness request without replay (StrictMode %s)", strict => {
+    const context = testContext();
+    const initialProps: { filter: AudioWorkletNode | null } = { filter: null };
+    const { result, rerender } = renderHook(({ filter }) => useFilterEnvelope({ audioContext: context, filterNode: filter }), {
+      initialProps, wrapper: strict ? StrictMode : undefined,
+    });
+    act(() => { result.current.triggerAttack("G4"); result.current.triggerRelease("G4"); });
+    const node = new AudioWorkletNode(context, "test-filter");
+    rerender({ filter: node });
+    act(() => vi.advanceTimersByTime(500));
     expect(node.port.postMessage).not.toHaveBeenCalled();
   });
 
@@ -390,10 +418,6 @@ it.each([false, true])("retains the latest queued note payload at readiness (mod
   const { result, rerender } = renderHook(({ filter }) => useFilterEnvelope({ audioContext: context, filterNode: filter }), { initialProps });
   act(() => { result.current.triggerAttack("G4"); result.current.triggerAttack("C5"); });
   const node = new AudioWorkletNode(context, "test-filter"); rerender({ filter: node });
-  if (modulation) {
-    act(() => vi.advanceTimersByTime(199)); expect(node.port.postMessage).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(1));
-  }
   expect(node.port.postMessage).toHaveBeenCalledWith(expect.objectContaining({ envelopeAttack: expect.objectContaining({
     startCutoff: calculateKeyboardControlledCutoff(-2, 1.25),
   }) }));

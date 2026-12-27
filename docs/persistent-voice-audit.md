@@ -862,3 +862,27 @@ VOICE_BROWSER_URL=http://127.0.0.1:9241 VOICE_APP_URL=http://127.0.0.1:5191 node
 ```
 
 These are native hook-graph measurements, not compiled-app UI gestures, listening/timbre/click assessment or physical MIDI verification. Hardware output remains muted through the fixture's zero-gain sink, without changing system volume. Firefox/Safari and Phase 6 DSP remain unverified. The production build and its offline/distribution checks pass separately.
+
+
+## Immediate filter attacks after PR #28
+
+Baseline: merged main `6710a93`, PR #28, **957 ordinary tests / 66 files**, no expected failures. The footage correction is merged. The earlier footage implementation section's pending-review status describes its pre-merge record.
+
+`useFilterEnvelope` already waits for an acknowledged filter node via its existing context-scoped pending-request slot. Its additional 200 ms wall-clock timer in modulation mode did not establish readiness. Removing that timer sends a ready filter's attack message synchronously at the existing ownership event boundary, just as in non-modulation mode. A short press now delivers attack then release in order rather than losing the contour attack. Every rapid retrigger/handback is delivered with its own owned-note tracking payload, without waiting for a React commit or coalescing events behind the timer.
+
+Only `useFilterEnvelope.ts` changes in production. Attack payloads, optional `forModulation: true`, contour calculations and minimum attack/decay times are retained. Release messages are unchanged. No worklet/WASM, cutoff writer, pitch owner, input ledger, audio graph, sample-rate/clipping policy or state abstraction changes. The timer reference and timer-only cancellation effects are removed; pending readiness requests still belong to their AudioContext, are cleared by release/unmount/context replacement, and replay only the latest owned note when that filter is published. Once an attack is synchronously posted, later cleanup does not retract it; there is no scheduled attack left to cancel.
+
+Regression evidence: tests updated before production changes rejected historical main with **nine intended failures / 116 passes**. Final fixtures run against a scratch archive of `6710a93` produce **27 intended assertion failures / 236 passes**, with no TypeError/ReferenceError fixture failures. Eighteen additional integration cases extend the existing pointer/QWERTY/MIDI × glide × tracking matrix to modulation mode. They require immediate first attack, overlap, handback, cross-source priority and retrigger, with unchanged graph/resource counts and final release silence. Hook tests require same-stack short-note attack/release, uncoalesced rapid notes, no later attack after context/node/mode change or unmount, StrictMode release-before-readiness cancellation and no cross-context replay. MIDI readiness/disconnect tests now require an immediate ready-filter attack and normal release without a late replay.
+
+Complete quality gate passes: **979 ordinary tests / 66 files**, no expected failures; ESLint, CSS, app/test TypeScript, Emscripten 4.0.14 byte-for-byte filter rebuild, 37 runtime filter checks, production build, distribution/source/notices and six audio/offline checks.
+
+Targeted native verification uses the production build and `scripts/midi-readiness.check.mjs --filter-timing`. The instrument records native outgoing envelope messages without changing them, simulates MIDI delivery, uses real pointer/QWERTY DOM events and the real worklet/WASM, and separately holds WASM loading for readiness scenarios. Steady-state gesture checks require the exact message immediately after synchronous dispatch, rather than allowing a wall-time latency tolerance. Both modes retain the flag and note-specific start/release cutoff, and the zero-knob contour times remain 50 ms. This mapping was corrected in the native fixture after its first run incorrectly expected the hook's 5/20 ms minima instead of the existing knob mapping; production contour timing did not change.
+
+Final isolated Chrome for Testing 143.0.7499.4 on macOS passes **18 production-app scenarios and 138 message/silence checks**, sequentially at requested/actual **44.1, 48 and 96 kHz**. These include **102 synchronous event checks**, mode off/on with glide off/on, native filter-acknowledgement replay/cancellation, no late replay after 500 ms, final signal silence, stable routing and one context with three voices/three control sources and zero source stops. These checks establish message ordering and readiness lifetime, not the rendered filter contour or single cutoff ownership. The worklet still ignores `forModulation` and the known Phase 6 envelope lifecycle/cutoff issues remain. No DSP fidelity, click/timbre/listening, physical MIDI, Firefox/Safari, OS-interruption or memory/GC verification is claimed. Hardware output is muted through the existing zero-gain sink; system volume and mute are untouched. OSC3 drone, LO calibration and MIDI lifecycle improvements remain out of scope.
+
+
+```sh
+VOICE_BROWSER_URL=http://127.0.0.1:9242 VOICE_APP_URL=http://127.0.0.1:5192/ node scripts/midi-readiness.check.mjs /tmp/immediate-native-final.json --filter-timing --rate=44100 --rate=48000 --rate=96000
+```
+
+Serve the production build on port 5192 and launch isolated headless Chromium with CDP port 9242 and autoplay enabled. No source-module access or store injection is needed in this native matrix.

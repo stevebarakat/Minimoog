@@ -898,10 +898,10 @@ it.each(tuningControls.flatMap(control => [500, 1999].map(time => [control, time
   });
 
 
-it.each((["pointer", "keyboard", "midi"] as const).flatMap(source => [false, true].flatMap(glide => [1, 2, 3].map(tracking => [source, glide, tracking] as const))))(
-  "filter note payload: %s, glide %s, tracking %s", (source, glide, tracking) => {
+it.each((["pointer", "keyboard", "midi"] as const).flatMap(source => [false, true].flatMap(modulation => [false, true].flatMap(glide => [1, 2, 3].map(tracking => [source, glide, tracking, modulation] as const)))))(
+  "filter note payload: %s, glide %s, tracking %s, modulation %s", (source, glide, tracking, modulation) => {
     const h = setup({ filter: true });
-    h.patch({ glideOn: glide, keyboardControl1: tracking !== 2, keyboardControl2: tracking !== 1 });
+    h.patch({ filterModulationOn: modulation, glideOn: glide, keyboardControl1: tracking !== 2, keyboardControl2: tracking !== 1 });
     const weight = tracking === 1 ? 1 / 3 : tracking === 2 ? 2 / 3 : 1;
     const cutoff = (semitones: number) => {
       const offset = semitones / 12 * weight;

@@ -256,7 +256,6 @@ describe("filter readiness after the first graph", () => {
     expectSounding(rig, 72, "C5"); // Pitch and gate do not wait for the filter.
     rig.off(72);
     const filter = rig.newFilter(); rig.show({ filter });
-    if (modulation) { rig.advance(199); expect(messages(filter)).toEqual([]); rig.advance(1); }
     expect(cutoffs(filter)).toEqual([trackedCutoff(60)]);
     rig.advance(500); expect(cutoffs(filter)).toHaveLength(1);
     rig.off(60); expect(releases(filter)).toBe(1); expectSilent(rig);
@@ -463,11 +462,13 @@ describe("MIDI input disconnection", () => {
     rig.unplug(secondInput); expect(releases(filter)).toBe(1); expectSilent(rig);
   });
 
-  it("cancels a delayed modulation-mode attack for a disconnected note", async () => {
+  it("releases an immediate modulation-mode attack on disconnect without late replay", async () => {
     const rig = await start();
     act(() => useSynthStore.setState({ filterModulationOn: true }));
-    const filter = rig.ready(); rig.on(67); rig.advance(199); rig.unplug(); rig.advance(300);
-    expect(cutoffs(filter)).toEqual([]); expectSilent(rig);
+    const filter = rig.ready(); rig.on(67);
+    expect(cutoffs(filter)).toEqual([trackedCutoff(67)]);
+    rig.unplug(); rig.advance(500);
+    expect(cutoffs(filter)).toEqual([trackedCutoff(67)]); expect(releases(filter)).toBe(1); expectSilent(rig);
   });
 
   it("hands back once, never through another note of the same input", async () => {
