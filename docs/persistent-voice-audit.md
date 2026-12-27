@@ -941,4 +941,11 @@ AST inspection confirms 36 factory definitions including the development-only st
 The maintainer approved the 1/128 application approximation, retained guards/.15625 Hz minimum, independent synthetic 5 Hz LO rate and six-octave saved audible patch change without migration. Production changes are one table entry and one source compatibility expression; `VoiceFrequency`, guards, DSP, normal footage and presets remain untouched. The [implementation record](reviews/lo-range-proposal.md#approved-implementation-and-verification) records the 1,035-test/67-file and 78-DSP-check gate, mutation rejection and long actual-rate native renders. PR #31's range-only test/comment corrections are retained. Startup-harness readiness replacement, the three preset listening checks, source unification and processor cleanup remain deferred.
 
 
-LO implementation: [PR #32](https://github.com/stevebarakat/Minimoog/pull/32), commit `14073c3`, is open for independent review; not merged.
+Approximate LO mapping: [PR #32](https://github.com/stevebarakat/Minimoog/pull/32), implementation `14073c3`, merged as `bf35457`.
+
+
+## Powered-off MIDI policy after merged PR #32
+
+Baseline `bf35457`: 1,035 application tests / 67 files and 78 DSP/runtime checks. The [policy report](reviews/powered-off-midi-policy.md) traces explicit intent versus initial readiness/browser suspension, repeated notes, source/channel identity and transition races. Admission now rejects only new positive-velocity note-ons while the current context is explicitly off, before modifying physical-key bookkeeping. Existing ownership, cleanup, pending initialization and graph contracts remain intact. Six-range synthetic rates are pinned without changing modulation. PR #32’s older capture versions/reporting gaps and discontinuity limitations are documented; recorder redesign/startup readiness remain deferred. Manual preset listening, physical MIDI/hardware verification and all unrelated release tasks remain pending.
+
+Verification for the powered-off policy: 1,051 ordinary tests / 67 files and 78 DSP/runtime checks; complete gate passed. Production Chromium at actual 44.1/48/96 kHz passes 24 readiness/power scenarios (126 rendered + 24 publication assertions) and nine panic/effects scenarios (48 signal assertions). Historical admission and readiness/suspension mutations are rejected; six-range source-rate mutation coverage is retained. See [measurements](reviews/powered-off-midi-evidence.json).

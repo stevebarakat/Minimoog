@@ -889,3 +889,62 @@ it("retained panic callbacks after unmount cannot affect a remounted instrument"
   expect(activeNote()).toBe("G4"); expect(rig.audio.param(rig.latest.current!.vca!.gain).calls.length).toBe(calls);
   panic(rig, 120); expect(rig.gate()).toBe(0);
 });
+
+// Admission follows explicit intent synchronously, not React readiness or the
+// browser's AudioContext state. The existing ownership gate stays authoritative.
+describe("explicit powered-off MIDI admission", () => {
+  it.each([false, true])("ignores new/repeated off-time notes without replay (pending graph %s)", async pending => {
+    const rig = await start();
+    if (pending) {
+      let checked = false;
+      rig.onCommit.current = commit => {
+        rig.latest.current = commit;
+        if (!checked && commit.vca === null) {
+          checked = true;
+          notifyInstrumentPowerOff(rig.audio.context);
+          rig.send(0x90,60); // Native delivery before graph passive readiness.
+        }
+      };
+      rig.show({ audio: rig.audio }); expect(checked).toBe(true);
+    } else rig.ready();
+    act(() => notifyInstrumentPowerOff(rig.audio.context));
+    rig.on(60); rig.on(60); rig.on(72, secondInput);
+    expect(activeNote()).toBeNull();
+    act(() => notifyInstrumentPowerOn(rig.audio.context));
+    const filter = rig.ready(); rig.advance(300);
+    expect(cutoffs(filter)).toEqual([]); expectSilent(rig);
+    rig.on(60); expectSounding(rig,60,"C4"); rig.off(60); expectSilent(rig);
+  });
+  it("preserves an existing held owner despite off-time repeats and overlapping sources", async () => {
+    const rig=await start(); const filter=rig.ready(); rig.on(67); rig.advance(100);
+    act(()=>notifyInstrumentPowerOff(rig.audio.context));
+    rig.on(67); rig.on(72,secondInput);
+    expect(activeNote()).toBe("G4"); expect(cutoffs(filter)).toHaveLength(1);
+    act(()=>notifyInstrumentPowerOn(rig.audio.context));
+    rig.off(67); expectSilent(rig); rig.off(72,secondInput); expectSilent(rig);
+  });
+  it.each(["off", "zero", "120", "123", "disconnect"])("processes %s while off without leaving stale device/channel ownership", async action => {
+    const rig=await start(); rig.ready(); rig.on(60); rig.on(67,secondInput);
+    act(()=>notifyInstrumentPowerOff(rig.audio.context));
+    if(action==="off")rig.off(67,secondInput);
+    else if(action==="disconnect")rig.unplug(secondInput);
+    else act(()=>rig.send(action==="zero"?0x90:0xb0,action==="zero"?67:Number(action),0,secondInput));
+    expect(activeNote()).toBe("C4");
+    act(()=>notifyInstrumentPowerOn(rig.audio.context));
+    rig.off(60); expectSilent(rig);
+  });
+  it("keeps cleanup channel-scoped while rejecting new off-time owners", async () => {
+    const rig=await start(); rig.ready();
+    act(()=>{rig.send(0x90,60);rig.send(0x91,67);notifyInstrumentPowerOff(rig.audio.context);rig.send(0x92,72);rig.send(0xb1,123,0);});
+    expect(activeNote()).toBe("C4");
+    act(()=>{notifyInstrumentPowerOn(rig.audio.context);rig.send(0xb0,120,0);}); expectSilent(rig);
+  });
+  it("accepts browser-suspended notes and resumes admission at power-on intent before publication", async () => {
+    const rig=await start(); rig.ready();
+    await act(async()=>{await rig.audio.context.suspend();});
+    rig.on(60); expect(activeNote()).toBe("C4");
+    act(()=>{notifyInstrumentPowerOff(rig.audio.context);rig.on(72);notifyInstrumentPowerOn(rig.audio.context);});
+    rig.on(67); expect(activeNote()).toBe("G4");
+    await act(async()=>{await rig.audio.context.resume();});rig.off(67); expectSounding(rig,60,"C4");rig.off(60);expectSilent(rig);
+  });
+});

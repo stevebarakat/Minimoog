@@ -260,3 +260,12 @@ it.each(["triangle", "sawtooth", "pulse1", "pulse2", "pulse3"] as const)("preser
     expect(h.result.current.getModulationSignal(t)).toBe(expected);
   }
 });
+
+
+it.each([ ["32",2.5], ["16",5], ["8",10], ["4",20], ["2",40], ["lo",5] ] as const)("pins synthetic OSC3 %s at exactly %s Hz", (range,hz) => {
+  const state=createMockStore({osc3FilterEgSwitch:false,noiseLfoSwitch:true,modMix:createModMixRange(0),
+    oscillator3:{...createMockStore().oscillator3,waveform:"sawtooth",range}});
+  vi.mocked(useSynthStore).mockImplementation(()=>state);
+  const h=renderHook(useModulationSources);
+  for(const t of [.013,.037,.099,.251]) expect(h.result.current.getModulationSignal(t)).toBe(2*((hz*t)%1)-1);
+});

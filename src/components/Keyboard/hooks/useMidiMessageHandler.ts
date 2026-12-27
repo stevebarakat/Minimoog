@@ -1,4 +1,6 @@
 import { useCallback } from "react";
+import { useSynthStore } from "@/store/synthStore";
+import { isInstrumentPoweredOff } from "@/utils/audioPowerLifecycle";
 import { MIDI } from "@/config/constants";
 import type { Note } from "@/types/note";
 import type { NoteSource, SimpleSynthObject } from "@/types/audio";
@@ -124,11 +126,16 @@ export function useMidiMessageHandler({
       switch (messageType) {
         case MIDI.NOTE_ON:
         case MIDI.NOTE_OFF: {
+          const down = messageType === MIDI.NOTE_ON && data2 > 0;
+          const context = useSynthStore.getState().audioContext.context;
+          // Intent is synchronous and independent of graph readiness/browser
+          // suspension. Ignore admission only; releases and panic still drain.
+          if (down && context && isInstrumentPoweredOff(context)) return;
           changeMidiNote(
             { synthObjRef, pressedKeysRef, setActiveKeysRef, activeKeysRef },
             midiSource(inputId, status & 0x0f),
             midiNoteToNote(data1),
-            messageType === MIDI.NOTE_ON && data2 > 0
+            down
           );
           break;
         }

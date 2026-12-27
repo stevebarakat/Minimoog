@@ -1,6 +1,6 @@
 # LO range investigation after merged PR #31
 
-Status: **approved and implemented; awaiting independent PR review**. The maintainer selected 1/128, every existing guard including the 20 Hz unscaled floor, explicit synthetic LO 5 Hz compatibility, unchanged serialization/presets and acceptance of the six-octave saved-patch change. Baseline: latest main `ce86b36`, merged [PR #31](https://github.com/stevebarakat/Minimoog/pull/31), 1,026 application tests / 67 files and 78 DSP/runtime checks. This branch adds the narrowly scoped PR #31 regression/comment/documentation follow-ups. The investigation sections below describe the pre-implementation baseline. Implementation changes are recorded at the end; frequency guards, presets and DSP remain unchanged.
+Status: **approved and implemented; merged in PR #32 (`bf35457`)**. The maintainer selected 1/128, every existing guard including the 20 Hz unscaled floor, explicit synthetic LO 5 Hz compatibility, unchanged serialization/presets and acceptance of the six-octave saved-patch change. Baseline: latest main `ce86b36`, merged [PR #31](https://github.com/stevebarakat/Minimoog/pull/31), 1,026 application tests / 67 files and 78 DSP/runtime checks. This branch adds the narrowly scoped PR #31 regression/comment/documentation follow-ups. The investigation sections below describe the pre-implementation baseline. Implementation changes are recorded at the end; frequency guards, presets and DSP remain unchanged.
 
 ## Hardware evidence and limits
 
@@ -72,7 +72,7 @@ Likely later production files: the existing base table; an explicit LO compatibi
 
 An AST inspection of `src/data/presets.ts` finds **36 definitions including the development-only starter (35 production presets), with no LO selections**. A LO-only audible correction plus preserved analytic behavior therefore requires no factory preset edits. User-saved presets and shared URLs can contain `range: "lo"`; those voices would sound **six octaves lower** than today's .5 mapping. Mixed LO/musical-range patches change internal intervals, not just overall register. Lower-rate triangle signals may become very quiet through the existing downstream DC/filter path, while saw/pulse edges can remain rhythmic. Listening must assess this; do not retune DSP to make the checks pass.
 
-Keep serialized range strings, enable flags, volume and saved knob values unchanged. Recommend accepting the intentional LO correction without automatic patch rewriting or a new legacy-mode flag; obtain approval first. If 5 Hz synthetic compatibility is retained, modulation-only LO patches keep their current synthetic rate. Do not conflate that with the newly calibrated audible lane.
+Keep serialized range strings, enable flags, volume and saved knob values unchanged. Recommend accepting the intentional LO correction without automatic patch rewriting or a new legacy-mode flag; obtain approval first. If 5 Hz synthetic compatibility is retained, modulation-only LO patches keep their current synthetic rate. Do not conflate that with the approximately mapped audible lane.
 
 The **PR #31 audibility correction**, separately, affects exactly these three factory presets because each enables OSC3 with keyboard control off and nonzero volume:
 
@@ -130,4 +130,9 @@ Native capture note: the initial 96 kHz production ScriptProcessor capture faile
 A subsequent 96 kHz capture passed fixed pitch but failed rejoin (3.06267089 Hz versus 3.06246434 Hz), so boundary trimming alone was not treated as sufficient. The LO-only measurement now splits crossing runs at period discontinuities greater than two samples from the observed median period, independently of expected pitch, rejects captures with more than 10% discontinuous intervals, and requires at least five contiguous complete periods. It then applies the original two-sample/span pitch bound to the longest contiguous run. Discard counts are retained with each measurement. A uniformly wrong historical pitch still fails. This distinguishes sparse capture transport discontinuities from production oscillator frequency; it does not relax the pitch bound.
 
 
-LO implementation: [PR #32](https://github.com/stevebarakat/Minimoog/pull/32), commit `14073c3`, is open for independent review; not merged.
+Approximate LO mapping: [PR #32](https://github.com/stevebarakat/Minimoog/pull/32), implementation `14073c3`, merged as `bf35457`.
+
+
+## Capture-reporting limitations after PR #32
+
+The [powered-off MIDI follow-up](powered-off-midi-policy.md#pr-32-capture-reporting-follow-up) records older harness revisions, absent raw/timestamp/window metadata and the limits of recorder-discontinuity inference. Existing scalar pitch results do not establish uninterrupted transport or listening quality. Recorder redesign and startup-readiness improvements remain deferred. LO terminology describes an approximate mapping, not verified calibration.
