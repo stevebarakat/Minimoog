@@ -1,6 +1,8 @@
 # Persistent voice oscillators
 
-Implemented on `refactor/persistent-oscillators`, awaiting review. Baseline: main `b3422dc`, including PR #14 and its review fixes. No remaining Phase 5 work or Phase 6 DSP work is included.
+Current status (2026-12-27): merged persistent architecture through PR #33, main `0b27b77`. The [Phase 5 closing audit](reviews/phase-5-closing-audit.md) reconciles current behavior, evidence and deferred release work. Its completion recommendation awaits independent review.
+
+**Historical PR #15 implementation record follows.** Baseline was main `b3422dc`, including PR #14. Later PRs supersede the keyboard-off mute (PR #31), original input limitations (PRs #17/#25/#27/#33), pitch ownership details (PR #22), range mapping (PRs #28/#32) and 200 ms filter-delay statement (PR #29). Current OSC3 fixed pitch remains shared-VCA/filter gated; cutoff composition belongs to WASM. These historical descriptions are not current behavior or unresolved Phase 5 findings.
 
 ## Ownership and behavior
 

@@ -941,10 +941,20 @@ describe("explicit powered-off MIDI admission", () => {
   });
   it("accepts browser-suspended notes and resumes admission at power-on intent before publication", async () => {
     const rig=await start(); rig.ready();
+    vi.spyOn(rig.audio.context,"suspend").mockImplementation(async()=>{
+      Object.defineProperty(rig.audio.context,"state",{configurable:true,value:"suspended"});
+      rig.audio.context.dispatchEvent(new Event("statechange"));
+    });
+    vi.spyOn(rig.audio.context,"resume").mockImplementation(async()=>{
+      Object.defineProperty(rig.audio.context,"state",{configurable:true,value:"running"});
+      rig.audio.context.dispatchEvent(new Event("statechange"));
+    });
     await act(async()=>{await rig.audio.context.suspend();});
+    expect(rig.audio.context.state).toBe("suspended");
+    const paused=rig.audio.context.currentTime;rig.advance(20);expect(rig.audio.context.currentTime).toBe(paused);
     rig.on(60); expect(activeNote()).toBe("C4");
     act(()=>{notifyInstrumentPowerOff(rig.audio.context);rig.on(72);notifyInstrumentPowerOn(rig.audio.context);});
     rig.on(67); expect(activeNote()).toBe("G4");
-    await act(async()=>{await rig.audio.context.resume();});rig.off(67); expectSounding(rig,60,"C4");rig.off(60);expectSilent(rig);
+    await act(async()=>{await rig.audio.context.resume();});expect(rig.audio.context.state).toBe("running");rig.off(67); expectSounding(rig,60,"C4");rig.off(60);expectSilent(rig);
   });
 });

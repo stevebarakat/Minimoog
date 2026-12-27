@@ -556,6 +556,8 @@ VOICE_BROWSER_URL=http://127.0.0.1:9231 VOICE_APP_URL=http://localhost:5181/ nod
 
 ### Test gaps recorded by the independent review of PR #24
 
+**Historical gaps, reconciled by the [Phase 5 closing audit](reviews/phase-5-closing-audit.md#pr-24-gaps-under-current-cutoff-ownership).** PR #29 supersedes React release-target authority; current effective-cutoff/release behavior is tested in WASM. Original review observations follow unchanged.
+
 Production behavior was correct in every case; these are missing assertions, deferred and **not implemented here**. Each was found by a wrong implementation that passed the complete suite.
 
 1. **Release cutoff (medium):** no unit test asserts the release message's `targetCutoff`. Ignoring the released note, or sending an untracked cutoff, is caught only by the native `voice-app.check.mjs`.
@@ -951,4 +953,15 @@ Baseline `bf35457`: 1,035 application tests / 67 files and 78 DSP/runtime checks
 Verification for the powered-off policy: 1,051 ordinary tests / 67 files and 78 DSP/runtime checks; complete gate passed. Production Chromium at actual 44.1/48/96 kHz passes 24 readiness/power scenarios (126 rendered + 24 publication assertions) and nine panic/effects scenarios (48 signal assertions). Historical admission and readiness/suspension mutations are rejected; six-range source-rate mutation coverage is retained. See [measurements](reviews/powered-off-midi-evidence.json).
 
 
-Powered-off MIDI policy: [PR #33](https://github.com/stevebarakat/Minimoog/pull/33), implementation `1cb8c8a`, is open for independent review; not merged.
+Powered-off MIDI policy: [PR #33](https://github.com/stevebarakat/Minimoog/pull/33), implementation `1cb8c8a`, merged as `0b27b77`.
+
+
+## Consolidated Phase 5 closing audit after merged PR #33
+
+Current main: `0b27b77`, 1,051 application tests / 67 files and 78 DSP/runtime checks. The [item-by-item closing audit](reviews/phase-5-closing-audit.md) recommends **PHASE 5 COMPLETE**, pending independent review. This test/fixture/harness/documentation PR passes **1,057 application tests / 67 files**, **86 DSP/runtime checks**, six audio/offline checks and the complete lint/type/build/reproducible-WASM/distribution gate. No production behavior, coefficient, delay, WASM, processor or preset change is included.
+
+The browser-suspension fixture now changes actual mock state and freezes audio time. Rejecting browser-suspended MIDI fails the meaningful C4 ownership assertion. Native off-time admission checks authoritative gate events before waiting for committed UI; the historical pre-policy build fails that assertion. Six focused hook cases plus eight extensions of the existing C tracking matrix close the PR #24 protocol/law/fallback/writer gaps under WASM ownership. Legacy `envelopeRelease.targetCutoff` is not asserted as the authoritative current composition target. [Mutation and native evidence](reviews/phase-5-closing-evidence.json) is retained with reproduction commands in the report.
+
+All native checks use actual 44.1/48/96 kHz: three consecutive source-integration trials (27 rejoin checks total), production MIDI readiness/power and panic, production filter contours/modulation, and 45 long LO/normal factory renders. No current production pitch defect is reproduced. Historical handback intermittence is **not claimed fixed**; new schedule/window diagnostics and strict unchanged bounds support future investigation. Measurement uncertainty remains deferred harness maintenance.
+
+Every original architecture finding is resolved by merged work. Manual preset listening (Space Mod, Dream Pad, Watery Lead), physical MIDI, Firefox/Safari and broader release checks remain open. Release-end filter tracking/listening observations remain unchanged. Coefficient fidelity, delay defects, processor cleanup, source unification, hardware-exact calibration, warmth, startup-readiness replacement and recorder redesign retain their separate destinations; no Phase 6 work begins here.

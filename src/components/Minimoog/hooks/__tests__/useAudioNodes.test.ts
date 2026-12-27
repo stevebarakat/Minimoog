@@ -493,3 +493,27 @@ it("changes the modulation source without restarting its sampler or drawing an e
   expect(node.port.postMessage).toHaveBeenLastCalledWith({ filterModulation: { enabled: true, signal: -.75, wheel: 50 } });
   hook.unmount();act(() => vi.advanceTimersByTime(100));expect(second).toHaveBeenCalledTimes(1);expect(vi.getTimerCount()).toBe(0);
 });
+
+// Current protocol: noteOctaves/noteTracking own WASM tracking; legacy release
+// targetCutoff is not a second cutoff target and must not be revived as one.
+describe("Phase 5 closing tracking contracts", () => {
+  it.each([ ["F#2",-1.5], ["C4",0], ["C#4",1/12], ["C6",2] ] as const)("supplies exact owned octaves for %s and emits only contour lifecycle events", (note,octaves) => {
+    useSynthStore.setState({keyboardControl1:true,keyboardControl2:true,filterContourAmount:createFilterContourRange(5)});
+    const context=testContext(),node=new AudioWorkletNode(context,"test-filter");
+    const h=renderHook(()=>useFilterEnvelope({audioContext:context,filterNode:node}));
+    act(()=>{h.result.current.triggerAttack(note);h.result.current.triggerRelease(note);});
+    const calls=vi.mocked(node.port.postMessage).mock.calls.map(([m])=>m);
+    expect(calls).toHaveLength(2);
+    expect(calls[0].noteOctaves).toBeCloseTo(octaves,12);
+    expect(calls[0].envelopeAttack).toBeDefined();expect(calls[1].envelopeRelease).toBeDefined();
+    expect(calls.every(m=>!m.filterControls&&!m.noteTracking&&m.type!=="parameter-update"&&m.setEnvelopeCutoff===undefined)).toBe(true);
+  });
+  it.each(["C#4",null])("uses rendered-note fallback %s when the caller omits a note", note => {
+    useSynthStore.setState({activeKeys:note,filterContourAmount:createFilterContourRange(0)});
+    const context=testContext(),node=new AudioWorkletNode(context,"test-filter");
+    const h=renderHook(()=>useFilterEnvelope({audioContext:context,filterNode:node}));
+    act(()=>h.result.current.triggerAttack());
+    const calls=vi.mocked(node.port.postMessage).mock.calls.map(([m])=>m);
+    expect(calls).toHaveLength(1);expect(calls[0].noteTracking.octaves).toBeCloseTo(note?1/12:0,12);
+  });
+});

@@ -157,7 +157,7 @@ const browserRun=async()=>{
     const a=tone(reference),c=tone(joined),error=1200*Math.log2(c.hz/a.hz/(2*2**(-1/12)));
     const bound=a.bound+c.bound+1200*Math.log2(1+.5*Math.abs(c.midFrame-a.midFrame)/rate);
     assert(Math.abs(error)<=bound,'Rendered OSC3 activation follows effective held pitch: '+JSON.stringify({rate,path,a,c,error}));
-    result.osc3Activation.push({rate,path,referenceHz:a.hz,joinedHz:c.hz,errorCents:error,boundCents:bound});
+    result.osc3Activation.push({rate,path,snapshotTime:ctx.currentTime,referenceWindow:a,osc3Window:c,referenceFrequency:computed(h.a.getNode().frequency),osc3Frequency:computed(h.c.getNode().frequency),referenceHz:a.hz,joinedHz:c.hz,errorCents:error,boundCents:bound});
     await ctx.resume();
     h.synth.noteOff('A5','midi');h.synth.noteOff('A4','pointer');await waitAudio(400);
   }
