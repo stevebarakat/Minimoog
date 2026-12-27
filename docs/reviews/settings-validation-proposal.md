@@ -1,6 +1,6 @@
 # Phase 7 settings-validation proposal
 
-Status: **awaiting approval; no production settings or delay changes**. Baseline main `d940cf9`, independently approved merged PR #37 (`30a9ac3` implementation). Phase 6 is complete. This branch contains the permitted delay test/documentation corrections and a read-only settings investigation.
+Status: **approved with amendments; PR A implemented and awaiting independent review**. [Implementation evidence and A/B/C boundaries](settings-validation-a-implementation.md). The proposal checkpoint below is historical. Baseline main `d940cf9`, independently approved merged PR #37 (`30a9ac3` implementation). Phase 6 is complete. This branch contains the permitted delay test/documentation corrections and a read-only settings investigation.
 
 ## Phase 6 closure and PR #37 review
 
@@ -57,7 +57,7 @@ Branded constructors currently reject by `<`/`>` only, so NaN and some wrong typ
 | Filter emphasis/contour/envelopes, loudness envelopes, LFO rate, modulation mix, glide time, delay time/mix/feedback, reverb mix/tone | Finite 0–10 in **stored knob units** | Existing per-leaf defaults; delay DSP .001–2 seconds is a separate mapped domain. Do not store physical seconds in the knob field. |
 | Pitch/mod wheel | Finite 0–100 | Existing defaults/contextual legacy defaults, preserve zero |
 | Master tuning | Finite -12…12 | Existing mapping/default; no oscillator scheduling change |
-| Oscillator frequency knobs | Finite numeric legacy domain; UI/config hints -12…12, OSC3 visible range narrower | `OscillatorState.frequency` is unbranded number and URL accepts finite out-of-visible values; retain approved OSC3 saved-value compatibility. Do not impose a new cap solely from UI hints. A stricter legacy range needs explicit product approval. |
+| Oscillator frequency knobs | Approved PR A amendment: finite -12…+12 serialized domain; UI/config hints -12…12, OSC3 visible range narrower | `OscillatorState.frequency` is unbranded number and URL accepts finite out-of-visible values; retain approved OSC3 saved-value compatibility. Do not impose a new cap solely from UI hints. A stricter legacy range needs explicit product approval. |
 | Waveform/range/filter/noise enums | Runtime oscillator union: triangle/tri_saw/sawtooth/rev_saw/pulse1/2/3; footage 32/16/8/4/2/lo; filter huovilainen; noise white/pink; LFO triangle/square | Config oscillator waveform lists include square and omit valid runtime variants. Resolve against runtime/factory fixtures; do not silently reinterpret square as a supported oscillator waveform. |
 | Switches and four options | Actual boolean; URL adapter only exact “true”/“false” | Preserve false; invalid strings/numbers are not coerced by truthiness |
 | Effects panel records | Known effect IDs; plain object with finite x/y coordinates; no arrays/null as records | Preserve existing valid positions; use existing layout constraints at presentation, not arbitrary synth-number bounds. |
@@ -90,3 +90,10 @@ Before implementation, freeze all current valid preset/link/default fixtures and
 Native production startup/controls at all three supported sample rates must verify valid AudioParams and UI usability, reset/reload recovery, repaired persistence, durable URL copy/reload and exact valid factory round trips. No autoplay note or manual listening claim is necessary for decoder correctness. Run the complete gate and relevant production/offline checks when production behavior changes. This branch runs lint and all **179 DSP/runtime tests**, plus the read-only startup reproductions and targeted delay mutations; it does not claim a new full application/release matrix pass.
 
 Approval requested for the shared descriptor/adapter architecture, fallback rather than clamp/throw, source-specific missing defaults/version-0 preservation, canonical persistence repair/reset policy and version-1 durable links. Confirm oscillator legacy finite-frequency policy and any partial-link/default changes explicitly. **Stop here before production settings behavior changes.** Preserve all deferred DSP/timing/harness tasks and physical MIDI, Firefox/Safari, preset/custom LO and other manual release verification.
+
+
+## Approved implementation sequence and amendments
+
+PR A implements only shared primitives/descriptors, finite brands, safe persisted-state initialization, canonical repair/write-once and targeted recovery. Inspection of actual pitch conversion/clipping and compatibility fixtures establishes supported oscillator saved values at -12…+12, preserving OSC3 values outside visible ±8. The earlier unrestricted finite-domain suggestion is withdrawn. [Measured implementation](settings-validation-a-implementation.md).
+
+PR B separately implements URL decoding/versioning/durability/serialization, preserving frozen valid version-0 group/default semantics. PR C handles presets, preferences, panels and identity bookkeeping. No schema library, broad store refactor, executable import or DSP change. The minimum guarded preset identity read in A is required for demonstrated storage-denial startup containment and does not implement C bookkeeping.

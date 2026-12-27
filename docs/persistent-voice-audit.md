@@ -999,3 +999,8 @@ The [delay implementation report](reviews/delay-buffer-implementation.md) record
 ## Phase 6 closed; Phase 7 investigation after merged PR #37
 
 Main `d940cf9`, independent approval of PR #37 (`30a9ac3`) closes Phase 6. [Settings proposal](reviews/settings-validation-proposal.md) attributes the maintainer-supplied independent delay reference/historical/native timing/fallback/upgrade measurements separately from repository evidence. Authorized delay test corrections extend rejection checks beyond the first echo and cover dry/wet mixing; three targeted mutations reject, and all 179 DSP/runtime checks pass. No delay or settings production changes in this investigation. Phase 7 approval is required for validation, fallback/default, migration and URL policy changes. Shared-timestamp scheduling, filter native measurement reliability/stress bounds, deferred harness/sonic work and all manual release tasks remain open.
+
+
+## Phase 7 A implementation, awaiting independent review
+
+[PR A report](reviews/settings-validation-a-implementation.md) records safe unknown persisted JSON reconstruction, shared finite/range descriptors, runtime stripping, targeted repair/reset and storage failure containment without changing Zustand ownership or DSP. Supported legacy oscillator values remain -12…+12. Gate: 1,105 application tests / 68 files, 179 DSP/runtime checks and ten offline checks; seven mutations reject and production startup/reload checks pass at actual 44.1/48/96 kHz. Phase 6 follow-ups and their attribution remain intact. B/C URL/preset/preference/panel/identity work and all deferred timing/harness/manual release tasks remain open.
