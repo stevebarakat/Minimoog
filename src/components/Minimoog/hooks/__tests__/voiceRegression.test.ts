@@ -13,13 +13,14 @@ import { useMidiMessageHandler } from "@/components/Keyboard/hooks/useMidiMessag
 import type { Note } from "@/types/note";
 import { useEnvelopes } from "../useEnvelopes";
 
-vi.mock("@/store/synthStore", () => ({ useSynthStore: vi.fn() }));
+vi.mock("@/store/synthStore", () => ({ useSynthStore: Object.assign(vi.fn(), { getState: vi.fn() }) }));
 
 function setup(overrides: Parameters<typeof createMockStore>[0] = {}, strict = false, modulation?: OscillatorFactoryConfig["oscillatorModulation"]) {
   const state = createMockStore({ decaySwitchOn: true, ...overrides });
   vi.mocked(useSynthStore).mockImplementation((selector?: (store: ReturnType<typeof createMockStore>) => unknown) =>
     selector ? selector(state) : state
   );
+  vi.mocked(useSynthStore.getState).mockReturnValue(state);
   const audio = recordingAudioContext();
   const mixer = audio.context.createGain();
   const vca = audio.context.createGain();

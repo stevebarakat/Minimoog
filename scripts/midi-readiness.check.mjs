@@ -129,7 +129,22 @@ const page = async scenario => {
   const assertSilent = async (record, label) => { await wait(400); await settle(record); assert(rms(record) === 0, `${label}: rms ${rms(record)}`); checks.push({ label, rms: 0 }); };
 
   let record;
-  if (scenario.startsWith('filter-timing')) {
+  if (scenario === 'power-policy') {
+    midi(true,C4);record=await powerOn();await assertPitch(record,C4,'initial ownership survives readiness');
+    button().click();await until(()=>record.context.state==='suspended','explicit off');
+    midi(true,G4);midi(true,G4);midi(true,C5,1,2);
+    await assertPublished('C4','off-time notes do not replace held owner');
+    midi(false,C4);panic(120,1,2);connect('disconnected',1);
+    await assertPublished(null,'off-time cleanup drains held owner');
+    button().click();await until(()=>record.context.state==='running','on');await assertSilent(record,'off-time notes never replay');
+    midi(true,G4);await assertPitch(record,G4,'new on-time note plays');
+    button().click();await until(()=>record.context.state==='suspended','off with held note');
+    midi(true,G4);midi(true,C5,0,1);panic(123);
+    await assertPublished(null,'panic during off clears repeated held owner');
+    button().click();await until(()=>record.context.state==='running','resume after panic');await assertSilent(record,'panic and ignored overlap leave silence');
+    await record.context.suspend();midi(true,C5);await assertPublished('C5','browser suspension accepts ownership');
+    await record.context.resume();await assertPitch(record,C5,'browser-suspended note sounds');midi(false,C5);await assertSilent(record,'browser-suspended note releases');
+  } else if (scenario.startsWith('filter-timing')) {
     const modulation = scenario.endsWith('-on');
     const check = (label, note, action, release = false) => {
       const count = readiness.filterEvents.length;
@@ -347,9 +362,9 @@ const patch = scenario => {
   if (scenario.includes('pending') || ['filter', 'disconnect'].includes(scenario)) params.set('hold_filter', '1');
   return params;
 };
-const scenarios = process.argv.includes('--lo') ? ['osc3:lo:0:0:50:0'] : process.argv.includes('--osc3') ? ['osc3', 'osc3:8:-8:0:50:0', 'osc3:8:8:0:50:0', 'osc3:8:-12:0:50:0', 'osc3:8:12:0:50:0', 'osc3:32:0:0:50:0', 'osc3:2:0:0:50:0', 'osc3:8:4:1:75:0', 'osc3:8:4:1:75:100'] : process.argv.includes('--filter-timing') ? ['filter-timing-off', 'filter-timing-on', 'filter-timing-pending-held-off', 'filter-timing-pending-held-on', 'filter-timing-pending-released-off', 'filter-timing-pending-released-on'] : process.argv.includes('--panic') ? ['panic', 'panic-delay', 'panic-reverb'] : process.argv.includes('--volume-urls')
+const scenarios = process.argv.includes('--powered-off') ? ['power-policy'] : process.argv.includes('--lo') ? ['osc3:lo:0:0:50:0'] : process.argv.includes('--osc3') ? ['osc3', 'osc3:8:-8:0:50:0', 'osc3:8:8:0:50:0', 'osc3:8:-12:0:50:0', 'osc3:8:12:0:50:0', 'osc3:32:0:0:50:0', 'osc3:2:0:0:50:0', 'osc3:8:4:1:75:0', 'osc3:8:4:1:75:100'] : process.argv.includes('--filter-timing') ? ['filter-timing-off', 'filter-timing-on', 'filter-timing-pending-held-off', 'filter-timing-pending-held-on', 'filter-timing-pending-released-off', 'filter-timing-pending-released-on'] : process.argv.includes('--panic') ? ['panic', 'panic-delay', 'panic-reverb'] : process.argv.includes('--volume-urls')
   ? [1, 2, 3].flatMap(n => ['bad', 'NaN', 'Infinity', '', '-1', '11', '7junk'].map(value => `volume:${n}:${value}`))
-  : ['held', 'released', 'filter', 'osc3', 'disconnect', 'orphan', 'publication'];
+  : ['held', 'released', 'filter', 'osc3', 'disconnect', 'orphan', 'publication', 'power-policy'];
 const results = [];
 let failed = false;
 try {
