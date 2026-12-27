@@ -174,3 +174,6 @@ _Manual passes before calling it ready._
 
 
 Approximate LO mapping: [PR #32](https://github.com/stevebarakat/Minimoog/pull/32), implementation `14073c3`, merged as `bf35457`.
+
+
+Powered-off MIDI policy: [PR #33](https://github.com/stevebarakat/Minimoog/pull/33), implementation `1cb8c8a`, is open for independent review; not merged.
