@@ -123,5 +123,42 @@
     "nativeFrequencyHz": 261.927978515625,
     "expectedHz": 261.9279816544185,
     "pitchBoundsChanged": false
+  },
+  "licensingDocumentation": {
+    "checks": [
+      {
+        "case": "missing-dated-C-notice",
+        "rejected": true,
+        "reason": "Missing C-source notice"
+      },
+      {
+        "case": "missing-LGPL-text",
+        "rejected": true,
+        "reason": "COPYING.LESSER"
+      },
+      {
+        "case": "stale-build-README",
+        "rejected": true,
+        "reason": "missing dated PR #29"
+      },
+      {
+        "case": "unmatched-deployed-source",
+        "rejected": true,
+        "reason": "differs from matching source asset"
+      }
+    ],
+    "executableCUnchanged": true,
+    "wasmUnchanged": true,
+    "licenseTextsUnchanged": true,
+    "buildScriptUnchanged": true,
+    "wasmSHA256": "6cd22bc25e413c4e4e79bea86def88c16dda7774efffcfc9f4fcdc787adafb87",
+    "validation": [
+      "Emscripten 4.0.14 reproducible build",
+      "78 DSP/runtime checks",
+      "app typecheck and production build",
+      "distribution/source/notice validation",
+      "6 audio/offline checks",
+      "ESLint"
+    ]
   }
 }

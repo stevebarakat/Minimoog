@@ -6,6 +6,12 @@
  * parameter/envelope handling, smoothing, DC blocking, and processing changes.
  * 2026-11-21: restore coefficient constants from the deployed WASM and build
  * as an imported-memory side module; tested against its audio output.
+ * 2026-12-27 (Minimoog PR #29): compose base cutoff, normalized contour,
+ * and modulation under one WASM cutoff owner. Add release to idle, continuous
+ * attack/decay progression, current-value retriggers, and released-note
+ * tracking until idle; worklets supply actual sample time for the envelope.
+ * Legacy cutoff setters update the base; the active-state override is retired.
+ * Ladder coefficient formulas and the sample-processing loop are unchanged.
  * Licensing notice clarified 2026-11-21; upstream credits are retained below.
  *
  * This library is free software; you can redistribute it and/or modify it

@@ -8,6 +8,13 @@
   smoothing, DC blocking, and enhanced saturation, present since 2025-09-21.
 - On 2026-11-21 the source coefficient values and side-module build flags were
   restored to match the previously deployed filter's processing behavior.
+- On 2026-12-27, Minimoog PR #29 changed the C/WASM control implementation:
+  one final cutoff owner composes base cutoff, a normalized filter contour and
+  modulation. It adds release to idle, continuous attack/decay progression,
+  current-value retriggers and released-note tracking until idle. Legacy cutoff
+  setters now update the base; the active-state override is retired. The
+  worklets supply actual sample time for envelope progression. The ladder
+  coefficient formulas and sample-processing loop were unchanged.
 - License: **LGPL-2.1-or-later** for `huovilainen/huovilainenFilterKernel.c`
   and `huovilainen/huovilainenFilterKernel.wasm`. The full LGPL 2.1 is in
   [COPYING.LESSER](COPYING.LESSER). This component is not MIT-only or Unlicense.

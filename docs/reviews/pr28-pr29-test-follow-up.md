@@ -2,7 +2,7 @@
 
 Implementation: [PR #30](https://github.com/stevebarakat/Minimoog/pull/30), open for independent review; not merged.
 
-Baseline: latest main `72d836c`, merged PR #29, **980 ordinary tests / 66 files**, **78 DSP/runtime checks**. The original timer-only PR #29 section in the audit is explicitly superseded by the merged cutoff-owner implementation. This follow-up changes tests, native harnesses and documentation only. Production TypeScript, processors, C/WASM, coefficients, audio fixtures and architecture remain unchanged.
+Baseline: latest main `72d836c`, merged PR #29, **980 ordinary tests / 66 files**, **78 DSP/runtime checks**. The original timer-only PR #29 section in the audit is explicitly superseded by the merged cutoff-owner implementation. This follow-up changes tests, native harnesses and documentation only. Executable production TypeScript, processor/C code, WASM, coefficients, audio fixtures and architecture remain unchanged. The licensing addendum updates the C header comment, its source checksum and matching notices/build documentation.
 
 ## Focused corrections
 
@@ -62,3 +62,34 @@ Use a production preview on 5192 for MIDI and Vite on 5191 for voice-app's sourc
 **Release tracking has an intentional endpoint change.** While releasing, the C owner retains the last sounded note's tracking even after React activeKeys becomes null. When the contour reaches idle it resets keyOctaves to zero, so the base cutoff—and its base-relative modulation contribution—can change at that boundary. The coefficient smoothing remains, but a target change may be audible if the loudness/effects tail is still exposed. The modern C controls determine this tracking; the legacy envelopeRelease.targetCutoff field alone does not prove it. Existing DSP assertions cover retained tracking during release and reset at idle; this PR strengthens the gate-input payload assertions without changing that policy.
 
 A zero-valued contour can still spend the configured release duration in phase 4 before idle and no-note tracking. Listen for the resulting release-end change with keyboard tracking enabled and differing loudness/filter decay times. This is an observation for separate product/listening review, not a new DSP fix, architecture approval or claim of a newly repaired defect in this test-only PR.
+
+
+## Licensing documentation addendum
+
+The C header now records PR #29's 2026-12-27 control/envelope modifications:
+single-owner composition, normalized contour, real release, continuous phase
+progression, current-value retriggers and released-note tracking, with actual
+envelope sample time supplied by the worklets. All existing upstream copyright,
+attribution, SPDX and LGPL-2.1-or-later text is retained. Root and deployed
+third-party notices and the readable notice page carry the same dated history.
+The shipped build README now documents the actual math imports and separates
+actual-rate envelope timing from unchanged fixed-44100 coefficient formulas.
+
+Only the C comment and its corresponding SHA256SUMS source entry change. The C
+body from the first include onward, WASM bytes, build script and all existing
+license texts match the preceding PR revision byte-for-byte; no executable C,
+DSP behavior or license assignment changes are included.
+
+The existing distribution validator now checks required deployed licenses,
+corresponding C/WASM, both worklet interfaces, build script/instructions, dated
+modification notices, current documented WASM math imports, deployed checksums
+and readable-notice links, as well as exact source/distribution tree equality.
+It runs in the existing CI distribution-validation step. Scratch-only negative
+checks reject a missing dated C notice, missing LGPL text, stale build README
+and unmatched deployed source.
+
+Verification passes: Emscripten 4.0.14 byte-for-byte rebuild, all **78** existing
+DSP/runtime checks, app type check/production build, updated distribution
+validation, six audio/offline checks and ESLint. The 989-test full-gate and native
+pitch results above remain the preceding follow-up's validation record; no
+native audio or executable behavior was changed by this addendum.
