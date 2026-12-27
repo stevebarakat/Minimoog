@@ -918,6 +918,8 @@ At the investigation checkpoint, the release checklist recorded the unused non-o
 
 ## Approved OSC3 keyboard-independent implementation after PR #30
 
+[PR #31](https://github.com/stevebarakat/Minimoog/pull/31) is open for independent review; not merged. Implementation commit: `62f4792`.
+
 The maintainer approved the [OSC3 proposal](reviews/osc3-keyboard-off-proposal.md) and its approximate 440 Hz anchor/logarithmic taper, saved-value handling, preserved tuning/bend/modulation, continuous rejoin and compatibility policy. The focused implementation removes the keyboard-control mixer mute, selects fixed versus tracked pitch inside the existing `VoiceFrequency` owner, and keeps the logical tracked trajectory progressing while off. It introduces no additional source, held-note ledger, timer or frequency writer. Shared VCA/filter gating and envelope/note ownership are unchanged. Native rejoin may now write OSC3 frequency; PR #23's gain-only mechanism is superseded while its held-note/handback contracts remain protected.
 
 The voice remains gated by the common VCA; it is not an always-audible output bypass. Saved patches with OSC3 enabled and control off may intentionally become louder or change intervals. The 440 Hz anchor and logarithmic taper are application approximations, not hardware calibration. Audible OSC3 and synthetic OSC3 modulation remain decoupled. The checklist carries separate future source-unification and non-optimized-processor cleanup items; LO, filter/delay/WASM, MIDI policy and warmth changes are excluded.

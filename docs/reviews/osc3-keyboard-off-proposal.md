@@ -1,6 +1,6 @@
 # OSC3 keyboard-off proposal after PR #30
 
-Status: architecture and compatibility policy approved by the maintainer; implemented on `fix/osc3-keyboard-independent-pitch` from latest main `3ee013e`, awaiting independent PR review. PR #30 completed the test/documentation/licensing follow-ups with 989 application tests / 66 files and 78 DSP/runtime checks.
+Status: architecture and compatibility policy approved by the maintainer; implemented on `fix/osc3-keyboard-independent-pitch` from latest main `3ee013e`, open as [PR #31](https://github.com/stevebarakat/Minimoog/pull/31) for independent review; not merged. PR #30 completed the test/documentation/licensing follow-ups with 989 application tests / 66 files and 78 DSP/runtime checks.
 
 The maintainer approved H8=440 Hz as an **application approximation**, the proposed logarithmic six-octave taper across −8…+8 with the same slope for valid saved values up to ±12, preserved master tuning/bend/modulation, and a continuous 3 ms mode bridge shortened where necessary to retain tracked deadlines. Newly audible off-mode patches are intentional. The synthetic modulation source stays unchanged and LO calibration remains separate. The investigation/proposal below records the evidence and design; the implementation and verification section records delivered behavior.
 
