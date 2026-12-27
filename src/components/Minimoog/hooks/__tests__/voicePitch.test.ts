@@ -11,7 +11,7 @@ import { useModulationManager } from "../useModulationManager";
 
 vi.mock("@/store/synthStore", () => ({ useSynthStore: vi.fn() }));
 
-function setup(pitchWheel = 50, modulation = false, detuneCents = 0) {
+function setup(pitchWheel = 50, modulation = false, detuneCents = 0, oscillatorKey: "oscillator1" | "oscillator2" | "oscillator3" = "oscillator1") {
   const state = createMockStore({
     glideOn: false,
     pitchWheel: createPitchWheelRange(pitchWheel),
@@ -27,7 +27,7 @@ function setup(pitchWheel = 50, modulation = false, detuneCents = 0) {
     const { setModSignalFunction } = manager;
     useEffect(() => setModSignalFunction(() => 1), [setModSignalFunction]);
     return useOscillatorFactory(audio.context, mixer, {
-      oscillatorKey: "oscillator1", detuneCents, volumeBoost: 1,
+      oscillatorKey, detuneCents, volumeBoost: 1,
       oscillatorModulation: manager,
       createOscillator: (config, output) => createBaseOscillator(config, () => {
         throw new Error("Pitch fixture uses the standard sawtooth");
@@ -63,8 +63,8 @@ function setup(pitchWheel = 50, modulation = false, detuneCents = 0) {
   };
 }
 
-const a4 = 220; // Existing 8-foot range mapping, intentionally unchanged.
-const b4 = 220 * 2 ** (2 / 12);
+const a4 = 440; // Concert-pitch 8-foot reference.
+const b4 = 440 * 2 ** (2 / 12);
 const bendRatio = (wheel: number) => 2 ** (((wheel - 50) / 50) * 200 / 1200);
 const modulationRatio = 2 ** (150 / 1200); // 100% wheel, constant unit signal.
 
@@ -173,10 +173,30 @@ describe("approved independent base clamp at the voice", () => {
   it.each([0, 50, 100])("bends C0 independently of its 20 Hz base floor with the wheel at %s", wheel => {
     const h = setup(50); h.attack("C0");
     h.patch({ pitchWheel: createPitchWheelRange(wheel) }); h.advance(3);
-    expect(h.effectivePitch(), "bend applies after the base floor").toBeCloseTo(10 * bendRatio(wheel), 10); // 20 Hz at the 8-foot mapping.
+    expect(h.effectivePitch(), "bend applies after the base floor").toBeCloseTo(20 * bendRatio(wheel), 10); // 20 Hz at the 8-foot mapping.
   });
   it.each([0, 50, 100])("bends G9 independently of its 22,050 Hz base ceiling with the wheel at %s", wheel => {
     const h = setup(wheel); h.patch({ masterTune: createMasterTuneRange(12) }); h.attack("G9");
-    expect(h.effectivePitch(), "bend applies after the base ceiling").toBeCloseTo(11025 * bendRatio(wheel), 8);
+    expect(h.effectivePitch(), "bend applies after the base ceiling").toBeCloseTo(Math.min(22050, h.context.sampleRate / 2 / 2 ** (351 / 1200)) * bendRatio(wheel), 8);
   });
 });
+
+
+it.each((["oscillator1", "oscillator2", "oscillator3"] as const).flatMap(key =>
+  (["32", "16", "8", "4", "2"] as const).map(range => ({ key, range }))))(
+  "$key applies $range footage during held notes and glide with tuning, bend and modulation",
+  ({ key, range }) => {
+    const h = setup(75, true, 0, key);
+    const oscillator = { ...createMockStore()[key], frequency: 1, range, enabled: true };
+    h.patch({ [key]: oscillator, masterTune: createMasterTuneRange(1), osc3Control: true });
+    h.attack("A4"); h.advance(32);
+    const factor = { "32": .25, "16": .5, "8": 1, "4": 2, "2": 4 }[range];
+    const tuning = 2 ** (2 / 12) * bendRatio(75) * modulationRatio;
+    expect(h.effectivePitch()).toBeCloseTo(440 * factor * tuning, 9);
+    h.patch({ glideOn: true }); h.attack("A5"); h.advance(50);
+    h.patch({ [key]: { ...oscillator, range: "8" } }); h.advance(5);
+    h.advance(3000);
+    expect(h.effectivePitch()).toBeCloseTo(880 * tuning, 9);
+    h.unchangedGraph();
+  }
+);

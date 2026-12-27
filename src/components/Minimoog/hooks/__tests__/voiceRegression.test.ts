@@ -129,8 +129,8 @@ describe("voice regression contracts", () => {
     h.lift("B4");
     expect(h.result.current.pressed.current).toEqual(["A4"]);
     h.advance(Math.ceil(calculateGlideTime(h.state.glideTime) * 1000));
-    // Oscillator 1's current 8-foot range maps A4 (440 Hz) to 220 Hz.
-    expect(h.param(original[0].frequency).at(h.context.currentTime), "glide handover returns to held A4").toBe(220);
+    // Oscillator 1's current 8-foot range maps A4 (440 Hz) to 440 Hz.
+    expect(h.param(original[0].frequency).at(h.context.currentTime), "glide handover returns to held A4").toBe(440);
     expect(h.oscillators).toEqual(original);
     expect(h.graphEvents.filter((event) => event.kind === "stop")).toEqual([]);
     h.lift("A4"); h.advance(h.tailMs);
@@ -146,7 +146,7 @@ describe("voice regression contracts", () => {
     h.advance(10);
     expect(h.result.current.pressed.current).toEqual(["A4"]);
     expect(h.filter.triggerAttack).toHaveBeenCalledTimes(3);
-    expect(h.param(h.oscillators[h.oscillators.length - 3].frequency).calls.slice(-1)[0]).toMatchObject({ value: 220 });
+    expect(h.param(h.oscillators[h.oscillators.length - 3].frequency).calls.slice(-1)[0]).toMatchObject({ value: 440 });
     h.lift("A4"); h.advance(h.tailMs);
     expect(h.sounding()).toBe(0);
   });
@@ -160,8 +160,8 @@ describe("voice regression contracts", () => {
     expect(h.oscillators).toHaveLength(3);
     const schedule = h.param(osc.frequency).calls.slice(-3);
     expect(schedule).toEqual([
-      { method: "hold", time: now }, { method: "set", value: 220, time: now },
-      { method: "linear", value: 440 * 2 ** (2 / 12) * 0.5, time: now + calculateGlideTime(h.state.glideTime) },
+      { method: "hold", time: now }, { method: "set", value: 440, time: now },
+      { method: "linear", value: 440 * 2 ** (2 / 12), time: now + calculateGlideTime(h.state.glideTime) },
     ]);
   });
 
@@ -318,7 +318,7 @@ describe("persistent graph and input ownership", () => {
     expect(h.filter.triggerAttack).toHaveBeenCalledTimes(3);
     expect(h.filter.triggerRelease).not.toHaveBeenCalled();
     h.advance(5);
-    expect(h.param(h.oscillators[0].frequency).at(h.context.currentTime)).toBe(220);
+    expect(h.param(h.oscillators[0].frequency).at(h.context.currentTime)).toBe(440);
     h.lift("A4"); h.advance(h.tailMs);
     expect(h.gain.at(h.context.currentTime)).toBe(0);
   });
@@ -421,8 +421,8 @@ it.each([true, false])("continues an interrupted glide from its effective pitch 
   h.attack("A4"); h.advance(10);
   h.attack("B4"); h.advance(5);
   const pitch = h.param(osc.frequency).at(h.context.currentTime);
-  expect(pitch).toBeGreaterThan(220);
-  expect(pitch).toBeLessThan(440 * 2 ** (2 / 12) * 0.5);
+  expect(pitch).toBeGreaterThan(440);
+  expect(pitch).toBeLessThan(440 * 2 ** (2 / 12));
   h.attack("C5");
   expect(h.param(osc.frequency).at(h.context.currentTime)).toBe(pitch);
   expect(h.oscillators[0]).toBe(osc);

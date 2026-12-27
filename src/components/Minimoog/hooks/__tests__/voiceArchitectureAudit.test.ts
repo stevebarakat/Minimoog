@@ -152,14 +152,14 @@ for (const { direction, initial, next } of [
   h.patch({ pitchWheel: createPitchWheelRange(next) });
   h.advance(3); // The implementation's rapid retune, not arbitrary test slack.
   const after = h.pitch(node);
-  expect(before).toBeCloseTo(275 * 2 ** ((initial - 50) * 4 / 1200), 10);
-  const expected = (220 + 220 * 0.503 / 2) * 2 ** ((next - 50) * 4 / 1200);
+  expect(before).toBeCloseTo(550 * 2 ** ((initial - 50) * 4 / 1200), 10);
+  const expected = (440 + 440 * 0.503 / 2) * 2 ** ((next - 50) * 4 / 1200);
   const midpoint = h.pitch(node, deadline - 0.75);
   const endpoint = h.pitch(node, deadline);
   defect(() => {
     expect(after, "bend must retain the original 2s glide trajectory").toBeCloseTo(expected, 10);
-    expect(midpoint).toBeCloseTo((220 + 220 * 1.25 / 2) * 2 ** ((next - 50) * 4 / 1200), 10);
-    expect(endpoint).toBeCloseTo(440 * 2 ** ((next - 50) * 4 / 1200), 10);
+    expect(midpoint).toBeCloseTo((440 + 440 * 1.25 / 2) * 2 ** ((next - 50) * 4 / 1200), 10);
+    expect(endpoint).toBeCloseTo(880 * 2 ** ((next - 50) * 4 / 1200), 10);
   });
 });
 
@@ -208,7 +208,7 @@ for (const olderNote of [false, true]) regression(`#4 older pitch ${olderNote}: 
   const node = h.oscillators[2], [gain] = h.edges.get(node)!;
   h.patch({ osc3Control: true });
   expect(h.param((gain as GainNode).gain).at(h.context.currentTime)).toBeGreaterThan(0);
-  expect(h.pitch(node), "unmuted OSC3 must follow the held A5").toBe(440);
+  expect(h.pitch(node), "unmuted OSC3 must follow the held A5").toBe(880);
 });
 
 it.each([false, true].flatMap(glide => ["sustain", "overlap", "handback"].map(path => [glide, path] as const)))(
@@ -235,7 +235,7 @@ it.each([false, true].flatMap(glide => ["sustain", "overlap", "handback"].map(pa
     expect(h.param((gain as GainNode).gain).at(now)).toBeGreaterThan(0);
     for (const time of [now, now + .003, now + 2]) {
       expect(h.pitch(node, time) / h.pitch(h.oscillators[0], time), "OSC3 effective pitch follows held trajectory and own tuning/footage")
-        .toBeCloseTo(4 * 2 ** (-1 / 12), 10);
+        .toBeCloseTo(2 * 2 ** (-1 / 12), 10);
     }
     h.oscillators.forEach((osc, index) => expect(h.param(osc.frequency).calls).toEqual(schedules[index]));
     expect(h.gain.calls).toEqual(gate); expect(h.graphEvents).toEqual(graph);
@@ -356,7 +356,7 @@ regression("#8 MIDI ownership held before context readiness survives a later not
   expect([...h.result.current.pressed.current.values()]).toEqual(["C4"]);
   h.ready();
   // Approved policy: readiness itself sounds the note, without another event.
-  expect(h.param(h.oscillators[0].frequency).at(h.context.currentTime + .005), "held C4 must sound at readiness").toBeCloseTo(261.6255653005986 / 2, 10);
+  expect(h.param(h.oscillators[0].frequency).at(h.context.currentTime + .005), "held C4 must sound at readiness").toBeCloseTo(261.6255653005986, 10);
   expect(h.gain.at(h.context.currentTime + .1)).toBeGreaterThan(0);
   h.midi(0x90, 72); h.midi(0x80, 72);
   expect([...h.result.current.pressed.current.values()]).toEqual(["C4"]);
@@ -364,7 +364,7 @@ regression("#8 MIDI ownership held before context readiness survives a later not
   const currentPitch = h.param(h.oscillators[0].frequency).at(h.context.currentTime);
   defect(() => {
     expect(useSynthStore.getState().activeKeys, "voice ledger forgot still-held C4").toBe("C4");
-    expect(currentPitch).toBeCloseTo(261.6255653005986 / 2, 10);
+    expect(currentPitch).toBeCloseTo(261.6255653005986, 10);
     const state = useSynthStore.getState();
     const settled = h.context.currentTime + mapEnvelopeTime(state.loudnessAttack) + mapEnvelopeTime(state.loudnessDecay);
     expect(h.gain.at(settled)).toBeGreaterThan(0);
@@ -392,7 +392,7 @@ for (const control of ["master", "oscillator"] as const) regression(`#9 ${contro
   // Approved live-tuning policy: removing the wheel's frequency write alone
   // cannot pass while leaving the knob deferred. Keep the original jump check.
   defect(() => {
-    expect(before, "tuning edit must apply live before any wheel gesture").toBeCloseTo(220 * 2 ** (1 / 12), 12);
+    expect(before, "tuning edit must apply live before any wheel gesture").toBeCloseTo(440 * 2 ** (1 / 12), 12);
     expect(after / before, "wheel move included an unexpected master-tune jump").toBeCloseTo(2 ** (4 / 1200), 12);
   });
 });
@@ -404,11 +404,11 @@ type LiveControl = {
   expectedHz: number;
 };
 const liveControls: LiveControl[] = [
-  { name: "positive bend", before: {}, after: { pitchWheel: createPitchWheelRange(75) }, expectedHz: 220 * 2 ** (100 / 1200) },
-  { name: "negative bend", before: {}, after: { pitchWheel: createPitchWheelRange(25) }, expectedHz: 220 * 2 ** (-100 / 1200) },
-  { name: "bend centering", before: { pitchWheel: createPitchWheelRange(75) }, after: { pitchWheel: createPitchWheelRange(50) }, expectedHz: 220 },
-  { name: "modulation disable", before: { oscillatorModulationOn: true, modWheel: createModWheelRange(100) }, after: { oscillatorModulationOn: false }, expectedHz: 220 },
-  { name: "modulation wheel zero", before: { oscillatorModulationOn: true, modWheel: createModWheelRange(100) }, after: { modWheel: createModWheelRange(0) }, expectedHz: 220 },
+  { name: "positive bend", before: {}, after: { pitchWheel: createPitchWheelRange(75) }, expectedHz: 440 * 2 ** (100 / 1200) },
+  { name: "negative bend", before: {}, after: { pitchWheel: createPitchWheelRange(25) }, expectedHz: 440 * 2 ** (-100 / 1200) },
+  { name: "bend centering", before: { pitchWheel: createPitchWheelRange(75) }, after: { pitchWheel: createPitchWheelRange(50) }, expectedHz: 440 },
+  { name: "modulation disable", before: { oscillatorModulationOn: true, modWheel: createModWheelRange(100) }, after: { oscillatorModulationOn: false }, expectedHz: 440 },
+  { name: "modulation wheel zero", before: { oscillatorModulationOn: true, modWheel: createModWheelRange(100) }, after: { modWheel: createModWheelRange(0) }, expectedHz: 440 },
 ];
 
 describe.each(["attack", "sustain", "release"] as const)("live controls during %s", (phase) => {
@@ -429,7 +429,7 @@ describe.each(["attack", "sustain", "release"] as const)("live controls during %
     expect(level).toBeGreaterThan(0);
     const priorNode = h.oscillators[0];
     if (before.oscillatorModulationOn) expect(h.computed(priorNode.detune, now)).toBe(150);
-    if (before.pitchWheel === 75) expect(h.pitch(priorNode, now)).toBeCloseTo(220 * 2 ** (100 / 1200), 12);
+    if (before.pitchWheel === 75) expect(h.pitch(priorNode, now)).toBeCloseTo(440 * 2 ** (100 / 1200), 12);
     const oldPitch = h.pitch(priorNode, now);
     h.patch(after);
     if (after.pitchWheel !== undefined) {
@@ -479,7 +479,7 @@ it("a held gate survives the application's power cycle", async () => {
   h.advance(10);
   expect(useSynthStore.getState().activeKeys).toBe("A4");
   expect(h.gain.at(h.context.currentTime)).toBeGreaterThan(0);
-  expect(h.pitch(h.oscillators[0])).toBe(220);
+  expect(h.pitch(h.oscillators[0])).toBe(440);
   act(() => h.result.current.synth.noteOff?.("A4", "midi"));
   expect(h.gain.at(h.context.currentTime)).toBeGreaterThan(0);
   h.advance(1000);
@@ -521,7 +521,7 @@ it("power cycling preserves source priority and handback without graph changes",
   await switchPower(h, () => control.result.current.onInitialize());
   act(() => h.result.current.synth.noteOff?.("C5", "pointer")); h.advance(3);
   expect(useSynthStore.getState().activeKeys).toBe("A4");
-  expect(h.pitch(h.oscillators[0])).toBe(220);
+  expect(h.pitch(h.oscillators[0])).toBe(440);
   expect(h.gain.at(h.context.currentTime)).toBeGreaterThan(0);
   h.midi(0x80, 69); h.advance(20);
   await switchPower(h, () => control.result.current.onDispose());
@@ -687,13 +687,13 @@ for (const control of ["master", "oscillator"] as const) for (const semitones of
     const now = moving.context.currentTime, deadline = start + 2;
     const gate = [...moving.gain.calls], graph = [...moving.graphEvents];
     const before = moving.pitch(a);
-    expect(before).toBeCloseTo(220 + 220 * editMs / 2000, 10);
-    expect(reference.pitch(b)).toBe(220);
+    expect(before).toBeCloseTo(440 + 440 * editMs / 2000, 10);
+    expect(reference.pitch(b)).toBe(440);
     moving.patch(control === "master" ? { masterTune: createMasterTuneRange(semitones) }
       : { oscillator1: { ...useSynthStore.getState().oscillator1, frequency: createFrequencyRange(semitones) } });
     const factor = 2 ** (semitones / 12);
     defect(() => {
-      expect(reference.pitch(b, now + .003), "tuning must sound live with the wheel stationary").toBeCloseTo(220 * factor, 10);
+      expect(reference.pitch(b, now + .003), "tuning must sound live with the wheel stationary").toBeCloseTo(440 * factor, 10);
       expect(moving.pitch(a, now), "tuning must not introduce an instantaneous pitch discontinuity").toBeCloseTo(before, 10);
       // Include both sides of the original deadline, even when the 3ms
       // tuning transition extends beyond the last millisecond of the glide.
@@ -704,7 +704,7 @@ for (const control of ["master", "oscillator"] as const) for (const semitones of
         expect(moving.pitch(a, time) / reference.pitch(b, time), `original glide progress at ${time - start}s`).toBeCloseTo(1 + progress, 10);
       }
       expect(moving.gain.calls).toEqual(gate); expect(moving.graphEvents).toEqual(graph);
-      expect(moving.pitch(a, Math.max(deadline, now + .003))).toBeCloseTo(440 * factor, 10);
+      expect(moving.pitch(a, Math.max(deadline, now + .003))).toBeCloseTo(880 * factor, 10);
     });
   });
 }
@@ -713,7 +713,7 @@ regression("#2 repeated interrupted bend gestures preserve glide under nonzero m
   const h = setup(); h.patch({ glideOn: true, oscillatorModulationOn: true, modWheel: createModWheelRange(100) });
   h.attack("A4"); h.advance(32); h.attack("A5"); h.advance(500);
   const node = h.oscillators[0], start = h.context.currentTime - .5, deadline = start + 2;
-  expect(h.pitch(node)).toBeCloseTo(275 * 2 ** (150 / 1200), 10);
+  expect(h.pitch(node)).toBeCloseTo(550 * 2 ** (150 / 1200), 10);
   const graph = [...h.graphEvents], gate = [...h.gain.calls];
   h.patch({ pitchWheel: createPitchWheelRange(75) }); h.advance(1);
   const interrupted = h.pitch(node);
@@ -721,12 +721,12 @@ regression("#2 repeated interrupted bend gestures preserve glide under nonzero m
   expect(h.pitch(node), "second bend must start from the effective scheduled pitch").toBeCloseTo(interrupted, 10);
   h.advance(3);
   defect(() => {
-    expect(h.pitch(node), "combined bend/modulation must retain the glide").toBeCloseTo((220 + 110 * (h.context.currentTime - start)) * 2 ** (50 / 1200), 10);
+    expect(h.pitch(node), "combined bend/modulation must retain the glide").toBeCloseTo((440 + 220 * (h.context.currentTime - start)) * 2 ** (50 / 1200), 10);
     h.patch({ pitchWheel: createPitchWheelRange(50) }); h.advance(3);
-    expect(h.pitch(node)).toBeCloseTo((220 + 110 * (h.context.currentTime - start)) * 2 ** (150 / 1200), 10);
-    expect(h.pitch(node, deadline)).toBeCloseTo(440 * 2 ** (150 / 1200), 10);
+    expect(h.pitch(node)).toBeCloseTo((440 + 220 * (h.context.currentTime - start)) * 2 ** (150 / 1200), 10);
+    expect(h.pitch(node, deadline)).toBeCloseTo(880 * 2 ** (150 / 1200), 10);
     h.patch({ oscillatorModulationOn: false }); h.advance(3);
-    expect(h.pitch(node)).toBeCloseTo(220 + 110 * (h.context.currentTime - start), 10);
+    expect(h.pitch(node)).toBeCloseTo(440 + 220 * (h.context.currentTime - start), 10);
     expect(h.graphEvents).toEqual(graph); expect(h.gain.calls).toEqual(gate);
   });
 });
@@ -777,7 +777,7 @@ function expectVoices(h: ReturnType<typeof setup>, noteHz: number, message: stri
   voiceKeys.forEach((key, index) => expect(h.pitch(h.oscillators[index]), `${message}: ${key}`)
     .toBeCloseTo(noteHz * 2 ** ((state.masterTune + state[key].frequency) / 12), 10));
 }
-const a4 = 220, b4 = 220 * 2 ** (2 / 12); // Existing 8-foot mapping.
+const a4 = 440, b4 = 440 * 2 ** (2 / 12); // Concert-pitch 8-foot reference.
 
 describe("tuning is applied exactly once to each note", () => {
   it.each(tuningControls.flatMap(control => ["before mount", "while idle"].map(when => [control, when] as const)))(
