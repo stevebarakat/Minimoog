@@ -32,7 +32,7 @@ export const rangeToMultiplier: Record<BaseOscillatorParams["range"], number> =
     "8": 1,
     "4": 2,
     "2": 4,
-    lo: 0.5, // Low frequency range, same as 16'
+    lo: 1 / 128, // Application approximation, not verified hardware calibration.
   };
 
 /**

@@ -11,7 +11,7 @@ describe("concert-pitch footage reference", () => {
   it("maps A4 to 440 Hz at 8 feet and doubles every adjacent footage", () => {
     expect(ranges.map(range => 440 * rangeToMultiplier[range])).toEqual([110, 220, 440, 880, 1760]);
     ranges.slice(1).forEach((range, i) => expect(rangeToMultiplier[range] / rangeToMultiplier[ranges[i]]).toBe(2));
-    expect(rangeToMultiplier.lo).toBe(0.5);
+    expect(rangeToMultiplier.lo).toBe(1 / 128);
   });
   it.each(ranges)("changes a held and gliding voice to %s without replacing sources", range => {
     const audio = recordingAudioContext();

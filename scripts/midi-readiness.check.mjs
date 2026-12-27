@@ -9,7 +9,7 @@ await new Promise(r => ws.addEventListener('open', r, { once: true }));
 let id = 0; const pending = new Map();
 ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.reject(m.error) : p.resolve(m.result); } });
 const send = (method, params = {}) => new Promise((resolve, reject) => { const key = ++id; pending.set(key, { resolve, reject }); ws.send(JSON.stringify({ id: key, method, params })); });
-const watchdog = setTimeout(() => { console.error('MIDI readiness validation timed out'); process.exit(1); }, 240000);
+const watchdog = setTimeout(() => { console.error('MIDI readiness validation timed out'); process.exit(1); }, process.argv.includes('--lo') ? 600000 : 240000);
 const app = process.env.VOICE_APP_URL ?? 'http://localhost:5173/';
 const rates = process.argv.filter(arg => arg.startsWith('--rate=')).map(arg => Number(arg.split('=')[1]));
 await send('Page.enable');
@@ -53,6 +53,7 @@ const page = async scenario => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const assert = (value, message) => { if (!value) throw Error(`${scenario}: ${message}`); };
   const until = async (predicate, label) => { const end = performance.now() + 10000; while (!predicate()) { if (performance.now() > end) throw Error(`${scenario} timed out: ${label}`); await wait(5); } };
+  const untilLong=async predicate=>{const deadline=performance.now()+60000;while(!predicate()){assert(performance.now()<deadline,'long sub-audio capture stalled');await wait(10);}};
   const hz = midi => 440 * 2 ** ((midi - 69) / 12), C4 = 60, G4 = 67, A4 = 69, C5 = 72, checks = [], publicationChecks = [];
   const midi = (on, note, input = 0, channel = 0) => readiness.inputs[input].onmidimessage({ data: new Uint8Array([(on ? 0x90 : 0x80) | channel, note, on ? 100 : 0]) });
   const panic = (cc, input = 0, channel = 0) => readiness.inputs[input].onmidimessage({ data: new Uint8Array([0xb0 | channel, cc, 0]) });
@@ -92,13 +93,38 @@ const page = async scenario => {
     await until(() => record.context.currentTime >= settledAt, 'filter coefficient settling');
     if (scenario === 'panic') await settle(record);
     await settle(record);
-    const a = new Float32Array(record.meter.fftSize); record.meter.getFloatTimeDomainData(a);
-    const zeros = []; for (let i = 1; i < a.length; i++) if (a[i - 1] <= 0 && a[i] > 0) zeros.push(i - 1 - a[i - 1] / (a[i] - a[i - 1]));
+    let a = new Float32Array(record.meter.fftSize); record.meter.getFloatTimeDomainData(a);
+    if (scenario.startsWith('osc3:lo:')) {
+      const capture=record.context.createScriptProcessor(4096,1,1), chunks=[];let frames=0;
+      const gain=record.connections.find(([source,target])=>source===record.voices[2]&&target instanceof GainNode)[1];
+      capture.onaudioprocess=e=>{chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));frames+=e.inputBuffer.length;};
+      gain.connect(capture);capture.connect(record.mute);
+      await untilLong(()=>frames>=40*record.context.sampleRate);
+      gain.disconnect(capture);capture.disconnect();capture.onaudioprocess=null;
+      // Exclude the first two probe buffers (connection/input priming) and
+      // the final buffer; partial boundary zeros are not oscillator crossings.
+      const complete=chunks.slice(2,-1);
+      a=new Float32Array(complete.length*4096);let offset=0;for(const chunk of complete){a.set(chunk,offset);offset+=chunk.length;}
+    }
+    let zeros = []; for (let i = 1; i < a.length; i++) if (a[i - 1] <= 0 && a[i] > 0) zeros.push(i - 1 - a[i - 1] / (a[i] - a[i - 1]));
     assert(zeros.length > 4, `${label}: output is silent`);
+    let discardedIntervals=0;
+    if(scenario.startsWith('osc3:lo:')){
+      // ScriptProcessor transport can omit render quanta under load. Select
+      // the longest continuous run using median period, independently of target.
+      const periods=zeros.slice(1).map((z,i)=>z-zeros[i]),sorted=[...periods].sort((a,b)=>a-b),median=sorted[Math.floor(sorted.length/2)];
+      let start=0,best=zeros.slice(0,1);
+      for(let i=0;i<periods.length;i++){
+        if(Math.abs(periods[i]-median)>2){if(i+1-start>best.length)best=zeros.slice(start,i+1);start=i+1;discardedIntervals++;}
+      }
+      if(zeros.length-start>best.length)best=zeros.slice(start);
+      assert(discardedIntervals<=periods.length*.1,'Too many discontinuous capture periods');
+      assert(best.length>=6,'Need five contiguous complete sub-audio periods');zeros=best;
+    }
     const span = zeros.at(-1) - zeros[0], measured = (zeros.length - 1) * record.context.sampleRate / span, expected = hz(note) * 2 ** (fine / 1200);
     const cents = 1200 * Math.log2(measured / expected), bound = 1200 * Math.log2(1 + 2 / (span - 2));
     assert(Math.abs(cents) <= bound, `${label}: ${measured} Hz, expected ${expected}`);
-    checks.push({ label, expected, measured, cents, bound });
+    checks.push({ discardedIntervals, label, expected, measured, cents, bound });
   };
   const assertSilent = async (record, label) => { await wait(400); await settle(record); assert(rms(record) === 0, `${label}: rms ${rms(record)}`); checks.push({ label, rms: 0 }); };
 
@@ -294,7 +320,7 @@ const page = async scenario => {
     record.meter.fftSize = 32768;
     const [, range = '8', tuneText = '0', masterText = '0', bendText = '50', modText = '0'] = scenario.split(':');
     const tune = Number(tuneText), master = Number(masterText), bend = (Number(bendText) - 50) * 4, modulation = Number(modText) ? 150 : 0;
-    const factor = { '32': .25, '16': .5, '8': 1, '4': 2, '2': 4, lo: .5 }[range];
+    const factor = { '32': .25, '16': .5, '8': 1, '4': 2, '2': 4, lo: 1 / 128 }[range];
     const fixed = Math.max(20, 440 * 2 ** (tune * 3 / 8 + master / 12)) * factor * 2 ** ((bend + modulation) / 1200);
     await assertPitch(record, 69 + 12 * Math.log2(fixed / 440), 'keyboard-off OSC3 sounds its fixed application pitch', 0);
     const toggle = document.querySelector('[aria-label="Osc. 3 Control"]'); assert(toggle, 'OSC3 control switch'); toggle.click();
@@ -321,7 +347,7 @@ const patch = scenario => {
   if (scenario.includes('pending') || ['filter', 'disconnect'].includes(scenario)) params.set('hold_filter', '1');
   return params;
 };
-const scenarios = process.argv.includes('--osc3') ? ['osc3', 'osc3:8:-8:0:50:0', 'osc3:8:8:0:50:0', 'osc3:8:-12:0:50:0', 'osc3:8:12:0:50:0', 'osc3:32:0:0:50:0', 'osc3:2:0:0:50:0', 'osc3:8:4:1:75:0', 'osc3:8:4:1:75:100'] : process.argv.includes('--filter-timing') ? ['filter-timing-off', 'filter-timing-on', 'filter-timing-pending-held-off', 'filter-timing-pending-held-on', 'filter-timing-pending-released-off', 'filter-timing-pending-released-on'] : process.argv.includes('--panic') ? ['panic', 'panic-delay', 'panic-reverb'] : process.argv.includes('--volume-urls')
+const scenarios = process.argv.includes('--lo') ? ['osc3:lo:0:0:50:0'] : process.argv.includes('--osc3') ? ['osc3', 'osc3:8:-8:0:50:0', 'osc3:8:8:0:50:0', 'osc3:8:-12:0:50:0', 'osc3:8:12:0:50:0', 'osc3:32:0:0:50:0', 'osc3:2:0:0:50:0', 'osc3:8:4:1:75:0', 'osc3:8:4:1:75:100'] : process.argv.includes('--filter-timing') ? ['filter-timing-off', 'filter-timing-on', 'filter-timing-pending-held-off', 'filter-timing-pending-held-on', 'filter-timing-pending-released-off', 'filter-timing-pending-released-on'] : process.argv.includes('--panic') ? ['panic', 'panic-delay', 'panic-reverb'] : process.argv.includes('--volume-urls')
   ? [1, 2, 3].flatMap(n => ['bad', 'NaN', 'Infinity', '', '-1', '11', '7junk'].map(value => `volume:${n}:${value}`))
   : ['held', 'released', 'filter', 'osc3', 'disconnect', 'orphan', 'publication'];
 const results = [];

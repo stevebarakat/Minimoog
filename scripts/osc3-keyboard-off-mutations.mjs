@@ -27,9 +27,14 @@ await reject('historical-unmute-only');
 const owner='src/components/OscillatorBank/audio/voiceFrequency.ts';
 const factory='src/components/OscillatorBank/hooks/useOscillatorFactory.ts';
 const frequency='src/utils/frequencyUtils.ts';
-for(const f of [owner,factory,frequency,'src/components/OscillatorBank/audio/baseOscillator.ts','src/types/audio.ts'])await fs.copyFile(path.join(root,f),path.join(scratch,f));
+for(const f of [owner,factory,frequency,'src/components/OscillatorBank/audio/baseOscillator.ts','src/types/audio.ts','src/components/Minimoog/hooks/useModulationSources.ts'])await fs.copyFile(path.join(root,f),path.join(scratch,f));
 const mutations=[
+ ['normal-range-drift','src/components/OscillatorBank/audio/baseOscillator.ts','"8": 1,','"8": 0.5,'],
+ ['global-floor-lowered',frequency,'), 20, ceiling)', '), 0, ceiling)'],
+ ['historical-lo', 'src/components/OscillatorBank/audio/baseOscillator.ts','lo: 1 / 128','lo: 0.5'],
+ ['slow-synthetic-lo','src/components/Minimoog/hooks/useModulationSources.ts','oscillator3.range === "lo" ? 5 : baseFreq * rangeMultiplier','baseFreq * rangeMultiplier'],
  ['mixer-muted',factory,'const gain = state.enabled','const gain = state.enabled && (oscillatorKey !== "oscillator3" || osc3Control)'],
+ ['fixed-range-only',owner,'this.fixedHz === null || rangeChanged','this.fixedHz === null'],
  ['freeze-logical-notes',owner,'  setNote(frequency: number, seconds: number) {','  setNote(frequency: number, seconds: number) {\n    if (this.fixedHz !== null) return;'],
  ['rebase-from-fixed',owner,'const current = this.trackedAt(now);','const current = this.schedule.valueAt(now);'],
  ['retune-from-fixed',owner,'const now = this.context.currentTime, current = this.trackedAt(now);','const now = this.context.currentTime, current = this.schedule.valueAt(now);'],

@@ -116,7 +116,7 @@ const smoke=async()=>{
    await osc3Patch({oscillator3:{...store.getState().oscillator3,frequency}});
    fixed('off knob '+frequency,Math.max(20,440*2**(frequency*3/8)));
  }
- for(const [range,factor]of [['32',.25],['16',.5],['8',1],['4',2],['2',4],['lo',.5]]){
+ for(const [range,factor]of [['32',.25],['16',.5],['8',1],['4',2],['2',4]]){
    await osc3Patch({oscillator3:{...store.getState().oscillator3,frequency:0,range}});
    fixed('off footage '+range,440*factor);
  }
