@@ -173,6 +173,9 @@ class HuovilainenOptimizedWorkletProcessor extends AudioWorkletProcessor {
         );
 
         exports.init();
+        if (typeof exports.setSampleRate !== "function" || exports.setSampleRate(sampleRate) !== 1) {
+          throw new Error("Filter requires validated actual sample-rate initialization");
+        }
 
         this.filter = exports.filter;
         this.setCutoff = exports.setCutoff;

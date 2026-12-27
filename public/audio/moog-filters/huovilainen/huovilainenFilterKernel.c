@@ -12,6 +12,9 @@
  * tracking until idle; worklets supply actual sample time for the envelope.
  * Legacy cutoff setters update the base; the active-state override is retired.
  * Ladder coefficient formulas and the sample-processing loop are unchanged.
+ * 2026-12-27: normalize ladder coefficients to actual rendering sample rate;
+ * preserve reference-rate DC-block and block-smoothing time constants. Add
+ * validated atomic setSampleRate initialization; ladder calibration unchanged.
  * Licensing notice clarified 2026-11-21; upstream credits are retained below.
  *
  * This library is free software; you can redistribute it and/or modify it
@@ -38,6 +41,7 @@
 
 #include <emscripten.h>
 #include <math.h>
+#include <float.h>
 #include <string.h>
 
 #define WEBAUDIO_FRAME_SIZE 128
@@ -67,7 +71,7 @@ static float resonanceSmoothing = 0.1f;
 // DC blocking filter to prevent low-frequency artifacts
 static float dcBlockInput = 0.0f;
 static float dcBlockOutput = 0.0f;
-static const float dcBlockCoeff = 0.995f;
+static float dcBlockCoeff = 0.995f;
 
 static float manualCutoff = 1000.0f;
 static float contourValue = 0.0f, segmentFrom = 0.0f;
@@ -80,7 +84,7 @@ static float keyOctaves = 0.0f, keyWeight = 0.0f;
 static float modSignal = 0.0f, modWheel = 0.0f;
 static int modEnabled = 0;
 static const float PI = 3.14159265359f;
-static const float SAMPLE_RATE = 44100.0f;
+static float sampleRate = 44100.0f;
 
 void updateFilterCoefficients();
 static float bounded(float x, float low, float high) { return fminf(high, fmaxf(low, x)); }
@@ -186,8 +190,8 @@ EMSCRIPTEN_KEEPALIVE float getEffectiveCutoff() { return targetCutoff; }
 EMSCRIPTEN_KEEPALIVE int getEnvelopePhase() { return phase; }
 
 // Update filter coefficients based on current cutoff and resonance
-void updateFilterCoefficients() {
-    double fc = cutoff / SAMPLE_RATE;
+static int coefficientsForRate(float rate, double* nextTune, double* nextAcr, double* nextResQuad) {
+    double fc = cutoff / rate;
 
     // Clamp fc to prevent filter instability at high frequencies
     // Keep it well below Nyquist (0.5) to maintain stability
@@ -199,15 +203,46 @@ void updateFilterCoefficients() {
     double fc3 = fc * fc * fc;
 
     double fcr = 1.2 * fc3 + 0.3 * fc2 - 0.4 * fc + 0.9988;
-    acr = -2.5 * fc2 + 1.2 * fc + 0.9968;
+    *nextAcr = -2.5 * fc2 + 1.2 * fc + 0.9968;
 
-    tune = (1.0 - exp(-((2 * PI) * f * fcr))) / thermal;
+    *nextTune = (1.0 - exp(-((2 * PI) * f * fcr))) / thermal;
 
-    resQuad = 2.0 * resonance * acr;
+    *nextResQuad = 2.0 * resonance * *nextAcr;
+    return isfinite(*nextTune) && isfinite(*nextAcr) && isfinite(*nextResQuad);
 }
+
+void updateFilterCoefficients() {
+    double nextTune, nextAcr, nextResQuad;
+    if (coefficientsForRate(sampleRate, &nextTune, &nextAcr, &nextResQuad)) {
+        tune = nextTune; acr = nextAcr; resQuad = nextResQuad;
+    }
+}
+
+EMSCRIPTEN_KEEPALIVE int setSampleRate(double rate) {
+    if (!isfinite(rate) || rate <= 0.0 || rate > FLT_MAX) return 0;
+    float nextRate = (float)rate;
+    if (!isfinite(nextRate) || nextRate <= 0.0f) return 0;
+    float nextDC = nextRate == 44100.0f ? 0.995f : (float)pow((double)0.995f, 44100.0 / nextRate);
+    float nextSmoothing = nextRate == 44100.0f ? 0.1f : (float)(1.0 - pow(1.0 - (double)0.1f, 44100.0 / nextRate));
+    double nextTune, nextAcr, nextResQuad;
+    if (!(nextDC > 0.0f && nextDC < 1.0f && nextSmoothing > 0.0f && nextSmoothing <= 1.0f)
+        || !coefficientsForRate(nextRate, &nextTune, &nextAcr, &nextResQuad)) return 0;
+    sampleRate = nextRate; dcBlockCoeff = nextDC;
+    cutoffSmoothing = resonanceSmoothing = nextSmoothing;
+    tune = nextTune; acr = nextAcr; resQuad = nextResQuad;
+    return 1;
+}
+EMSCRIPTEN_KEEPALIVE float getSampleRate() { return sampleRate; }
+EMSCRIPTEN_KEEPALIVE float getDCBlockCoefficient() { return dcBlockCoeff; }
+EMSCRIPTEN_KEEPALIVE float getParameterSmoothing() { return cutoffSmoothing; }
+EMSCRIPTEN_KEEPALIVE float getSmoothedCutoff() { return cutoff; }
+EMSCRIPTEN_KEEPALIVE double getTune() { return tune; }
+EMSCRIPTEN_KEEPALIVE double getResonanceCoefficient() { return resQuad; }
 
 EMSCRIPTEN_KEEPALIVE
 void init() {
+    sampleRate = 44100.0f; dcBlockCoeff = 0.995f;
+    cutoffSmoothing = resonanceSmoothing = 0.1f;
     // Initialize filter state
     memset(stage, 0, sizeof(stage));
     memset(delay, 0, sizeof(delay));

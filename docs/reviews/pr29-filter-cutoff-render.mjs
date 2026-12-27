@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 const root=new URL('../../',import.meta.url).pathname;
 const binary=await fs.readFile(root+'/public/audio/moog-filters/huovilainen/huovilainenFilterKernel.wasm');
-const code=await fs.readFile(root+'/public/audio/moog-filters/huovilainen/huovilainen-worklet-processor-optimized.js','utf8');
+const code=await fs.readFile(root+'/public/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js','utf8');
 const captures=JSON.parse(await fs.readFile(new URL('./pr29-filter-cutoff-evidence.json',import.meta.url),'utf8')).nativeMessageCaptures;
 async function render(capture, variant){
  let Processor;

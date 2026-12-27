@@ -1,6 +1,6 @@
 # Huovilainen sample-rate and processor-name proposal
 
-Status: **awaiting maintainer approval**. Baseline: merged PR #35, `main` at `6f8b71d`, 1,057 application tests / 67 files, 82 DSP/runtime checks and seven audio/offline checks. Phase 5 is complete; this begins the bounded Phase 6 investigation. No DSP or processor rename is implemented by this branch. Shipped README/documentation corrections are included.
+Status: **approved by the maintainer and implemented; awaiting independent PR review**. [Measured implementation evidence](filter-sample-rate-implementation.md). The proposal checkpoint below is historical. Baseline: merged PR #35, `main` at `6f8b71d`, 1,057 application tests / 67 files, 82 DSP/runtime checks and seven audio/offline checks. Phase 5 is complete; this begins the bounded Phase 6 investigation. At the proposal checkpoint, no DSP or processor rename was implemented. Shipped README/documentation corrections are included.
 
 ## Existing defect and ownership
 

@@ -27,7 +27,7 @@ test("the binary imports the memory and math interface provided by the worklet",
     ["env", "memory", "memory"],
     ["env", "__memory_base", "global"],
     ["env", "fmin", "function"],
-    ...["fmax", "fmaxf", "expf", "exp2f", "powf"].map(name => ["env", name, "function"]),
+    ...["fmax", "fmaxf", "expf", "exp2f", "powf", "pow"].map(name => ["env", name, "function"]),
     ["env", "exp", "function"],
     ["env", "tanh", "function"],
   ].sort());
@@ -46,7 +46,7 @@ for (const scenario of scenarios.filter(({ name }) => !["envelope", "manual-enve
   });
 }
 
-for (const filename of ["huovilainen-worklet-processor-optimized.js"]) {
+for (const filename of ["huovilainen-worklet-processor.js"]) {
   test(`actual AudioWorklet initializes and filters audio: ${filename}`, async () => {
     let Processor;
     const messages = [];
@@ -86,7 +86,7 @@ test("only the used, licensed filter and matching sources are distributed", asyn
   const entries = await readdir(parent, { withFileTypes: true });
   assert.deepEqual(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name), ["huovilainen"]);
   const files = await readdir(filterDirectory);
-  assert.deepEqual(files.filter((name) => name.endsWith(".js")), ["huovilainen-worklet-processor-optimized.js"]);
+  assert.deepEqual(files.filter((name) => name.endsWith(".js")), ["huovilainen-worklet-processor.js"]);
   assert.deepEqual(files.filter((name) => name.includes(".wasm")), ["huovilainenFilterKernel.wasm"]);
   for (const file of ["COPYING.LESSER", "LICENSE.MIT", "UNLICENSE", "THIRD_PARTY_NOTICES.md", "NOTICE.html"]) {
     assert.ok((await readFile(join(parent, file))).length > 0);
@@ -111,7 +111,7 @@ async function optimizedProcessor(instantiate = WebAssembly.instantiate) {
     console: { error() {} },
     registerProcessor: (_name, value) => { Processor = value; },
   });
-  vm.runInContext(await readFile(join(filterDirectory, "huovilainen-worklet-processor-optimized.js"), "utf8"), context);
+  vm.runInContext(await readFile(join(filterDirectory, "huovilainen-worklet-processor.js"), "utf8"), context);
   return { processor: new Processor(), messages };
 }
 
