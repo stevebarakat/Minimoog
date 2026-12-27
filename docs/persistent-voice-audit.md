@@ -850,3 +850,13 @@ Production changes only one table entry. All three factories keep the existing f
 Twenty-one new regression cases cover absolute footage, adjacent octave ratios, LO compatibility, held/gliding range transitions and all three oscillator factories with oscillator/master tuning, bend and modulation. Existing pitch, MIDI, modulation and envelope tests retain their assertions with corrected 8′ frequencies and sample-rate-aware ceiling expectations. The final footage and voice-pitch tests run against a scratch archive of historical main produce **45 intended assertion failures**, including all 21 new cases; no fixture exceptions. The corrected full suite passes **957 tests / 66 files**, with no expected failures.
 
 Quality gate: ESLint, CSS, application/test TypeScript, byte-for-byte Emscripten 4.0.14 filter rebuild, runtime filter checks, production build, distribution/source/notices and six audio/offline checks pass. Native Chromium verification is recorded below after completion.
+
+Native verification: isolated Chrome for Testing 143.0.7499.4 on macOS, source-served hook graph via Vite, sequential actual/requested **44.1, 48 and 96 kHz**: **57 rendered pitch checks**, **nine OSC3 activation/sustain/glide/handback checks**, and **six offline automation renders** pass. Fifteen new checks measure held-note footage changes (all five musical settings at each rate). Existing tuning/bend/modulation, 100-note resource stability, release silence and teardown checks pass with the corrected reference. Measurements retain the existing sample-span-derived numerical bounds. The fixture explicitly restores non-glide mode before its steady pitch controls; an initial fixture run incorrectly left glide enabled and failed its next-note steady-pitch assertion. No bound was relaxed.
+
+Reproduce with isolated Chromium exposing CDP at port 9241 and Vite at 5191:
+
+```sh
+VOICE_BROWSER_URL=http://127.0.0.1:9241 VOICE_APP_URL=http://127.0.0.1:5191 node scripts/voice-browser.check.mjs /tmp/footage-native.json
+```
+
+These are native hook-graph measurements, not compiled-app UI gestures, listening/timbre/click assessment or physical MIDI verification. Hardware output remains muted through the fixture's zero-gain sink, without changing system volume. Firefox/Safari and Phase 6 DSP remain unverified. The production build and its offline/distribution checks pass separately.
