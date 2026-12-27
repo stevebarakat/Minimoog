@@ -1,0 +1,73 @@
+{
+  "reviewedRevision": "02fde88",
+  "historicalBuild": "Retained isolated PR A build at 74bfa96; production src identical to 02fde88 (git diff verified)",
+  "historical": [
+    {
+      "field": "mix_noise_vol",
+      "query": "mix_noise_enabled=true&mix_noise_type=white&mix_ext_vol=0&mix_noise_vol=abc",
+      "expectedHistoricalError": true,
+      "power": false,
+      "error": true,
+      "body": "Something went wrong.\nNoise volume must be between 0 and 10, got NaN\nReset saved synth settings and reload\n\nPlease try refreshing the page. If the problem persists, add an issue on GitHub."
+    },
+    {
+      "field": "mix_ext_vol",
+      "query": "mix_noise_enabled=true&mix_noise_type=white&mix_ext_vol=abc&mix_noise_vol=0",
+      "expectedHistoricalError": true,
+      "power": false,
+      "error": true,
+      "body": "Something went wrong.\nExternal input volume must be between 0 and 10, got NaN\nReset saved synth settings and reload\n\nPlease try refreshing the page. If the problem persists, add an issue on GitHub."
+    }
+  ],
+  "corrected": [
+    {
+      "field": "mix_noise_vol",
+      "query": "mix_noise_enabled=true&mix_noise_type=white&mix_ext_vol=0&mix_noise_vol=abc",
+      "expectedHistoricalError": false,
+      "power": true,
+      "error": false,
+      "body": "Ready to use offline\nFork me on GitHub\nKey Map\nOptions\nPresets\nEffects\nSave Settings\nTUNE\n0\n+1\n+2\n-2\n-1\nGLIDE\n0\n2\n4\n6\n8\n10\nMODULATION MIX\nOSC. 3/\nFILTER EG\n2\n4\n6\n8\nNOISE/\nLFO\nSend to mod 1\nOSC. 3\nFILTER EG\nSend to mod 2\nNOISE\nLFO\nCONTROLLERS\nOSCILLATOR MODULATION\nOscillator Modulation\nON\nRANGE\nLO\n32\n16\n8\n4\n2\nOSCILLATOR - 1\nFREQUENCY\nWAVEFORM\nRange\n",
+      "mixer": {
+        "noise": {
+          "enabled": true,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    {
+      "field": "mix_ext_vol",
+      "query": "mix_noise_enabled=true&mix_noise_type=white&mix_ext_vol=abc&mix_noise_vol=0",
+      "expectedHistoricalError": false,
+      "power": true,
+      "error": false,
+      "body": "Ready to use offline\nFork me on GitHub\nKey Map\nOptions\nPresets\nEffects\nSave Settings\nTUNE\n0\n+1\n+2\n-2\n-1\nGLIDE\n0\n2\n4\n6\n8\n10\nMODULATION MIX\nOSC. 3/\nFILTER EG\n2\n4\n6\n8\nNOISE/\nLFO\nSend to mod 1\nOSC. 3\nFILTER EG\nSend to mod 2\nNOISE\nLFO\nCONTROLLERS\nOSCILLATOR MODULATION\nOscillator Modulation\nON\nRANGE\nLO\n32\n16\n8\n4\n2\nOSCILLATOR - 1\nFREQUENCY\nWAVEFORM\nRange\n",
+      "mixer": {
+        "noise": {
+          "enabled": true,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    }
+  ],
+  "regressionTests": {
+    "before": "2 failed / 110 passed",
+    "after": "112 passed in URL file"
+  },
+  "gate": {
+    "applicationTests": 1112,
+    "applicationFiles": 68,
+    "dspRuntimeChecks": 179,
+    "offlineChecks": 10,
+    "lintCssAppTestTypesBuildDistributionReproducibleWasm": "passed"
+  }
+}

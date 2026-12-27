@@ -119,3 +119,22 @@ describe("oscillator URL volume validation", () => {
     for (const key of ["oscillator1", "oscillator2", "oscillator3"] as const) expect(loaded?.[key]).toEqual(state[key]);
   });
 });
+
+// PR #38's finite brands exposed these bare-parseFloat startup paths.
+describe("legacy mixer URL NaN fallback", () => {
+  afterEach(() => window.history.replaceState({}, "", "/"));
+  it.each(["mix_noise_vol", "mix_ext_vol"])("does not throw for malformed %s during startup decoding", field => {
+    const params = new URLSearchParams({ mix_noise_enabled: "true", mix_noise_type: "white", mix_ext_vol: "0", mix_noise_vol: "0" });
+    params.set(field, "abc");openLink(params.toString());
+    expect(() => loadStateFromURL()).not.toThrow();
+    expect(loadStateFromURL()?.mixer).toEqual({noise:{enabled:true,noiseType:"white",volume:0},external:{enabled:false,volume:0}});
+  });
+  it.each([["0",0],["2.5",2.5],["10",10],["2junk",2]])("preserves legacy mixer parsing of %s", (raw, expected) => {
+    openLink(new URLSearchParams({mix_noise_enabled:"false",mix_noise_type:"pink",mix_noise_vol:String(raw),mix_ext_vol:String(raw)}).toString());
+    const mixer=loadStateFromURL()?.mixer;expect(mixer?.noise.volume).toBe(expected);expect(mixer?.external.volume).toBe(expected);expect(mixer?.noise.enabled).toBe(false);expect(mixer?.external.enabled).toBe(false);
+  });
+  it("preserves missing-volume defaults and the existing mixer group gate",()=>{
+    openLink("mix_noise_enabled=true");expect(loadStateFromURL()?.mixer?.noise.volume).toBe(0);expect(loadStateFromURL()?.mixer?.external.volume).toBe(0);
+    openLink("mix_noise_vol=abc&mix_ext_vol=abc");expect(loadStateFromURL()).toEqual({});
+  });
+});
