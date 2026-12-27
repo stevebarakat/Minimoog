@@ -26,7 +26,7 @@ and `npm run check:filters`. Compilation is exactly:
 emcc -O3 -sSIDE_MODULE=1 huovilainenFilterKernel.c -o huovilainenFilterKernel.wasm
 ```
 
-The side-module setting is essential: the worklets supply `env.memory`,
+The side-module setting is essential: the retained worklet supplies `env.memory`,
 `env.__memory_base`, and the JavaScript math imports `fmin`, `fmax`, `fmaxf`, `exp`, `expf`,
 `exp2f`, `powf`, and `tanh`.
 A standalone `-sWASM=1 --no-entry` build uses a different memory contract and is
@@ -36,7 +36,7 @@ rebuilds in a temporary directory and does not overwrite the release artifact.
 The Node filter tests also verify these hashes. Rebuild verification requires
 the matching toolchain; a different compiler/optimizer can change binary bytes.
 
-The canonical source, build script, worklet interfaces, license, notices, and
+The canonical source, build script, worklet interface, license, notices, and
 checksums are shipped in the web app at `/audio/moog-filters/`. You can download
 these files, edit the C source, rebuild it, and replace the WASM in a local
 checkout or deployment. To build the whole application, run `npm ci`,
@@ -44,7 +44,7 @@ checkout or deployment. To build the whole application, run `npm ci`,
 
 ## Worklet interface
 
-Both worklet JavaScript files alongside this source instantiate the module with
+The single retained `huovilainen-worklet-processor-optimized.js` instantiates the module with
 imported memory (64 pages initially, 128 maximum) and base offset zero. The
 exported `inputBufferPtr()` and `outputBufferPtr()` return byte offsets for
 128-sample `Float32Array` blocks. Call `init()`, write an input block, invoke
@@ -57,7 +57,7 @@ and release exports drive the contour; legacy cutoff setters update the base,
 and `setEnvelopeActive` is accepted without controlling the contour lifecycle.
 Read-only contour/target/phase exports support behavioral verification.
 
-Both processors supply `frameCount / sampleRate` in seconds to
+The retained processor supplies `frameCount / sampleRate` in seconds to
 `updateEnvelope(double time)`, including at control-message boundaries.
 Envelope progression therefore uses the actual rendering sample rate. The
 ladder coefficient formulas still use the existing 44,100 Hz convention;
@@ -84,6 +84,6 @@ parameter-sweep scenarios. PR #29 intentionally changed envelope control
 behavior, replacing the old frozen release and discontinuous transition, and
 retired the direct envelope-cutoff override. Independent trajectory and
 rendered-composition tests replace the two obsolete envelope/override baseline
-assertions; no static audio baseline was regenerated. Tests also load both real
-worklet interfaces, verify their math imports, and reject pass-through fallback.
+assertions; no static audio baseline was regenerated. Tests also load the retained real
+worklet interface, verify its math imports, and reject pass-through fallback.
 The dated modification summary is in the C header and parent third-party notices.
