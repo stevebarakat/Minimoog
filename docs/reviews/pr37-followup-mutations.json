@@ -1,0 +1,123 @@
+[
+  {
+    "name": "historical",
+    "rejected": true,
+    "failures": [
+      "✖ delay echoes at 96000 Hz, 0.001s, feedback 0 (1.746958ms)",
+      "✖ delay echoes at 96000 Hz, 0.001s, feedback 0.3 (0.414666ms)",
+      "✖ delay echoes at 96000 Hz, 0.001s, feedback 0.95 (0.343959ms)",
+      "✖ delay echoes at 96000 Hz, 0.100013s, feedback 0 (0.321417ms)",
+      "✖ delay echoes at 96000 Hz, 0.100013s, feedback 0.3 (0.338625ms)"
+    ]
+  },
+  {
+    "name": "clear-invalid",
+    "rejected": true,
+    "failures": [
+      "✖ invalid time retains head/history and valid recovery at 44100 (5.155166ms)",
+      "✖ invalid time retains head/history and valid recovery at 48000 (2.417666ms)",
+      "✖ invalid time retains head/history and valid recovery at 96000 (5.070375ms)",
+      "✖ failing tests:",
+      "✖ invalid time retains head/history and valid recovery at 44100 (5.155166ms)"
+    ]
+  },
+  {
+    "name": "reposition-invalid",
+    "rejected": true,
+    "failures": [
+      "✖ invalid time retains head/history and valid recovery at 44100 (5.742ms)",
+      "✖ invalid time retains head/history and valid recovery at 48000 (2.297959ms)",
+      "✖ invalid time retains head/history and valid recovery at 96000 (1.935708ms)",
+      "✖ failing tests:",
+      "✖ invalid time retains head/history and valid recovery at 44100 (5.742ms)"
+    ]
+  },
+  {
+    "name": "omit-wet",
+    "rejected": true,
+    "failures": [
+      "✖ dry/wet mixing 44100 0/1 (0.803125ms)",
+      "✖ dry/wet mixing 44100 0.25/0.75 (0.505833ms)",
+      "✖ dry/wet mixing 44100 0.4/0.8 (0.448583ms)",
+      "✖ dry/wet mixing 48000 0/1 (0.453708ms)",
+      "✖ dry/wet mixing 48000 0.25/0.75 (0.406541ms)"
+    ]
+  },
+  {
+    "name": "fixed-allocation",
+    "rejected": true,
+    "failures": [
+      "✖ delay echoes at 96000 Hz, 0.001s, feedback 0 (1.771625ms)",
+      "✖ delay echoes at 96000 Hz, 0.001s, feedback 0.3 (0.396583ms)",
+      "✖ delay echoes at 96000 Hz, 0.001s, feedback 0.95 (0.343458ms)",
+      "✖ delay echoes at 96000 Hz, 0.100013s, feedback 0 (0.422416ms)",
+      "✖ delay echoes at 96000 Hz, 0.100013s, feedback 0.3 (0.399875ms)"
+    ]
+  },
+  {
+    "name": "signed-wrap",
+    "rejected": true,
+    "failures": [
+      "✖ delay echoes at 48000 Hz, 0.001s, feedback 0 (1.6655ms)",
+      "✖ delay echoes at 48000 Hz, 0.001s, feedback 0.3 (0.398041ms)",
+      "✖ delay echoes at 48000 Hz, 0.001s, feedback 0.95 (0.369417ms)",
+      "✖ delay echoes at 48000 Hz, 0.100013s, feedback 0 (0.327875ms)",
+      "✖ delay echoes at 48000 Hz, 0.100013s, feedback 0.3 (0.327584ms)"
+    ]
+  },
+  {
+    "name": "fractional-tap",
+    "rejected": true,
+    "failures": [
+      "✖ delay echoes at 44100 Hz, 0.001s, feedback 0 (1.638666ms)",
+      "✖ delay echoes at 44100 Hz, 0.001s, feedback 0.3 (0.403ms)",
+      "✖ delay echoes at 44100 Hz, 0.001s, feedback 0.95 (0.363583ms)",
+      "✖ delay echoes at 44100 Hz, 0.100013s, feedback 0 (0.372458ms)",
+      "✖ delay echoes at 44100 Hz, 0.100013s, feedback 0.3 (0.356292ms)"
+    ]
+  },
+  {
+    "name": "short-ring",
+    "rejected": true,
+    "failures": [
+      "✖ delay echoes at 44100 Hz, 0.001s, feedback 0 (1.654291ms)",
+      "✖ delay echoes at 44100 Hz, 0.001s, feedback 0.3 (0.3545ms)",
+      "✖ delay echoes at 44100 Hz, 0.001s, feedback 0.95 (0.331041ms)",
+      "✖ delay echoes at 44100 Hz, 0.100013s, feedback 0 (0.312667ms)",
+      "✖ delay echoes at 44100 Hz, 0.100013s, feedback 0.3 (0.324041ms)"
+    ]
+  },
+  {
+    "name": "accept-invalid",
+    "rejected": true,
+    "failures": [
+      "✖ invalid time retains head/history and valid recovery at 44100 (1.953417ms)",
+      "✖ invalid time retains head/history and valid recovery at 48000 (0.724375ms)",
+      "✖ invalid time retains head/history and valid recovery at 96000 (0.667708ms)",
+      "✖ failing tests:",
+      "✖ invalid time retains head/history and valid recovery at 44100 (1.953417ms)"
+    ]
+  },
+  {
+    "name": "clamp-invalid",
+    "rejected": true,
+    "failures": [
+      "✖ invalid time retains head/history and valid recovery at 44100 (2.394459ms)",
+      "✖ invalid time retains head/history and valid recovery at 48000 (0.851625ms)",
+      "✖ invalid time retains head/history and valid recovery at 96000 (0.769292ms)",
+      "✖ failing tests:",
+      "✖ invalid time retains head/history and valid recovery at 44100 (2.394459ms)"
+    ]
+  },
+  {
+    "name": "write-before-read",
+    "rejected": true,
+    "failures": [
+      "✖ delay echoes at 44100 Hz, 2s, feedback 0 (0.898ms)",
+      "✖ delay echoes at 44100 Hz, 2s, feedback 0.3 (0.438916ms)",
+      "✖ delay echoes at 44100 Hz, 2s, feedback 0.95 (0.336916ms)",
+      "✖ failing tests:",
+      "✖ delay echoes at 44100 Hz, 2s, feedback 0 (0.898ms)"
+    ]
+  }
+]
