@@ -34,7 +34,7 @@ test('parameter edits and modulation preserve contour progress; legacy overrides
   e.setFilterModulation(1,Infinity,NaN);near(e.getEffectiveCutoff(),4800);
 });
 
-for(const octave of [-3,-1,0,7/12,1,2,4])for(const weight of [0,1,2,3])test(`owned-note tracking and edits: octave ${octave} switches ${weight}`,async()=>{
+for(const octave of [-3,-1.5,-1,0,1/12,7/12,1,2,4])for(const weight of [0,1,2,3])test(`owned-note tracking and edits: octave ${octave} switches ${weight}`,async()=>{
  const {exports:e}=await instantiateFilter(binary);
  e.setFilterControls(-2,weight&1,weight&2,5);e.setKeyboardOctaves(octave);
  function expected(knob,oct){let b=10*Math.exp(((knob+5)/10)**.6*Math.log(3200));let k=oct*((weight&1?1/3:0)+(weight&2?2/3:0));k*=1+Math.abs(k)*.25;if(Math.abs(oct)>1)k*=1.3;if(k)b=Math.max(10,Math.min(32000,b*2**(Math.sign(k)*Math.abs(k)**.4)*(1+Math.abs(k)*.4)*(b>100&&b<8000?1.5:1)));return b;}

@@ -132,7 +132,10 @@ const page = async scenario => {
   if (scenario === 'power-policy') {
     midi(true,C4);record=await powerOn();await assertPitch(record,C4,'initial ownership survives readiness');
     button().click();await until(()=>record.context.state==='suspended','explicit off');
+    const offEvents=readiness.filterEvents.length;
     midi(true,G4);midi(true,G4);midi(true,C5,1,2);
+    assert(readiness.filterEvents.length===offEvents,'off-time note-ons emit no authoritative gate events');
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     await assertPublished('C4','off-time notes do not replace held owner');
     midi(false,C4);panic(120,1,2);connect('disconnected',1);
     await assertPublished(null,'off-time cleanup drains held owner');
