@@ -53,7 +53,7 @@ const page = async scenario => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const assert = (value, message) => { if (!value) throw Error(`${scenario}: ${message}`); };
   const until = async (predicate, label) => { const end = performance.now() + 10000; while (!predicate()) { if (performance.now() > end) throw Error(`${scenario} timed out: ${label}`); await wait(5); } };
-  const hz = midi => 440 * 2 ** ((midi - 69) / 12) / 2, C4 = 60, G4 = 67, A4 = 69, C5 = 72, checks = [], publicationChecks = [];
+  const hz = midi => 440 * 2 ** ((midi - 69) / 12), C4 = 60, G4 = 67, A4 = 69, C5 = 72, checks = [], publicationChecks = [];
   const midi = (on, note, input = 0, channel = 0) => readiness.inputs[input].onmidimessage({ data: new Uint8Array([(on ? 0x90 : 0x80) | channel, note, on ? 100 : 0]) });
   const panic = (cc, input = 0, channel = 0) => readiness.inputs[input].onmidimessage({ data: new Uint8Array([0xb0 | channel, cc, 0]) });
   const connect = (state, input = 0, fresh = false) => {
@@ -85,6 +85,11 @@ const page = async scenario => {
   const settle = async record => { const at = record.context.currentTime + .05 + record.meter.fftSize / record.context.sampleRate + record.context.baseLatency; await until(() => record.context.currentTime >= at, 'audio clock'); };
   const rms = record => { const a = new Float32Array(record.meter.fftSize); record.meter.getFloatTimeDomainData(a); return Math.sqrt(a.reduce((s, v) => s + v * v, 0) / a.length); };
   const assertPitch = async (record, note, label, fine = 2) => {
+    // The unchanged filter smooths cutoff by 0.1 per 128-sample block.
+    // Exclude its transient before filling the pitch analyser; keep the pitch bound.
+    const coefficientBlocks = Math.ceil(Math.log(1e-5) / Math.log(0.9));
+    const settledAt = record.context.currentTime + coefficientBlocks * 128 / record.context.sampleRate;
+    await until(() => record.context.currentTime >= settledAt, 'filter coefficient settling');
     if (scenario === 'panic') await settle(record);
     await settle(record);
     const a = new Float32Array(record.meter.fftSize); record.meter.getFloatTimeDomainData(a);

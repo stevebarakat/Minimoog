@@ -4,6 +4,12 @@ The [MIT License](LICENSE) applies to original Minimoog application and worklet
 code. The Huovilainen C implementation and compiled WebAssembly module retain
 **LGPL-2.1-or-later** terms from Victor Lazzarini's Csound implementation.
 
+The dated C-source modification history and deployed filter notices include
+Minimoog PR #29 (2026-12-27): single-owner cutoff composition, normalized contour,
+release/transition corrections and note tracking, with actual envelope sample
+time supplied by the worklets. These modifications retain the filter's
+LGPL-2.1-or-later terms and do not change the application's/worklets' MIT grant.
+
 See the complete [filter notices and upstream evidence](public/audio/moog-filters/THIRD_PARTY_NOTICES.md),
 [LGPL 2.1 license](public/audio/moog-filters/COPYING.LESSER), and
 [corresponding source and build instructions](public/audio/moog-filters/huovilainen/README.md).

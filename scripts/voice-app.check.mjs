@@ -27,7 +27,7 @@ AudioNode.prototype.disconnect=function(target,...args){const record=voiceSmoke.
 await send('Page.navigate',{url:process.env.VOICE_APP_URL ?? 'http://localhost:5173/'});await new Promise(r=>setTimeout(r,1500));
 const smoke=async()=>{
  const wait=ms=>new Promise(r=>setTimeout(r,ms));const assert=(v,m)=>{if(!v)throw new Error(m);};
- const text=await(await fetch('/src/components/Minimoog/Minimoog.tsx')).text();
+ const text=await(await fetch('/src/components/OscillatorBank/hooks/useOscillatorFactory.ts')).text();
  const url=text.match(/from ["']([^"']*store\/synthStore[^"']*)["']/)[1];const {useSynthStore:store}=await import(url);
  const state=store.getState();store.setState({options:{...state.options,welcomeTour:false,onboardingVisible:false},filterModulationOn:false,decaySwitchOn:true,loudnessAttack:0,loudnessDecay:0,delay:{...state.delay,enabled:false},reverb:{...state.reverb,enabled:false},mixer:{...state.mixer,noise:{...state.mixer.noise,enabled:true}}});
  const readyDeadline=performance.now()+10000;while(!document.querySelector('[data-testid="power-button"]')){assert(performance.now()<readyDeadline,'Application power control did not become ready: '+voiceSmoke.errors.join('; '));await wait(10);}
@@ -88,7 +88,7 @@ const smoke=async()=>{
      ...Object.fromEntries([1,2,3].map(index=>['oscillator'+index,{...store.getState()['oscillator'+index],frequency:0,enabled:index===voice}]))});
    await commit(); // Use the committed keyboard/synth callbacks for the selected patch.
    record.oscillators[voice-1].connect(pitchMeter);
-   press('A4');await settle();const initial=220*2**(fine/1200);checkPitch(voice,'initial fine offset',initial);
+   press('A4');await settle();const initial=440*2**(fine/1200);checkPitch(voice,'initial fine offset',initial);
    store.setState({masterTune:1});await settle();checkPitch(voice,'live master',initial*2**(1/12));
    store.setState({[keyName]:{...store.getState()[keyName],frequency:-1}});await settle();checkPitch(voice,'live oscillator knob',initial);
    store.setState({pitchWheel:75});await settle();checkPitch(voice,'positive bend',initial*2**(100/1200));

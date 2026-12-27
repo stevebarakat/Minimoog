@@ -27,7 +27,8 @@ emcc -O3 -sSIDE_MODULE=1 huovilainenFilterKernel.c -o huovilainenFilterKernel.wa
 ```
 
 The side-module setting is essential: the worklets supply `env.memory`,
-`env.__memory_base`, and the JavaScript math imports `fmin`, `exp`, and `tanh`.
+`env.__memory_base`, and the JavaScript math imports `fmin`, `fmax`, `fmaxf`, `exp`, `expf`,
+`exp2f`, `powf`, and `tanh`.
 A standalone `-sWASM=1 --no-entry` build uses a different memory contract and is
 not a substitute. No separate Emscripten JavaScript runtime is required.
 `SHA256SUMS` records the exact C source, WASM, and build script. The check mode
@@ -49,7 +50,18 @@ exported `inputBufferPtr()` and `outputBufferPtr()` return byte offsets for
 128-sample `Float32Array` blocks. Call `init()`, write an input block, invoke
 `filter()`, and read the output block. Additional exports implement cutoff,
 resonance, and envelope controls; their call signatures are in the C source.
-Processing and envelope time use the existing 44,100 Hz convention.
+PR #29 (2026-12-27) adds separate control inputs through `setFilterControls`,
+`setKeyboardOctaves`, and `setFilterModulation`. The C implementation exclusively
+composes the final cutoff from base, normalized contour and modulation. Attack
+and release exports drive the contour; legacy cutoff setters update the base,
+and `setEnvelopeActive` is accepted without controlling the contour lifecycle.
+Read-only contour/target/phase exports support behavioral verification.
+
+Both processors supply `frameCount / sampleRate` in seconds to
+`updateEnvelope(double time)`, including at control-message boundaries.
+Envelope progression therefore uses the actual rendering sample rate. The
+ladder coefficient formulas still use the existing 44,100 Hz convention;
+PR #29 did not retune them or certify their fidelity at other rates.
 
 The worklet uses a separate, replaceable WASM file. Interface-compatible modified
 builds are permitted; Minimoog adds no restriction on modifying the filter or
@@ -66,9 +78,12 @@ was rebuilt from this source. Unmatched backup binaries and unused alternate
 filter sources/artifacts were removed rather than published as corresponding
 source for this module.
 
-Regression samples captured from the pre-change deployed binary are kept in
-the repository's filter test fixtures. They cover cutoff and resonance sweeps,
-impulses, tones, silence, parameter changes, and envelope controls. Tests run
-the actual worklet loader and check that processing initializes and produces
-filtered audio rather than falling through to its pass-through path. The
-existing parameter ranges and sound are preserved; this is not a filter redesign.
+Static regression samples captured from the previously deployed binary remain
+unchanged in the repository: 28 cutoff/resonance, impulse, tone, silence and
+parameter-sweep scenarios. PR #29 intentionally changed envelope control
+behavior, replacing the old frozen release and discontinuous transition, and
+retired the direct envelope-cutoff override. Independent trajectory and
+rendered-composition tests replace the two obsolete envelope/override baseline
+assertions; no static audio baseline was regenerated. Tests also load both real
+worklet interfaces, verify their math imports, and reject pass-through fallback.
+The dated modification summary is in the C header and parent third-party notices.

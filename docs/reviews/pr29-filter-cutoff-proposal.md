@@ -1,6 +1,6 @@
 # PR #29: filter cutoff ownership proposal
 
-Status: architecture and compatibility policy approved by the maintainer. The expanded correction is implemented on PR #29 and awaiting independent review; do not merge automatically. The investigation below describes historical `347d7e6`; see the implementation evidence appended below. GitHub returned no submitted reviews or inline threads at inspection; this independently investigates the blocking findings supplied in the task, rather than claiming access to an additional Claude review transcript.
+Status: architecture and compatibility policy approved by the maintainer. The expanded correction merged in PR #29 as `72d836c` (980 Vitest tests / 66 files, 78 DSP/runtime checks). The investigation below describes historical `347d7e6`; see the implementation evidence appended below. GitHub returned no submitted reviews or inline threads at inspection; this independently investigates the blocking findings supplied in the task, rather than claiming access to an additional Claude review transcript.
 
 ## Reproduction and evidence
 
@@ -24,7 +24,7 @@ A separate **native production-app audio comparison** uses sawtooth OSC1, a held
 | 48 kHz | 0.057261 | 0.071121 |
 | 96 kHz | 0.064529 | 0.071597 |
 
-This establishes an output difference, not a timbre target or a listener judgment. The deterministic replay establishes the missing-contour cause more precisely than cross-page RMS alone. Full captures, payloads and replay measurements are in [evidence](pr29-filter-cutoff-evidence.json). Reproduce the deterministic replay at this revision with `node docs/reviews/pr29-filter-cutoff-render.mjs`. Native capture used the existing isolated CDP browser at 9242 and production preview at 5192, capturing all outgoing control messages; diagnostic drivers remain in `/tmp/filter-conflict-capture.mjs` and `/tmp/filter-conflict-audio.mjs`. Outputs are muted through the existing zero-gain sink; system volume/mute are unchanged. Native MIDI events are simulated. No listening, physical MIDI or Firefox/Safari claims.
+This establishes an output difference, not a timbre target or a listener judgment. The deterministic replay establishes the missing-contour cause more precisely than cross-page RMS alone. Full captures, payloads and replay measurements are in [evidence](pr29-filter-cutoff-evidence.json). The retained evidence is from `347d7e6`; the replay helper loads the source/binary relative to its location. To reproduce that historical result, copy the helper and evidence into an archive of `347d7e6` and run it there. Running it against current main demonstrates the corrected DSP instead. Native capture used the existing isolated CDP browser at 9242 and production preview at 5192, capturing all outgoing control messages; original temporary diagnostic drivers were `/tmp/filter-conflict-capture.mjs` and `/tmp/filter-conflict-audio.mjs` and are not durable repository sources; the captured JSON and checked-in replay helper are the retained evidence. Outputs are muted through the existing zero-gain sink; system volume/mute are unchanged. Native MIDI events are simulated. No listening, physical MIDI or Firefox/Safari claims.
 
 ## Current writer and lifecycle trace
 
@@ -116,3 +116,6 @@ VOICE_BROWSER_URL=http://127.0.0.1:9242 VOICE_APP_URL=http://127.0.0.1:5192/ nod
 ```
 
 The native fixture initially exposed an old cached release and incomplete URL oscillator fields causing beating; those fixture errors were corrected without relaxing the stated assertions. The fixed positive modulation probe avoids cancellation when measuring a mean spectral-energy statistic. Automated envelope/sample timing does not certify the deliberately unchanged fixed-44100 ladder coefficients at other rates, timbre, clicks or listening quality. Physical MIDI, Firefox/Safari, OS interruption and memory/GC remain unverified. The two stale native pitch scripts remain unchanged and tracked separately for a test-only PR.
+
+
+The merged implementation's test/documentation follow-up is tracked in [PR #28/#29 test-only follow-up](pr28-pr29-test-follow-up.md). That document distinguishes the corrected native pitch expectations, exact factory-fixture coverage and remaining listening/release-end tracking observations from these historical implementation results.

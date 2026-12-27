@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useSynthStore } from "@/store/synthStore";
 import { createMockStore } from "@/test/testHelpers";
 import { recordingAudioContext } from "@/test/recordingAudioContext";
-import { createFilterCutoffRange, createFrequencyRange, createGlideTimeRange, createMasterTuneRange, createModWheelRange, createPitchWheelRange } from "@/store/types/synth";
+import { createFilterCutoffRange, createFilterContourRange, createFrequencyRange, createGlideTimeRange, createMasterTuneRange, createModWheelRange, createPitchWheelRange } from "@/store/types/synth";
 import { createBaseOscillator } from "@/components/OscillatorBank/audio/baseOscillator";
 import { useOscillatorFactory } from "@/components/OscillatorBank/hooks/useOscillatorFactory";
 import { useMidiMessageHandler } from "@/components/Keyboard/hooks/useMidiMessageHandler";
@@ -909,17 +909,21 @@ it.each((["pointer", "keyboard", "midi"] as const).flatMap(source => [false, tru
     };
     const on = (note: string, midi: number) => source === "midi" ? h.midi(0x90, midi) : act(() => h.result.current.synth.noteOn?.(note, source));
     const off = (note: string, midi: number) => source === "midi" ? h.midi(0x80, midi) : act(() => h.result.current.synth.noteOff?.(note, source));
-    const last = () => { const values = filterAttackCutoffs(h); return values[values.length - 1]; };
-    on("G4", 67); expect(last(), "first note tracking").toBe(cutoff(7));
+    const last = (semitones: number) => {
+      const calls = vi.mocked(h.filter!.port.postMessage).mock.calls.map(([message]) => message).filter(message => message.envelopeAttack);
+      expect(calls[calls.length - 1]?.noteOctaves, "owned unweighted octave payload").toBeCloseTo(semitones / 12, 12);
+      return calls[calls.length - 1]?.envelopeAttack.startCutoff;
+    };
+    on("G4", 67); expect(last(7), "first note tracking").toBe(cutoff(7));
     const graph = [...h.graphEvents];
-    on("C5", 72); expect(last(), "overlap/legato tracking").toBe(cutoff(12));
-    off("C5", 72); expect(last(), "handback tracking").toBe(cutoff(7));
+    on("C5", 72); expect(last(12), "overlap/legato tracking").toBe(cutoff(12));
+    off("C5", 72); expect(last(7), "handback tracking").toBe(cutoff(7));
     act(() => h.result.current.synth.noteOn?.("A4", source === "pointer" ? "keyboard" : "pointer"));
-    expect(last(), "cross-source priority tracking").toBeCloseTo(cutoff(9), 10);
+    expect(last(9), "cross-source priority tracking").toBeCloseTo(cutoff(9), 10);
     off("G4", 67); // Non-active owner release must not retrigger either envelope.
     expect(filterAttackCutoffs(h)).toHaveLength(4);
     act(() => h.result.current.synth.noteOff?.("A4", source === "pointer" ? "keyboard" : "pointer"));
-    on("G4", 67); expect(last(), "retrigger tracking").toBe(cutoff(7));
+    on("G4", 67); expect(last(7), "retrigger tracking").toBe(cutoff(7));
     expect(filterAttackCutoffs(h)).toHaveLength(5);
     const attacks = vi.mocked(h.filter!.port.postMessage).mock.calls.flatMap(([m]) => m.envelopeAttack ? [m.envelopeAttack] : []);
     for (const attack of attacks) {
@@ -930,3 +934,21 @@ it.each((["pointer", "keyboard", "midi"] as const).flatMap(source => [false, tru
     expect(h.graphEvents).toEqual(graph); expect(h.running.size).toBe(3); expect(h.runningControls.size).toBe(3);
     off("G4", 67); h.advance(3000); expect(h.gain.at(h.context.currentTime)).toBe(0);
   });
+
+
+it.each((["pointer", "keyboard", "midi"] as const).flatMap(source => [false, true].map(glide => [source, glide] as const)))(
+  "zero-contour owned tracking: %s, glide %s", (source, glide) => {
+    const h = setup({ filter: true });
+    h.patch({ glideOn: glide, filterContourAmount: createFilterContourRange(0), activeKeys: "G4" });
+    const on = (note: string, midi: number) => source === "midi" ? h.midi(0x90, midi) : act(() => h.result.current.synth.noteOn?.(note, source));
+    const off = (note: string, midi: number) => source === "midi" ? h.midi(0x80, midi) : act(() => h.result.current.synth.noteOff?.(note, source));
+    const packets = () => vi.mocked(h.filter!.port.postMessage).mock.calls.map(([message]) => message);
+    on("C5", 72);on("A4", 69);off("A4", 69);
+    const offsets = packets().flatMap(message => message.noteTracking ? [message.noteTracking.octaves] : []);
+    expect(offsets).toHaveLength(3);
+    [1, .75, 1].forEach((value, index) => expect(offsets[index]).toBeCloseTo(value, 12));
+    expect(packets().some(message => message.envelopeAttack)).toBe(false);
+    off("C5", 72);
+    expect(packets().filter(message => message.envelopeRelease)).toHaveLength(1);
+  }
+);

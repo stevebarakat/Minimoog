@@ -184,7 +184,7 @@ describe("approved independent base clamp at the voice", () => {
 
 it.each((["oscillator1", "oscillator2", "oscillator3"] as const).flatMap(key =>
   (["32", "16", "8", "4", "2"] as const).map(range => ({ key, range }))))(
-  "$key applies $range footage during held notes and glide with tuning, bend and modulation",
+  "$key applies $range footage while held and retains tuning, bend and modulation after glide",
   ({ key, range }) => {
     const h = setup(75, true, 0, key);
     const oscillator = { ...createMockStore()[key], frequency: 1, range, enabled: true };

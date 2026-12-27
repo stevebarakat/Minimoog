@@ -1,0 +1,164 @@
+{
+  "baseline": "72d836c",
+  "hookMutations": [
+    {
+      "mutation": "omit-noteOctaves",
+      "summary": [
+        "Tests  38 failed | 143 passed (181)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "mutation": "stale-rendered-note",
+      "summary": [
+        "Tests  44 failed | 137 passed (181)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "mutation": "omit-noteTracking",
+      "summary": [
+        "Tests  6 failed | 175 passed (181)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "mutation": "restart-source-sampler",
+      "summary": [
+        "Tests  1 failed | 180 passed (181)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "mutation": "omit-filterCutoff-dependency",
+      "summary": [
+        "Tests  2 failed | 179 passed (181)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "mutation": "omit-filterContourAmount-dependency",
+      "summary": [
+        "Tests  2 failed | 179 passed (181)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "mutation": "omit-keyboardControl1-dependency",
+      "summary": [
+        "Tests  2 failed | 179 passed (181)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "mutation": "omit-keyboardControl2-dependency",
+      "summary": [
+        "Tests  2 failed | 179 passed (181)"
+      ],
+      "fixtureExceptions": 0
+    }
+  ],
+  "nativeVoice": [
+    {
+      "rate": 44100,
+      "pitchCases": 30,
+      "filterEvents": 16,
+      "pageErrors": [],
+      "createdOscillators": 3,
+      "createdControls": 3,
+      "starts": 3,
+      "stops": 0
+    },
+    {
+      "rate": 48000,
+      "pitchCases": 30,
+      "filterEvents": 16,
+      "pageErrors": [],
+      "createdOscillators": 3,
+      "createdControls": 3,
+      "starts": 3,
+      "stops": 0
+    },
+    {
+      "rate": 96000,
+      "pitchCases": 30,
+      "filterEvents": 16,
+      "pageErrors": [],
+      "createdOscillators": 3,
+      "createdControls": 3,
+      "starts": 3,
+      "stops": 0
+    }
+  ],
+  "nativeExpectationMutations": {
+    "voice": "Error: App OSC1 initial fine offset: 440.50865457913795 vs 220.2543008278412 native {\"inputs\":[{\"gain\":0,\"raw\":[0]}],\"frequency\":440.50860595703125,\"detune\":0,\"state\":{\"master\":0,\"oscillator\":{\"waveform\":\"triangle\",\"frequency\":0,\"range\":\"8\",\"enabled\":true,\"volume\":5},\"glide\":false,\"cutoff\":0,\"emphasis\":0,\"noise\":false}}",
+    "midi": [
+      "Error: held: last held MIDI note sounds at readiness: 392.44858558833715 Hz, expected 196.2242742724204",
+      "Error: released: a new note still plays: 392.4485438056826 Hz, expected 196.2242742724204",
+      "Error: filter: sounds before the filter loads: 523.8558445619582 Hz, expected 261.9279816544185",
+      "Error: osc3: OSC3 joins at the replayed pitch: 391.9954405154186 Hz, expected 195.99771799087463",
+      "Error: disconnect: only the connected input sounds at readiness: 261.92797558244393 Hz, expected 130.96399082720924",
+      "Error: orphan: the same key plays after reconnecting: 392.44852490436955 Hz, expected 196.2242742724204",
+      "Error: publication: held note before closure: 392.4485380454881 Hz, expected 196.2242742724204"
+    ]
+  },
+  "nativeMidi": {
+    "scenarios": 21,
+    "checks": 108,
+    "pitchCases": 75,
+    "actualRates": [
+      44100,
+      48000,
+      96000
+    ],
+    "maxAbsoluteCents": 0.0003924335647121174,
+    "maxErrorFractionOfBound": 0.0018508971931460077,
+    "errors": []
+  },
+  "measurementCorrection": {
+    "coefficientSmoothing": 0.1,
+    "samplesPerBlock": 128,
+    "blocksBeforeAnalyserFill": 110,
+    "oldPostFilterEstimateHz": 261.895245435629,
+    "nativeFrequencyHz": 261.927978515625,
+    "expectedHz": 261.9279816544185,
+    "pitchBoundsChanged": false
+  },
+  "licensingDocumentation": {
+    "checks": [
+      {
+        "case": "missing-dated-C-notice",
+        "rejected": true,
+        "reason": "Missing C-source notice"
+      },
+      {
+        "case": "missing-LGPL-text",
+        "rejected": true,
+        "reason": "COPYING.LESSER"
+      },
+      {
+        "case": "stale-build-README",
+        "rejected": true,
+        "reason": "missing dated PR #29"
+      },
+      {
+        "case": "unmatched-deployed-source",
+        "rejected": true,
+        "reason": "differs from matching source asset"
+      }
+    ],
+    "executableCUnchanged": true,
+    "wasmUnchanged": true,
+    "licenseTextsUnchanged": true,
+    "buildScriptUnchanged": true,
+    "wasmSHA256": "6cd22bc25e413c4e4e79bea86def88c16dda7774efffcfc9f4fcdc787adafb87",
+    "validation": [
+      "Emscripten 4.0.14 reproducible build",
+      "78 DSP/runtime checks",
+      "app typecheck and production build",
+      "distribution/source/notice validation",
+      "6 audio/offline checks",
+      "ESLint"
+    ]
+  }
+}
