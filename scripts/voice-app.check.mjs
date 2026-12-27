@@ -79,7 +79,7 @@ const smoke=async()=>{
    const post=new Float32Array(record.meter.fftSize);record.meter.getFloatTimeDomainData(post);const outputZeros=[];
    for(let i=1;i<post.length;i++)if(post[i-1]<=0&&post[i]>0)outputZeros.push(i-1-post[i-1]/(post[i]-post[i-1]));
    const outputHz=outputZeros.length>4?(outputZeros.length-1)*record.context.sampleRate/(outputZeros.at(-1)-outputZeros[0]):null;
-   assert(outputHz!==null&&Math.abs(1200*Math.log2(outputHz/expected))<=bound,'Final app output pitch '+voice+' '+label);
+   assert(outputHz!==null&&Math.abs(1200*Math.log2(outputHz/expected))<=bound,'Final app output pitch '+voice+' '+label+': '+JSON.stringify({outputHz,expected,bound,rawHz:hz}));
    pitchChecks.push({voice,label,expected,hz,boundCents:bound,measurement:'app-owned oscillator before filter/effects',outputHz,outputCents:outputHz?1200*Math.log2(outputHz/expected):null});
  };
  for(const voice of [1,2,3]){
@@ -99,10 +99,52 @@ const smoke=async()=>{
    store.setState({pitchWheel:50});await settle();checkPitch(voice,'bend center',initial);
    lift('A4');press('B4');await settle();checkPitch(voice,'subsequent note',initial*2**(2/12));lift('B4');await audioWait(.052+record.meter.fftSize/record.context.sampleRate+record.context.baseLatency+128/record.context.sampleRate);assert(rms()===0,'Isolated app voice releases completely');record.oscillators[voice-1].disconnect(pitchMeter);
  }
+ // Approved keyboard-off application reference: gated fixed pitch, not a
+ // hardware-calibrated anchor and not the separate synthetic modulation source.
+ const osc3Checks=[];
+ record.meter.fftSize=pitchMeter.fftSize=32768;
+ record.oscillators[2].connect(pitchMeter);
+ const osc3Patch=async values=>{const events=voiceSmoke.filterEvents.length;store.setState(values);await settle();assert(voiceSmoke.filterEvents.length===events,'OSC3 controls cannot retrigger shared contours');};
+ // Open the existing filter for wide-range pitch metrology: at cutoff 0 the
+ // highest saved pitch has no usable final-output zero crossings.
+ await osc3Patch({filterCutoff:5,osc3Control:false,masterTune:0,pitchWheel:50,oscillatorModulationOn:false,modWheel:0,glideOn:false,
+   oscillator3:{...store.getState().oscillator3,enabled:true,volume:5,range:'8',frequency:0}});
+ const fixed=(label,expected)=>{checkPitch(3,label,expected);osc3Checks.push(pitchChecks.at(-1));};
+ press('C4');await settle();fixed('keyboard off C4',440);
+ lift('C4');press('G4');await settle();fixed('keyboard off G4',440);
+ for(const frequency of [-12,-8,-4,0,4,8,12]){
+   await osc3Patch({oscillator3:{...store.getState().oscillator3,frequency}});
+   fixed('off knob '+frequency,Math.max(20,440*2**(frequency*3/8)));
+ }
+ for(const [range,factor]of [['32',.25],['16',.5],['8',1],['4',2],['2',4],['lo',.5]]){
+   await osc3Patch({oscillator3:{...store.getState().oscillator3,frequency:0,range}});
+   fixed('off footage '+range,440*factor);
+ }
+ await osc3Patch({masterTune:1,pitchWheel:75,oscillator3:{...store.getState().oscillator3,range:'8',frequency:4}});
+ fixed('off wide knob plus master and bend',440*2**(1.5+1/12+100/1200));
+ await osc3Patch({oscillatorModulationOn:true,modWheel:100});
+ fixed('off bend plus modulation',440*2**(1.5+1/12+250/1200));
+ await osc3Patch({osc3Control:true});
+ fixed('rejoin held G4 with tuning bend modulation',391.99543598174927*2**(5/12+250/1200));
+ // Mixer mute is measured after the voice gain. The unchanged filter may
+ // retain a tail with the VCA held open; final note-off still must reach zero.
+ record.oscillators[2].disconnect(pitchMeter);
+ const voice3Gain=[...record.edges.get(record.oscillators[2])].find(node=>node instanceof GainNode);
+ voice3Gain.connect(pitchMeter);
+ const dryRms=()=>{const a=new Float32Array(pitchMeter.fftSize);pitchMeter.getFloatTimeDomainData(a);return Math.sqrt(a.reduce((sum,value)=>sum+value*value,0)/a.length);};
+ const mixerTails=[];
+ await osc3Patch({osc3Control:false,oscillatorModulationOn:false,modWheel:0,pitchWheel:50,masterTune:0,
+   oscillator3:{...store.getState().oscillator3,frequency:0,enabled:false}});
+ assert(dryRms()===0,'OSC3 mixer disable silences the dry voice with VCA open');mixerTails.push({control:'mixer disable',dryRms:dryRms(),finalRms:rms()});
+ await osc3Patch({oscillator3:{...store.getState().oscillator3,enabled:true,volume:0}});
+ assert(dryRms()===0,'OSC3 zero volume silences the dry voice with VCA open');mixerTails.push({control:'zero volume',dryRms:dryRms(),finalRms:rms()});
+ await osc3Patch({oscillator3:{...store.getState().oscillator3,volume:5}});fixed('mixer re-enabled off',440);
+ lift('G4');await settle();assert(rms()===0,'Off-mode OSC3 releases through shared VCA');
+ voice3Gain.disconnect(pitchMeter);
  pitchMeter.disconnect();
  assert(record.controls.length===3&&record.controlStarts===3&&record.controlStops===0,'App retains exactly three modulation control sources');
  document.querySelector('[data-testid="power-button"]').click();await wait(100);assert(record.context.state==='suspended','power off suspends');document.querySelector('[data-testid="power-button"]').click();await wait(250);assert(record.context.state==='running','power on resumes');assert(record.oscillators.length===3&&record.starts===3&&record.stops===0&&record.controls.length===3&&record.controlStarts===3&&record.controlStops===0,'power cycle reused voice and control sources');assert(rms()===0,'power-cycle idle silence');
- assert(voiceSmoke.errors.length===0,'no page errors');return {browser:navigator.userAgent,actualRate:record.context.sampleRate,contexts:voiceSmoke.contexts.length,createdOscillators:record.oscillators.length,createdControls:record.controls.length,controlStarts:record.controlStarts,controlStops:record.controlStops,pitchChecks,trackingChecks,starts:record.starts,stops:record.stops,noiseOnIdleRms:rms(),heldRms:sounding,pageErrors:voiceSmoke.errors};
+ assert(voiceSmoke.errors.length===0,'no page errors');return {browser:navigator.userAgent,actualRate:record.context.sampleRate,contexts:voiceSmoke.contexts.length,createdOscillators:record.oscillators.length,createdControls:record.controls.length,controlStarts:record.controlStarts,controlStops:record.controlStops,pitchChecks,osc3Checks,mixerTails,trackingChecks,starts:record.starts,stops:record.stops,noiseOnIdleRms:rms(),heldRms:sounding,pageErrors:voiceSmoke.errors};
 };
 const response=await send('Runtime.evaluate',{expression:`(${smoke.toString()})()`,awaitPromise:true,returnByValue:true});
 fs.writeFileSync(process.argv.slice(2).find(arg=>!arg.startsWith('--')) ?? '/tmp/minimoog-voice-app-result.json',JSON.stringify(response,null,2));console.log(JSON.stringify(response,null,2));await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:injection.identifier});await send('Page.navigate',{url:'about:blank'});ws.close();if(response.exceptionDetails)process.exitCode=1;

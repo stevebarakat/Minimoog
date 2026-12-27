@@ -19,6 +19,7 @@ export type BaseOscillatorInstance = {
   getGainNode: () => GainNode;
   setFrequency: (frequency: number, transitionTime?: number) => void;
   setTuning: (ratio: number) => void;
+  setPitchControls: (ratio: number, fixedHz: number | null) => void;
   setBend: (cents: number) => void;
   getRangeMultiplier: () => number;
   cleanup: () => void;
@@ -276,6 +277,7 @@ export function createBaseOscillator(
     setFrequency,
     getRangeMultiplier,
     setTuning: (ratio: number) => { if (!disposed) pitch?.setTuning(ratio); },
+    setPitchControls: (ratio, fixedHz) => { if (!disposed) pitch?.setControls(ratio, fixedHz); },
     setBend: (cents: number) => {
       if (!bend || disposed) return;
       const now = params.audioContext.currentTime;

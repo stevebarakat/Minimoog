@@ -1,0 +1,4027 @@
+{
+  "baseline": "3ee013e",
+  "branch": "fix/osc3-keyboard-independent-pitch",
+  "browser": "Chrome for Testing 143.0.7499.4, macOS, isolated headless profiles",
+  "output": "Hardware destination zero-gain sinks; system volume/mute unchanged; no listening",
+  "qualityGate": {
+    "applicationTests": 1026,
+    "applicationFiles": 67,
+    "expectedFailures": 0,
+    "dspRuntimeChecks": 78,
+    "audioOfflineChecks": 6,
+    "eslint": "pass",
+    "cssLint": "pass",
+    "applicationTypecheck": "pass",
+    "testTypecheck": "pass",
+    "filterRebuild": "Emscripten 4.0.14 byte-for-byte match",
+    "productionBuild": "pass",
+    "filterSourceLicenseDistribution": "pass"
+  },
+  "historicalAndMutations": [
+    {
+      "name": "historical-main-3ee013e",
+      "summary": [
+        "Tests  22 failed | 15 passed (37)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "historical-unmute-only",
+      "summary": [
+        "Tests  22 failed | 15 passed (37)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "mixer-muted",
+      "summary": [
+        "Tests  3 failed | 34 passed (37)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "freeze-logical-notes",
+      "summary": [
+        "Tests  25 failed | 12 passed (37)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "rebase-from-fixed",
+      "summary": [
+        "Tests  7 failed | 30 passed (37)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "retune-from-fixed",
+      "summary": [
+        "Tests  2 failed | 35 passed (37)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "delay-rejoin-deadline",
+      "summary": [
+        "Tests  10 failed | 27 passed (37)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "semitone-off-knob",
+      "summary": [
+        "Tests  16 failed | 21 passed (37)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "instant-fixed",
+      "summary": [
+        "Tests  2 failed | 35 passed (37)"
+      ],
+      "fixtureExceptions": 0
+    }
+  ],
+  "nativeOwnerAndHookGraph": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.0.0 Safari/537.36",
+    "offline": [
+      {
+        "rate": 44100,
+        "nativeHold": true,
+        "observed": [
+          0.25002267956733704,
+          0.5,
+          0.25,
+          0,
+          0
+        ]
+      },
+      {
+        "rate": 44100,
+        "nativeHold": false,
+        "observed": [
+          0.25002267956733704,
+          0.5,
+          0.25,
+          0,
+          0
+        ]
+      },
+      {
+        "rate": 48000,
+        "nativeHold": true,
+        "observed": [
+          0.25,
+          0.5,
+          0.25,
+          0,
+          0
+        ]
+      },
+      {
+        "rate": 48000,
+        "nativeHold": false,
+        "observed": [
+          0.25,
+          0.5,
+          0.25,
+          0,
+          0
+        ]
+      },
+      {
+        "rate": 96000,
+        "nativeHold": true,
+        "observed": [
+          0.25,
+          0.5,
+          0.25,
+          0,
+          0
+        ]
+      },
+      {
+        "rate": 96000,
+        "nativeHold": false,
+        "observed": [
+          0.25,
+          0.5,
+          0.25,
+          0,
+          0
+        ]
+      }
+    ],
+    "voices": [
+      {
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "heldRms": 0.5813041443428725,
+        "releaseRms": 0.5490633917973425,
+        "endedRms": 0,
+        "handbackHz": 440,
+        "before": {
+          "createdOsc": 6,
+          "createdGain": 15,
+          "connects": 27,
+          "disconnects": 12,
+          "starts": 6,
+          "stops": 3,
+          "createdControls": 6,
+          "controlStarts": 6,
+          "controlStops": 3
+        },
+        "after": {
+          "createdOsc": 6,
+          "createdGain": 15,
+          "connects": 27,
+          "disconnects": 12,
+          "starts": 6,
+          "stops": 3,
+          "createdControls": 6,
+          "controlStarts": 6,
+          "controlStops": 3
+        },
+        "liveAfterTeardown": 0,
+        "controlsAfterTeardown": 0,
+        "finalControlStarts": 6,
+        "finalControlStops": 6
+      },
+      {
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "heldRms": 0.5751115512002006,
+        "releaseRms": 0.5467638306362269,
+        "endedRms": 0,
+        "handbackHz": 440,
+        "before": {
+          "createdOsc": 6,
+          "createdGain": 15,
+          "connects": 27,
+          "disconnects": 12,
+          "starts": 6,
+          "stops": 3,
+          "createdControls": 6,
+          "controlStarts": 6,
+          "controlStops": 3
+        },
+        "after": {
+          "createdOsc": 6,
+          "createdGain": 15,
+          "connects": 27,
+          "disconnects": 12,
+          "starts": 6,
+          "stops": 3,
+          "createdControls": 6,
+          "controlStarts": 6,
+          "controlStops": 3
+        },
+        "liveAfterTeardown": 0,
+        "controlsAfterTeardown": 0,
+        "finalControlStarts": 6,
+        "finalControlStops": 6
+      },
+      {
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "heldRms": 0.5632141941788371,
+        "releaseRms": 0.5064243629025198,
+        "endedRms": 0,
+        "handbackHz": 440,
+        "before": {
+          "createdOsc": 6,
+          "createdGain": 15,
+          "connects": 27,
+          "disconnects": 12,
+          "starts": 6,
+          "stops": 3,
+          "createdControls": 6,
+          "controlStarts": 6,
+          "controlStops": 3
+        },
+        "after": {
+          "createdOsc": 6,
+          "createdGain": 15,
+          "connects": 27,
+          "disconnects": 12,
+          "starts": 6,
+          "stops": 3,
+          "createdControls": 6,
+          "controlStarts": 6,
+          "controlStops": 3
+        },
+        "liveAfterTeardown": 0,
+        "controlsAfterTeardown": 0,
+        "finalControlStarts": 6,
+        "finalControlStops": 6
+      }
+    ],
+    "pitch": [
+      {
+        "rate": 44100,
+        "label": "held footage 32",
+        "expectedHz": 110,
+        "measuredHz": 109.99999674094327,
+        "effectiveHz": 110,
+        "quantizationBoundHz": 0.006859410227609841
+      },
+      {
+        "rate": 44100,
+        "label": "held footage 16",
+        "expectedHz": 220,
+        "measuredHz": 219.99998549179526,
+        "effectiveHz": 220,
+        "quantizationBoundHz": 0.01354945180935443
+      },
+      {
+        "rate": 44100,
+        "label": "held footage 8",
+        "expectedHz": 440,
+        "measuredHz": 439.9999822367573,
+        "effectiveHz": 440,
+        "quantizationBoundHz": 0.026932653365075637
+      },
+      {
+        "rate": 44100,
+        "label": "held footage 4",
+        "expectedHz": 880,
+        "measuredHz": 879.9998992525146,
+        "effectiveHz": 880,
+        "quantizationBoundHz": 0.05378281375977698
+      },
+      {
+        "rate": 44100,
+        "label": "held footage 2",
+        "expectedHz": 1760,
+        "measuredHz": 1759.9995315120918,
+        "effectiveHz": 1760,
+        "quantizationBoundHz": 0.10748331157577397
+      },
+      {
+        "rate": 44100,
+        "label": "nonzero modulation",
+        "expectedHz": 479.82340237271336,
+        "measuredHz": 479.8233711788173,
+        "effectiveHz": 479.82340237271336,
+        "quantizationBoundHz": 0.02932947113263592
+      },
+      {
+        "rate": 44100,
+        "label": "modulation switch off",
+        "expectedHz": 440,
+        "measuredHz": 439.9999831502438,
+        "effectiveHz": 440,
+        "quantizationBoundHz": 0.026932653420990674
+      },
+      {
+        "rate": 44100,
+        "label": "next note after switch off",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.8833054306984,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.030224491942232628
+      },
+      {
+        "rate": 44100,
+        "label": "mod wheel zero",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.8833055785381,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.030224491951280068
+      },
+      {
+        "rate": 44100,
+        "label": "bent A4 wheel 25",
+        "expectedHz": 415.3046975799451,
+        "measuredHz": 415.3046434915544,
+        "effectiveHz": 415.3046975799451,
+        "quantizationBoundHz": 0.02539652639644358
+      },
+      {
+        "rate": 44100,
+        "label": "successive bent B4 wheel 25",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.1637954508729,
+        "effectiveHz": 466.1637610698684,
+        "quantizationBoundHz": 0.028483434701863656
+      },
+      {
+        "rate": 44100,
+        "label": "bend plus modulation wheel 25",
+        "expectedHz": 508.35518662380014,
+        "measuredHz": 508.35520456514024,
+        "effectiveHz": 508.35518613501114,
+        "quantizationBoundHz": 0.031087413448804196
+      },
+      {
+        "rate": 44100,
+        "label": "modulation off preserves bend 25",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.16377983400844,
+        "effectiveHz": 466.1637610698684,
+        "quantizationBoundHz": 0.028483433747645535
+      },
+      {
+        "rate": 44100,
+        "label": "bend centered from 25",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.88330567445564,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.030224491957149994
+      },
+      {
+        "rate": 44100,
+        "label": "bent A4 wheel 75",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.16377660464764,
+        "effectiveHz": 466.1637615180899,
+        "quantizationBoundHz": 0.02856599422728333
+      },
+      {
+        "rate": 44100,
+        "label": "successive bent B4 wheel 75",
+        "expectedHz": 523.2511306011974,
+        "measuredHz": 523.2511441943993,
+        "effectiveHz": 523.2511300980857,
+        "quantizationBoundHz": 0.03200221530122374
+      },
+      {
+        "rate": 44100,
+        "label": "bend plus modulation wheel 75",
+        "expectedHz": 570.6094040464444,
+        "measuredHz": 570.6094239394052,
+        "effectiveHz": 570.6094034977971,
+        "quantizationBoundHz": 0.034908316402904316
+      },
+      {
+        "rate": 44100,
+        "label": "modulation off preserves bend 75",
+        "expectedHz": 523.2511306011974,
+        "measuredHz": 523.251111838509,
+        "effectiveHz": 523.2511300980857,
+        "quantizationBoundHz": 0.03208490638000708
+      },
+      {
+        "rate": 44100,
+        "label": "bend centered from 75",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.88330570435346,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.030224491958979673
+      },
+      {
+        "rate": 48000,
+        "label": "held footage 32",
+        "expectedHz": 110,
+        "measuredHz": 109.99999559588734,
+        "effectiveHz": 110,
+        "quantizationBoundHz": 0.006813062790285815
+      },
+      {
+        "rate": 48000,
+        "label": "held footage 16",
+        "expectedHz": 220,
+        "measuredHz": 219.99999242680664,
+        "effectiveHz": 220,
+        "quantizationBoundHz": 0.013534675149300185
+      },
+      {
+        "rate": 48000,
+        "label": "held footage 8",
+        "expectedHz": 440,
+        "measuredHz": 439.99997721166267,
+        "effectiveHz": 440,
+        "quantizationBoundHz": 0.026888887496268273
+      },
+      {
+        "rate": 48000,
+        "label": "held footage 4",
+        "expectedHz": 880,
+        "measuredHz": 879.9999817128793,
+        "effectiveHz": 880,
+        "quantizationBoundHz": 0.05386755592009834
+      },
+      {
+        "rate": 48000,
+        "label": "held footage 2",
+        "expectedHz": 1760,
+        "measuredHz": 1759.9999732773927,
+        "effectiveHz": 1760,
+        "quantizationBoundHz": 0.10746599892340448
+      },
+      {
+        "rate": 48000,
+        "label": "nonzero modulation",
+        "expectedHz": 479.82340237271336,
+        "measuredHz": 479.8234085122392,
+        "effectiveHz": 479.82340237271336,
+        "quantizationBoundHz": 0.029336200358105885
+      },
+      {
+        "rate": 48000,
+        "label": "modulation switch off",
+        "expectedHz": 440,
+        "measuredHz": 439.99997824115786,
+        "effectiveHz": 440,
+        "quantizationBoundHz": 0.026978816949011906
+      },
+      {
+        "rate": 48000,
+        "label": "next note after switch off",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.88330106161936,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.03024810455897629
+      },
+      {
+        "rate": 48000,
+        "label": "mod wheel zero",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.8832660767483,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.030248102416312154
+      },
+      {
+        "rate": 48000,
+        "label": "bent A4 wheel 25",
+        "expectedHz": 415.3046975799451,
+        "measuredHz": 415.3046558498656,
+        "effectiveHz": 415.3046975799451,
+        "quantizationBoundHz": 0.025394283642707835
+      },
+      {
+        "rate": 48000,
+        "label": "successive bent B4 wheel 25",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.1637121620813,
+        "effectiveHz": 466.1637610698684,
+        "quantizationBoundHz": 0.028563174230377495
+      },
+      {
+        "rate": 48000,
+        "label": "bend plus modulation wheel 25",
+        "expectedHz": 508.35518662380014,
+        "measuredHz": 508.35518678269676,
+        "effectiveHz": 508.35518613501114,
+        "quantizationBoundHz": 0.031120543816003682
+      },
+      {
+        "rate": 48000,
+        "label": "modulation off preserves bend 25",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.163733773444,
+        "effectiveHz": 466.1637610698684,
+        "quantizationBoundHz": 0.028473354247791682
+      },
+      {
+        "rate": 48000,
+        "label": "bend centered from 25",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.88332199661016,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.030248105841149203
+      },
+      {
+        "rate": 48000,
+        "label": "bent A4 wheel 75",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.16376519078415,
+        "effectiveHz": 466.1637615180899,
+        "quantizationBoundHz": 0.028563177479596684
+      },
+      {
+        "rate": 48000,
+        "label": "successive bent B4 wheel 75",
+        "expectedHz": 523.2511306011974,
+        "measuredHz": 523.2511834990795,
+        "effectiveHz": 523.2511300980857,
+        "quantizationBoundHz": 0.03204491729334129
+      },
+      {
+        "rate": 48000,
+        "label": "bend plus modulation wheel 75",
+        "expectedHz": 570.6094040464444,
+        "measuredHz": 570.6093810647453,
+        "effectiveHz": 570.6094034977971,
+        "quantizationBoundHz": 0.03487522267273616
+      },
+      {
+        "rate": 48000,
+        "label": "modulation off preserves bend 75",
+        "expectedHz": 523.2511306011974,
+        "measuredHz": 523.2511079184617,
+        "effectiveHz": 523.2511300980857,
+        "quantizationBoundHz": 0.032044912664637666
+      },
+      {
+        "rate": 48000,
+        "label": "bend centered from 75",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.8833060413511,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.0302481048639622
+      },
+      {
+        "rate": 96000,
+        "label": "held footage 32",
+        "expectedHz": 110,
+        "measuredHz": 109.99999611944807,
+        "effectiveHz": 110,
+        "quantizationBoundHz": 0.00700231456778894
+      },
+      {
+        "rate": 96000,
+        "label": "held footage 16",
+        "expectedHz": 220,
+        "measuredHz": 219.99999105498887,
+        "effectiveHz": 220,
+        "quantizationBoundHz": 0.013626125572099537
+      },
+      {
+        "rate": 96000,
+        "label": "held footage 8",
+        "expectedHz": 440,
+        "measuredHz": 439.9999815254103,
+        "effectiveHz": 440,
+        "quantizationBoundHz": 0.027069350093845153
+      },
+      {
+        "rate": 96000,
+        "label": "held footage 4",
+        "expectedHz": 880,
+        "measuredHz": 879.9999558173057,
+        "effectiveHz": 880,
+        "quantizationBoundHz": 0.053957633857248395
+      },
+      {
+        "rate": 96000,
+        "label": "held footage 2",
+        "expectedHz": 1760,
+        "measuredHz": 1759.9999061749224,
+        "effectiveHz": 1760,
+        "quantizationBoundHz": 0.10755554982180082
+      },
+      {
+        "rate": 96000,
+        "label": "nonzero modulation",
+        "expectedHz": 479.82340237271336,
+        "measuredHz": 479.823410536953,
+        "effectiveHz": 479.82340237271336,
+        "quantizationBoundHz": 0.02942618882693252
+      },
+      {
+        "rate": 96000,
+        "label": "modulation switch off",
+        "expectedHz": 440,
+        "measuredHz": 439.99998157708615,
+        "effectiveHz": 440,
+        "quantizationBoundHz": 0.027069350097024318
+      },
+      {
+        "rate": 96000,
+        "label": "next note after switch off",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.8832757484357,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.0304292293739803
+      },
+      {
+        "rate": 96000,
+        "label": "mod wheel zero",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.8832789113978,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.030429229568857318
+      },
+      {
+        "rate": 96000,
+        "label": "bent A4 wheel 25",
+        "expectedHz": 415.3046975799451,
+        "measuredHz": 415.3046598804087,
+        "effectiveHz": 415.3046975799451,
+        "quantizationBoundHz": 0.0256663655022582
+      },
+      {
+        "rate": 96000,
+        "label": "successive bent B4 wheel 25",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.1637259168408,
+        "effectiveHz": 466.1637610698684,
+        "quantizationBoundHz": 0.028653564867706014
+      },
+      {
+        "rate": 96000,
+        "label": "bend plus modulation wheel 25",
+        "expectedHz": 508.35518662380014,
+        "measuredHz": 508.35518279385894,
+        "effectiveHz": 508.35518613501114,
+        "quantizationBoundHz": 0.03130147696467396
+      },
+      {
+        "rate": 96000,
+        "label": "modulation off preserves bend 25",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.1637216873323,
+        "effectiveHz": 466.1637610698684,
+        "quantizationBoundHz": 0.028653564607731913
+      },
+      {
+        "rate": 96000,
+        "label": "bend centered from 25",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.8832957757859,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.030248104235243045
+      },
+      {
+        "rate": 96000,
+        "label": "bent A4 wheel 75",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.1637643749096,
+        "effectiveHz": 466.1637615180899,
+        "quantizationBoundHz": 0.02865356723159816
+      },
+      {
+        "rate": 96000,
+        "label": "successive bent B4 wheel 75",
+        "expectedHz": 523.2511306011974,
+        "measuredHz": 523.2511485276298,
+        "effectiveHz": 523.2511300980857,
+        "quantizationBoundHz": 0.03204491515162188
+      },
+      {
+        "rate": 96000,
+        "label": "bend plus modulation wheel 75",
+        "expectedHz": 570.6094040464444,
+        "measuredHz": 570.6094055098346,
+        "effectiveHz": 570.6094034977971,
+        "quantizationBoundHz": 0.03496510876516996
+      },
+      {
+        "rate": 96000,
+        "label": "modulation off preserves bend 75",
+        "expectedHz": 523.2511306011974,
+        "measuredHz": 523.2511385045987,
+        "effectiveHz": 523.2511300980857,
+        "quantizationBoundHz": 0.032225959252694794
+      },
+      {
+        "rate": 96000,
+        "label": "bend centered from 75",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.88326238685124,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.03024810219032275
+      }
+    ],
+    "osc3Activation": [
+      {
+        "rate": 44100,
+        "path": "sustain",
+        "referenceHz": 534.7090771976665,
+        "joinedHz": 1009.3954261038117,
+        "errorCents": -0.0015424844011451566,
+        "boundCents": 1.974805635032144
+      },
+      {
+        "rate": 44100,
+        "path": "overlap",
+        "referenceHz": 646.2897998068408,
+        "joinedHz": 1220.2685646331176,
+        "errorCents": 0.33468776194622474,
+        "boundCents": 2.119605173809815
+      },
+      {
+        "rate": 44100,
+        "path": "handback",
+        "referenceHz": 599.7660599834916,
+        "joinedHz": 1132.2247973306341,
+        "errorCents": 0.02636425542823152,
+        "boundCents": 1.8977236275392415
+      },
+      {
+        "rate": 48000,
+        "path": "sustain",
+        "referenceHz": 534.7088744317533,
+        "joinedHz": 1009.3958390255497,
+        "errorCents": -0.0001777765354146138,
+        "boundCents": 2.0779343574783087
+      },
+      {
+        "rate": 48000,
+        "path": "overlap",
+        "referenceHz": 645.7628407082867,
+        "joinedHz": 1219.2732651645542,
+        "errorCents": 0.334203828512979,
+        "boundCents": 2.1199132110683774
+      },
+      {
+        "rate": 48000,
+        "path": "handback",
+        "referenceHz": 599.5219702267435,
+        "joinedHz": 1131.7711440173289,
+        "errorCents": 0.03727664507620608,
+        "boundCents": 1.987385079442317
+      },
+      {
+        "rate": 96000,
+        "path": "sustain",
+        "referenceHz": 534.7088122451732,
+        "joinedHz": 1009.3953197994513,
+        "errorCents": -0.0008669690150019436,
+        "boundCents": 2.2883154329330564
+      },
+      {
+        "rate": 96000,
+        "path": "overlap",
+        "referenceHz": 636.2806238281916,
+        "joinedHz": 1201.1980413824813,
+        "errorCents": 0.08672025556437188,
+        "boundCents": 1.835620475657035
+      },
+      {
+        "rate": 96000,
+        "path": "handback",
+        "referenceHz": 600.4646504522709,
+        "joinedHz": 1133.540054271051,
+        "errorCents": 0.020978552503827574,
+        "boundCents": 1.9095125151320775
+      }
+    ],
+    "frequencyModes": [
+      {
+        "rate": 44100,
+        "actualRate": 44100,
+        "nativeHold": true,
+        "nearDeadline": false,
+        "events": [
+          {
+            "time": 0.2525170068027211
+          },
+          {
+            "time": 0.5021315192743764
+          },
+          {
+            "time": 0.7517460317460317
+          },
+          {
+            "time": 0.9026757369614512
+          }
+        ],
+        "rejoin": 0.9026757369614512,
+        "deadline": 1.2521315192743763,
+        "bridgeEnd": 0.9056757369614512,
+        "maxBridgeError": 3.007065392974596,
+        "bridgeBound": 4.325685803130875,
+        "maxTrackedError": 0.00006103515625
+      },
+      {
+        "rate": 44100,
+        "actualRate": 44100,
+        "nativeHold": true,
+        "nearDeadline": true,
+        "events": [
+          {
+            "time": 0.2525170068027211
+          },
+          {
+            "time": 0.5021315192743764
+          },
+          {
+            "time": 0.7517460317460317
+          },
+          {
+            "time": 0.9026757369614512
+          }
+        ],
+        "rejoin": 0.9026757369614512,
+        "deadline": 0.901,
+        "bridgeEnd": 0.9056757369614512,
+        "maxBridgeError": 4.621118990102218,
+        "bridgeBound": 6.616741353383459,
+        "maxTrackedError": 0
+      },
+      {
+        "rate": 44100,
+        "actualRate": 44100,
+        "nativeHold": false,
+        "nearDeadline": false,
+        "events": [
+          {
+            "time": 0.2525170068027211
+          },
+          {
+            "time": 0.5021315192743764
+          },
+          {
+            "time": 0.7517460317460317
+          },
+          {
+            "time": 0.9026757369614512
+          }
+        ],
+        "rejoin": 0.9026757369614512,
+        "deadline": 1.2521315192743763,
+        "bridgeEnd": 0.9056757369614512,
+        "maxBridgeError": 3.007065392974596,
+        "bridgeBound": 4.325685803130875,
+        "maxTrackedError": 0.00006103515625
+      },
+      {
+        "rate": 44100,
+        "actualRate": 44100,
+        "nativeHold": false,
+        "nearDeadline": true,
+        "events": [
+          {
+            "time": 0.2525170068027211
+          },
+          {
+            "time": 0.5021315192743764
+          },
+          {
+            "time": 0.7517460317460317
+          },
+          {
+            "time": 0.9026757369614512
+          }
+        ],
+        "rejoin": 0.9026757369614512,
+        "deadline": 0.901,
+        "bridgeEnd": 0.9056757369614512,
+        "maxBridgeError": 4.621118990102218,
+        "bridgeBound": 6.616741353383459,
+        "maxTrackedError": 0
+      },
+      {
+        "rate": 48000,
+        "actualRate": 48000,
+        "nativeHold": true,
+        "nearDeadline": false,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5013333333333333
+          },
+          {
+            "time": 0.752
+          },
+          {
+            "time": 0.9013333333333333
+          }
+        ],
+        "rejoin": 0.9013333333333333,
+        "deadline": 1.2513333333333332,
+        "bridgeEnd": 0.9043333333333333,
+        "maxBridgeError": 0.00007714165576544474,
+        "bridgeBound": 3.9888707729763455,
+        "maxTrackedError": 0.00006103515625
+      },
+      {
+        "rate": 48000,
+        "actualRate": 48000,
+        "nativeHold": true,
+        "nearDeadline": true,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5013333333333333
+          },
+          {
+            "time": 0.752
+          },
+          {
+            "time": 0.9013333333333333
+          }
+        ],
+        "rejoin": 0.9013333333333333,
+        "deadline": 0.901,
+        "bridgeEnd": 0.9043333333333333,
+        "maxBridgeError": 0.00008138020825754211,
+        "bridgeBound": 6.111311111111111,
+        "maxTrackedError": 0
+      },
+      {
+        "rate": 48000,
+        "actualRate": 48000,
+        "nativeHold": false,
+        "nearDeadline": false,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5013333333333333
+          },
+          {
+            "time": 0.752
+          },
+          {
+            "time": 0.9013333333333333
+          }
+        ],
+        "rejoin": 0.9013333333333333,
+        "deadline": 1.2513333333333332,
+        "bridgeEnd": 0.9043333333333333,
+        "maxBridgeError": 0.00007714165576544474,
+        "bridgeBound": 3.9888707729763455,
+        "maxTrackedError": 0.00006103515625
+      },
+      {
+        "rate": 48000,
+        "actualRate": 48000,
+        "nativeHold": false,
+        "nearDeadline": true,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5013333333333333
+          },
+          {
+            "time": 0.752
+          },
+          {
+            "time": 0.9013333333333333
+          }
+        ],
+        "rejoin": 0.9013333333333333,
+        "deadline": 0.901,
+        "bridgeEnd": 0.9043333333333333,
+        "maxBridgeError": 0.00008138020825754211,
+        "bridgeBound": 6.111311111111111,
+        "maxTrackedError": 0
+      },
+      {
+        "rate": 96000,
+        "actualRate": 96000,
+        "nativeHold": true,
+        "nearDeadline": false,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5
+          },
+          {
+            "time": 0.7506666666666667
+          },
+          {
+            "time": 0.9
+          }
+        ],
+        "rejoin": 0.9,
+        "deadline": 1.25,
+        "bridgeEnd": 0.903,
+        "maxBridgeError": 0.00008265177416433289,
+        "bridgeBound": 1.9964202707926433,
+        "maxTrackedError": 0.00006103515625
+      },
+      {
+        "rate": 96000,
+        "actualRate": 96000,
+        "nativeHold": true,
+        "nearDeadline": true,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5
+          },
+          {
+            "time": 0.7506666666666667
+          },
+          {
+            "time": 0.9
+          }
+        ],
+        "rejoin": 0.9,
+        "deadline": 0.901,
+        "bridgeEnd": 0.901,
+        "maxBridgeError": 0.00004069010424245789,
+        "bridgeBound": 9.166866666666666,
+        "maxTrackedError": 0
+      },
+      {
+        "rate": 96000,
+        "actualRate": 96000,
+        "nativeHold": false,
+        "nearDeadline": false,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5
+          },
+          {
+            "time": 0.7506666666666667
+          },
+          {
+            "time": 0.9
+          }
+        ],
+        "rejoin": 0.9,
+        "deadline": 1.25,
+        "bridgeEnd": 0.903,
+        "maxBridgeError": 0.00008265177416433289,
+        "bridgeBound": 1.9964202707926433,
+        "maxTrackedError": 0.00006103515625
+      },
+      {
+        "rate": 96000,
+        "actualRate": 96000,
+        "nativeHold": false,
+        "nearDeadline": true,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5
+          },
+          {
+            "time": 0.7506666666666667
+          },
+          {
+            "time": 0.9
+          }
+        ],
+        "rejoin": 0.9,
+        "deadline": 0.901,
+        "bridgeEnd": 0.901,
+        "maxBridgeError": 0.00004069010424245789,
+        "bridgeBound": 9.166866666666666,
+        "maxTrackedError": 0
+      }
+    ]
+  },
+  "productionOsc3": [
+    {
+      "scenario": "osc3",
+      "rate": 44100,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 440,
+          "measured": 439.99998605608477,
+          "cents": -0.00005486404830558019,
+          "bound": 0.10597307732872284
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 391.99543598174927,
+          "measured": 391.9954188413174,
+          "cents": -0.00007570011570500871,
+          "bound": 0.1061313031325392
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:-8:0:50:0",
+      "rate": 44100,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 55,
+          "measured": 54.99999765839475,
+          "cents": -0.00007370666956314545,
+          "bound": 0.107960133309832
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 246.94165062806206,
+          "measured": 246.9416528153125,
+          "cents": 0.000015334158460850564,
+          "bound": 0.10595067827411477
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:8:0:50:0",
+      "rate": 44100,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 3520,
+          "measured": 3520.0001512770546,
+          "cents": 0.00007440226765226252,
+          "bound": 0.10572983431292125
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 622.2539674441618,
+          "measured": 622.2539610972253,
+          "cents": -0.00001765843720140555,
+          "bound": 0.1057514059024453
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:-12:0:50:0",
+      "rate": 44100,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 20,
+          "measured": 20.00000026259195,
+          "cents": 0.0000227304059362798,
+          "bound": 0.1121665147820908
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 195.99771799087463,
+          "measured": 195.99770136356747,
+          "cents": -0.00014686784026483925,
+          "bound": 0.10613129876973976
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:12:0:50:0",
+      "rate": 44100,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 9956.06347910659,
+          "measured": 9956.0598482082,
+          "cents": -0.0006313676163303638,
+          "bound": 0.10569417284975036
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 783.9908719634985,
+          "measured": 783.9908400503317,
+          "cents": -0.00007047169058306999,
+          "bound": 0.1057665799293236
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:32:0:0:50:0",
+      "rate": 44100,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 110,
+          "measured": 110.00000349274367,
+          "cents": 0.00005497051539052853,
+          "bound": 0.10796014133429936
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 97.99885899543733,
+          "measured": 97.99884601831216,
+          "cents": -0.00022925208180515135,
+          "bound": 0.10686833934045278
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:2:0:0:50:0",
+      "rate": 44100,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 1760,
+          "measured": 1759.9999791729763,
+          "cents": -0.000020486620826642448,
+          "bound": 0.10572982851789221
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 1567.981743926997,
+          "measured": 1567.9816345886022,
+          "cents": -0.00012072229747599531,
+          "bound": 0.10576657685921909
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:4:1:75:0",
+      "rate": 44100,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 1396.9129257320155,
+          "measured": 1396.9131043847235,
+          "cents": 0.00022140938455558035,
+          "bound": 0.10576722074435829
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 554.3652619537442,
+          "measured": 554.3652883091546,
+          "cents": 0.00008230563123379721,
+          "bound": 0.1059045652656942
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:4:1:75:100",
+      "rate": 44100,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 1523.3443473708119,
+          "measured": 1523.3443278817285,
+          "cents": -0.000022148744636368187,
+          "bound": 0.1057537875866969
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 604.5396048815592,
+          "measured": 604.5396732055744,
+          "cents": 0.00019566105165780558,
+          "bound": 0.10595153998090685
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3",
+      "rate": 48000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 440,
+          "measured": 439.99998255450237,
+          "cents": -0.00006864145486960538,
+          "bound": 0.10615472486957299
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 391.99543598174927,
+          "measured": 391.99541936218577,
+          "cents": -0.00007339971895235912,
+          "bound": 0.10630586669781716
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:-8:0:50:0",
+      "rate": 48000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 55,
+          "measured": 54.9999981507161,
+          "cents": -0.000058209878182473184,
+          "bound": 0.10723065131788267
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 246.94165062806206,
+          "measured": 246.94164775217865,
+          "cents": -0.00002016195847994616,
+          "bound": 0.10666840301695042
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:8:0:50:0",
+      "rate": 48000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 3520,
+          "measured": 3519.999947913066,
+          "cents": -0.00002561780514397317,
+          "bound": 0.10571277093595507
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 622.2539674441618,
+          "measured": 622.2539550611124,
+          "cents": -0.00003445210182850342,
+          "bound": 0.10586676223555576
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:-12:0:50:0",
+      "rate": 48000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 20,
+          "measured": 20.00000053605085,
+          "cents": 0.000046401473780376935,
+          "bound": 0.11098010167375949
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 195.99771799087463,
+          "measured": 195.99770693103187,
+          "cents": -0.00009769081544922421,
+          "bound": 0.10630586520600897
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:12:0:50:0",
+      "rate": 48000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 9956.06347910659,
+          "measured": 9956.080177275286,
+          "cents": 0.0029035987990159756,
+          "bound": 0.10568000222408637
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 783.9908719634985,
+          "measured": 783.9908833769799,
+          "cents": 0.000025203619406946,
+          "bound": 0.10570974685522033
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:32:0:0:50:0",
+      "rate": 48000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 110,
+          "measured": 109.9999955487364,
+          "cents": -0.0000700561751394925,
+          "bound": 0.10723065058408718
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 97.99885899543733,
+          "measured": 97.99885525529984,
+          "cents": -0.00006607274372504867,
+          "bound": 0.10711123953991158
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:2:0:0:50:0",
+      "rate": 48000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 1760,
+          "measured": 1760.0000619605566,
+          "cents": 0.000060947854181921956,
+          "bound": 0.10571277622167045
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 1567.981743926997,
+          "measured": 1567.9816375208368,
+          "cents": -0.00011748476956956157,
+          "bound": 0.10570973814230414
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:4:1:75:0",
+      "rate": 48000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 1396.9129257320155,
+          "measured": 1396.9129820852163,
+          "cents": 0.00006984012823256342,
+          "bound": 0.10584984464434742
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 554.3652619537442,
+          "measured": 554.3652956618404,
+          "cents": 0.00010526742239076918,
+          "bound": 0.10579424604250139
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:4:1:75:100",
+      "rate": 48000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 1523.3443473708119,
+          "measured": 1523.3443603746184,
+          "cents": 0.000014778426370020092,
+          "bound": 0.10576460474468863
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 604.5396048815592,
+          "measured": 604.5396326428971,
+          "cents": 0.00007950078364370773,
+          "bound": 0.10584866416095944
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3",
+      "rate": 96000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 440,
+          "measured": 439.99998474617263,
+          "cents": -0.00006001805867707734,
+          "bound": 0.10651096026731077
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 391.99543598174927,
+          "measured": 391.99541312485843,
+          "cents": -0.00010094665705275782,
+          "bound": 0.10630586500612745
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:-8:0:50:0",
+      "rate": 96000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 55,
+          "measured": 54.999996487031424,
+          "cents": -0.00011057765460872573,
+          "bound": 0.1102093719983806
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 246.94165062806206,
+          "measured": 246.9416568579837,
+          "cents": 0.00004367611659606494,
+          "bound": 0.10731100763088869
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:8:0:50:0",
+      "rate": 96000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 3520,
+          "measured": 3519.9998908073153,
+          "cents": -0.000053704004691565454,
+          "bound": 0.10571276922081713
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 622.2539674441618,
+          "measured": 622.2539421486389,
+          "cents": -0.00007037716713744536,
+          "bound": 0.10636851365191549
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:-12:0:50:0",
+      "rate": 96000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 20,
+          "measured": 20.000000556025913,
+          "cents": 0.00004813054907229012,
+          "bound": 0.12022876474163433
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 195.99771799087463,
+          "measured": 195.99771055122739,
+          "cents": -0.00006571388184342441,
+          "bound": 0.10711123956220606
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:12:0:50:0",
+      "rate": 96000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 9956.06347910659,
+          "measured": 9956.067670694878,
+          "cents": 0.0007288642598155216,
+          "bound": 0.1056798694677167
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 783.9908719634985,
+          "measured": 783.9908247319914,
+          "cents": -0.00010429814766589017,
+          "bound": 0.10590770331549375
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:32:0:0:50:0",
+      "rate": 96000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 110,
+          "measured": 109.99999673655581,
+          "cents": -0.000051361688888698336,
+          "bound": 0.11020937576806106
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 97.99885899543733,
+          "measured": 97.99885732580628,
+          "cents": -0.000029495467264869942,
+          "bound": 0.11045857489376185
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:2:0:0:50:0",
+      "rate": 96000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 1760,
+          "measured": 1759.999904435348,
+          "cents": -0.00009400271806348913,
+          "bound": 0.10580086342417927
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 1567.981743926997,
+          "measured": 1567.981565099607,
+          "cents": -0.0001974462300989637,
+          "bound": 0.10590769761694663
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:4:1:75:0",
+      "rate": 96000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 1396.9129257320155,
+          "measured": 1396.912971666846,
+          "cents": 0.00005692834530282077,
+          "bound": 0.10584984385481512
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 554.3652619537442,
+          "measured": 554.3653232136936,
+          "cents": 0.00019130943416414037,
+          "bound": 0.10635700396584045
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "osc3:8:4:1:75:100",
+      "rate": 96000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 1523.3443473708119,
+          "measured": 1523.3443413143943,
+          "cents": -0.000006882932557643739,
+          "bound": 0.10586649921828978
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 604.5396048815592,
+          "measured": 604.5396524428038,
+          "cents": 0.00013620223111059717,
+          "bound": 0.10636501845385934
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ]
+    }
+  ],
+  "developmentApp": [
+    {
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.0.0 Safari/537.36",
+      "actualRate": 44100,
+      "contexts": 1,
+      "createdOscillators": 3,
+      "createdControls": 3,
+      "controlStarts": 3,
+      "controlStops": 0,
+      "pitchChecks": [
+        {
+          "voice": 1,
+          "label": "initial fine offset",
+          "expected": 440.5086016556824,
+          "hz": 440.50858158062886,
+          "boundCents": 0.2121976527792932,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 440.4939684349889,
+          "outputCents": -0.05751068333840435
+        },
+        {
+          "voice": 1,
+          "label": "live master",
+          "expected": 466.7026062020155,
+          "hz": 466.702648308141,
+          "boundCents": 0.21182046718195544,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.70258489795043,
+          "outputCents": -0.00007902746447720903
+        },
+        {
+          "voice": 1,
+          "label": "live oscillator knob",
+          "expected": 440.5086016556824,
+          "hz": 440.50858460330954,
+          "boundCents": 0.21219765423564865,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 440.50860633359946,
+          "outputCents": 0.00001838458800376651
+        },
+        {
+          "voice": 1,
+          "label": "positive bend",
+          "expected": 466.7026062020155,
+          "hz": 466.702616214419,
+          "boundCents": 0.21305204265453184,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.7026341722862,
+          "outputCents": 0.00010375575972747043
+        },
+        {
+          "voice": 1,
+          "label": "bend plus constant held EG modulation",
+          "expected": 508.94280091832644,
+          "hz": 508.9428772330986,
+          "boundCents": 0.21256171421044415,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 508.94280344600315,
+          "outputCents": 0.000008598215572986357
+        },
+        {
+          "voice": 1,
+          "label": "modulation depth edit",
+          "expected": 476.92206254728467,
+          "hz": 476.92202826985346,
+          "boundCents": 0.21276911777699167,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 476.92208728775455,
+          "outputCents": 0.00008980826459619557
+        },
+        {
+          "voice": 1,
+          "label": "modulation off preserves bend",
+          "expected": 466.7026062020155,
+          "hz": 466.7025847518818,
+          "boundCents": 0.21182043833388858,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.70263862214136,
+          "outputCents": 0.00012026250352610335
+        },
+        {
+          "voice": 1,
+          "label": "negative bend",
+          "expected": 415.78475361813116,
+          "hz": 415.78474918907705,
+          "boundCents": 0.211993046357566,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 415.78474148971264,
+          "outputCents": -0.00005050000333254185
+        },
+        {
+          "voice": 1,
+          "label": "bend center",
+          "expected": 440.5086016556824,
+          "hz": 440.50862249061885,
+          "boundCents": 0.21350761543689042,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 440.5086152102929,
+          "outputCents": 0.000053270702636836616
+        },
+        {
+          "voice": 1,
+          "label": "subsequent note",
+          "expected": 494.45418731233497,
+          "hz": 494.4542550948702,
+          "boundCents": 0.21215283028692147,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 494.45418932448047,
+          "outputCents": 0.000007045131367520087
+        },
+        {
+          "voice": 2,
+          "label": "initial fine offset",
+          "expected": 439.7459194222075,
+          "hz": 439.74589135280024,
+          "boundCents": 0.2118302343346724,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.7459113186029,
+          "outputCents": -0.00003190305067603934
+        },
+        {
+          "voice": 2,
+          "label": "live master",
+          "expected": 465.89457252292533,
+          "hz": 465.89454327567864,
+          "boundCents": 0.21268313071830375,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 465.8945541382685,
+          "outputCents": -0.0000683161949466749
+        },
+        {
+          "voice": 2,
+          "label": "live oscillator knob",
+          "expected": 439.7459194222075,
+          "hz": 439.74597683713984,
+          "boundCents": 0.2118302755162159,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.745925688087,
+          "outputCents": 0.000024668117341778294
+        },
+        {
+          "voice": 2,
+          "label": "positive bend",
+          "expected": 465.89457252292533,
+          "hz": 465.8945801680205,
+          "boundCents": 0.21268314756113244,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 465.8945942839657,
+          "outputCents": 0.00008086261438938301
+        },
+        {
+          "voice": 2,
+          "label": "bend plus constant held EG modulation",
+          "expected": 508.0616339430247,
+          "hz": 508.0616937094011,
+          "boundCents": 0.2121936623757442,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 508.06161322620784,
+          "outputCents": -0.00007059312704095201
+        },
+        {
+          "voice": 2,
+          "label": "modulation depth edit",
+          "expected": 476.09633523460593,
+          "hz": 476.0963648083566,
+          "boundCents": 0.21240074212472,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 476.09633245449123,
+          "outputCents": -0.000010109359999932606
+        },
+        {
+          "voice": 2,
+          "label": "modulation off preserves bend",
+          "expected": 465.89457252292533,
+          "hz": 465.89458013293154,
+          "boundCents": 0.21268314754498915,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 465.89459282065764,
+          "outputCents": 0.0000754250565970461
+        },
+        {
+          "voice": 2,
+          "label": "negative bend",
+          "expected": 415.0648774492155,
+          "hz": 415.0648854774932,
+          "boundCents": 0.21300925393816175,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 415.06488614330453,
+          "outputCents": 0.000036263012395799734
+        },
+        {
+          "voice": 2,
+          "label": "bend center",
+          "expected": 439.7459194222075,
+          "hz": 439.7459491259447,
+          "boundCents": 0.21313793687179386,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.7459220292205,
+          "outputCents": 0.000010263539384045297
+        },
+        {
+          "voice": 2,
+          "label": "subsequent note",
+          "expected": 493.5981054503396,
+          "hz": 493.59812053136505,
+          "boundCents": 0.21178547076081009,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 493.59810538091534,
+          "outputCents": -2.434968052321409e-7
+        },
+        {
+          "voice": 3,
+          "label": "initial fine offset",
+          "expected": 440,
+          "hz": 440.0000094041533,
+          "boundCents": 0.21326108347269043,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.99999093032034,
+          "outputCents": -0.000035685769205854524
+        },
+        {
+          "voice": 3,
+          "label": "live master",
+          "expected": 466.1637615180899,
+          "hz": 466.1637853302082,
+          "boundCents": 0.21280604858352117,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.1637266268137,
+          "outputCents": -0.00012957885762881013
+        },
+        {
+          "voice": 3,
+          "label": "live oscillator knob",
+          "expected": 440,
+          "hz": 439.9999859667912,
+          "boundCents": 0.21195264188370147,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.9999806307573,
+          "outputCents": -0.00007621066643938804
+        },
+        {
+          "voice": 3,
+          "label": "positive bend",
+          "expected": 466.1637615180899,
+          "hz": 466.1638384876336,
+          "boundCents": 0.21280607285187544,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.16376932503556,
+          "outputCents": 0.000028993351962205615
+        },
+        {
+          "voice": 3,
+          "label": "bend plus constant held EG modulation",
+          "expected": 508.3551866238001,
+          "hz": 508.3551568355066,
+          "boundCents": 0.21231623574601025,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 508.3551576970911,
+          "outputCents": -0.00009851164349981742
+        },
+        {
+          "voice": 3,
+          "label": "modulation depth edit",
+          "expected": 476.3714187012137,
+          "hz": 476.3713594898207,
+          "boundCents": 0.21252343295772,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 476.371396216228,
+          "outputCents": -0.00008171517493265048
+        },
+        {
+          "voice": 3,
+          "label": "modulation off preserves bend",
+          "expected": 466.1637615180899,
+          "hz": 466.16370440176036,
+          "boundCents": 0.21280601163730706,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.16376989749307,
+          "outputCents": 0.00003111933834322887
+        },
+        {
+          "voice": 3,
+          "label": "negative bend",
+          "expected": 415.3046975799451,
+          "hz": 415.304665636788,
+          "boundCents": 0.21174825479349066,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 415.30467046850913,
+          "outputCents": -0.00011301640196467674
+        },
+        {
+          "voice": 3,
+          "label": "bend center",
+          "expected": 440,
+          "hz": 439.99999575873665,
+          "boundCents": 0.21195264660061797,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.99998677725495,
+          "outputCents": -0.00005202651555178823
+        },
+        {
+          "voice": 3,
+          "label": "subsequent note",
+          "expected": 493.8833012561241,
+          "hz": 493.8832680672828,
+          "boundCents": 0.21307222531828318,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 493.8833092530244,
+          "outputCents": 0.00002803193769365884
+        },
+        {
+          "voice": 3,
+          "label": "keyboard off C4",
+          "expected": 440,
+          "hz": 439.9999768079342,
+          "boundCents": 0.10597307510158079,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.9999943693999,
+          "outputCents": -0.000022154288037866906
+        },
+        {
+          "voice": 3,
+          "label": "keyboard off G4",
+          "expected": 440,
+          "hz": 439.99998978429267,
+          "boundCents": 0.10597307822703679,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.9999871188643,
+          "outputCents": -0.000050682411440344855
+        },
+        {
+          "voice": 3,
+          "label": "off knob -12",
+          "expected": 20,
+          "hz": 20.00000026929241,
+          "boundCents": 0.11216651481976066,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 20.000001730439916,
+          "outputCents": 0.00014978981862511079
+        },
+        {
+          "voice": 3,
+          "label": "off knob -8",
+          "expected": 55,
+          "hz": 54.99999787404703,
+          "boundCents": 0.1079601337330423,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 55.00000309813861,
+          "outputCents": 0.00009752005296230845
+        },
+        {
+          "voice": 3,
+          "label": "off knob -4",
+          "expected": 155.56349186104046,
+          "hz": 155.56348792883958,
+          "boundCents": 0.10621120712656855,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 155.56346716527122,
+          "outputCents": -0.0002748341494725324
+        },
+        {
+          "voice": 3,
+          "label": "off knob 0",
+          "expected": 440,
+          "hz": 439.9999880229652,
+          "boundCents": 0.10597307780267282,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.99998729911914,
+          "outputCents": -0.00004997317663589425
+        },
+        {
+          "voice": 3,
+          "label": "off knob 4",
+          "expected": 1244.5079348883237,
+          "hz": 1244.507624319761,
+          "boundCents": 0.10575138058974651,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 1244.507846694612,
+          "outputCents": -0.00012268621012772975
+        },
+        {
+          "voice": 3,
+          "label": "off knob 8",
+          "expected": 3520,
+          "hz": 3520.0012982176563,
+          "boundCents": 0.10572986876482242,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 3519.999457506568,
+          "outputCents": -0.00026681340144154545
+        },
+        {
+          "voice": 3,
+          "label": "off knob 12",
+          "expected": 9956.06347910659,
+          "hz": 9956.069476938617,
+          "boundCents": 0.10569427507228102,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 9956.061209659105,
+          "outputCents": -0.0003946283804508201
+        },
+        {
+          "voice": 3,
+          "label": "off footage 32",
+          "expected": 110,
+          "hz": 109.99999716440752,
+          "boundCents": 0.10796013512298645,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 109.99998095380609,
+          "outputCents": -0.00029975838411415635
+        },
+        {
+          "voice": 3,
+          "label": "off footage 16",
+          "expected": 220,
+          "hz": 220.00000012423135,
+          "boundCents": 0.10662725571188593,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 220.0000058715933,
+          "outputCents": 0.00004620500930393435
+        },
+        {
+          "voice": 3,
+          "label": "off footage 8",
+          "expected": 440,
+          "hz": 439.9999779448232,
+          "boundCents": 0.10597307537526479,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.99999982177,
+          "outputCents": -7.012676700542708e-7
+        },
+        {
+          "voice": 3,
+          "label": "off footage 4",
+          "expected": 880,
+          "hz": 879.999985669762,
+          "boundCents": 0.10597307896160157,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 879.9999843300649,
+          "outputCents": -0.00003082764250410525
+        },
+        {
+          "voice": 3,
+          "label": "off footage 2",
+          "expected": 1760,
+          "hz": 1760.000169469411,
+          "boundCents": 0.10572983994996693,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 1759.9998703896156,
+          "outputCents": -0.00012749199930896924
+        },
+        {
+          "voice": 3,
+          "label": "off footage lo",
+          "expected": 220,
+          "hz": 219.9999997914677,
+          "boundCents": 0.10662725555044317,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 220.000002733975,
+          "outputCents": 0.000021514320798029994
+        },
+        {
+          "voice": 3,
+          "label": "off wide knob plus master and bend",
+          "expected": 1396.9129257320155,
+          "hz": 1396.9127067954958,
+          "boundCents": 0.1057671906398827,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 1396.9129654959982,
+          "outputCents": 0.00004928063771344019
+        },
+        {
+          "voice": 3,
+          "label": "off bend plus modulation",
+          "expected": 1523.3443473708116,
+          "hz": 1523.3443283239915,
+          "boundCents": 0.10575378761744791,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 1523.3442931308057,
+          "outputCents": -0.00006164210140642482
+        },
+        {
+          "voice": 3,
+          "label": "rejoin held G4 with tuning bend modulation",
+          "expected": 604.5396048815592,
+          "hz": 604.5396451710294,
+          "boundCents": 0.10595153506727946,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 604.5396059645021,
+          "outputCents": 0.0000031012487279009223
+        },
+        {
+          "voice": 3,
+          "label": "mixer re-enabled off",
+          "expected": 440,
+          "hz": 439.9999848009084,
+          "boundCents": 0.10597307702659414,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.99998679241156,
+          "outputCents": -0.000051966879921516784
+        }
+      ],
+      "mixerTails": [
+        {
+          "control": "mixer disable",
+          "dryRms": 0,
+          "finalRms": 7.518415391619192e-8
+        },
+        {
+          "control": "zero volume",
+          "dryRms": 0,
+          "finalRms": 2.821904480759695e-35
+        }
+      ],
+      "trackingChecks": [
+        {
+          "glideOn": false,
+          "label": "QWERTY G4 first",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "pointer C5 overlap",
+          "cutoff": 2417.6582217527625,
+          "expected": 2417.6582217527625,
+          "payload": {
+            "startCutoff": 2417.6582217527625,
+            "peakCutoff": 9255.828314523917,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "QWERTY G4 handback",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "QWERTY G4 release",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "targetCutoff": 1727.0159503785326,
+            "releaseTime": 0.27676194928134557
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "pointer G4 retrigger",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "QWERTY A4 overlap",
+          "cutoff": 1985.6799636224164,
+          "expected": 1985.679963622416,
+          "payload": {
+            "startCutoff": 1985.6799636224164,
+            "peakCutoff": 7602.031033797088,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "pointer G4 handback",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "pointer G4 release",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "targetCutoff": 1727.0159503785326,
+            "releaseTime": 0.27676194928134557
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "QWERTY G4 first",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "pointer C5 overlap",
+          "cutoff": 2417.6582217527625,
+          "expected": 2417.6582217527625,
+          "payload": {
+            "startCutoff": 2417.6582217527625,
+            "peakCutoff": 9255.828314523917,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "QWERTY G4 handback",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "QWERTY G4 release",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "targetCutoff": 1727.0159503785326,
+            "releaseTime": 0.27676194928134557
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "pointer G4 retrigger",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "QWERTY A4 overlap",
+          "cutoff": 1985.6799636224164,
+          "expected": 1985.679963622416,
+          "payload": {
+            "startCutoff": 1985.6799636224164,
+            "peakCutoff": 7602.031033797088,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "pointer G4 handback",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "pointer G4 release",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "targetCutoff": 1727.0159503785326,
+            "releaseTime": 0.27676194928134557
+          }
+        }
+      ],
+      "starts": 3,
+      "stops": 0,
+      "noiseOnIdleRms": 0,
+      "heldRms": 0.074492549089841,
+      "pageErrors": [],
+      "osc3CheckCount": 19
+    },
+    {
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.0.0 Safari/537.36",
+      "actualRate": 48000,
+      "contexts": 1,
+      "createdOscillators": 3,
+      "createdControls": 3,
+      "controlStarts": 3,
+      "controlStops": 0,
+      "pitchChecks": [
+        {
+          "voice": 1,
+          "label": "initial fine offset",
+          "expected": 440.5086016556824,
+          "hz": 440.5086327265856,
+          "boundCents": 0.21185283509361372,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 440.4978322575705,
+          "outputCents": -0.042325113603110545
+        },
+        {
+          "voice": 1,
+          "label": "live master",
+          "expected": 466.7026062020155,
+          "hz": 466.7025764209231,
+          "boundCents": 0.21174549349518476,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.70258046168374,
+          "outputCents": -0.00009548380368057086
+        },
+        {
+          "voice": 1,
+          "label": "live oscillator knob",
+          "expected": 440.5086016556824,
+          "hz": 440.5086142791336,
+          "boundCents": 0.21327474485243833,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 440.5086134249386,
+          "outputCents": 0.000046254117830926475
+        },
+        {
+          "voice": 1,
+          "label": "positive bend",
+          "expected": 466.7026062020155,
+          "hz": 466.7026213895919,
+          "boundCents": 0.21174551389915655,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.7026252573664,
+          "outputCents": 0.00007068585240021663
+        },
+        {
+          "voice": 1,
+          "label": "bend plus constant held EG modulation",
+          "expected": 508.94280091832644,
+          "hz": 508.94277407181266,
+          "boundCents": 0.21345769852049984,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 508.9428097101891,
+          "outputCents": 0.00002990664563948072
+        },
+        {
+          "voice": 1,
+          "label": "modulation depth edit",
+          "expected": 476.92206254728467,
+          "hz": 476.92204364913687,
+          "boundCents": 0.21237508357260773,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 476.92210816396477,
+          "outputCents": 0.00016558920665505435
+        },
+        {
+          "voice": 1,
+          "label": "modulation off preserves bend",
+          "expected": 466.7026062020155,
+          "hz": 466.70266691747713,
+          "boundCents": 0.2130857786467662,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.70262931919757,
+          "outputCents": 0.00008575322120075147
+        },
+        {
+          "voice": 1,
+          "label": "negative bend",
+          "expected": 415.78475361813116,
+          "hz": 415.78477349297987,
+          "boundCents": 0.21272605850714835,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 415.7847724783062,
+          "outputCents": 0.00007852951848274595
+        },
+        {
+          "voice": 1,
+          "label": "bend center",
+          "expected": 440.5086016556824,
+          "hz": 440.50860148885283,
+          "boundCents": 0.21185282006958814,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 440.5086189626651,
+          "outputCents": 0.00006801782518210225
+        },
+        {
+          "voice": 1,
+          "label": "subsequent note",
+          "expected": 494.45418731233497,
+          "hz": 494.4541754677005,
+          "boundCents": 0.21231855065531047,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 494.4541856476214,
+          "outputCents": -0.000005828667016247882
+        },
+        {
+          "voice": 2,
+          "label": "initial fine offset",
+          "expected": 439.7459194222075,
+          "hz": 439.74588891104924,
+          "boundCents": 0.21290544433062752,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.74588630844926,
+          "outputCents": -0.00013036543465576406
+        },
+        {
+          "voice": 2,
+          "label": "live master",
+          "expected": 465.89457252292533,
+          "hz": 465.8945302854855,
+          "boundCents": 0.21271677924879143,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 465.8945536900834,
+          "outputCents": -0.00006998162204772809
+        },
+        {
+          "voice": 2,
+          "label": "live oscillator knob",
+          "expected": 439.7459194222075,
+          "hz": 439.74588937164503,
+          "boundCents": 0.2129054445535586,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.74588711631856,
+          "outputCents": -0.00012718493682498496
+        },
+        {
+          "voice": 2,
+          "label": "positive bend",
+          "expected": 465.89457252292533,
+          "hz": 465.8945911454834,
+          "boundCents": 0.21271680703753634,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 465.89456872117955,
+          "outputCents": -0.000014127041168833562
+        },
+        {
+          "voice": 2,
+          "label": "bend plus constant held EG modulation",
+          "expected": 508.0616339430247,
+          "hz": 508.0616178259435,
+          "boundCents": 0.2130881065549922,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 508.0616183604767,
+          "outputCents": -0.0000530979633405825
+        },
+        {
+          "voice": 2,
+          "label": "modulation depth edit",
+          "expected": 476.09633523460593,
+          "hz": 476.0962710994246,
+          "boundCents": 0.2120073416006337,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 476.09629794844847,
+          "outputCents": -0.00013558404690140762
+        },
+        {
+          "voice": 2,
+          "label": "modulation off preserves bend",
+          "expected": 465.89457252292533,
+          "hz": 465.89451244505756,
+          "boundCents": 0.2127167711025819,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 465.8945542793901,
+          "outputCents": -0.00006779179637792216
+        },
+        {
+          "voice": 2,
+          "label": "negative bend",
+          "expected": 415.0648774492155,
+          "hz": 415.06483062861963,
+          "boundCents": 0.21235769484671255,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 415.06483322812284,
+          "outputCents": -0.00018444602165746917
+        },
+        {
+          "voice": 2,
+          "label": "bend center",
+          "expected": 439.7459194222075,
+          "hz": 439.74588790469676,
+          "boundCents": 0.2129054438432541,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.7458897861837,
+          "outputCents": -0.0001166739542686648
+        },
+        {
+          "voice": 2,
+          "label": "subsequent note",
+          "expected": 493.5981054503396,
+          "hz": 493.598120731732,
+          "boundCents": 0.21322018382904015,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 493.5981171188434,
+          "outputCents": 0.00004092582726771005
+        },
+        {
+          "voice": 3,
+          "label": "initial fine offset",
+          "expected": 440,
+          "hz": 439.9999930699589,
+          "boundCents": 0.21302847785706133,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.99999297599805,
+          "outputCents": -0.000027636798621308127
+        },
+        {
+          "voice": 3,
+          "label": "live master",
+          "expected": 466.1637615180899,
+          "hz": 466.1637707998056,
+          "boundCents": 0.2128397158620451,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.16376902167036,
+          "outputCents": 0.000027866717386554248
+        },
+        {
+          "voice": 3,
+          "label": "live oscillator knob",
+          "expected": 440,
+          "hz": 439.99996231234104,
+          "boundCents": 0.21302846296488273,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.99997843502103,
+          "outputCents": -0.00008485006075345372
+        },
+        {
+          "voice": 3,
+          "label": "positive bend",
+          "expected": 466.1637615180899,
+          "hz": 466.163776218727,
+          "boundCents": 0.21283971833619567,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.1637723027709,
+          "outputCents": 0.000040052033766182554
+        },
+        {
+          "voice": 3,
+          "label": "bend plus constant held EG modulation",
+          "expected": 508.3551866238001,
+          "hz": 508.35514347776376,
+          "boundCents": 0.21321122287540628,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 508.35518637875015,
+          "outputCents": -8.345322628650442e-7
+        },
+        {
+          "voice": 3,
+          "label": "modulation depth edit",
+          "expected": 476.3714187012137,
+          "hz": 476.3714034334716,
+          "boundCents": 0.21344752453904106,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 476.37140591834094,
+          "outputCents": -0.00004645565201522518
+        },
+        {
+          "voice": 3,
+          "label": "modulation off preserves bend",
+          "expected": 466.1637615180899,
+          "hz": 466.16376819555904,
+          "boundCents": 0.2128397146728231,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.16376924513065,
+          "outputCents": 0.00002869660191228373
+        },
+        {
+          "voice": 3,
+          "label": "negative bend",
+          "expected": 415.3046975799451,
+          "hz": 415.30466241415724,
+          "boundCents": 0.2124804064011361,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 415.3046643371302,
+          "outputCents": -0.00013857559452833509
+        },
+        {
+          "voice": 3,
+          "label": "bend center",
+          "expected": 440,
+          "hz": 439.9999627638224,
+          "boundCents": 0.2130284631835858,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.9999781268575,
+          "outputCents": -0.00008606256806003218
+        },
+        {
+          "voice": 3,
+          "label": "subsequent note",
+          "expected": 493.8833012561241,
+          "hz": 493.88328614667824,
+          "boundCents": 0.21334337467243267,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 493.88327374004757,
+          "outputCents": -0.00009645349381480366
+        },
+        {
+          "voice": 3,
+          "label": "keyboard off C4",
+          "expected": 440,
+          "hz": 439.9999784108919,
+          "boundCents": 0.10580086397769753,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.9999557206628,
+          "outputCents": -0.0001742225001177071
+        },
+        {
+          "voice": 3,
+          "label": "keyboard off G4",
+          "expected": 440,
+          "hz": 439.99999120300873,
+          "boundCents": 0.1058008670539522,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.9999641698211,
+          "outputCents": -0.00014097824590314693
+        },
+        {
+          "voice": 3,
+          "label": "off knob -12",
+          "expected": 20,
+          "hz": 20.000000479192703,
+          "boundCents": 0.11098010135856252,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 20.00000066399667,
+          "outputCents": 0.000057476681309254534
+        },
+        {
+          "voice": 3,
+          "label": "off knob -8",
+          "expected": 55,
+          "hz": 54.999997729974766,
+          "boundCents": 0.10723065049760003,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 54.99999322878963,
+          "outputCents": -0.00021313728493993166
+        },
+        {
+          "voice": 3,
+          "label": "off knob -4",
+          "expected": 155.56349186104046,
+          "hz": 155.5634835319322,
+          "boundCents": 0.10687504464088853,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 155.5634750720606,
+          "outputCents": -0.00018684110769088768
+        },
+        {
+          "voice": 3,
+          "label": "off knob 0",
+          "expected": 440,
+          "hz": 439.9999860709245,
+          "boundCents": 0.10615472571791645,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.9999513541454,
+          "outputCents": -0.00019140310095392692
+        },
+        {
+          "voice": 3,
+          "label": "off knob 4",
+          "expected": 1244.5079348883237,
+          "hz": 1244.507919105954,
+          "boundCents": 0.10586676299971845,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 1244.5078725208184,
+          "outputCents": -0.00008675939177927326
+        },
+        {
+          "voice": 3,
+          "label": "off knob 8",
+          "expected": 3520,
+          "hz": 3519.999696717181,
+          "boundCents": 0.1057567933758817,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 3519.9999447898394,
+          "outputCents": -0.000027153895138196614
+        },
+        {
+          "voice": 3,
+          "label": "off knob 12",
+          "expected": 9956.06347910659,
+          "hz": 9956.07156450248,
+          "boundCents": 0.10567991080015895,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 9956.053375811276,
+          "outputCents": -0.0017568367022712534
+        },
+        {
+          "voice": 3,
+          "label": "off footage 32",
+          "expected": 110,
+          "hz": 109.99999590362113,
+          "boundCents": 0.10723065093003582,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 109.99999750753948,
+          "outputCents": -0.000039227568794620333
+        },
+        {
+          "voice": 3,
+          "label": "off footage 16",
+          "expected": 220,
+          "hz": 219.99999244363764,
+          "boundCents": 0.10651096030152127,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 219.99999232374972,
+          "outputCents": -0.00006040630033624581
+        },
+        {
+          "voice": 3,
+          "label": "off footage 8",
+          "expected": 440,
+          "hz": 439.9999763756193,
+          "boundCents": 0.10580086348837202,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 440.0000075998533,
+          "outputCents": 0.000029902555889002475
+        },
+        {
+          "voice": 3,
+          "label": "off footage 4",
+          "expected": 880,
+          "hz": 879.999942327484,
+          "boundCents": 0.10580086223488375,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 879.9999817218479,
+          "outputCents": -0.00003595881762621709
+        },
+        {
+          "voice": 3,
+          "label": "off footage 2",
+          "expected": 1760,
+          "hz": 1759.9997724299158,
+          "boundCents": 0.10571275883081738,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 1760.0001901790135,
+          "outputCents": 0.00018707066247142625
+        },
+        {
+          "voice": 3,
+          "label": "off footage lo",
+          "expected": 220,
+          "hz": 219.99999242876464,
+          "boundCents": 0.1065109602942179,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 219.9999915578191,
+          "outputCents": -0.00006643359685673848
+        },
+        {
+          "voice": 3,
+          "label": "off wide knob plus master and bend",
+          "expected": 1396.9129257320155,
+          "hz": 1396.9128481095534,
+          "boundCents": 0.10584983449228445,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 1396.9128882797802,
+          "outputCents": -0.00004641562462336962
+        },
+        {
+          "voice": 3,
+          "label": "off bend plus modulation",
+          "expected": 1523.3443473708116,
+          "hz": 1523.3440129539651,
+          "boundCents": 0.10576458062282311,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 1523.3442717105024,
+          "outputCents": -0.00008598561912477727
+        },
+        {
+          "voice": 3,
+          "label": "rejoin held G4 with tuning bend modulation",
+          "expected": 604.5396048815592,
+          "hz": 604.5395964439277,
+          "boundCents": 0.10584865782279101,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 604.5396091238171,
+          "outputCents": 0.000012148651822045398
+        },
+        {
+          "voice": 3,
+          "label": "mixer re-enabled off",
+          "expected": 440,
+          "hz": 439.9999893255565,
+          "boundCents": 0.10615472650322033,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.9999465587525,
+          "outputCents": -0.00021027116557023037
+        }
+      ],
+      "mixerTails": [
+        {
+          "control": "mixer disable",
+          "dryRms": 0,
+          "finalRms": 1.0291913565660427e-8
+        },
+        {
+          "control": "zero volume",
+          "dryRms": 0,
+          "finalRms": 2.5849077726692257e-35
+        }
+      ],
+      "trackingChecks": [
+        {
+          "glideOn": false,
+          "label": "QWERTY G4 first",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "pointer C5 overlap",
+          "cutoff": 2417.6582217527625,
+          "expected": 2417.6582217527625,
+          "payload": {
+            "startCutoff": 2417.6582217527625,
+            "peakCutoff": 9255.828314523917,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "QWERTY G4 handback",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "QWERTY G4 release",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "targetCutoff": 1727.0159503785326,
+            "releaseTime": 0.27676194928134557
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "pointer G4 retrigger",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "QWERTY A4 overlap",
+          "cutoff": 1985.6799636224164,
+          "expected": 1985.679963622416,
+          "payload": {
+            "startCutoff": 1985.6799636224164,
+            "peakCutoff": 7602.031033797088,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "pointer G4 handback",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "pointer G4 release",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "targetCutoff": 1727.0159503785326,
+            "releaseTime": 0.27676194928134557
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "QWERTY G4 first",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "pointer C5 overlap",
+          "cutoff": 2417.6582217527625,
+          "expected": 2417.6582217527625,
+          "payload": {
+            "startCutoff": 2417.6582217527625,
+            "peakCutoff": 9255.828314523917,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "QWERTY G4 handback",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "QWERTY G4 release",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "targetCutoff": 1727.0159503785326,
+            "releaseTime": 0.27676194928134557
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "pointer G4 retrigger",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "QWERTY A4 overlap",
+          "cutoff": 1985.6799636224164,
+          "expected": 1985.679963622416,
+          "payload": {
+            "startCutoff": 1985.6799636224164,
+            "peakCutoff": 7602.031033797088,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "pointer G4 handback",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "pointer G4 release",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "targetCutoff": 1727.0159503785326,
+            "releaseTime": 0.27676194928134557
+          }
+        }
+      ],
+      "starts": 3,
+      "stops": 0,
+      "noiseOnIdleRms": 0,
+      "heldRms": 0.07555685630157734,
+      "pageErrors": [],
+      "osc3CheckCount": 19
+    },
+    {
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.0.0 Safari/537.36",
+      "actualRate": 96000,
+      "contexts": 1,
+      "createdOscillators": 3,
+      "createdControls": 3,
+      "controlStarts": 3,
+      "controlStops": 0,
+      "pitchChecks": [
+        {
+          "voice": 1,
+          "label": "initial fine offset",
+          "expected": 440.5086016556824,
+          "hz": 440.5086190323944,
+          "boundCents": 0.21471588210929612,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 440.5073821135205,
+          "outputCents": -0.0047929049048370444
+        },
+        {
+          "voice": 1,
+          "label": "live master",
+          "expected": 466.7026062020155,
+          "hz": 466.70256561874356,
+          "boundCents": 0.21308573239318698,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.7025873331413,
+          "outputCents": -0.00006999411983232678
+        },
+        {
+          "voice": 1,
+          "label": "live oscillator knob",
+          "expected": 440.5086016556824,
+          "hz": 440.50862175377995,
+          "boundCents": 0.21471588343573458,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 440.50861258164934,
+          "outputCents": 0.00004293992384338535
+        },
+        {
+          "voice": 1,
+          "label": "positive bend",
+          "expected": 466.7026062020155,
+          "hz": 466.70263019624355,
+          "boundCents": 0.21581780090790365,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.7026220662133,
+          "outputCents": 0.00005884826573680475
+        },
+        {
+          "voice": 1,
+          "label": "bend plus constant held EG modulation",
+          "expected": 508.94280091832644,
+          "hz": 508.94281735531894,
+          "boundCents": 0.21345771667515454,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 508.9428187427492,
+          "outputCents": 0.000060632053104452386
+        },
+        {
+          "voice": 1,
+          "label": "modulation depth edit",
+          "expected": 476.92206254728467,
+          "hz": 476.9221063017005,
+          "boundCents": 0.2150299652385997,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 476.9221206522422,
+          "outputCents": 0.00021092183121960956
+        },
+        {
+          "voice": 1,
+          "label": "modulation off preserves bend",
+          "expected": 466.7026062020155,
+          "hz": 466.70265491158943,
+          "boundCents": 0.21581781233771397,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.7026413599022,
+          "outputCents": 0.0001304182310144543
+        },
+        {
+          "voice": 1,
+          "label": "negative bend",
+          "expected": 415.78475361813116,
+          "hz": 415.7847786313178,
+          "boundCents": 0.21424562702495603,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 415.7847833004299,
+          "outputCents": 0.00012359040085440447
+        },
+        {
+          "voice": 1,
+          "label": "bend center",
+          "expected": 440.5086016556824,
+          "hz": 440.50861150383275,
+          "boundCents": 0.21471587843939335,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 440.50861175520254,
+          "outputCents": 0.00003969192160914641
+        },
+        {
+          "voice": 1,
+          "label": "subsequent note",
+          "expected": 494.45418731233497,
+          "hz": 494.4542012540665,
+          "boundCents": 0.21231856172883842,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 494.45419084273675,
+          "outputCents": 0.000012361007091617157
+        },
+        {
+          "voice": 2,
+          "label": "initial fine offset",
+          "expected": 439.7459194222075,
+          "hz": 439.74589370604446,
+          "boundCents": 0.21434408602455593,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.7458888656826,
+          "outputCents": -0.00012029787156078051
+        },
+        {
+          "voice": 2,
+          "label": "live master",
+          "expected": 465.89457252292533,
+          "hz": 465.89453911296215,
+          "boundCents": 0.21271678327923185,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 465.89454571906117,
+          "outputCents": -0.00009960142561748204
+        },
+        {
+          "voice": 2,
+          "label": "live oscillator knob",
+          "expected": 439.7459194222075,
+          "hz": 439.7458928802856,
+          "boundCents": 0.21434408562212726,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.74588362999754,
+          "outputCents": -0.00014091022203275986
+        },
+        {
+          "voice": 2,
+          "label": "positive bend",
+          "expected": 465.89457252292533,
+          "hz": 465.8945934437565,
+          "boundCents": 0.21544411634906763,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 465.8945770395021,
+          "outputCents": 0.000016783306718152858
+        },
+        {
+          "voice": 2,
+          "label": "bend plus constant held EG modulation",
+          "expected": 508.0616339430247,
+          "hz": 508.061617955079,
+          "boundCents": 0.21308810660918748,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 508.0616175333197,
+          "outputCents": -0.00005591652386611739
+        },
+        {
+          "voice": 2,
+          "label": "modulation depth edit",
+          "expected": 476.09633523460593,
+          "hz": 476.09628076166496,
+          "boundCents": 0.2120073459035899,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 476.0963093758135,
+          "outputCents": -0.00009403059806248265
+        },
+        {
+          "voice": 2,
+          "label": "modulation off preserves bend",
+          "expected": 465.89457252292533,
+          "hz": 465.89454333732147,
+          "boundCents": 0.21544409317695462,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 465.894546535048,
+          "outputCents": -0.00009656927135720497
+        },
+        {
+          "voice": 2,
+          "label": "negative bend",
+          "expected": 415.0648774492155,
+          "hz": 415.0648235052289,
+          "boundCents": 0.21387462555151993,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 415.06481096394384,
+          "outputCents": -0.000277309841286694
+        },
+        {
+          "voice": 2,
+          "label": "bend center",
+          "expected": 439.7459194222075,
+          "hz": 439.74588208356045,
+          "boundCents": 0.21434408035903663,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.74589228401356,
+          "outputCents": -0.00010684025665080612
+        },
+        {
+          "voice": 2,
+          "label": "subsequent note",
+          "expected": 493.5981054503396,
+          "hz": 493.5981241254899,
+          "boundCents": 0.21450472382002933,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 493.59810592121636,
+          "outputCents": 0.00000165154190970124
+        },
+        {
+          "voice": 3,
+          "label": "initial fine offset",
+          "expected": 440,
+          "hz": 439.99997278039774,
+          "boundCents": 0.21446793873428824,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.99998047186875,
+          "outputCents": -0.00007683583283215515
+        },
+        {
+          "voice": 3,
+          "label": "live master",
+          "expected": 466.1637615180899,
+          "hz": 466.1637722242055,
+          "boundCents": 0.21556860071965256,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.1637711040431,
+          "outputCents": 0.000035600211421033144
+        },
+        {
+          "voice": 3,
+          "label": "live oscillator knob",
+          "expected": 440,
+          "hz": 439.9999923401157,
+          "boundCents": 0.21446794826881074,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.99997291135605,
+          "outputCents": -0.000106583600474036
+        },
+        {
+          "voice": 3,
+          "label": "positive bend",
+          "expected": 466.1637615180899,
+          "hz": 466.1637707904971,
+          "boundCents": 0.21556860005662581,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.1637703198137,
+          "outputCents": 0.000032687748231751454
+        },
+        {
+          "voice": 3,
+          "label": "bend plus constant held EG modulation",
+          "expected": 508.3551866238001,
+          "hz": 508.3552181620734,
+          "boundCents": 0.21321125420105932,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 508.355205053226,
+          "outputCents": 0.00006276251322377874
+        },
+        {
+          "voice": 3,
+          "label": "modulation depth edit",
+          "expected": 476.3714187012137,
+          "hz": 476.37141816054793,
+          "boundCents": 0.21478166096396503,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 476.3714031594351,
+          "outputCents": -0.00005648209729077152
+        },
+        {
+          "voice": 3,
+          "label": "modulation off preserves bend",
+          "expected": 466.1637615180899,
+          "hz": 466.1637702368648,
+          "boundCents": 0.21556859980063986,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 466.1637698564895,
+          "outputCents": 0.00003096706000739995
+        },
+        {
+          "voice": 3,
+          "label": "negative bend",
+          "expected": 415.3046975799451,
+          "hz": 415.3046595156126,
+          "boundCents": 0.21399821590283094,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 415.3046600049544,
+          "outputCents": -0.00015663465075081427
+        },
+        {
+          "voice": 3,
+          "label": "bend center",
+          "expected": 440,
+          "hz": 439.9999903712357,
+          "boundCents": 0.21446794730905494,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.99996416153476,
+          "outputCents": -0.00014101084954786717
+        },
+        {
+          "voice": 3,
+          "label": "subsequent note",
+          "expected": 493.8833012561241,
+          "hz": 493.8832795859493,
+          "boundCents": 0.21207339303199882,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 493.88329563523615,
+          "outputCents": -0.000019703182182524327
+        },
+        {
+          "voice": 3,
+          "label": "keyboard off C4",
+          "expected": 440,
+          "hz": 439.999981937584,
+          "boundCents": 0.10580086482565677,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 440.00001264051144,
+          "outputCents": 0.000049735644456532496
+        },
+        {
+          "voice": 3,
+          "label": "keyboard off G4",
+          "expected": 440,
+          "hz": 439.9999822841408,
+          "boundCents": 0.1065109596715101,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.99999233108326,
+          "outputCents": -0.000030174295136026993
+        },
+        {
+          "voice": 3,
+          "label": "off knob -12",
+          "expected": 20,
+          "hz": 20.00000041908212,
+          "boundCents": 0.12022876391828274,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 20.00000050119595,
+          "outputCents": 0.000043384373888570986
+        },
+        {
+          "voice": 3,
+          "label": "off knob -8",
+          "expected": 55,
+          "hz": 54.99999784546333,
+          "boundCents": 0.11020937472060727,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 54.999998188107,
+          "outputCents": -0.000057032925663270195
+        },
+        {
+          "voice": 3,
+          "label": "off knob -4",
+          "expected": 155.56349186104046,
+          "hz": 155.56348505385475,
+          "boundCents": 0.107902722381935,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 155.56347912126867,
+          "outputCents": -0.00014177830116119308
+        },
+        {
+          "voice": 3,
+          "label": "off knob 0",
+          "expected": 440,
+          "hz": 439.9999816009052,
+          "boundCents": 0.10651095950583908,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.9999719610793,
+          "outputCents": -0.00011032258124453793
+        },
+        {
+          "voice": 3,
+          "label": "off knob 4",
+          "expected": 1244.5079348883237,
+          "hz": 1244.5078614370968,
+          "boundCents": 0.10586675809416296,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 1244.507908151386,
+          "outputCents": -0.000037193734341005194
+        },
+        {
+          "voice": 3,
+          "label": "off knob 8",
+          "expected": 3520,
+          "hz": 3520.0000688216464,
+          "boundCents": 0.10580087123762781,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 3519.9994532082274,
+          "outputCents": -0.0002689274454922314
+        },
+        {
+          "voice": 3,
+          "label": "off knob 12",
+          "expected": 9956.06347910659,
+          "hz": 9956.064501615045,
+          "boundCents": 0.10571094653233447,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 9956.061856085935,
+          "outputCents": -0.0002822228739457617
+        },
+        {
+          "voice": 3,
+          "label": "off footage 32",
+          "expected": 110,
+          "hz": 109.99999584792218,
+          "boundCents": 0.11020937487782144,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 109.99999565738537,
+          "outputCents": -0.0000683462041988674
+        },
+        {
+          "voice": 3,
+          "label": "off footage 16",
+          "expected": 220,
+          "hz": 219.99999108683758,
+          "boundCents": 0.10723065057909015,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 219.99998663976578,
+          "outputCents": -0.00010513496857113343
+        },
+        {
+          "voice": 3,
+          "label": "off footage 8",
+          "expected": 440,
+          "hz": 439.99998416788367,
+          "boundCents": 0.10651096012739371,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.9999845989385,
+          "outputCents": -0.000060597369421497024
+        },
+        {
+          "voice": 3,
+          "label": "off footage 4",
+          "expected": 880,
+          "hz": 879.9999642415431,
+          "boundCents": 0.10615472476501955,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 879.9998919446659,
+          "outputCents": -0.0002125785057403434
+        },
+        {
+          "voice": 3,
+          "label": "off footage 2",
+          "expected": 1760,
+          "hz": 1759.9998810080424,
+          "boundCents": 0.10580086201578277,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 1759.999980590847,
+          "outputCents": -0.000019091924383667458
+        },
+        {
+          "voice": 3,
+          "label": "off footage lo",
+          "expected": 220,
+          "hz": 219.99999181069165,
+          "boundCents": 0.1058008652308014,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 219.99999582236154,
+          "outputCents": -0.000032874863685443996
+        },
+        {
+          "voice": 3,
+          "label": "off wide knob plus master and bend",
+          "expected": 1396.9129257320155,
+          "hz": 1396.9129343232132,
+          "boundCents": 0.10584984102495303,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 1396.9128670040627,
+          "outputCents": -0.00007278322929815728
+        },
+        {
+          "voice": 3,
+          "label": "off bend plus modulation",
+          "expected": 1523.3443473708116,
+          "hz": 1523.3443405521152,
+          "boundCents": 0.10586649916524428,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 1523.344336998751,
+          "outputCents": -0.000011787528353654458
+        },
+        {
+          "voice": 3,
+          "label": "rejoin held G4 with tuning bend modulation",
+          "expected": 604.5396048815592,
+          "hz": 604.5396474362536,
+          "boundCents": 0.10636501757284306,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 604.5397109917935,
+          "outputCents": 0.0003038703058152313
+        },
+        {
+          "voice": 3,
+          "label": "mixer re-enabled off",
+          "expected": 440,
+          "hz": 439.99998167576496,
+          "boundCents": 0.1065109595239053,
+          "measurement": "app-owned oscillator before filter/effects",
+          "outputHz": 439.9999702440032,
+          "outputCents": -0.0001170786285585866
+        }
+      ],
+      "mixerTails": [
+        {
+          "control": "mixer disable",
+          "dryRms": 0,
+          "finalRms": 1.8304917339894206e-11
+        },
+        {
+          "control": "zero volume",
+          "dryRms": 0,
+          "finalRms": 2.5820445140898783e-35
+        }
+      ],
+      "trackingChecks": [
+        {
+          "glideOn": false,
+          "label": "QWERTY G4 first",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "pointer C5 overlap",
+          "cutoff": 2417.6582217527625,
+          "expected": 2417.6582217527625,
+          "payload": {
+            "startCutoff": 2417.6582217527625,
+            "peakCutoff": 9255.828314523917,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "QWERTY G4 handback",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "QWERTY G4 release",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "targetCutoff": 1727.0159503785326,
+            "releaseTime": 0.27676194928134557
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "pointer G4 retrigger",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "QWERTY A4 overlap",
+          "cutoff": 1985.6799636224164,
+          "expected": 1985.679963622416,
+          "payload": {
+            "startCutoff": 1985.6799636224164,
+            "peakCutoff": 7602.031033797088,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "pointer G4 handback",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": false,
+          "label": "pointer G4 release",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "targetCutoff": 1727.0159503785326,
+            "releaseTime": 0.27676194928134557
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "QWERTY G4 first",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "pointer C5 overlap",
+          "cutoff": 2417.6582217527625,
+          "expected": 2417.6582217527625,
+          "payload": {
+            "startCutoff": 2417.6582217527625,
+            "peakCutoff": 9255.828314523917,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "QWERTY G4 handback",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "QWERTY G4 release",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "targetCutoff": 1727.0159503785326,
+            "releaseTime": 0.27676194928134557
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "pointer G4 retrigger",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "QWERTY A4 overlap",
+          "cutoff": 1985.6799636224164,
+          "expected": 1985.679963622416,
+          "payload": {
+            "startCutoff": 1985.6799636224164,
+            "peakCutoff": 7602.031033797088,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "pointer G4 handback",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "startCutoff": 1727.0159503785326,
+            "peakCutoff": 6611.754709298495,
+            "attackTime": 0.0884468010237213,
+            "decayTime": 0.27676194928134557,
+            "sustainLevel": 0.4
+          }
+        },
+        {
+          "glideOn": true,
+          "label": "pointer G4 release",
+          "cutoff": 1727.0159503785326,
+          "expected": 1727.0159503785326,
+          "payload": {
+            "targetCutoff": 1727.0159503785326,
+            "releaseTime": 0.27676194928134557
+          }
+        }
+      ],
+      "starts": 3,
+      "stops": 0,
+      "noiseOnIdleRms": 0,
+      "heldRms": 0.0609924243672597,
+      "pageErrors": [],
+      "osc3CheckCount": 19
+    }
+  ],
+  "limits": [
+    "440 Hz anchor and logarithmic taper are application approximations, not verified hardware calibration.",
+    "Audible OSC3 remains decoupled from its analytic modulation source.",
+    "LO calibration, coefficient sample-rate fidelity and listening quality are not established by these tests.",
+    "Mixer mute is a dry-voice assertion; downstream filter tails are observations. Shared VCA note-off remains a final-output zero assertion."
+  ],
+  "fixtureCorrections": [
+    "Production modulation URL includes lfo_waveform to enable the existing decoder group.",
+    "Wide-range app pitch checks use filter cutoff 5; cutoff 0 did not provide usable final-output zero crossings at the highest saved pitch. Expected pitches/bounds unchanged."
+  ]
+}

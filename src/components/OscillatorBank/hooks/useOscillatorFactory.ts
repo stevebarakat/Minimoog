@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback, useMemo } from "react";
 import { useSynthStore } from "@/store/synthStore";
 import { calculateGlideTime, calculateVolume, noteToFrequency } from "@/utils";
-import { calculateTuningRatio, pitchBendCents } from "@/utils/frequencyUtils";
+import { calculateTuningRatio, osc3FixedFrequency, pitchBendCents } from "@/utils/frequencyUtils";
 import type { OscillatorCreateConfig, UseOscillatorResult, OscillatorInstance } from "@/types";
 
 export type OscillatorFactoryConfig = {
@@ -54,7 +54,7 @@ export function useOscillatorFactory(
     };
   }, [audioContext, mixerNode]);
 
-  const gain = state.enabled && (oscillatorKey !== "oscillator3" || osc3Control)
+  const gain = state.enabled
     ? calculateVolume(state.volume, volumeBoost) : 0;
   useEffect(() => {
     voiceRef.current?.voice.update({ waveform: state.waveform, range: state.range, gain });
@@ -69,8 +69,14 @@ export function useOscillatorFactory(
   }, [audioContext, mixerNode, applyModulation, oscillatorKey]);
 
   useEffect(() => {
-    voiceRef.current?.voice.setTuning(calculateTuningRatio(masterTune, state.frequency, detuneCents));
-  }, [audioContext, mixerNode, masterTune, state.frequency, detuneCents]);
+    const voice = voiceRef.current?.voice;
+    const ratio = calculateTuningRatio(masterTune, state.frequency, detuneCents);
+    if (oscillatorKey === "oscillator3") {
+      voice?.setPitchControls(ratio, osc3Control ? null : osc3FixedFrequency(masterTune, state.frequency));
+    } else {
+      voice?.setTuning(ratio);
+    }
+  }, [audioContext, mixerNode, oscillatorKey, osc3Control, masterTune, state.frequency, detuneCents]);
 
   useEffect(() => {
     voiceRef.current?.voice.setBend(pitchBendCents(pitchWheel));
