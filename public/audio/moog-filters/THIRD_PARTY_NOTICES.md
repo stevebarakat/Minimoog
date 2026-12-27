@@ -70,3 +70,7 @@ Stilson, Microtracker, Krajeski, Improved, or improved-model filters, the refere
 C++ collection and its dependencies, research PDFs, or backup WASM artifacts.
 This removes the unresolved/custom-license and unmatched-source artifacts from
 current distributions; it does not relicense those works or change past releases.
+
+## 2026-12-27 sample-rate correction
+
+Minimoog now normalizes ladder coefficients to the actual rendering rate and preserves 44.1 kHz DC-blocking/block-smoothing time constants through a validated atomic `setSampleRate` export. Polynomial, resonance and oversampling calibration remain unchanged. The retained worklet file is renamed to `huovilainen-worklet-processor.js`; its registered identifier remains `huovilainen-worklet-processor-optimized`. Upstream attribution, LGPL-2.1-or-later C/WASM terms and MIT original application/worklet/build assignments above are unchanged.

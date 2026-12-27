@@ -1,5 +1,8 @@
 # PR #29: filter cutoff ownership proposal
 
+Historical distribution note: references below to both/two shipped processor interfaces describe the PR #29/#30 checkpoint. PR #35 removed the non-optimized implementation; current main ships only `huovilainen-worklet-processor-optimized.js`. [Sample-rate and rename proposal](filter-sample-rate-proposal.md) awaits approval.
+
+
 Status: architecture and compatibility policy approved by the maintainer. The expanded correction merged in PR #29 as `72d836c` (980 Vitest tests / 66 files, 78 DSP/runtime checks). The investigation below describes historical `347d7e6`; see the implementation evidence appended below. GitHub returned no submitted reviews or inline threads at inspection; this independently investigates the blocking findings supplied in the task, rather than claiming access to an additional Claude review transcript.
 
 ## Reproduction and evidence
@@ -44,7 +47,7 @@ This establishes an output difference, not a timbre target or a listener judgmen
 | C attack→decay transition | Reuses progress=1 after changing segment | One update jumps to sustain before decay resumes. |
 | Worklet process / C filter | Time is frameCount/44100; coefficients use fixed 44100; target smoothed once per block | Envelope and coefficient sample-rate defects are separate, even though both use 44100. |
 
-`setEnvelopeCutoff` is another C export capable of writing target while active; the shipped hooks do not call it. Both shipped processor variants expose the legacy control API; `filterSingleton.ts` loads the optimized variant and only publishes it after acknowledgement. Initialization, disposal, error fallback and graph routing must remain. Resonance has a separate legitimate parameter path. No other production hook cutoff senders were found by repository search.
+`setEnvelopeCutoff` is another C export capable of writing target while active; the shipped hooks do not call it. At that checkpoint, the two processor variants exposed the legacy control API; `filterSingleton.ts` loads the optimized variant and only publishes it after acknowledgement. Initialization, disposal, error fallback and graph routing must remain. Resonance has a separate legitimate parameter path. No other production hook cutoff senders were found by repository search.
 
 ## Approved coherent correction
 
@@ -91,13 +94,13 @@ The two stale native pitch expectations are recorded independently in [the test-
 
 The approved correction replaces target arbitration with one C `composeCutoff` writer. The existing ladder coefficient/filter functions are unchanged. `useFilterParameters` sends raw knob/tracking-switch/contour inputs in both modes, never React activeKeys. Keyboard mapping moves into the same C control state, tested against the existing JS law across negative/positive octaves and all switch combinations. Gate payloads carry the selected note's octave offset; C retains that offset until release completes, then returns to the no-note baseline. React cannot replace it with a stale rendered note. Contour-zero attacks send tracking without starting an audible contour, preserving the previous contour-zero event policy; release still retires prior contour state.
 
-C normalizes E and derives D from the existing calibration. Real release begins at the current E and reaches zero/idle; attack→decay consumes elapsed overshoot without the old sustain jump. Both processors use frameCount/sampleRate for control time, including when dispatching commands between process blocks. No new audio node, held-note ledger, envelope engine, global cutoff limit or coefficient retuning is introduced.
+C normalizes E and derives D from the existing calibration. Real release begins at the current E and reaches zero/idle; attack→decay consumes elapsed overshoot without the old sustain jump. At PR #29, the two interfaces used frameCount/sampleRate for control time, including when dispatching commands between process blocks. No new audio node, held-note ledger, envelope engine, global cutoff limit or coefficient retuning is introduced.
 
 Retrigger policy is now explicit: attack starts from the current normalized contour value toward 1, over the existing attack duration. Retriggering a stationary patch is continuous in contour value instead of resetting to base. A changed owned note or base/amount edit can change B or D immediately at the target, through the unchanged coefficient smoothing; this is distinct from resetting E. Attack/decay/sustain times are captured at the gate as before; parameter changes do not manufacture a new gate or restart the contour. Base, tracking-switch and contour-amount inputs update independently. A new release captures the current E and existing decay-as-release knob mapping. No listening/click-quality assertion is made.
 
 `useFilterModulation` retains a 16 ms sampler and the original stateful source calls (including enabled/zero wheel sampling), without restarting on note or source-function changes. Source function publication follows React commit. Wheel changes reuse the last sample, without consuming another noise/EG sample. Modulation toggles/zero wheel change only M. Removing the old 16 ms startup timeout means the first enabled sample is at the first 16 ms interval, rather than the old timeout-plus-interval sequence. The inactive dynamic envelope mirror and dead same-port listener are removed. Oscillator modulation and its distinct synthetic EG/source state are untouched.
 
-Legacy protocol policy: typed and untyped cutoff commands are base inputs; `setEnvelopeCutoff` aliases a base update, never a final-cutoff override. `setEnvelopeActive` is retired as a lifecycle switch (accepted inertly). Only attack/release drive the normalized lifecycle. A legacy absolute-Hz base command explicitly selects legacy base mode until a raw control update; it cannot reset E. Both shipped processors implement the same control protocol and clear the new control bindings on cleanup. Read-only C contour/target/phase exports support direct behavioral assertions.
+Legacy protocol policy: typed and untyped cutoff commands are base inputs; `setEnvelopeCutoff` aliases a base update, never a final-cutoff override. `setEnvelopeActive` is retired as a lifecycle switch (accepted inertly). Only attack/release drive the normalized lifecycle. A legacy absolute-Hz base command explicitly selects legacy base mode until a raw control update; it cannot reset E. At PR #29, the two shipped interfaces implemented the same control protocol and cleared the new control bindings on cleanup; after PR #35 only the optimized interface remains. Read-only C contour/target/phase exports support direct behavioral assertions.
 
 ### Evidence
 

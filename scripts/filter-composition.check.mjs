@@ -49,7 +49,7 @@ for(const octave of [-3,-1.5,-1,0,1/12,7/12,1,2,4])for(const weight of [0,1,2,3]
 });
 
 async function render(rate,{modulation=false,wheel=0,contour=true,release=true}={}) {
- const {exports:e,input,output}=await instantiateFilter(binary);e.setCutoff(1000);e.setResonance(0);
+ const {exports:e,input,output}=await instantiateFilter(binary);e.setSampleRate(rate);e.setCutoff(1000);e.setResonance(0);
  e.setEnvelopeDecayTime(.12);e.setEnvelopeSustainLevel(.4);
  const audio=[],states=[];
  for(let block=0;block*128/rate<.85;block++){
@@ -86,7 +86,7 @@ for(const rate of [44100,48000,96000]) {
  });
 }
 
-for(const filename of ['huovilainen-worklet-processor-optimized.js'])for(const rate of [44100,48000,96000])test(`real processor clock and supported protocols ${filename} at ${rate}`,async()=>{
+for(const filename of ['huovilainen-worklet-processor.js'])for(const rate of [44100,48000,96000])test(`real processor clock and supported protocols ${filename} at ${rate}`,async()=>{
  let Processor,exports;
  const context=vm.createContext({sampleRate:rate,ArrayBuffer,Float32Array,console,WebAssembly:{...WebAssembly,Memory:WebAssembly.Memory,Table:WebAssembly.Table,Global:WebAssembly.Global,instantiate:async(...args)=>{const result=await WebAssembly.instantiate(...args);exports=result.instance.exports;return result;}},AudioWorkletProcessor:class{constructor(){this.port={postMessage(){}};}},registerProcessor:(_,p)=>Processor=p});
  vm.runInContext(await fs.readFile(`${filterDirectory}/${filename}`,'utf8'),context);

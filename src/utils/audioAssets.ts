@@ -4,7 +4,7 @@ export type AudioAssetManifest = Readonly<
 
 export const AUDIO_ASSET_PATHS = {
   filterProcessor:
-    "/audio/moog-filters/huovilainen/huovilainen-worklet-processor-optimized.js",
+    "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js",
   filterKernel: "/audio/moog-filters/huovilainen/huovilainenFilterKernel.wasm",
   overloadMeter: "/audio/audio-processors/overload-meter-processor.js",
   modulationMonitor: "/audio/audio-processors/modulation-monitor-processor.js",

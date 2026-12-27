@@ -39,3 +39,10 @@ Native production verification uses the freshly rebuilt app preview, existing `s
 Native result: **24/24 production scenarios pass at actual 44.1/48/96 kHz**, with **126 rendered assertions + 24 publication assertions**. [Retained native measurements](unused-filter-processor-native.json). Reproduce with an isolated Chromium CDP endpoint in `VOICE_BROWSER_URL` and `VOICE_APP_URL=http://localhost:5193 node scripts/midi-readiness.check.mjs /tmp/remove-production-midi.json` against `npm run preview -- --host 127.0.0.1 --port 5193`. Output is muted by the existing test instrumentation; this is not a listening result.
 
 The retained optimized processor is byte-identical to merged main, SHA-256 `2181e36cca19d782bc17abd0fc68053c6f95378e7cb2bfac8c3fd9ff47cdaae4`. The only public executable file change is deletion of the unused processor.
+
+
+### Subsequent independent review after PR #35
+
+The maintainer reports confirmed shared-timestamp scheduling error: approximately **1% of rapid production glide notes started 128 frames apart**, transient pitch differences reached **about four cents**, and final pitch was exact. This supersedes the earlier unresolved-measurement-only classification of OSC3 handback risk; a shared note-event timestamp is the proposed separate correction. Do not attribute every historical trace to this cause without retained captures. No oscillator scheduling change is included in the filter sample-rate proposal.
+
+The independent review also observed a **96 kHz native filter-composition attack-phase ratio of 1.008 in one of seven runs**, failing the required 2% difference. Preserve the threshold and investigate capture/response behavior; no automatic relaxation or claim of a proven contour defect. Chromium offline upgrades succeeded from both then-current main and the legacy pre-PR #7 service worker. These are maintainer-supplied independent-review results, not new runs in this documentation task; exact browser version/rate trace artifacts were not supplied here. Manual listening, physical MIDI and Firefox/Safari remain open. See [Phase 6 proposal](filter-sample-rate-proposal.md).

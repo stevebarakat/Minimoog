@@ -39,7 +39,7 @@ const capture=async()=>{
 const rows=[];
 try{
  await send('Page.enable');await send('Network.enable');await send('Network.setBypassServiceWorker',{bypass:true});await send('Network.setCacheDisabled',{cacheDisabled:true});await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
- for(const rate of [44100,48000,96000])for(const mode of ['plain','zero','both','no-contour']){
+ for(const rate of (process.argv.find(a=>a.startsWith('--rate='))?[Number(process.argv.find(a=>a.startsWith('--rate=')).split('=')[1])]:[44100,48000,96000]))for(const mode of ['plain','zero','both','no-contour']){
   const injection=await send('Page.addScriptToEvaluateOnNewDocument',{source:`
    localStorage.clear();window.probe={rate:${rate},voices:0,controls:0,stops:0,errors:[],messages:[]};
    addEventListener('error',e=>probe.errors.push(e.message));addEventListener('unhandledrejection',e=>probe.errors.push(String(e.reason)));
@@ -58,7 +58,7 @@ try{
   rows.push({mode,...result.result.value});
   console.log(rate,mode,'captured');
  }
- for(const rate of [44100,48000,96000]){
+ for(const rate of [...new Set(rows.map(row=>row.rate))]){
   const lookup=mode=>rows.find(r=>r.rate===rate&&r.mode===mode);
   for(let phase=0;phase<4;phase++){
    const p=lookup('plain').readings[phase].bandEnergy,z=lookup('zero').readings[phase].bandEnergy,b=lookup('both').readings[phase].bandEnergy,c=lookup('no-contour').readings[phase].bandEnergy;

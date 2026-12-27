@@ -25,7 +25,7 @@ const required = [
   "COPYING.LESSER", "LICENSE.MIT", "UNLICENSE", "THIRD_PARTY_NOTICES.md", "NOTICE.html",
   "huovilainen/huovilainenFilterKernel.c", "huovilainen/huovilainenFilterKernel.wasm",
   "huovilainen/build.sh", "huovilainen/README.md", "huovilainen/SHA256SUMS",
-  "huovilainen/huovilainen-worklet-processor-optimized.js",
+  "huovilainen/huovilainen-worklet-processor.js",
 ];
 for (const file of required) assert.ok((await readFile(join(published, file))).length, `Missing deployed licensing/source asset: ${file}`);
 

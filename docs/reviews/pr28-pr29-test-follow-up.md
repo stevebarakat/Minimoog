@@ -1,5 +1,8 @@
 # PR #28/#29 test-only review follow-up
 
+Historical distribution note: references below to both/two shipped processor interfaces describe the PR #29/#30 checkpoint. PR #35 removed the non-optimized implementation; current main ships only `huovilainen-worklet-processor-optimized.js`. [Sample-rate and rename proposal](filter-sample-rate-proposal.md) awaits approval.
+
+
 Implementation: [PR #30](https://github.com/stevebarakat/Minimoog/pull/30), open for independent review; not merged.
 
 Baseline: latest main `72d836c`, merged PR #29, **980 ordinary tests / 66 files**, **78 DSP/runtime checks**. The original timer-only PR #29 section in the audit is explicitly superseded by the merged cutoff-owner implementation. This follow-up changes tests, native harnesses and documentation only. Executable production TypeScript, processor/C code, WASM, coefficients, audio fixtures and architecture remain unchanged. The licensing addendum updates the C header comment, its source checksum and matching notices/build documentation.
@@ -19,7 +22,7 @@ PR #28 changes only 8′ oscillator multipliers, not every oscillator in a patch
 
 The 21 PR #28 regression cases are one mapping check, five direct base-oscillator cases with an actual in-flight two-second glide, and fifteen shared-hook cases across oscillatorKey/range settings. The hook fixtures use the standard base creator with zero fine detune, not three distinct app/registry factories. Their approximately 20.94 ms default glide finishes before the later range edit. The test title and audit now describe final-glide coverage accurately; no new factory behavior is claimed or tested here.
 
-Release planning marks PR #29 merged, with 980/66 and 78 as its historical validation baseline. Release, attack/decay continuity and cutoff ownership are complete; coefficient sample-rate retuning and delay work remain open. Current source references identify `rangeToMultiplier`, the C control functions and both processors rather than stale line numbers or the removed JS tracking writer. The old 220 Hz table in persistent-oscillator documentation is labeled historical, not a current target.
+Release planning marks PR #29 merged, with 980/66 and 78 as its historical validation baseline. Release, attack/decay continuity and cutoff ownership are complete; coefficient sample-rate retuning and delay work remain open. At that checkpoint, source references identified `rangeToMultiplier`, the C control functions and the two then-shipped interfaces rather than stale line numbers or the removed JS tracking writer. Current main retains only the optimized interface. The old 220 Hz table in persistent-oscillator documentation is labeled historical, not a current target.
 
 ## Validation and historical rejection
 
@@ -81,7 +84,7 @@ license texts match the preceding PR revision byte-for-byte; no executable C,
 DSP behavior or license assignment changes are included.
 
 The existing distribution validator now checks required deployed licenses,
-corresponding C/WASM, both worklet interfaces, build script/instructions, dated
+corresponding C/WASM, the then-shipped worklet interfaces, build script/instructions, dated
 modification notices, current documented WASM math imports, deployed checksums
 and readable-notice links, as well as exact source/distribution tree equality.
 It runs in the existing CI distribution-validation step. Scratch-only negative
