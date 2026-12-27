@@ -142,3 +142,11 @@ for (const legacy of [false,true]) test(`renamed processor bypasses historical b
   const response=await runtime.dispatch('fetch',{request:{url:origin+entry.url,method:'GET'}});
   assert.deepEqual(Buffer.from(await response.arrayBuffer()),await readFile(new URL(path.slice(1),dist)));
 });
+
+for(const legacy of [false,true])test(`delay asset upgrade bypasses old bytes (legacy ${legacy})`,async()=>{
+ const path='/audio/audio-processors/delay-processor.js',old=await readFile(new URL('./fixtures/historical-delay-processor.txt',import.meta.url));
+ const digest=createHash('sha256').update(old).digest('hex').slice(0,16),entry=build.precache.find(({url})=>url.startsWith(path+'?v='));assert.ok(entry);assert.notEqual(entry.url,path+'?v='+digest);
+ const runtime=await worker({workerSource:legacy?await readFile(new URL('./fixtures/legacy-sw.js',import.meta.url),'utf8'):source,initial:{[legacy?'minimoog-audio-v1':'minimoog-release-previous']:[[origin+path,new Response(old)],[origin+path+'?v='+digest,new Response(old)]]}});
+ if(!legacy){await runtime.dispatch('install');await runtime.dispatch('activate');}
+ const response=await runtime.dispatch('fetch',{request:{url:origin+entry.url,method:'GET'}});assert.deepEqual(Buffer.from(await response.arrayBuffer()),await readFile(new URL(path.slice(1),dist)));
+});

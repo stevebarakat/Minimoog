@@ -1,0 +1,96 @@
+[
+  {
+    "name": "fixed-44100",
+    "rejected": true,
+    "assertions": [
+      "✖ actual-rate response and physical-Hz invariance 96000 (191.051083ms)",
+      "✖ failing tests:",
+      "✖ actual-rate response and physical-Hz invariance 96000 (191.051083ms)",
+      "  AssertionError [ERR_ASSERTION]: 1.0640807113470836 vs 0 (bound 0.02)"
+    ]
+  },
+  {
+    "name": "double-oversampling",
+    "rejected": true,
+    "assertions": [
+      "✖ actual-rate response and physical-Hz invariance 44100 (103.297666ms)",
+      "✖ failing tests:",
+      "✖ actual-rate response and physical-Hz invariance 44100 (103.297666ms)",
+      "  AssertionError [ERR_ASSERTION]: -1.1833957006510543 vs 0 (bound 0.02)"
+    ]
+  },
+  {
+    "name": "fixed-resonance-smoothing",
+    "rejected": true,
+    "assertions": [
+      "✖ actual-rate resonance smoothing progression 96000 (3.010917ms)",
+      "✖ failing tests:",
+      "✖ actual-rate resonance smoothing progression 96000 (3.010917ms)",
+      "  AssertionError [ERR_ASSERTION]: 0.1899999976829168 vs 0.1425226330757141 (bound 0.000001)"
+    ]
+  },
+  {
+    "name": "fixed-Hz-clamp",
+    "rejected": true,
+    "assertions": [
+      "✖ normalized cutoff clamp above reference rate 96000 (53.291208ms)",
+      "✖ failing tests:",
+      "✖ normalized cutoff clamp above reference rate 96000 (53.291208ms)",
+      "  AssertionError [ERR_ASSERTION]: 19114.155245276965 vs 31260.083800428838 (bound 0.000001)"
+    ]
+  },
+  {
+    "name": "omit-DC",
+    "rejected": true,
+    "assertions": [
+      "✖ time constants and atomic invalid-rate rejection 96000 (2.988416ms)",
+      "✖ failing tests:",
+      "✖ time constants and atomic invalid-rate rejection 96000 (2.988416ms)",
+      "  AssertionError [ERR_ASSERTION]: 0.002078122635664592 vs 0.0045238043769569355 (bound 0.000001)"
+    ]
+  },
+  {
+    "name": "omit-smoothing",
+    "rejected": true,
+    "assertions": [
+      "✖ time constants and atomic invalid-rate rejection 96000 (3.136875ms)",
+      "✖ failing tests:",
+      "✖ time constants and atomic invalid-rate rejection 96000 (3.136875ms)",
+      "  AssertionError [ERR_ASSERTION]: 0.01265496190917386 vs 0.02754821640092269 (bound 0.000001)"
+    ]
+  },
+  {
+    "name": "omit-setter",
+    "rejected": true,
+    "assertions": [
+      "✖ processor initialization 44100 valid (3.888292ms)",
+      "✖ processor initialization 48000 valid (2.864541ms)",
+      "✖ processor initialization 96000 valid (2.301292ms)",
+      "✖ failing tests:",
+      "✖ processor initialization 44100 valid (3.888292ms)",
+      "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    ]
+  },
+  {
+    "name": "setter-before-init",
+    "rejected": true,
+    "assertions": [
+      "✖ processor initialization 44100 valid (5.520916ms)",
+      "✖ processor initialization 48000 valid (2.648375ms)",
+      "✖ processor initialization 96000 valid (2.442834ms)",
+      "✖ failing tests:",
+      "✖ processor initialization 44100 valid (5.520916ms)",
+      "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    ]
+  },
+  {
+    "name": "historical-no-interface",
+    "rejected": true,
+    "assertions": [
+      "✖ actual-rate response and physical-Hz invariance 96000 (35.099875ms)",
+      "✖ failing tests:",
+      "✖ actual-rate response and physical-Hz invariance 96000 (35.099875ms)",
+      "  AssertionError [ERR_ASSERTION]: required WASM rate interface"
+    ]
+  }
+]

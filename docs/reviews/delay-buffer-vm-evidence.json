@@ -1,0 +1,136 @@
+[
+  {
+    "rate": 44100,
+    "seconds": 0.001,
+    "bufferFrames": 88200,
+    "firstEchoFrame": 44,
+    "measuredSeconds": 0.000997732426303855,
+    "nonfinite": 0
+  },
+  {
+    "rate": 44100,
+    "seconds": 0.1,
+    "bufferFrames": 88200,
+    "firstEchoFrame": 4410,
+    "measuredSeconds": 0.1,
+    "nonfinite": 0
+  },
+  {
+    "rate": 44100,
+    "seconds": 1,
+    "bufferFrames": 88200,
+    "firstEchoFrame": 44100,
+    "measuredSeconds": 1,
+    "nonfinite": 0
+  },
+  {
+    "rate": 44100,
+    "seconds": 1.9,
+    "bufferFrames": 88200,
+    "firstEchoFrame": 83790,
+    "measuredSeconds": 1.9,
+    "nonfinite": 0
+  },
+  {
+    "rate": 44100,
+    "seconds": 2,
+    "bufferFrames": 88200,
+    "firstEchoFrame": 88200,
+    "measuredSeconds": 2,
+    "nonfinite": 0
+  },
+  {
+    "rate": 48000,
+    "seconds": 0.001,
+    "bufferFrames": 88200,
+    "firstEchoFrame": 48,
+    "measuredSeconds": 0.001,
+    "nonfinite": 0
+  },
+  {
+    "rate": 48000,
+    "seconds": 0.1,
+    "bufferFrames": 88200,
+    "firstEchoFrame": 4800,
+    "measuredSeconds": 0.1,
+    "nonfinite": 0
+  },
+  {
+    "rate": 48000,
+    "seconds": 1,
+    "bufferFrames": 88200,
+    "firstEchoFrame": 48000,
+    "measuredSeconds": 1,
+    "nonfinite": 0
+  },
+  {
+    "rate": 48000,
+    "seconds": 1.9,
+    "bufferFrames": 88200,
+    "firstEchoFrame": null,
+    "measuredSeconds": null,
+    "nonfinite": 144000
+  },
+  {
+    "rate": 48000,
+    "seconds": 2,
+    "bufferFrames": 88200,
+    "firstEchoFrame": null,
+    "measuredSeconds": null,
+    "nonfinite": 144000
+  },
+  {
+    "rate": 96000,
+    "seconds": 0.001,
+    "bufferFrames": 88200,
+    "firstEchoFrame": 96,
+    "measuredSeconds": 0.001,
+    "nonfinite": 0
+  },
+  {
+    "rate": 96000,
+    "seconds": 0.1,
+    "bufferFrames": 88200,
+    "firstEchoFrame": 9600,
+    "measuredSeconds": 0.1,
+    "nonfinite": 0
+  },
+  {
+    "rate": 96000,
+    "seconds": 1,
+    "bufferFrames": 88200,
+    "firstEchoFrame": null,
+    "measuredSeconds": null,
+    "nonfinite": 288000
+  },
+  {
+    "rate": 96000,
+    "seconds": 1.9,
+    "bufferFrames": 88200,
+    "firstEchoFrame": null,
+    "measuredSeconds": null,
+    "nonfinite": 288000
+  },
+  {
+    "rate": 96000,
+    "seconds": 2,
+    "bufferFrames": 88200,
+    "firstEchoFrame": null,
+    "measuredSeconds": null,
+    "nonfinite": 288000
+  },
+  {
+    "rate": 48000,
+    "seconds": 2,
+    "warmFrames": 40064,
+    "firstEchoFrame": 7800,
+    "measuredSeconds": 0.1625
+  },
+  {
+    "rate": 96000,
+    "seconds": 1,
+    "warmFrames": 40064,
+    "firstEchoFrame": 7800,
+    "measuredSeconds": 0.08125
+  }
+]

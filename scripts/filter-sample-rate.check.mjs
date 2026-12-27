@@ -95,3 +95,22 @@ test('historical basic bytes cannot register the retained implementation',async(
  const names=[];vm.runInNewContext(await readFile(new URL('./fixtures/historical-huovilainen-basic.txt',import.meta.url),'utf8'),{AudioWorkletProcessor:class{},registerProcessor:name=>names.push(name)});
  assert.deepEqual(names,['huovilainen-worklet-processor']);assert.ok(!names.includes('huovilainen-worklet-processor-optimized'));
 });
+
+for(const rate of [44100,48000,96000])test(`actual-rate resonance smoothing progression ${rate}`,async()=>{
+ const {exports:e}=await instantiateFilter(binary);e.setSampleRate(rate);e.setResonance(1);
+ const fc=1000/rate,acr=-2.5*fc*fc+1.2*fc+.9968;
+ const alpha=rate===44100?Math.fround(.1):Math.fround(1-Math.pow(1-Math.fround(.1),44100/rate));
+ let expected=Math.fround(.1);
+ for(let block=0;block<Math.ceil(.1*rate/128);block++){
+  expected=Math.fround(expected+Math.fround(Math.fround(1-expected)*alpha));e.filter();
+  near(e.getResonanceCoefficient()/(2*acr),expected,.000001);
+ }
+});
+for(const rate of [48000,96000])test(`normalized cutoff clamp above reference rate ${rate}`,async()=>{
+ const {exports:e}=await instantiateFilter(binary);e.setSampleRate(rate);e.setCutoff(rate*2);
+ for(let b=0;b<1000;b++)e.filter();
+ const fc=.48,fcr=1.2*fc**3+.3*fc**2-.4*fc+.9988;
+ const expected=(1-Math.exp(-2*Math.fround(3.14159265359)*(fc*.5)*fcr))/.000025;
+ near(e.getTune(),expected,.000001);
+ assert.ok(e.getSmoothedCutoff()>rate*.48);
+});

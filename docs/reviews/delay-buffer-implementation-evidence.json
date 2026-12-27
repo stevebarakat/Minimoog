@@ -1,0 +1,1896 @@
+{
+  "baseline": "6687c31",
+  "browser": "Chrome for Testing 143.0.7499.4 macOS",
+  "scope": "Automated VM and native offline timing plus production-app routing/lifecycle and current/legacy real-browser upgrades; not manual listening or physical hardware",
+  "gate": {
+    "applicationTests": 1057,
+    "applicationFiles": 67,
+    "dspRuntimeChecks": 167,
+    "offlineChecks": 10,
+    "reproducibleWasm": "unchanged, Emscripten 4.0.14 byte comparison passed"
+  },
+  "nativeMatrix": {
+    "result": {
+      "type": "object",
+      "value": [
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "seconds": 0.001,
+          "deliveredSeconds": 0.0010000000474974513,
+          "feedback": 0,
+          "firstEchoFrame": 44,
+          "quantizedSeconds": 0.000997732426303855,
+          "maxError": 0,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "seconds": 0.001,
+          "deliveredSeconds": 0.0010000000474974513,
+          "feedback": 0.3,
+          "firstEchoFrame": 44,
+          "quantizedSeconds": 0.000997732426303855,
+          "maxError": 1.1920928966180355e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "seconds": 0.001,
+          "deliveredSeconds": 0.0010000000474974513,
+          "feedback": 0.95,
+          "firstEchoFrame": 44,
+          "quantizedSeconds": 0.000997732426303855,
+          "maxError": 3.3855438119623216e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "seconds": 0.100013,
+          "deliveredSeconds": 0.10001300275325775,
+          "feedback": 0,
+          "firstEchoFrame": 4410,
+          "quantizedSeconds": 0.1,
+          "maxError": 0,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "seconds": 0.100013,
+          "deliveredSeconds": 0.10001300275325775,
+          "feedback": 0.3,
+          "firstEchoFrame": 4410,
+          "quantizedSeconds": 0.1,
+          "maxError": 1.1920928966180355e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "seconds": 0.100013,
+          "deliveredSeconds": 0.10001300275325775,
+          "feedback": 0.95,
+          "firstEchoFrame": 4410,
+          "quantizedSeconds": 0.1,
+          "maxError": 3.3855438119623216e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "seconds": 1,
+          "deliveredSeconds": 1,
+          "feedback": 0,
+          "firstEchoFrame": 44100,
+          "quantizedSeconds": 1,
+          "maxError": 0,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "seconds": 1,
+          "deliveredSeconds": 1,
+          "feedback": 0.3,
+          "firstEchoFrame": 44100,
+          "quantizedSeconds": 1,
+          "maxError": 1.1920928966180355e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "seconds": 1,
+          "deliveredSeconds": 1,
+          "feedback": 0.95,
+          "firstEchoFrame": 44100,
+          "quantizedSeconds": 1,
+          "maxError": 3.3855438119623216e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "seconds": 1.9,
+          "deliveredSeconds": 1.899999976158142,
+          "feedback": 0,
+          "firstEchoFrame": 83789,
+          "quantizedSeconds": 1.8999773242630384,
+          "maxError": 0,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "seconds": 1.9,
+          "deliveredSeconds": 1.899999976158142,
+          "feedback": 0.3,
+          "firstEchoFrame": 83789,
+          "quantizedSeconds": 1.8999773242630384,
+          "maxError": 1.1920928966180355e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "seconds": 1.9,
+          "deliveredSeconds": 1.899999976158142,
+          "feedback": 0.95,
+          "firstEchoFrame": 83789,
+          "quantizedSeconds": 1.8999773242630384,
+          "maxError": 3.3855438119623216e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "seconds": 2,
+          "deliveredSeconds": 2,
+          "feedback": 0,
+          "firstEchoFrame": 88200,
+          "quantizedSeconds": 2,
+          "maxError": 0,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "seconds": 2,
+          "deliveredSeconds": 2,
+          "feedback": 0.3,
+          "firstEchoFrame": 88200,
+          "quantizedSeconds": 2,
+          "maxError": 1.1920928966180355e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "seconds": 2,
+          "deliveredSeconds": 2,
+          "feedback": 0.95,
+          "firstEchoFrame": 88200,
+          "quantizedSeconds": 2,
+          "maxError": 3.3855438119623216e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "seconds": 0.001,
+          "deliveredSeconds": 0.0010000000474974513,
+          "feedback": 0,
+          "firstEchoFrame": 48,
+          "quantizedSeconds": 0.001,
+          "maxError": 0,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "seconds": 0.001,
+          "deliveredSeconds": 0.0010000000474974513,
+          "feedback": 0.3,
+          "firstEchoFrame": 48,
+          "quantizedSeconds": 0.001,
+          "maxError": 1.1920928966180355e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "seconds": 0.001,
+          "deliveredSeconds": 0.0010000000474974513,
+          "feedback": 0.95,
+          "firstEchoFrame": 48,
+          "quantizedSeconds": 0.001,
+          "maxError": 3.3855438119623216e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "seconds": 0.100013,
+          "deliveredSeconds": 0.10001300275325775,
+          "feedback": 0,
+          "firstEchoFrame": 4800,
+          "quantizedSeconds": 0.1,
+          "maxError": 0,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "seconds": 0.100013,
+          "deliveredSeconds": 0.10001300275325775,
+          "feedback": 0.3,
+          "firstEchoFrame": 4800,
+          "quantizedSeconds": 0.1,
+          "maxError": 1.1920928966180355e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "seconds": 0.100013,
+          "deliveredSeconds": 0.10001300275325775,
+          "feedback": 0.95,
+          "firstEchoFrame": 4800,
+          "quantizedSeconds": 0.1,
+          "maxError": 3.3855438119623216e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "seconds": 1,
+          "deliveredSeconds": 1,
+          "feedback": 0,
+          "firstEchoFrame": 48000,
+          "quantizedSeconds": 1,
+          "maxError": 0,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "seconds": 1,
+          "deliveredSeconds": 1,
+          "feedback": 0.3,
+          "firstEchoFrame": 48000,
+          "quantizedSeconds": 1,
+          "maxError": 1.1920928966180355e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "seconds": 1,
+          "deliveredSeconds": 1,
+          "feedback": 0.95,
+          "firstEchoFrame": 48000,
+          "quantizedSeconds": 1,
+          "maxError": 3.3855438119623216e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "seconds": 1.9,
+          "deliveredSeconds": 1.899999976158142,
+          "feedback": 0,
+          "firstEchoFrame": 91199,
+          "quantizedSeconds": 1.8999791666666668,
+          "maxError": 0,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "seconds": 1.9,
+          "deliveredSeconds": 1.899999976158142,
+          "feedback": 0.3,
+          "firstEchoFrame": 91199,
+          "quantizedSeconds": 1.8999791666666668,
+          "maxError": 1.1920928966180355e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "seconds": 1.9,
+          "deliveredSeconds": 1.899999976158142,
+          "feedback": 0.95,
+          "firstEchoFrame": 91199,
+          "quantizedSeconds": 1.8999791666666668,
+          "maxError": 3.3855438119623216e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "seconds": 2,
+          "deliveredSeconds": 2,
+          "feedback": 0,
+          "firstEchoFrame": 96000,
+          "quantizedSeconds": 2,
+          "maxError": 0,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "seconds": 2,
+          "deliveredSeconds": 2,
+          "feedback": 0.3,
+          "firstEchoFrame": 96000,
+          "quantizedSeconds": 2,
+          "maxError": 1.1920928966180355e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "seconds": 2,
+          "deliveredSeconds": 2,
+          "feedback": 0.95,
+          "firstEchoFrame": 96000,
+          "quantizedSeconds": 2,
+          "maxError": 3.3855438119623216e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "seconds": 0.001,
+          "deliveredSeconds": 0.0010000000474974513,
+          "feedback": 0,
+          "firstEchoFrame": 96,
+          "quantizedSeconds": 0.001,
+          "maxError": 0,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "seconds": 0.001,
+          "deliveredSeconds": 0.0010000000474974513,
+          "feedback": 0.3,
+          "firstEchoFrame": 96,
+          "quantizedSeconds": 0.001,
+          "maxError": 1.1920928966180355e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "seconds": 0.001,
+          "deliveredSeconds": 0.0010000000474974513,
+          "feedback": 0.95,
+          "firstEchoFrame": 96,
+          "quantizedSeconds": 0.001,
+          "maxError": 3.3855438119623216e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "seconds": 0.100013,
+          "deliveredSeconds": 0.10001300275325775,
+          "feedback": 0,
+          "firstEchoFrame": 9601,
+          "quantizedSeconds": 0.10001041666666667,
+          "maxError": 0,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "seconds": 0.100013,
+          "deliveredSeconds": 0.10001300275325775,
+          "feedback": 0.3,
+          "firstEchoFrame": 9601,
+          "quantizedSeconds": 0.10001041666666667,
+          "maxError": 1.1920928966180355e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "seconds": 0.100013,
+          "deliveredSeconds": 0.10001300275325775,
+          "feedback": 0.95,
+          "firstEchoFrame": 9601,
+          "quantizedSeconds": 0.10001041666666667,
+          "maxError": 3.3855438119623216e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "seconds": 1,
+          "deliveredSeconds": 1,
+          "feedback": 0,
+          "firstEchoFrame": 96000,
+          "quantizedSeconds": 1,
+          "maxError": 0,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "seconds": 1,
+          "deliveredSeconds": 1,
+          "feedback": 0.3,
+          "firstEchoFrame": 96000,
+          "quantizedSeconds": 1,
+          "maxError": 1.1920928966180355e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "seconds": 1,
+          "deliveredSeconds": 1,
+          "feedback": 0.95,
+          "firstEchoFrame": 96000,
+          "quantizedSeconds": 1,
+          "maxError": 3.3855438119623216e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "seconds": 1.9,
+          "deliveredSeconds": 1.899999976158142,
+          "feedback": 0,
+          "firstEchoFrame": 182399,
+          "quantizedSeconds": 1.8999895833333333,
+          "maxError": 0,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "seconds": 1.9,
+          "deliveredSeconds": 1.899999976158142,
+          "feedback": 0.3,
+          "firstEchoFrame": 182399,
+          "quantizedSeconds": 1.8999895833333333,
+          "maxError": 1.1920928966180355e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "seconds": 1.9,
+          "deliveredSeconds": 1.899999976158142,
+          "feedback": 0.95,
+          "firstEchoFrame": 182399,
+          "quantizedSeconds": 1.8999895833333333,
+          "maxError": 3.3855438119623216e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "seconds": 2,
+          "deliveredSeconds": 2,
+          "feedback": 0,
+          "firstEchoFrame": 192000,
+          "quantizedSeconds": 2,
+          "maxError": 0,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "seconds": 2,
+          "deliveredSeconds": 2,
+          "feedback": 0.3,
+          "firstEchoFrame": 192000,
+          "quantizedSeconds": 2,
+          "maxError": 1.1920928966180355e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "seconds": 2,
+          "deliveredSeconds": 2,
+          "feedback": 0.95,
+          "firstEchoFrame": 192000,
+          "quantizedSeconds": 2,
+          "maxError": 3.3855438119623216e-08,
+          "module": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63"
+        },
+        {
+          "rate": 44100,
+          "actualRate": 44100,
+          "liveEditTime": 0.5021315192743764,
+          "firstEchoFrame": 143325,
+          "expected": 143325
+        },
+        {
+          "rate": 48000,
+          "actualRate": 48000,
+          "liveEditTime": 0.5013333333333333,
+          "firstEchoFrame": 156000,
+          "expected": 156000
+        },
+        {
+          "rate": 96000,
+          "actualRate": 96000,
+          "liveEditTime": 0.5,
+          "firstEchoFrame": 312000,
+          "expected": 312000
+        }
+      ]
+    }
+  },
+  "nativeApp": [
+    {
+      "requestedRate": 44100,
+      "actualRate": 44100,
+      "firstWetSeconds": 2.0085260770975055,
+      "peakWet": 0.5113523518151326,
+      "peakMaster": 0.12783808795378315,
+      "bypassRms": 0.24253062295171374,
+      "pausedSeconds": 0.46439909297052157,
+      "contexts": 1,
+      "delays": 1,
+      "url": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63",
+      "closed": true,
+      "freshReplacement": true
+    },
+    {
+      "requestedRate": 48000,
+      "actualRate": 48000,
+      "firstWetSeconds": 2.0053333333333336,
+      "peakWet": 0.6475257636151364,
+      "peakMaster": 0.1618814409037841,
+      "bypassRms": 0.6092165043498674,
+      "pausedSeconds": 0.49066666666666664,
+      "contexts": 1,
+      "delays": 1,
+      "url": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63",
+      "closed": true,
+      "freshReplacement": true
+    },
+    {
+      "requestedRate": 96000,
+      "actualRate": 96000,
+      "firstWetSeconds": 2.005333333333333,
+      "peakWet": 0.6729162002616947,
+      "peakMaster": 0.16822905006542369,
+      "bypassRms": 0.6207293159653754,
+      "pausedSeconds": 0.5293333333333333,
+      "contexts": 1,
+      "delays": 1,
+      "url": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63",
+      "closed": true,
+      "freshReplacement": true
+    }
+  ],
+  "nativePanic": [
+    {
+      "scenario": "panic",
+      "rate": 44100,
+      "checks": [
+        {
+          "discardedIntervals": 0,
+          "label": "only unaffected pending channel replays",
+          "expected": 261.9279816544185,
+          "measured": 261.9279661957977,
+          "cents": -0.00010217499980571218,
+          "bound": 0.2142321762845145
+        },
+        {
+          "label": "CC120 cuts the pending survivor release",
+          "rms": 0
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "normal note before CC123",
+          "expected": 392.4485485448408,
+          "measured": 392.4485800663545,
+          "cents": 0.00013905291771635467,
+          "bound": 0.21251451894054832
+        },
+        {
+          "label": "CC123 normal release",
+          "vca": 0.7140170335769653,
+          "rms": 0.04140197781553727
+        },
+        {
+          "label": "CC120 cuts its already released tail",
+          "rms": 0
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "handback to same pitch on channel 16",
+          "expected": 392.4485485448408,
+          "measured": 392.448561206018,
+          "cents": 5.585308153179256e-05,
+          "bound": 0.21251450872684385
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "handback to same pitch on another device",
+          "expected": 392.4485485448408,
+          "measured": 392.4485689601711,
+          "cents": 9.005948459338682e-05,
+          "bound": 0.2125145129260205
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "panic handback to pointer",
+          "expected": 523.855963308837,
+          "measured": 523.8558596350531,
+          "cents": -0.0003426201379714479,
+          "bound": 0.21202343245085103
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "panic handback to QWERTY",
+          "expected": 440.5086016556824,
+          "measured": 440.508587664244,
+          "cents": -5.4987473321467084e-05,
+          "bound": 0.2121976557100692
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "unaffected device priority preserved",
+          "expected": 392.4485485448408,
+          "measured": 392.4485288427415,
+          "cents": -8.691316625386017e-05,
+          "bound": 0.21251449120061436
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "stale panic is inert after reconnect",
+          "expected": 523.855963308837,
+          "measured": 523.8558608855125,
+          "cents": -0.00033848763124492135,
+          "bound": 0.21202343295705853
+        },
+        {
+          "label": "all scoped voices finally terminate",
+          "rms": 0
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "subsequent normal playback",
+          "expected": 523.855963308837,
+          "measured": 523.8558617915269,
+          "cents": -0.00033549344313604974,
+          "bound": 0.2120234333237419
+        },
+        {
+          "label": "repeated panic remains silent",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [
+        {
+          "label": "pending panic preserves the other channel",
+          "active": [
+            "C4"
+          ]
+        },
+        {
+          "label": "tail panic publication",
+          "active": []
+        }
+      ],
+      "filterAttacks": [
+        503.59059103497987,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        2417.6582217527625,
+        1985.6799636224164,
+        2417.6582217527625,
+        1727.0159503785326,
+        1985.6799636224164,
+        2417.6582217527625,
+        1985.6799636224164,
+        1727.0159503785326,
+        2417.6582217527625,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        2417.6582217527625
+      ]
+    },
+    {
+      "scenario": "panic-delay",
+      "rate": 44100,
+      "checks": [
+        {
+          "label": "CC120 retains shared delay tail",
+          "vca": 0,
+          "dryRms": 0,
+          "outputRms": 0.004926294837399992
+        }
+      ],
+      "publicationChecks": [
+        {
+          "label": "pending panic preserves the other channel",
+          "active": [
+            "C4"
+          ]
+        },
+        {
+          "label": "effects panic publication",
+          "active": []
+        }
+      ],
+      "filterAttacks": [
+        503.59059103497987,
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "panic-reverb",
+      "rate": 44100,
+      "checks": [
+        {
+          "label": "CC120 retains shared reverb tail",
+          "vca": 0,
+          "dryRms": 0,
+          "outputRms": 0.001029310185807292
+        }
+      ],
+      "publicationChecks": [
+        {
+          "label": "pending panic preserves the other channel",
+          "active": [
+            "C4"
+          ]
+        },
+        {
+          "label": "effects panic publication",
+          "active": []
+        }
+      ],
+      "filterAttacks": [
+        503.59059103497987,
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "panic",
+      "rate": 48000,
+      "checks": [
+        {
+          "discardedIntervals": 0,
+          "label": "only unaffected pending channel replays",
+          "expected": 261.9279816544185,
+          "measured": 261.9279734278497,
+          "cents": -5.4374168712757535e-05,
+          "bound": 0.21230638158216597
+        },
+        {
+          "label": "CC120 cuts the pending survivor release",
+          "rms": 0
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "normal note before CC123",
+          "expected": 392.4485485448408,
+          "measured": 392.4485454785013,
+          "cents": -1.3526744856841862e-05,
+          "bound": 0.2128640521269767
+        },
+        {
+          "label": "CC123 normal release",
+          "vca": 0.731450080871582,
+          "rms": 0.04181201169603232
+        },
+        {
+          "label": "CC120 cuts its already released tail",
+          "rms": 0
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "handback to same pitch on channel 16",
+          "expected": 392.4485485448408,
+          "measured": 392.44853414651755,
+          "cents": -6.351626973806528e-05,
+          "bound": 0.21286404597984454
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "handback to same pitch on another device",
+          "expected": 392.4485485448408,
+          "measured": 392.44853493159025,
+          "cents": -6.005302683352589e-05,
+          "bound": 0.21286404640571976
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "panic handback to pointer",
+          "expected": 523.855963308837,
+          "measured": 523.8559749598427,
+          "cents": 3.850412876065251e-05,
+          "bound": 0.21350593808567442
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "panic handback to QWERTY",
+          "expected": 440.5086016556824,
+          "measured": 440.50857968534405,
+          "cents": -8.634518967265009e-05,
+          "bound": 0.21185280958298122
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "unaffected device priority preserved",
+          "expected": 392.4485485448408,
+          "measured": 392.4485447900671,
+          "cents": -1.6563679701366355e-05,
+          "bound": 0.21286405175337497
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "stale panic is inert after reconnect",
+          "expected": 523.855963308837,
+          "measured": 523.8559653795797,
+          "cents": 6.843370469387847e-06,
+          "bound": 0.2135059341809228
+        },
+        {
+          "label": "all scoped voices finally terminate",
+          "rms": 0
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "subsequent normal playback",
+          "expected": 523.855963308837,
+          "measured": 523.855929184725,
+          "cents": -0.00011277303411354261,
+          "bound": 0.21230637442031078
+        },
+        {
+          "label": "repeated panic remains silent",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [
+        {
+          "label": "pending panic preserves the other channel",
+          "active": [
+            "C4"
+          ]
+        },
+        {
+          "label": "tail panic publication",
+          "active": []
+        }
+      ],
+      "filterAttacks": [
+        503.59059103497987,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        2417.6582217527625,
+        1985.6799636224164,
+        2417.6582217527625,
+        1727.0159503785326,
+        1985.6799636224164,
+        2417.6582217527625,
+        1985.6799636224164,
+        1727.0159503785326,
+        2417.6582217527625,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        2417.6582217527625
+      ]
+    },
+    {
+      "scenario": "panic-delay",
+      "rate": 48000,
+      "checks": [
+        {
+          "label": "CC120 retains shared delay tail",
+          "vca": 0,
+          "dryRms": 0,
+          "outputRms": 0.005056858399017359
+        }
+      ],
+      "publicationChecks": [
+        {
+          "label": "pending panic preserves the other channel",
+          "active": [
+            "C4"
+          ]
+        },
+        {
+          "label": "effects panic publication",
+          "active": []
+        }
+      ],
+      "filterAttacks": [
+        503.59059103497987,
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "panic-reverb",
+      "rate": 48000,
+      "checks": [
+        {
+          "label": "CC120 retains shared reverb tail",
+          "vca": 0,
+          "dryRms": 0,
+          "outputRms": 0.0010268767519299535
+        }
+      ],
+      "publicationChecks": [
+        {
+          "label": "pending panic preserves the other channel",
+          "active": [
+            "C4"
+          ]
+        },
+        {
+          "label": "effects panic publication",
+          "active": []
+        }
+      ],
+      "filterAttacks": [
+        503.59059103497987,
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "panic",
+      "rate": 96000,
+      "checks": [
+        {
+          "discardedIntervals": 0,
+          "label": "only unaffected pending channel replays",
+          "expected": 261.9279816544185,
+          "measured": 261.92796358763604,
+          "cents": -0.00011941385494668246,
+          "bound": 0.2147190956507312
+        },
+        {
+          "label": "CC120 cuts the pending survivor release",
+          "rms": 0
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "normal note before CC123",
+          "expected": 392.4485485448408,
+          "measured": 392.4485221483889,
+          "cents": -0.00011644440503885543,
+          "bound": 0.21447674572574643
+        },
+        {
+          "label": "CC123 normal release",
+          "vca": 0.8462975025177002,
+          "rms": 0.054981044534916645
+        },
+        {
+          "label": "CC120 cuts its already released tail",
+          "rms": 0
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "handback to same pitch on channel 16",
+          "expected": 392.4485485448408,
+          "measured": 392.44853002502833,
+          "cents": -8.169766654019903e-05,
+          "bound": 0.2144767500306183
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "handback to same pitch on another device",
+          "expected": 392.4485485448408,
+          "measured": 392.4485219878153,
+          "cents": -0.0001171527541871176,
+          "bound": 0.21447674563811153
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "panic handback to pointer",
+          "expected": 523.855963308837,
+          "measured": 523.8559355065008,
+          "cents": -9.188089028400099e-05,
+          "bound": 0.21230637698248145
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "panic handback to QWERTY",
+          "expected": 440.5086016556824,
+          "measured": 440.508598763547,
+          "cents": -1.1366323638653694e-05,
+          "bound": 0.21471587222923216
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "unaffected device priority preserved",
+          "expected": 392.4485485448408,
+          "measured": 392.4485237592563,
+          "cents": -0.00010933827944043919,
+          "bound": 0.21447674660632335
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "stale panic is inert after reconnect",
+          "expected": 523.855963308837,
+          "measured": 523.8559510386551,
+          "cents": -4.0550377093890805e-05,
+          "bound": 0.21471910543278244
+        },
+        {
+          "label": "all scoped voices finally terminate",
+          "rms": 0
+        },
+        {
+          "discardedIntervals": 0,
+          "label": "subsequent normal playback",
+          "expected": 523.855963308837,
+          "measured": 523.8559068758655,
+          "cents": -0.00018649914084963644,
+          "bound": 0.21471908733003
+        },
+        {
+          "label": "repeated panic remains silent",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [
+        {
+          "label": "pending panic preserves the other channel",
+          "active": [
+            "C4"
+          ]
+        },
+        {
+          "label": "tail panic publication",
+          "active": []
+        }
+      ],
+      "filterAttacks": [
+        503.59059103497987,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        2417.6582217527625,
+        1985.6799636224164,
+        2417.6582217527625,
+        1727.0159503785326,
+        1985.6799636224164,
+        2417.6582217527625,
+        1985.6799636224164,
+        1727.0159503785326,
+        2417.6582217527625,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        1371.0608788034576,
+        1727.0159503785326,
+        1486.6154449825935,
+        1727.0159503785326,
+        1604.9021772369865,
+        1727.0159503785326,
+        1727.0159503785326,
+        1727.0159503785326,
+        1853.7381788244102,
+        1727.0159503785326,
+        1985.6799636224164,
+        1727.0159503785326,
+        2123.352990262667,
+        1727.0159503785326,
+        2267.208160093348,
+        1727.0159503785326,
+        503.59059103497987,
+        1727.0159503785326,
+        1011.6659615786563,
+        1727.0159503785326,
+        1139.6149064130814,
+        1727.0159503785326,
+        1256.4998468878198,
+        1727.0159503785326,
+        2417.6582217527625
+      ]
+    },
+    {
+      "scenario": "panic-delay",
+      "rate": 96000,
+      "checks": [
+        {
+          "label": "CC120 retains shared delay tail",
+          "vca": 0,
+          "dryRms": 0,
+          "outputRms": 0.006346971844492708
+        }
+      ],
+      "publicationChecks": [
+        {
+          "label": "pending panic preserves the other channel",
+          "active": [
+            "C4"
+          ]
+        },
+        {
+          "label": "effects panic publication",
+          "active": []
+        }
+      ],
+      "filterAttacks": [
+        503.59059103497987,
+        1727.0159503785326
+      ]
+    },
+    {
+      "scenario": "panic-reverb",
+      "rate": 96000,
+      "checks": [
+        {
+          "label": "CC120 retains shared reverb tail",
+          "vca": 0,
+          "dryRms": 0,
+          "outputRms": 0.001231130822893032
+        }
+      ],
+      "publicationChecks": [
+        {
+          "label": "pending panic preserves the other channel",
+          "active": [
+            "C4"
+          ]
+        },
+        {
+          "label": "effects panic publication",
+          "active": []
+        }
+      ],
+      "filterAttacks": [
+        503.59059103497987,
+        1727.0159503785326
+      ]
+    }
+  ],
+  "nativeUpgrades": [
+    {
+      "origin": "http://localhost:5202",
+      "legacy": false,
+      "oldActivePreserved": true,
+      "failedInstallRejected": true,
+      "oldWindowReloaded": true,
+      "actualRate": 48000,
+      "high": 0.07792651402729572,
+      "low": 0.00039904069791222175,
+      "url": "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js?v=e4fc4fb291bcebcd",
+      "registration": [
+        "overload-meter-processor",
+        "overload-meter-processor",
+        "pink-noise-processor",
+        "white-noise-processor",
+        "white-noise-processor",
+        "delay-processor",
+        "white-noise-processor",
+        "huovilainen-worklet-processor-optimized"
+      ],
+      "ready": true,
+      "caches": [
+        "minimoog-release-aa35639557252c64",
+        "minimoog-release-58ed03f7b715deea"
+      ],
+      "offline": true,
+      "delayEvidence": {
+        "url": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63",
+        "rms": 0.18784800602445853,
+        "seconds": 2,
+        "finite": true
+      }
+    },
+    {
+      "origin": "http://localhost:5203",
+      "legacy": true,
+      "oldActivePreserved": true,
+      "failedInstallRejected": true,
+      "oldWindowReloaded": true,
+      "actualRate": 48000,
+      "high": 0.08235001869125419,
+      "low": 0.0004241408303600191,
+      "url": "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js?v=e4fc4fb291bcebcd",
+      "registration": [
+        "overload-meter-processor",
+        "overload-meter-processor",
+        "pink-noise-processor",
+        "white-noise-processor",
+        "white-noise-processor",
+        "white-noise-processor",
+        "delay-processor",
+        "huovilainen-worklet-processor-optimized"
+      ],
+      "ready": true,
+      "caches": [
+        "minimoog-release-58ed03f7b715deea"
+      ],
+      "offline": true,
+      "delayEvidence": {
+        "url": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63",
+        "rms": 0.183818334420895,
+        "seconds": 2,
+        "finite": true
+      }
+    }
+  ],
+  "mutations": [
+    {
+      "name": "historical",
+      "rejected": true,
+      "failures": [
+        "\u2716 delay echoes at 96000 Hz, 0.001s, feedback 0 (1.774167ms)",
+        "\u2716 delay echoes at 96000 Hz, 0.001s, feedback 0.3 (0.41625ms)",
+        "\u2716 delay echoes at 96000 Hz, 0.001s, feedback 0.95 (0.412917ms)",
+        "\u2716 delay echoes at 96000 Hz, 0.100013s, feedback 0 (0.328166ms)",
+        "\u2716 delay echoes at 96000 Hz, 0.100013s, feedback 0.3 (0.386166ms)"
+      ]
+    },
+    {
+      "name": "fixed-allocation",
+      "rejected": true,
+      "failures": [
+        "\u2716 delay echoes at 96000 Hz, 0.001s, feedback 0 (1.863917ms)",
+        "\u2716 delay echoes at 96000 Hz, 0.001s, feedback 0.3 (0.393917ms)",
+        "\u2716 delay echoes at 96000 Hz, 0.001s, feedback 0.95 (0.345875ms)",
+        "\u2716 delay echoes at 96000 Hz, 0.100013s, feedback 0 (0.31425ms)",
+        "\u2716 delay echoes at 96000 Hz, 0.100013s, feedback 0.3 (0.327584ms)"
+      ]
+    },
+    {
+      "name": "signed-wrap",
+      "rejected": true,
+      "failures": [
+        "\u2716 delay echoes at 48000 Hz, 0.001s, feedback 0 (2.161833ms)",
+        "\u2716 delay echoes at 48000 Hz, 0.001s, feedback 0.3 (0.376625ms)",
+        "\u2716 delay echoes at 48000 Hz, 0.001s, feedback 0.95 (0.347834ms)",
+        "\u2716 delay echoes at 48000 Hz, 0.100013s, feedback 0 (0.331334ms)",
+        "\u2716 delay echoes at 48000 Hz, 0.100013s, feedback 0.3 (0.328333ms)"
+      ]
+    },
+    {
+      "name": "fractional-tap",
+      "rejected": true,
+      "failures": [
+        "\u2716 delay echoes at 44100 Hz, 0.001s, feedback 0 (2.256666ms)",
+        "\u2716 delay echoes at 44100 Hz, 0.001s, feedback 0.3 (0.439083ms)",
+        "\u2716 delay echoes at 44100 Hz, 0.001s, feedback 0.95 (0.450792ms)",
+        "\u2716 delay echoes at 44100 Hz, 0.100013s, feedback 0 (0.414708ms)",
+        "\u2716 delay echoes at 44100 Hz, 0.100013s, feedback 0.3 (0.37175ms)"
+      ]
+    },
+    {
+      "name": "short-ring",
+      "rejected": true,
+      "failures": [
+        "\u2716 delay echoes at 44100 Hz, 0.001s, feedback 0 (2.353167ms)",
+        "\u2716 delay echoes at 44100 Hz, 0.001s, feedback 0.3 (0.43825ms)",
+        "\u2716 delay echoes at 44100 Hz, 0.001s, feedback 0.95 (0.422458ms)",
+        "\u2716 delay echoes at 44100 Hz, 0.100013s, feedback 0 (0.328292ms)",
+        "\u2716 delay echoes at 44100 Hz, 0.100013s, feedback 0.3 (0.34025ms)"
+      ]
+    },
+    {
+      "name": "accept-invalid",
+      "rejected": true,
+      "failures": [
+        "\u2716 invalid time retains head/history and valid recovery at 44100 (2.120708ms)",
+        "\u2716 invalid time retains head/history and valid recovery at 48000 (0.7705ms)",
+        "\u2716 invalid time retains head/history and valid recovery at 96000 (0.838958ms)",
+        "\u2716 failing tests:",
+        "\u2716 invalid time retains head/history and valid recovery at 44100 (2.120708ms)"
+      ]
+    },
+    {
+      "name": "clamp-invalid",
+      "rejected": true,
+      "failures": [
+        "\u2716 invalid time retains head/history and valid recovery at 44100 (2.677083ms)",
+        "\u2716 invalid time retains head/history and valid recovery at 48000 (0.900541ms)",
+        "\u2716 invalid time retains head/history and valid recovery at 96000 (0.766541ms)",
+        "\u2716 failing tests:",
+        "\u2716 invalid time retains head/history and valid recovery at 44100 (2.677083ms)"
+      ]
+    },
+    {
+      "name": "write-before-read",
+      "rejected": true,
+      "failures": [
+        "\u2716 delay echoes at 44100 Hz, 2s, feedback 0 (0.923834ms)",
+        "\u2716 delay echoes at 44100 Hz, 2s, feedback 0.3 (0.380667ms)",
+        "\u2716 delay echoes at 44100 Hz, 2s, feedback 0.95 (0.348542ms)",
+        "\u2716 failing tests:",
+        "\u2716 delay echoes at 44100 Hz, 2s, feedback 0 (0.923834ms)"
+      ]
+    }
+  ]
+}

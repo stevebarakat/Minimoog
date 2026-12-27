@@ -1,5 +1,7 @@
 # Unused Huovilainen processor removal
 
+Historical PR #35 record: PR #36 subsequently renamed the retained optimized implementation to `huovilainen-worklet-processor.js`, preserving the optimized registered identifier. It did not restore the deleted basic implementation.
+
 Baseline: latest main `62656c9`, merged PR #34; Phase 5 complete following the maintainer's independent approval. This is a focused distribution/maintenance change, not Phase 6 DSP implementation.
 
 ## Consumer trace and compatibility
