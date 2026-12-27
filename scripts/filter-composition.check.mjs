@@ -86,7 +86,7 @@ for(const rate of [44100,48000,96000]) {
  });
 }
 
-for(const filename of ['huovilainen-worklet-processor.js','huovilainen-worklet-processor-optimized.js'])for(const rate of [44100,48000,96000])test(`real processor clock and supported protocols ${filename} at ${rate}`,async()=>{
+for(const filename of ['huovilainen-worklet-processor-optimized.js'])for(const rate of [44100,48000,96000])test(`real processor clock and supported protocols ${filename} at ${rate}`,async()=>{
  let Processor,exports;
  const context=vm.createContext({sampleRate:rate,ArrayBuffer,Float32Array,console,WebAssembly:{...WebAssembly,Memory:WebAssembly.Memory,Table:WebAssembly.Table,Global:WebAssembly.Global,instantiate:async(...args)=>{const result=await WebAssembly.instantiate(...args);exports=result.instance.exports;return result;}},AudioWorkletProcessor:class{constructor(){this.port={postMessage(){}};}},registerProcessor:(_,p)=>Processor=p});
  vm.runInContext(await fs.readFile(`${filterDirectory}/${filename}`,'utf8'),context);

@@ -17,7 +17,6 @@ The Moog filter is implemented using WebAssembly for optimal performance and aut
 ```
 public/audio/moog-filters/
 └── huovilainen/               # Huovilainen filter (physically accurate)
-    ├── huovilainen-worklet-processor.js          # Basic AudioWorklet processor
     ├── huovilainen-worklet-processor-optimized.js # Optimized processor with performance enhancements
     ├── huovilainenFilterKernel.c                 # C source code for Huovilainen filter
     └── huovilainenFilterKernel.wasm             # Compiled WASM bytecode
@@ -33,7 +32,6 @@ The synthesizer uses the Huovilainen filter model, which provides the most physi
 
 - `public/audio/moog-filters/huovilainen/huovilainenFilterKernel.c` - C source code for Huovilainen filter
 - `public/audio/moog-filters/huovilainen/huovilainenFilterKernel.wasm` - Compiled WASM bytecode
-- `public/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js` - Basic AudioWorklet processor
 - `public/audio/moog-filters/huovilainen/huovilainen-worklet-processor-optimized.js` - **Optimized processor with performance enhancements**
 
 ### Filter Type System
@@ -242,7 +240,7 @@ The filter type is automatically selected based on your choice in the Filter Typ
 ```typescript
 // The synthesizer uses the Huovilainen filter by default
 const processorUrl =
-  "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js";
+  "/audio/moog-filters/huovilainen/huovilainen-worklet-processor-optimized.js";
 const wasmUrl = "/audio/moog-filters/huovilainen/huovilainenFilterKernel.wasm";
 
 // Load the selected processor
@@ -261,7 +259,7 @@ const wasmBuffer = await response.arrayBuffer();
 // Create the filter node
 const filterNode = new AudioWorkletNode(
   audioContext,
-  "huovilainen-worklet-processor", // Use basic version
+  "huovilainen-worklet-processor-optimized", // Retained processor
   {
     numberOfInputs: 1,
     numberOfOutputs: 1,
@@ -374,7 +372,7 @@ The filters are integrated into the main synthesizer through the `useAudioNodeCr
 ### Production Use
 
 - **Filter Implementation**: The synthesizer uses the Huovilainen filter for authentic Moog ladder filter emulation
-- **Processor**: Use the optimized processor (`huovilainen-worklet-processor.js`) for production
+- **Processor**: Use the optimized processor (`huovilainen-worklet-processor-optimized.js`) for production
 - **Monitor performance metrics** to ensure optimal operation
 - **Handle parameter updates efficiently** using the batching system
 - **Test with various parameter ranges** to ensure stability

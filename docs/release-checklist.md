@@ -1,6 +1,6 @@
 # Minimoog release checklist
 
-Repository release plan for Codrops Discover. Reconciled on 2026-12-27 against `main` at `0b27b77` after merged PR #33 (1,051 ordinary tests / 67 files, no expected failures) and the maintainer's reported phase 3 browser verification.
+Repository release plan for Codrops Discover. Reconciled on 2026-12-27 against `main` at `62656c9` after merged PR #34 (1,057 ordinary tests / 67 files, no expected failures) and the maintainer's reported phase 3 browser verification.
 
 ## Current status
 
@@ -11,12 +11,12 @@ Repository release plan for Codrops Discover. Reconciled on 2026-12-27 against `
 | Phase 2 · Microphone | Complete | [PR #6](https://github.com/stevebarakat/Minimoog/pull/6), merge `b6cfea4` |
 | Phase 3 · Versioned audio and offline updates | Complete | [PR #7](https://github.com/stevebarakat/Minimoog/pull/7), merge `2fe0801` |
 | Phase 4 · Graph readiness | Complete; some checks carried forward to later phases and release testing | [PR #8](https://github.com/stevebarakat/Minimoog/pull/8), merge `42b8e91`; [verification guide](audio-graph-readiness.md) |
-| Phase 5 · Voices and input | Closing audit recommends complete; awaiting independent review; release/manual tasks remain open | PRs [#14](https://github.com/stevebarakat/Minimoog/pull/14), [#15](https://github.com/stevebarakat/Minimoog/pull/15), [#17](https://github.com/stevebarakat/Minimoog/pull/17)–[#33](https://github.com/stevebarakat/Minimoog/pull/33) merged; [closing audit](reviews/phase-5-closing-audit.md) |
+| Phase 5 · Voices and input | Complete following independent approval and merged PR #34; release/manual tasks remain open | PRs [#14](https://github.com/stevebarakat/Minimoog/pull/14), [#15](https://github.com/stevebarakat/Minimoog/pull/15), [#17](https://github.com/stevebarakat/Minimoog/pull/17)–[#34](https://github.com/stevebarakat/Minimoog/pull/34) merged; [closing audit](reviews/phase-5-closing-audit.md) |
 | Phases 6–9 and release testing | Selected Phase 6 dependencies merged in PR #29; coefficient/delay work and release testing remain outstanding | Carry forward the original audit; revalidate each finding before implementation |
 
 Keep this file aligned with implementation: mark tasks complete with a commit or PR and record automated and manual verification separately. The numbers, letter codes and line references below come from the original audit; line numbers may have moved. Unchecked findings in later phases are retained planning items, not a claim that every one was re-audited during this reconciliation.
 
-Merged PR #33 (`0b27b77`) completes explicit powered-off MIDI admission. Main baseline: **1,051 application tests / 67 files**, **78 DSP/runtime checks**. The [Phase 5 closing audit](reviews/phase-5-closing-audit.md) recommends **PHASE 5 COMPLETE**, pending independent review: **1,057 application tests / 67 files**, **86 DSP/runtime checks**, complete gate and actual-rate Chromium integration at 44.1/48/96 kHz. No production behavior changes; listening, hardware/browser release checks and explicitly deferred work below remain open.
+Merged PR #34 (`62656c9`) closes **PHASE 5 — COMPLETE**, following independent approval. Baseline: **1,057 application tests / 67 files**, **86 DSP/runtime checks**. [Closing audit](reviews/phase-5-closing-audit.md). The focused unused-processor cleanup retains all optimized-processor coverage with **82 DSP/runtime checks** (four obsolete duplicate cases removed), **seven audio/offline checks**, and unchanged application tests. [Removal and verification](reviews/unused-filter-processor-removal.md). Listening, physical MIDI, Firefox/Safari and deferred tasks remain open.
 
 The maintainer completed the phase 3 browser checklist in [Offline use and updates](offline-updates.md). This does not mark the broader release-testing matrix below complete. Browser versions and individual manual run logs were not recorded.
 
@@ -78,7 +78,7 @@ Manual testing also exposed the master Effects/Aux rocker overwriting both effec
 
 ## Phase 5 · Voices and input
 
-_Implemented through merged PRs #14–#33. The [closing reconciliation](reviews/phase-5-closing-audit.md#every-phase-5-checklist-item) covers every item and all nine original audit findings. Historical per-PR counts below are not the current baseline. Deferred maintenance and manual release work remain explicitly open._
+_Implemented through merged PRs #14–#33. Merged PR #34 independently approved the closing audit. The [closing reconciliation](reviews/phase-5-closing-audit.md#every-phase-5-checklist-item) covers every item and all nine original audit findings. Historical per-PR counts below are not the current baseline. Deferred maintenance and manual release work remain explicitly open._
 
 - [x] **Write voice regression tests before refactoring** (#3 #4 #16 E, High) — Merged in [PR #14](https://github.com/stevebarakat/Minimoog/pull/14), including native single-use start enforcement and a checked glide handback. The six expected failures are now ordinary passing cases.
 - [x] **Keep the three oscillators running continuously** (#3 #4 #16 E, High) — Merged in [PR #15](https://github.com/stevebarakat/Minimoog/pull/15), merge `c2a21c2`. Exactly three live voice sources per initialized graph; note events change parameters. Suspend/resume reuses the graph; teardown/replacement stops and disconnects its sources. StrictMode can create a new generation after fully retiring the old one. See [ownership and verification](persistent-oscillators.md).
@@ -100,13 +100,18 @@ _Implemented through merged PRs #14–#33. The [closing reconciliation](reviews/
 
 - [x] **Contain malformed oscillator-volume URLs** (persistent-voice audit #6) — Merged in [PR #26](https://github.com/stevebarakat/Minimoog/pull/26), merge `6cb81a7`. Decoder defaults invalid/missing volume fields to the existing URL default 5; preserves 0–10 and valid shared presets. All nine original architecture findings now have ordinary regression contracts (903 tests, no expected failures). Native validation and limits: [audit](persistent-voice-audit.md#url-oscillator-volume-containment-finding-6).
 
-Non-blocking PR #25 follow-ups: explicit listener-cleanup coverage, MIDI retry/reset and late-rejection gaps, useMemo generation identity and the shared store's single-instrument assumption are recorded in the audit; no changes to those areas here.
+- [ ] **PR #25 maintenance follow-ups (non-blocking)** — Add explicit listener-cleanup, MIDI retry/reset and late-rejection coverage; review useMemo generation identity and the shared store single-instrument assumption. Preserve the existing ledger/lifetime contracts. No changes in this cleanup.
 
 - [x] **Use an approximate sub-audio LO mapping** — Merged PR #32 (`bf35457`) uses approximate audible 1/128 and preserves synthetic LO at 5 Hz. The prior baseline duplicated 16′ (×0.5). [Investigation/proposal](reviews/lo-range-proposal.md) recommends an explicitly approximate audible factor 1/128, unchanged normal safeguards and a separate synthetic-source compatibility decision. Hardware minimum-period/overlap evidence is documented; exact hardware calibration is not established. See the approved implementation evidence; merged as `bf35457`.
 
-- [ ] **Listen to factory presets affected by PR #31** — **Space Mod, Dream Pad and Watery Lead: all pending manual listening verification.** Each enables OSC3 with keyboard control off and nonzero mixer volume, so PR #31 adds its fixed-pitch contribution. Check balance, intervals, modulation and release/effects behavior without changing preset settings. These are the only three affected factory definitions; none of the 35 production presets selects LO. [Preset inventory and pending checks](reviews/lo-range-proposal.md#factory-presets-and-saved-patches).
 - [ ] **Retain native handback measurement investigation** (test maintenance) — Historical intermittent pitch-bound violations remain unexplained; current strict closing runs pass. Preserve diagnostic evidence on any new failure, without retry-to-pass or tolerance relaxation. Recorder redesign remains deferred.
 - [ ] **Replace fixed startup waits in the native app harness** (test maintenance) — Investigation identifies 1.5 s after navigation and 2 s after power-on in `scripts/voice-app.check.mjs`. A bounded power-button wait already exists but does not prove acknowledged filter routing. [Readiness predicate and validation plan](reviews/lo-range-proposal.md#pr-31-maintenance-and-startup-wait-investigation) are recorded; the harness is unchanged and no startup-race fix is claimed.
+
+## Non-blocking findings from the Phase 5 independent review
+
+- [ ] **Share one note-event timestamp (Medium — scheduling precision)** — Independent review reported oscillator glide start offsets of **128–256 frames** from separate `AudioContext.currentTime` reads during one gate event. Reproduce by recording each oscillator's glide start for the same note/handover across a render-quantum boundary. Proposed separate correction: capture a timestamp once at the authoritative note event and pass it through existing owners, preserving glide deadlines and graph lifetime. Record exact native rate/frame evidence before implementation; do not change scheduling in this cleanup. [Evidence limits](reviews/unused-filter-processor-removal.md#deferred-review-findings).
+- [ ] **Investigate intermittent filter-composition native threshold at 96 kHz (Low — verification)** — Independent review reports an intermittent native threshold failure. Retain exact measured phase/ratio and current bound; distinguish capture variance from a reproducible DSP defect before changing assertions. Do not loosen thresholds or retune coefficients here.
+- [ ] **Competing-cutoff-writer regression in `useFilterParameters.ts` (Medium — coverage)** — Add focused rejection of an extra writer from parameter edits under current WASM ownership; attack-writer coverage in PR #34 does not cover this hook. Separate test-only follow-up.
 
 ## Phase 6 · DSP
 
@@ -152,7 +157,7 @@ _Accessibility, onboarding, security headers and metadata._
 
 ## Separate maintenance cleanup
 
-- [ ] **Remove unused non-optimized Huovilainen AudioWorklet processor (Low — maintenance).** The app loads `huovilainen-worklet-processor-optimized.js` via `src/utils/filterSingleton.ts` and `src/utils/audioAssets.ts`. The non-optimized `huovilainen-worklet-processor.js` is still shipped/tested and is not an app fallback. Repository inspection also finds references/examples in `docs/audio-worklet-integration-guide.md` and `docs/moog-filter-implementation.md`; absence of supported external consumers is not yet established. Keep removal in a separate future PR, not the OSC3 correction. Before removal, verify runtime/external/documented consumers; remove obsolete tests/distribution references while preserving equivalent coverage for the retained processor; update asset manifests, checksums and documentation where applicable; preserve licensing/attribution; verify production loading, offline upgrades and the full quality gate. Do not remove or rename either processor during OSC3 work.
+- [x] **Remove unused non-optimized Huovilainen AudioWorklet processor (Low — maintenance)** — Focused removal after merged PR #34; runtime selects only the unchanged optimized processor. Corrected stale examples, retained optimized protocol/clock/readiness/cleanup/audio coverage and LGPL source/notices/build artifacts. [Consumer trace, compatibility and verification](reviews/unused-filter-processor-removal.md).
 
 ## After release
 
@@ -165,6 +170,10 @@ _Measure first._
 ## Release testing
 
 _Manual passes before calling it ready._
+
+- [ ] **Listen to factory presets affected by PR #31** — **Space Mod, Dream Pad and Watery Lead: all pending manual listening verification.** Each enables OSC3 with keyboard control off and nonzero mixer volume, so PR #31 adds its fixed-pitch contribution. Check balance, intervals, modulation and release/effects behavior without changing preset settings. These are the only three affected factory definitions; none of the 35 production presets selects LO. [Preset inventory and pending checks](reviews/lo-range-proposal.md#factory-presets-and-saved-patches).
+- [ ] **Custom LO listening** — Verify user-created audible LO patches and OSC3 fixed/tracked behavior; approximate mapping is not hardware calibration. No manual result claimed.
+- [ ] **Read-only unused-file/dead-code/dependency/asset audit** — Perform a bounded comprehensive inventory before final release qualification; record candidates and compatibility evidence for separately approved cleanup. Do not perform it as part of this processor removal.
 
 - [ ] **Chromium, Firefox and Safari** — Fresh start, power cycling, worklet failure, clipboard denied, suspended or interrupted audio. Include the Phase 4 checks [carried forward](audio-graph-readiness.md#carried-forward).
 - [ ] **DSP at 44.1, 48 and 96 kHz** — Sustained playing, rapid retriggers, release tails, resonance extremes, finite output, stable node and memory counts.

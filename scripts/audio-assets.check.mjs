@@ -57,6 +57,8 @@ async function worker({ network = true, failPath, initial = {}, workerSource = s
 }
 
 test("the build precaches every shipped file and all content-versioned audio URLs with correct integrity", async () => {
+  assert.ok(!build.precache.some(({ url }) => url.includes("/huovilainen-worklet-processor.js")), "Removed processor must not be in the release manifest");
+  assert.ok(build.precache.some(({ url }) => url.includes("/huovilainen-worklet-processor-optimized.js?v=")), "Retained processor must be versioned and cached");
   assert.ok(build.precache.every(({ url }) => !url.split("/").includes(".DS_Store")), "Finder metadata must not be precached");
   const runtime = await worker();
   await runtime.dispatch("install"); // Actually read and verify every entry, not just its name.
@@ -126,4 +128,19 @@ test("versioned WASM bypasses the legacy worker's stale unversioned cache", asyn
   const updated = await (await request(entry.url)).arrayBuffer();
   const expected = await readFile(new URL(path.slice(1), dist));
   assert.deepEqual(Buffer.from(updated), expected);
+});
+
+// An already-installed release may still contain the removed, unused asset.
+test("upgrade retains the previous cache without requesting the removed processor", async () => {
+  const removed = origin + "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js";
+  const runtime = await worker({ initial: { "minimoog-release-previous": [[removed, new Response("old unused processor")]] } });
+  await runtime.dispatch("install");
+  await runtime.dispatch("activate");
+  assert.ok(runtime.caches.get("minimoog-release-previous").has(removed));
+  const current = runtime.caches.get(`minimoog-release-${build.version}`);
+  assert.ok(!current.has(removed));
+  const entry = build.precache.find(({url}) => url.includes("/huovilainen-worklet-processor-optimized.js?v="));
+  const offline = await worker({network:false, initial:Object.fromEntries(runtime.caches)});
+  const response = await offline.dispatch("fetch", {request:{url:origin+entry.url,method:"GET"}});
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(new URL(entry.url.split("?")[0].slice(1),dist)));
 });
