@@ -837,6 +837,8 @@ MIDI and disconnects are simulated; physical device/channel delivery, USB/Blueto
 
 ## Footage range correction after PR #27
 
+Implementation: [PR #28](https://github.com/stevebarakat/Minimoog/pull/28), open for independent review; not merged.
+
 Baseline: merged main `c2dcdf8`, PR #27, **936 ordinary tests / 65 files**, no expected failures. MIDI panic/disconnect implementation is merged; physical MIDI verification remains open.
 
 The internal reference is concert pitch: `noteToFrequency("A4")` is 440 Hz, and the factory passes that value directly to the shared base oscillator. Historical multipliers were 32′=0.25, 16′=0.5, 8′=0.5, 4′=2, 2′=4, LO=0.5. Only 8′ contradicted the other four musical footage settings: 16′→8′ was unison and 8′→4′ jumped two octaves. The correction is **8′=1**. At neutral A4 the five outputs are **110, 220, 440, 880, 1760 Hz**.
