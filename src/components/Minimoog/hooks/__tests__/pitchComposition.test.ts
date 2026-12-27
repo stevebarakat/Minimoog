@@ -138,7 +138,7 @@ it("replaces a context without stale voice or control callbacks mutating its rep
   act(() => h.result.current.voices.forEach(voice => voice.triggerAttack("A4")));
   act(() => next.advance(5));
   next.oscillators.forEach((node, index) => {
-    const tuned = 220 * 2 ** (tuning[index] / 12);
+    const tuned = 440 * 2 ** (tuning[index] / 12);
     expect(next.computed(node.frequency), "replacement keeps tuning: voice " + (index + 1)).toBeCloseTo(tuned, 8);
     expect(next.computed(node.detune), "replacement keeps bend and modulation: voice " + (index + 1)).toBeCloseTo(100 + 150, 8);
     expect(next.effectivePitch(node)).toBeCloseTo(tuned * 2 ** (250 / 1200), 8);
@@ -200,7 +200,7 @@ it("retunes an interrupted glide from its interruption point and keeps its deadl
   const node = voice.getNode()!, semitone = 2 ** (1 / 12);
   voice.setFrequency(880, 2); h.advance(500);
   voice.setFrequency(440, 2); const start = h.context.currentTime;
-  const glide = (seconds: number) => 275 - 55 * Math.min(1, seconds / 2);
+  const glide = (seconds: number) => 550 - 110 * Math.min(1, seconds / 2);
   h.advance(500); expect(h.effectivePitch(node)).toBeCloseTo(glide(.5), 8);
   voice.setTuning(semitone); expect(h.effectivePitch(node), "tuning edit starts at the sounding pitch").toBeCloseTo(glide(.5), 8);
   for (const seconds of [.503, 1, 1.999, 2, 2.1]) {
@@ -214,7 +214,7 @@ it.each([NaN, Infinity, -Infinity])("keeps non-finite frequency inputs finite an
   const voice = createBaseOscillator({ audioContext: h.context, waveform: "triangle", range: "8" }, () => { throw Error("Standard waveform"); });
   voice.start(invalid); h.advance(5);
   const frequency = h.param(voice.getNode()!.frequency);
-  expect(frequency.at(h.context.currentTime)).toBe(220); // Neutral A4 before the existing footage multiplier.
+  expect(frequency.at(h.context.currentTime)).toBe(440); // Neutral A4 before the existing footage multiplier.
   const calls = [...frequency.calls];
   expect(() => voice.setTuning(invalid)).toThrow(RangeError);
   expect(() => voice.setFrequency(440, invalid)).toThrow(RangeError);
@@ -258,7 +258,7 @@ it.each(["floor", "ceiling"])("retunes the bounded %s glide endpoints without ch
   voice.start(startNote); voice.setTuning(initialTuning); h.advance(5);
   voice.setFrequency(endNote, 2); const start = h.context.currentTime;
   h.advance(500); const held = h.effectivePitch(voice.getNode()!);
-  const tuning = initialTuning * 2 ** (1 / 12), bound = (raw: number) => Math.max(20, Math.min(22050, raw * tuning)) * .5;
+  const tuning = initialTuning * 2 ** (1 / 12), bound = (raw: number) => Math.max(20, Math.min(22050, h.context.sampleRate / 2 / 2 ** (351 / 1200), raw * tuning));
   voice.setTuning(tuning);
   expect(h.effectivePitch(voice.getNode()!)).toBeCloseTo(held, 10);
   for (const elapsed of [.503, 1, 2, 2.1]) {
@@ -272,8 +272,8 @@ it("keeps a held floor note clipped during tuning and applies later notes exactl
   const h = recordingAudioContext(), low = 440 * 2 ** ((12 - 69) / 12);
   const voice = createBaseOscillator({ audioContext: h.context, waveform: "triangle", range: "8" }, () => { throw Error("Standard waveform"); });
   voice.start(low); h.advance(5); voice.setTuning(2 ** (1 / 12)); h.advance(3);
-  expect(h.effectivePitch(voice.getNode()!)).toBe(10);
-  voice.setTuning(2); h.advance(3); expect(h.effectivePitch(voice.getNode()!)).toBeCloseTo(low, 10);
-  voice.setFrequency(440, .003); h.advance(3); expect(h.effectivePitch(voice.getNode()!)).toBeCloseTo(440, 10);
+  expect(h.effectivePitch(voice.getNode()!)).toBeCloseTo(20, 10);
+  voice.setTuning(2); h.advance(3); expect(h.effectivePitch(voice.getNode()!)).toBeCloseTo(low * 2, 10);
+  voice.setFrequency(440, .003); h.advance(3); expect(h.effectivePitch(voice.getNode()!)).toBeCloseTo(880, 10);
   voice.cleanup();
 });

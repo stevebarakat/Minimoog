@@ -45,7 +45,7 @@ function setup(patch: Partial<SynthState>) {
 }
 
 const sawSource = { osc3FilterEgSwitch: false, oscillator3: { ...createMockStore().oscillator3, waveform: "sawtooth", range: "8" } } as const;
-const sawAt = (time: number) => 2 * ((5 * time) % 1) - 1;
+const sawAt = (time: number) => 2 * ((10 * time) % 1) - 1;
 
 it.each([
   ["modulation switched off", { oscillatorModulationOn: false, modWheel: createModWheelRange(20) }],

@@ -28,7 +28,7 @@ export const rangeToMultiplier: Record<BaseOscillatorParams["range"], number> =
   {
     "32": 0.25,
     "16": 0.5,
-    "8": 0.5, // Authentic Minimoog tuning - one octave lower than standard
+    "8": 1,
     "4": 2,
     "2": 4,
     lo: 0.5, // Low frequency range, same as 16'

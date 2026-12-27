@@ -76,7 +76,7 @@ const browserRun=async()=>{
   assert(live.size===3&&liveControls.size===3,'three voice and three control sources');assert(rms()===0,'idle silence');
   window.voiceSchedule=[];const f=h.a.getNode().frequency;for(const method of ['setValueAtTime','linearRampToValueAtTime']){const original=f[method].bind(f);f[method]=(...args)=>{window.voiceSchedule.push([method,...args,ctx.currentTime]);return original(...args);};}h.synth.noteOn('A4','pointer');await waitAudio(350);const held=rms();assert(held>0,'held signal');
   h.synth.noteOn('B4','midi');await waitAudio(40);h.synth.noteOff('B4','midi');await waitAudio(40);
-  const pitch=h.a.getNode().frequency.value;assert(Math.abs(pitch-220)<1e-4,`A4 handback: ${pitch} state ${JSON.stringify({now:ctx.currentTime,master:useSynthStore.getState().masterTune,bend:useSynthStore.getState().pitchWheel,glide:useSynthStore.getState().glideTime,osc:useSynthStore.getState().oscillator1,notes:window.voiceSchedule})}`);
+  const pitch=h.a.getNode().frequency.value;assert(Math.abs(pitch-440)<1e-4,`A4 handback: ${pitch} state ${JSON.stringify({now:ctx.currentTime,master:useSynthStore.getState().masterTune,bend:useSynthStore.getState().pitchWheel,glide:useSynthStore.getState().glideTime,osc:useSynthStore.getState().oscillator1,notes:window.voiceSchedule})}`);
   h.synth.noteOff('A4','pointer');await waitAudio(50);const tail=rms();assert(tail>0,'audible signal during release');await waitAudio(350);const ended=rms();assert(ended===0,'zero after release');
   const before={createdOsc,createdGain,connects,disconnects,starts,stops,createdControls,controlStarts,controlStops};
   for(let i=0;i<100;i++){h.synth.triggerAttack(i%2?'A4':'B4');h.synth.triggerRelease();}
@@ -116,7 +116,7 @@ const browserRun=async()=>{
     // crossings can still have different midpoints; bound that difference by
     // the maximum relative slope of this octave / two-second linear glide.
     await ctx.suspend();
-    const a=tone(reference),c=tone(joined),error=1200*Math.log2(c.hz/a.hz/(4*2**(-1/12)));
+    const a=tone(reference),c=tone(joined),error=1200*Math.log2(c.hz/a.hz/(2*2**(-1/12)));
     const bound=a.bound+c.bound+1200*Math.log2(1+.5*Math.abs(c.midFrame-a.midFrame)/rate);
     assert(Math.abs(error)<=bound,'Rendered OSC3 activation follows effective held pitch: '+JSON.stringify({rate,path,a,c,error}));
     result.osc3Activation.push({rate,path,referenceHz:a.hz,joinedHz:c.hz,errorCents:error,boundCents:bound});
@@ -146,12 +146,19 @@ const browserRun=async()=>{
     assert(Math.abs(effective-expected)<1e-3,`${label}: effective AudioParam pitch ${effective}`);
     result.pitch.push({rate,label,expectedHz:expected,measuredHz:measured,effectiveHz:effective,quantizationBoundHz:quantizationBound});
   }
-  const b4=220*2**(2/12),modRatio=2**(150/1200);
+  await patch({glideOn:false,oscillatorModulationOn:false,pitchWheel:50,masterTune:0});
+  h.synth.triggerAttack('A4');
+  for (const [range, hz] of [['32',110],['16',220],['8',440],['4',880],['2',1760]]) {
+    await patch({oscillator1:{...useSynthStore.getState().oscillator1,range,frequency:0}});
+    await measurePitch(`held footage ${range}`,hz);
+  }
+  await patch({oscillator1:{...useSynthStore.getState().oscillator1,range:'8'},glideOn:false});
+  const b4=440*2**(2/12),modRatio=2**(150/1200);
   h.synth.triggerAttack('A4');
   await patch({oscillatorModulationOn:true,modWheel:100});
-  await measurePitch('nonzero modulation',220*modRatio);
+  await measurePitch('nonzero modulation',440*modRatio);
   await patch({oscillatorModulationOn:false});
-  await measurePitch('modulation switch off',220);
+  await measurePitch('modulation switch off',440);
   h.synth.triggerAttack('B4');
   await measurePitch('next note after switch off',b4);
   await patch({oscillatorModulationOn:true,modWheel:100});
@@ -161,7 +168,7 @@ const browserRun=async()=>{
   for(const wheel of [25,75]){
     const ratio=2**(((wheel-50)/50)*200/1200);
     await patch({pitchWheel:wheel});h.synth.triggerAttack('A4');
-    await measurePitch(`bent A4 wheel ${wheel}`,220*ratio);
+    await measurePitch(`bent A4 wheel ${wheel}`,440*ratio);
     h.synth.triggerAttack('B4');await measurePitch(`successive bent B4 wheel ${wheel}`,b4*ratio);
     await patch({oscillatorModulationOn:true,modWheel:100});
     await measurePitch(`bend plus modulation wheel ${wheel}`,b4*ratio*modRatio);

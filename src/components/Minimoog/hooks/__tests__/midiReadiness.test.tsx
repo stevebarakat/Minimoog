@@ -95,7 +95,7 @@ afterEach(() => {
 });
 
 const A4 = 440;
-const pitchOf = (midi: number) => A4 * 2 ** ((midi - 69) / 12) / 2; // 8' footage plays at half the note.
+const pitchOf = (midi: number) => A4 * 2 ** ((midi - 69) / 12);
 const trackedCutoff = (midi: number) => {
   const offset = (midi - 60) / 12;
   return calculateKeyboardControlledCutoff(-2, offset * (1 + Math.abs(offset) * .25));

@@ -833,3 +833,20 @@ VOICE_BROWSER_URL=http://127.0.0.1:9238 VOICE_APP_URL=http://127.0.0.1:5188/ nod
 ```
 
 MIDI and disconnects are simulated; physical device/channel delivery, USB/Bluetooth behavior and hardware panic buttons remain unverified. Hardware output is muted with a zero-gain sink, without changing system volume/mute. No Firefox/Safari, listening/click/timbre, OS interruption, memory/GC or full filter DSP certification is claimed. Immediate VCA cutoff intentionally bypasses release smoothing; audible click behavior was not assessed. Initialization commit races and stale/unmounted generation behavior are deterministic React tests. The known unfiltered readiness interval and Phase 6 filter-envelope/cutoff defects are unchanged. CC120's preserved effects tails are deliberate application behavior, not a promise of total output silence.
+
+
+## Footage range correction after PR #27
+
+Baseline: merged main `c2dcdf8`, PR #27, **936 ordinary tests / 65 files**, no expected failures. MIDI panic/disconnect implementation is merged; physical MIDI verification remains open.
+
+The internal reference is concert pitch: `noteToFrequency("A4")` is 440 Hz, and the factory passes that value directly to the shared base oscillator. Historical multipliers were 32′=0.25, 16′=0.5, 8′=0.5, 4′=2, 2′=4, LO=0.5. Only 8′ contradicted the other four musical footage settings: 16′→8′ was unison and 8′→4′ jumped two octaves. The correction is **8′=1**. At neutral A4 the five outputs are **110, 220, 440, 880, 1760 Hz**.
+
+The [original instrument operation manual](https://device.report/m/cc17b7bc53459dc6d7cdfba6e2d1fff7cc9e5cbbff1b122784f86e272ddbd724) describes octave spacing for the musical positions and separate sub-audio LO operation. Eight-foot concert-pitch semantics agree with the other four existing factors and the MIDI note conversion. Earlier audit statements retaining half-frequency 8′ describe historical baselines, superseded here. Existing 8′ presets and shared links intentionally sound one octave higher; no serialized values change. OSC3's synthetic modulation-source calculation uses the same table, so its 8′ rate also doubles. Its sampling expectations are updated without changing cadence or depth.
+
+LO remains ×0.5 for compatibility in this focused correction. That does not reproduce the manual's sub-audio behavior. No exact LO calibration is established by this change; it remains a separate checklist item. OSC3 drone behavior and keyboard-off tuning are untouched.
+
+Production changes only one table entry. All three factories keep the existing frequency owner, tuning bridges, intrinsic bend, connected modulation, clipping and sample-rate headroom. A range change during glide retains the existing five-millisecond retargeting behavior; this PR does not redesign glide scheduling or deadlines.
+
+Twenty-one new regression cases cover absolute footage, adjacent octave ratios, LO compatibility, held/gliding range transitions and all three oscillator factories with oscillator/master tuning, bend and modulation. Existing pitch, MIDI, modulation and envelope tests retain their assertions with corrected 8′ frequencies and sample-rate-aware ceiling expectations. The final footage and voice-pitch tests run against a scratch archive of historical main produce **45 intended assertion failures**, including all 21 new cases; no fixture exceptions. The corrected full suite passes **957 tests / 66 files**, with no expected failures.
+
+Quality gate: ESLint, CSS, application/test TypeScript, byte-for-byte Emscripten 4.0.14 filter rebuild, runtime filter checks, production build, distribution/source/notices and six audio/offline checks pass. Native Chromium verification is recorded below after completion.
