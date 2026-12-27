@@ -46,7 +46,7 @@ Chromium 143.0.7499.4, headless on macOS. Hardware output was muted through a ze
 
 `voice-browser.check.mjs` exercises the actual oscillator factory/base oscillator/envelope hooks in a React StrictMode harness, with a direct mixer/VCA/analyser chain rather than the full filter/effects graph:
 
-| Requested and actual rate | A4 handback at current 8-foot mapping | Output after release | Live sources after teardown | Allocation/start/connection changes over 100 notes |
+| Requested and actual rate | A4 handback at historical 8-foot mapping (before PR #28) | Output after release | Live sources after teardown | Allocation/start/connection changes over 100 notes |
 | --- | --- | --- | --- | --- |
 | 44,100 Hz | 220 Hz | RMS 0 | 0 | 0 |
 | 48,000 Hz | 220 Hz | RMS 0 | 0 | 0 |

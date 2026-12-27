@@ -8,7 +8,7 @@ import { useFilterEnvelope } from "../useFilterEnvelope";
 import { useEffectsNodes } from "../useEffectsNodes";
 import { useSynthStore } from "@/store/synthStore";
 import { createMockStore } from "@/test/testHelpers";
-import { createFilterCutoffRange, createFilterEmphasisRange, createVolumeRange, createFilterEnvelopeRange, createModWheelRange } from "@/store/types/synth";
+import { createFilterCutoffRange, createFilterEmphasisRange, createVolumeRange, createFilterEnvelopeRange, createFilterContourRange, createModWheelRange } from "@/store/types/synth";
 import { calculateKeyboardControlledCutoff, mapResonance } from "@/utils/core";
 import { filterSingleton } from "@/utils/filterSingleton";
 
@@ -422,7 +422,7 @@ it.each([false, true])("retains the latest queued note payload at readiness (mod
   const node = new AudioWorkletNode(context, "test-filter"); rerender({ filter: node });
   expect(node.port.postMessage).toHaveBeenCalledWith(expect.objectContaining({ envelopeAttack: expect.objectContaining({
     startCutoff: calculateKeyboardControlledCutoff(-2, 1.25),
-  }) }));
+  }), noteOctaves: 1 }));
 });
 
 
@@ -454,4 +454,42 @@ it("keeps filter sampling phase through note/parameter edits and never writes cu
   const calls = source.mock.calls.length;
   act(() => vi.advanceTimersByTime(100));expect(source).toHaveBeenCalledTimes(calls);
   hook.unmount();expect(vi.getTimerCount()).toBe(0);
+});
+
+
+it.each([false, true])("resends changed filter controls without note state or contour retrigger (modulation %s)", modulation => {
+  useSynthStore.setState({ filterModulationOn: modulation });
+  const context = testContext(), node = new AudioWorkletNode(context, "test-filter");
+  const hook = renderHook(() => useFilterParameters({ audioContext: context, filterNode: node }));
+  const controls = () => vi.mocked(node.port.postMessage).mock.calls.map(([m]) => m).filter(m => m.filterControls);
+  const expectControls = (count: number) => {
+    const state = useSynthStore.getState();
+    expect(controls()).toHaveLength(count);
+    expect(controls()[controls().length - 1]).toEqual({ filterControls: { cutoff: state.filterCutoff, contour: state.filterContourAmount,
+      keyboardControl1: state.keyboardControl1, keyboardControl2: state.keyboardControl2 } });
+  };
+  expectControls(1);
+  act(() => useSynthStore.setState({ filterCutoff: createFilterCutoffRange(-3) }));expectControls(2);
+  act(() => useSynthStore.setState({ filterContourAmount: createFilterContourRange(8) }));expectControls(3);
+  act(() => useSynthStore.setState({ keyboardControl1: !useSynthStore.getState().keyboardControl1 }));expectControls(4);
+  act(() => useSynthStore.setState({ keyboardControl2: !useSynthStore.getState().keyboardControl2 }));expectControls(5);
+  act(() => useSynthStore.setState({ activeKeys: "C5" }));expectControls(5);
+  expect(vi.mocked(node.port.postMessage).mock.calls.some(([m]) => m.envelopeAttack || m.envelopeRelease || m.noteTracking || "noteOctaves" in m)).toBe(false);
+  hook.unmount();
+});
+
+it("changes the modulation source without restarting its sampler or drawing an extra sample", () => {
+  vi.useFakeTimers();useSynthStore.setState({ filterModulationOn: true, modWheel: createModWheelRange(50) });
+  const context = testContext(), node = new AudioWorkletNode(context, "test-filter");
+  const first = vi.fn(() => .25), second = vi.fn(() => -.75);
+  const hook = renderHook(({ source }) => useFilterModulation({ audioContext: context, filterNode: node, getModSignal: source }), { initialProps: { source: first } });
+  act(() => vi.advanceTimersByTime(16));expect(first).toHaveBeenCalledTimes(1);
+  act(() => vi.advanceTimersByTime(4));
+  const writes = vi.mocked(node.port.postMessage).mock.calls.length;
+  hook.rerender({ source: second });
+  expect(second).not.toHaveBeenCalled();expect(node.port.postMessage).toHaveBeenCalledTimes(writes);
+  act(() => vi.advanceTimersByTime(11));expect(second).not.toHaveBeenCalled();
+  act(() => vi.advanceTimersByTime(1));expect(second).toHaveBeenCalledTimes(1);expect(first).toHaveBeenCalledTimes(1);
+  expect(node.port.postMessage).toHaveBeenLastCalledWith({ filterModulation: { enabled: true, signal: -.75, wheel: 50 } });
+  hook.unmount();act(() => vi.advanceTimersByTime(100));expect(second).toHaveBeenCalledTimes(1);expect(vi.getTimerCount()).toBe(0);
 });
