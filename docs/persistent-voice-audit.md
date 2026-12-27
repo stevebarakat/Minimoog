@@ -918,10 +918,24 @@ At the investigation checkpoint, the release checklist recorded the unused non-o
 
 ## Approved OSC3 keyboard-independent implementation after PR #30
 
-[PR #31](https://github.com/stevebarakat/Minimoog/pull/31) is open for independent review; not merged. Implementation commit: `62f4792`.
+[PR #31](https://github.com/stevebarakat/Minimoog/pull/31) merged as `ce86b36`. Implementation commit: `62f4792`; merged validation baseline: 1,026 application tests / 67 files and 78 DSP/runtime checks.
 
 The maintainer approved the [OSC3 proposal](reviews/osc3-keyboard-off-proposal.md) and its approximate 440 Hz anchor/logarithmic taper, saved-value handling, preserved tuning/bend/modulation, continuous rejoin and compatibility policy. The focused implementation removes the keyboard-control mixer mute, selects fixed versus tracked pitch inside the existing `VoiceFrequency` owner, and keeps the logical tracked trajectory progressing while off. It introduces no additional source, held-note ledger, timer or frequency writer. Shared VCA/filter gating and envelope/note ownership are unchanged. Native rejoin may now write OSC3 frequency; PR #23's gain-only mechanism is superseded while its held-note/handback contracts remain protected.
 
 The voice remains gated by the common VCA; it is not an always-audible output bypass. Saved patches with OSC3 enabled and control off may intentionally become louder or change intervals. The 440 Hz anchor and logarithmic taper are application approximations, not hardware calibration. Audible OSC3 and synthetic OSC3 modulation remain decoupled. The checklist carries separate future source-unification and non-optimized-processor cleanup items; LO, filter/delay/WASM, MIDI policy and warmth changes are excluded.
 
 See the proposal's verification section and retained evidence for the final gate, historical/mutation rejection, native actual-rate rendering and explicit listening/calibration limits.
+
+
+## LO investigation and PR #31 review follow-ups
+
+Baseline: latest main `ce86b36` after merged PR #31. The [LO proposal](reviews/lo-range-proposal.md) separates original operation/service-manual evidence from the suggested 1/128 application factor, identifies the unchanged unscaled floor's sub-audio support and nominal .1 Hz limitation, and exposes the shared-table synthetic-rate compatibility decision. The [native feasibility probe](reviews/lo-range-owner-probe.mjs) uses a hypothetical getter on the existing owner at actual 44.1/48/96 kHz; it does not implement or validate a production LO mapping. No LO/normal factors, guards, preset settings, modulation implementation, DSP/WASM, processors, MIDI or warmth change here.
+
+The footage-only fixed-mode test passes and rejects omission of `|| rangeChanged` with one behavioral assertion failure / 37 passes and no fixture exceptions. The existing isolated mutation runner includes this follow-up; retained results are in [LO evidence](reviews/lo-range-evidence.json). The outdated `useEnvelopes.ts` comment is corrected, with identical transpiled JavaScript when comments are removed. Full quality gate: **1,027 ordinary tests / 67 files**, no expected failures, **78 DSP/runtime checks**, exact Emscripten 4.0.14 rebuild, production build/distribution/source/notices, lint/CSS/app/test types and six audio/offline checks pass.
+
+AST inspection confirms 36 factory definitions including the development-only starter, 35 production presets, no LO selections, and exactly **Space Mod, Dream Pad and Watery Lead** with enabled off-keyboard OSC3 at nonzero volume. Their PR #31 balance/timbre/modulation/release listening checks remain **pending**; no settings were edited. The proposal records the native harness's two fixed startup waits, existing bounded DOM wait, proposed acknowledgement/routing predicate and delayed/failure test plan; no harness timing change or startup-race fix is claimed. Unused processor cleanup and source-unification work remain separate and deferred. Stop for maintainer approval of LO behavior.
+
+
+## Approved LO implementation
+
+The maintainer approved the 1/128 application approximation, retained guards/.15625 Hz minimum, independent synthetic 5 Hz LO rate and six-octave saved audible patch change without migration. Production changes are one table entry and one source compatibility expression; `VoiceFrequency`, guards, DSP, normal footage and presets remain untouched. The [implementation record](reviews/lo-range-proposal.md#approved-implementation-and-verification) records the 1,035-test/67-file and 78-DSP-check gate, mutation rejection and long actual-rate native renders. PR #31's range-only test/comment corrections are retained. Startup-harness readiness replacement, the three preset listening checks, source unification and processor cleanup remain deferred.

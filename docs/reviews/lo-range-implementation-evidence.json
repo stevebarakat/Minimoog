@@ -1,0 +1,1933 @@
+{
+  "baseline": "ce86b36",
+  "applicationTests": 1035,
+  "applicationFiles": 67,
+  "dspRuntimeChecks": 78,
+  "offlineAssetChecks": 6,
+  "qualityGate": "lint, CSS, app/test types, tests, exact WASM rebuild, DSP/runtime, production build/distribution and offline assets passed",
+  "registry": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.0.0 Safari/537.36",
+    "scope": "Actual production registry factories with production LO table. Offline source/gain rendering; production-app routing is verified separately.",
+    "rows": [
+      {
+        "transitions": [
+          0.5021315192743764,
+          1.0013605442176872
+        ],
+        "factory": 1,
+        "mode": "glide-rejoin",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 6.875,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 240,
+        "hz": 6.87499977463567,
+        "cents": -0.0000567503138579229,
+        "boundCents": 0.0022491007989688156,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 1,
+        "mode": "tracked-floor",
+        "range": 0.0078125,
+        "input": 8.175798915643707,
+        "expected": 0.15625,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 5,
+        "hz": 0.15625000214620144,
+        "cents": 0.00002377969275830678,
+        "boundCents": 0.002453564767234914,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 1,
+        "mode": "fixed-visible-minimum",
+        "range": 0.0078125,
+        "input": 55,
+        "expected": 0.4296875,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 15,
+        "hz": 0.4296874858488204,
+        "cents": -0.00005701586472569716,
+        "boundCents": 0.002249100798584405,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 1,
+        "mode": "fixed-center",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 3.4375,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 133,
+        "hz": 3.437499884447666,
+        "cents": -0.0000581958219949816,
+        "boundCents": 0.0020292637483260083,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 1,
+        "mode": "normal-8-foot-floor",
+        "range": 1,
+        "input": 8.175798915643707,
+        "expected": 20,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 779,
+        "hz": 20.000000270517287,
+        "cents": 0.000023416436883294587,
+        "boundCents": 0.002015765406903904,
+        "seconds": 40
+      },
+      {
+        "transitions": [
+          0.5021315192743764,
+          1.0013605442176872
+        ],
+        "factory": 2,
+        "mode": "glide-rejoin",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 6.875,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 240,
+        "hz": 6.87499977463567,
+        "cents": -0.0000567503138579229,
+        "boundCents": 0.0022491007989688156,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 2,
+        "mode": "tracked-floor",
+        "range": 0.0078125,
+        "input": 8.175798915643707,
+        "expected": 0.15625,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 5,
+        "hz": 0.15625000214620144,
+        "cents": 0.00002377969275830678,
+        "boundCents": 0.002453564767234914,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 2,
+        "mode": "fixed-visible-minimum",
+        "range": 0.0078125,
+        "input": 55,
+        "expected": 0.4296875,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 15,
+        "hz": 0.4296874858488204,
+        "cents": -0.00005701586472569716,
+        "boundCents": 0.002249100798584405,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 2,
+        "mode": "fixed-center",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 3.4375,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 133,
+        "hz": 3.437499884447666,
+        "cents": -0.0000581958219949816,
+        "boundCents": 0.0020292637483260083,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 2,
+        "mode": "normal-8-foot-floor",
+        "range": 1,
+        "input": 8.175798915643707,
+        "expected": 20,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 779,
+        "hz": 20.000000270517287,
+        "cents": 0.000023416436883294587,
+        "boundCents": 0.002015765406903904,
+        "seconds": 40
+      },
+      {
+        "transitions": [
+          0.5021315192743764,
+          1.0013605442176872
+        ],
+        "factory": 3,
+        "mode": "glide-rejoin",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 6.875,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 240,
+        "hz": 6.87499977463567,
+        "cents": -0.0000567503138579229,
+        "boundCents": 0.0022491007989688156,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 3,
+        "mode": "tracked-floor",
+        "range": 0.0078125,
+        "input": 8.175798915643707,
+        "expected": 0.15625,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 5,
+        "hz": 0.15625000214620144,
+        "cents": 0.00002377969275830678,
+        "boundCents": 0.002453564767234914,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 3,
+        "mode": "fixed-visible-minimum",
+        "range": 0.0078125,
+        "input": 55,
+        "expected": 0.4296875,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 15,
+        "hz": 0.4296874858488204,
+        "cents": -0.00005701586472569716,
+        "boundCents": 0.002249100798584405,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 3,
+        "mode": "fixed-center",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 3.4375,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 133,
+        "hz": 3.437499884447666,
+        "cents": -0.0000581958219949816,
+        "boundCents": 0.0020292637483260083,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 3,
+        "mode": "normal-8-foot-floor",
+        "range": 1,
+        "input": 8.175798915643707,
+        "expected": 20,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 779,
+        "hz": 20.000000270517287,
+        "cents": 0.000023416436883294587,
+        "boundCents": 0.002015765406903904,
+        "seconds": 40
+      },
+      {
+        "transitions": [
+          0.5013333333333333,
+          1
+        ],
+        "factory": 1,
+        "mode": "glide-rejoin",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 6.875,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 240,
+        "hz": 6.874999733160228,
+        "cents": -0.00006719448826774975,
+        "boundCents": 0.00206636123775845,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 1,
+        "mode": "tracked-floor",
+        "range": 0.0078125,
+        "input": 8.175798915643707,
+        "expected": 0.15625,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 5,
+        "hz": 0.15625000378347703,
+        "cents": 0.00004192053884033052,
+        "boundCents": 0.0022542125234416817,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 1,
+        "mode": "fixed-visible-minimum",
+        "range": 0.0078125,
+        "input": 55,
+        "expected": 0.4296875,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 15,
+        "hz": 0.4296874831160535,
+        "cents": -0.0000680263300690478,
+        "boundCents": 0.002066361236605218,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 1,
+        "mode": "fixed-center",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 3.4375,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 133,
+        "hz": 3.4374998649754356,
+        "cents": -0.00006800265533674685,
+        "boundCents": 0.0018643859694135964,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 1,
+        "mode": "normal-8-foot-floor",
+        "range": 1,
+        "input": 8.175798915643707,
+        "expected": 20,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 779,
+        "hz": 20.000000483535647,
+        "cents": 0.00004185566830196431,
+        "boundCents": 0.0018519843998355016,
+        "seconds": 40
+      },
+      {
+        "transitions": [
+          0.5013333333333333,
+          1
+        ],
+        "factory": 2,
+        "mode": "glide-rejoin",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 6.875,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 240,
+        "hz": 6.874999733160228,
+        "cents": -0.00006719448826774975,
+        "boundCents": 0.00206636123775845,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 2,
+        "mode": "tracked-floor",
+        "range": 0.0078125,
+        "input": 8.175798915643707,
+        "expected": 0.15625,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 5,
+        "hz": 0.15625000378347703,
+        "cents": 0.00004192053884033052,
+        "boundCents": 0.0022542125234416817,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 2,
+        "mode": "fixed-visible-minimum",
+        "range": 0.0078125,
+        "input": 55,
+        "expected": 0.4296875,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 15,
+        "hz": 0.4296874831160535,
+        "cents": -0.0000680263300690478,
+        "boundCents": 0.002066361236605218,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 2,
+        "mode": "fixed-center",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 3.4375,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 133,
+        "hz": 3.4374998649754356,
+        "cents": -0.00006800265533674685,
+        "boundCents": 0.0018643859694135964,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 2,
+        "mode": "normal-8-foot-floor",
+        "range": 1,
+        "input": 8.175798915643707,
+        "expected": 20,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 779,
+        "hz": 20.000000483535647,
+        "cents": 0.00004185566830196431,
+        "boundCents": 0.0018519843998355016,
+        "seconds": 40
+      },
+      {
+        "transitions": [
+          0.5013333333333333,
+          1
+        ],
+        "factory": 3,
+        "mode": "glide-rejoin",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 6.875,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 240,
+        "hz": 6.874999733160228,
+        "cents": -0.00006719448826774975,
+        "boundCents": 0.00206636123775845,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 3,
+        "mode": "tracked-floor",
+        "range": 0.0078125,
+        "input": 8.175798915643707,
+        "expected": 0.15625,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 5,
+        "hz": 0.15625000378347703,
+        "cents": 0.00004192053884033052,
+        "boundCents": 0.0022542125234416817,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 3,
+        "mode": "fixed-visible-minimum",
+        "range": 0.0078125,
+        "input": 55,
+        "expected": 0.4296875,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 15,
+        "hz": 0.4296874831160535,
+        "cents": -0.0000680263300690478,
+        "boundCents": 0.002066361236605218,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 3,
+        "mode": "fixed-center",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 3.4375,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 133,
+        "hz": 3.4374998649754356,
+        "cents": -0.00006800265533674685,
+        "boundCents": 0.0018643859694135964,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 3,
+        "mode": "normal-8-foot-floor",
+        "range": 1,
+        "input": 8.175798915643707,
+        "expected": 20,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 779,
+        "hz": 20.000000483535647,
+        "cents": 0.00004185566830196431,
+        "boundCents": 0.0018519843998355016,
+        "seconds": 40
+      },
+      {
+        "transitions": [
+          0.5,
+          1
+        ],
+        "factory": 1,
+        "mode": "glide-rejoin",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 6.875,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 240,
+        "hz": 6.874999730148122,
+        "cents": -0.000067952984412936,
+        "boundCents": 0.001033180310194819,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 1,
+        "mode": "tracked-floor",
+        "range": 0.0078125,
+        "input": 8.175798915643707,
+        "expected": 0.15625,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 5,
+        "hz": 0.15625000378358264,
+        "cents": 0.0000419217089879355,
+        "boundCents": 0.0011271058947771924,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 1,
+        "mode": "fixed-visible-minimum",
+        "range": 0.0078125,
+        "input": 55,
+        "expected": 0.4296875,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 15,
+        "hz": 0.429687483116815,
+        "cents": -0.00006802326189109042,
+        "boundCents": 0.001033180310194819,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 1,
+        "mode": "fixed-center",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 3.4375,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 133,
+        "hz": 3.4374998656783546,
+        "cents": -0.00006764864299415911,
+        "boundCents": 0.0009321927338306237,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 1,
+        "mode": "normal-8-foot-floor",
+        "range": 1,
+        "input": 8.175798915643707,
+        "expected": 20,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 779,
+        "hz": 20.000000485846318,
+        "cents": 0.00004205568396929927,
+        "boundCents": 0.0009259919522488174,
+        "seconds": 40
+      },
+      {
+        "transitions": [
+          0.5,
+          1
+        ],
+        "factory": 2,
+        "mode": "glide-rejoin",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 6.875,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 240,
+        "hz": 6.874999730148122,
+        "cents": -0.000067952984412936,
+        "boundCents": 0.001033180310194819,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 2,
+        "mode": "tracked-floor",
+        "range": 0.0078125,
+        "input": 8.175798915643707,
+        "expected": 0.15625,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 5,
+        "hz": 0.15625000378358264,
+        "cents": 0.0000419217089879355,
+        "boundCents": 0.0011271058947771924,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 2,
+        "mode": "fixed-visible-minimum",
+        "range": 0.0078125,
+        "input": 55,
+        "expected": 0.4296875,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 15,
+        "hz": 0.429687483116815,
+        "cents": -0.00006802326189109042,
+        "boundCents": 0.001033180310194819,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 2,
+        "mode": "fixed-center",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 3.4375,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 133,
+        "hz": 3.4374998656783546,
+        "cents": -0.00006764864299415911,
+        "boundCents": 0.0009321927338306237,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 2,
+        "mode": "normal-8-foot-floor",
+        "range": 1,
+        "input": 8.175798915643707,
+        "expected": 20,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 779,
+        "hz": 20.000000485846318,
+        "cents": 0.00004205568396929927,
+        "boundCents": 0.0009259919522488174,
+        "seconds": 40
+      },
+      {
+        "transitions": [
+          0.5,
+          1
+        ],
+        "factory": 3,
+        "mode": "glide-rejoin",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 6.875,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 240,
+        "hz": 6.874999730148122,
+        "cents": -0.000067952984412936,
+        "boundCents": 0.001033180310194819,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 3,
+        "mode": "tracked-floor",
+        "range": 0.0078125,
+        "input": 8.175798915643707,
+        "expected": 0.15625,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 5,
+        "hz": 0.15625000378358264,
+        "cents": 0.0000419217089879355,
+        "boundCents": 0.0011271058947771924,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 3,
+        "mode": "fixed-visible-minimum",
+        "range": 0.0078125,
+        "input": 55,
+        "expected": 0.4296875,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 15,
+        "hz": 0.429687483116815,
+        "cents": -0.00006802326189109042,
+        "boundCents": 0.001033180310194819,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 3,
+        "mode": "fixed-center",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 3.4375,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 133,
+        "hz": 3.4374998656783546,
+        "cents": -0.00006764864299415911,
+        "boundCents": 0.0009321927338306237,
+        "seconds": 40
+      },
+      {
+        "transitions": [],
+        "factory": 3,
+        "mode": "normal-8-foot-floor",
+        "range": 1,
+        "input": 8.175798915643707,
+        "expected": 20,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 779,
+        "hz": 20.000000485846318,
+        "cents": 0.00004205568396929927,
+        "boundCents": 0.0009259919522488174,
+        "seconds": 40
+      }
+    ]
+  },
+  "normalNative": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.0.0 Safari/537.36",
+    "offline": [
+      {
+        "rate": 44100,
+        "nativeHold": true,
+        "observed": [
+          0.25002267956733704,
+          0.5,
+          0.25,
+          0,
+          0
+        ]
+      },
+      {
+        "rate": 44100,
+        "nativeHold": false,
+        "observed": [
+          0.25002267956733704,
+          0.5,
+          0.25,
+          0,
+          0
+        ]
+      },
+      {
+        "rate": 48000,
+        "nativeHold": true,
+        "observed": [
+          0.25,
+          0.5,
+          0.25,
+          0,
+          0
+        ]
+      },
+      {
+        "rate": 48000,
+        "nativeHold": false,
+        "observed": [
+          0.25,
+          0.5,
+          0.25,
+          0,
+          0
+        ]
+      },
+      {
+        "rate": 96000,
+        "nativeHold": true,
+        "observed": [
+          0.25,
+          0.5,
+          0.25,
+          0,
+          0
+        ]
+      },
+      {
+        "rate": 96000,
+        "nativeHold": false,
+        "observed": [
+          0.25,
+          0.5,
+          0.25,
+          0,
+          0
+        ]
+      }
+    ],
+    "voices": [
+      {
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "heldRms": 0.581304143399164,
+        "releaseRms": 0.5490633908799633,
+        "endedRms": 0,
+        "handbackHz": 440,
+        "before": {
+          "createdOsc": 6,
+          "createdGain": 15,
+          "connects": 27,
+          "disconnects": 12,
+          "starts": 6,
+          "stops": 3,
+          "createdControls": 6,
+          "controlStarts": 6,
+          "controlStops": 3
+        },
+        "after": {
+          "createdOsc": 6,
+          "createdGain": 15,
+          "connects": 27,
+          "disconnects": 12,
+          "starts": 6,
+          "stops": 3,
+          "createdControls": 6,
+          "controlStarts": 6,
+          "controlStops": 3
+        },
+        "liveAfterTeardown": 0,
+        "controlsAfterTeardown": 0,
+        "finalControlStarts": 6,
+        "finalControlStops": 6
+      },
+      {
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "heldRms": 0.5751115512002006,
+        "releaseRms": 0.5467638306362269,
+        "endedRms": 0,
+        "handbackHz": 440,
+        "before": {
+          "createdOsc": 6,
+          "createdGain": 15,
+          "connects": 27,
+          "disconnects": 12,
+          "starts": 6,
+          "stops": 3,
+          "createdControls": 6,
+          "controlStarts": 6,
+          "controlStops": 3
+        },
+        "after": {
+          "createdOsc": 6,
+          "createdGain": 15,
+          "connects": 27,
+          "disconnects": 12,
+          "starts": 6,
+          "stops": 3,
+          "createdControls": 6,
+          "controlStarts": 6,
+          "controlStops": 3
+        },
+        "liveAfterTeardown": 0,
+        "controlsAfterTeardown": 0,
+        "finalControlStarts": 6,
+        "finalControlStops": 6
+      },
+      {
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "heldRms": 0.6006455245658325,
+        "releaseRms": 0.5560284403557972,
+        "endedRms": 0,
+        "handbackHz": 440,
+        "before": {
+          "createdOsc": 6,
+          "createdGain": 15,
+          "connects": 27,
+          "disconnects": 12,
+          "starts": 6,
+          "stops": 3,
+          "createdControls": 6,
+          "controlStarts": 6,
+          "controlStops": 3
+        },
+        "after": {
+          "createdOsc": 6,
+          "createdGain": 15,
+          "connects": 27,
+          "disconnects": 12,
+          "starts": 6,
+          "stops": 3,
+          "createdControls": 6,
+          "controlStarts": 6,
+          "controlStops": 3
+        },
+        "liveAfterTeardown": 0,
+        "controlsAfterTeardown": 0,
+        "finalControlStarts": 6,
+        "finalControlStops": 6
+      }
+    ],
+    "pitch": [
+      {
+        "rate": 44100,
+        "label": "held footage 32",
+        "expectedHz": 110,
+        "measuredHz": 109.99999493969744,
+        "effectiveHz": 110,
+        "quantizationBoundHz": 0.006774726039789882
+      },
+      {
+        "rate": 44100,
+        "label": "held footage 16",
+        "expectedHz": 220,
+        "measuredHz": 219.9999906214636,
+        "effectiveHz": 220,
+        "quantizationBoundHz": 0.013466326652121363
+      },
+      {
+        "rate": 44100,
+        "label": "held footage 8",
+        "expectedHz": 440,
+        "measuredHz": 439.99997852784276,
+        "effectiveHz": 440,
+        "quantizationBoundHz": 0.026932653138050832
+      },
+      {
+        "rate": 44100,
+        "label": "held footage 4",
+        "expectedHz": 880,
+        "measuredHz": 879.9999075213042,
+        "effectiveHz": 880,
+        "quantizationBoundHz": 0.05378281426513928
+      },
+      {
+        "rate": 44100,
+        "label": "held footage 2",
+        "expectedHz": 1760,
+        "measuredHz": 1760.0001811704858,
+        "effectiveHz": 1760,
+        "quantizationBoundHz": 0.10756565090685775
+      },
+      {
+        "rate": 44100,
+        "label": "nonzero modulation",
+        "expectedHz": 479.82340237271336,
+        "measuredHz": 479.82343209433077,
+        "effectiveHz": 479.82340237271336,
+        "quantizationBoundHz": 0.029412093095162004
+      },
+      {
+        "rate": 44100,
+        "label": "modulation switch off",
+        "expectedHz": 440,
+        "measuredHz": 439.99998439753136,
+        "effectiveHz": 440,
+        "quantizationBoundHz": 0.02693265349733787
+      },
+      {
+        "rate": 44100,
+        "label": "next note after switch off",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.8833053776676,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.03022449193898727
+      },
+      {
+        "rate": 44100,
+        "label": "mod wheel zero",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.883305760307,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.030224491962403895
+      },
+      {
+        "rate": 44100,
+        "label": "bent A4 wheel 25",
+        "expectedHz": 415.3046975799451,
+        "measuredHz": 415.30465541667866,
+        "effectiveHz": 415.3046975799451,
+        "quantizationBoundHz": 0.025479251969741122
+      },
+      {
+        "rate": 44100,
+        "label": "successive bent B4 wheel 25",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.1637470031031,
+        "effectiveHz": 466.1637610698684,
+        "quantizationBoundHz": 0.028565992413333824
+      },
+      {
+        "rate": 44100,
+        "label": "bend plus modulation wheel 25",
+        "expectedHz": 508.35518662380014,
+        "measuredHz": 508.35520052461703,
+        "effectiveHz": 508.35518613501114,
+        "quantizationBoundHz": 0.031087413201714337
+      },
+      {
+        "rate": 44100,
+        "label": "modulation off preserves bend 25",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.1637740235106,
+        "effectiveHz": 466.1637610698684,
+        "quantizationBoundHz": 0.028565994069114142
+      },
+      {
+        "rate": 44100,
+        "label": "bend centered from 25",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.8832766010131,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.030307297000329244
+      },
+      {
+        "rate": 44100,
+        "label": "bent A4 wheel 75",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.1637690526019,
+        "effectiveHz": 466.1637615180899,
+        "quantizationBoundHz": 0.02848343308888247
+      },
+      {
+        "rate": 44100,
+        "label": "successive bent B4 wheel 75",
+        "expectedHz": 523.2511306011974,
+        "measuredHz": 523.2511581213398,
+        "effectiveHz": 523.2511300980857,
+        "quantizationBoundHz": 0.03208490921799492
+      },
+      {
+        "rate": 44100,
+        "label": "bend plus modulation wheel 75",
+        "expectedHz": 570.6094040464444,
+        "measuredHz": 570.6094319763423,
+        "effectiveHz": 570.6094034977971,
+        "quantizationBoundHz": 0.034908316894582035
+      },
+      {
+        "rate": 44100,
+        "label": "modulation off preserves bend 75",
+        "expectedHz": 523.2511306011974,
+        "measuredHz": 523.2511398012331,
+        "effectiveHz": 523.2511300980857,
+        "quantizationBoundHz": 0.032002215032536224
+      },
+      {
+        "rate": 44100,
+        "label": "bend centered from 75",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.88330574899084,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.030224491961711373
+      },
+      {
+        "rate": 48000,
+        "label": "held footage 32",
+        "expectedHz": 110,
+        "measuredHz": 109.99999589015941,
+        "effectiveHz": 110,
+        "quantizationBoundHz": 0.006813062808512125
+      },
+      {
+        "rate": 48000,
+        "label": "held footage 16",
+        "expectedHz": 220,
+        "measuredHz": 219.99999155455743,
+        "effectiveHz": 220,
+        "quantizationBoundHz": 0.013444443928334065
+      },
+      {
+        "rate": 48000,
+        "label": "held footage 8",
+        "expectedHz": 440,
+        "measuredHz": 439.9999897902003,
+        "effectiveHz": 440,
+        "quantizationBoundHz": 0.026978817657147176
+      },
+      {
+        "rate": 48000,
+        "label": "held footage 4",
+        "expectedHz": 880,
+        "measuredHz": 879.9999437917994,
+        "effectiveHz": 880,
+        "quantizationBoundHz": 0.05377777434283219
+      },
+      {
+        "rate": 48000,
+        "label": "held footage 2",
+        "expectedHz": 1760,
+        "measuredHz": 1760.0000720993592,
+        "effectiveHz": 1760,
+        "quantizationBoundHz": 0.10746600495749625
+      },
+      {
+        "rate": 48000,
+        "label": "nonzero modulation",
+        "expectedHz": 479.82340237271336,
+        "measuredHz": 479.82341611684086,
+        "effectiveHz": 479.82340237271336,
+        "quantizationBoundHz": 0.02933620082304801
+      },
+      {
+        "rate": 48000,
+        "label": "modulation switch off",
+        "expectedHz": 440,
+        "measuredHz": 439.99998251749923,
+        "effectiveHz": 440,
+        "quantizationBoundHz": 0.026978817211217903
+      },
+      {
+        "rate": 48000,
+        "label": "next note after switch off",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.8832945517063,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.03024810416027374
+      },
+      {
+        "rate": 48000,
+        "label": "mod wheel zero",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.8832701121687,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.030248102663463287
+      },
+      {
+        "rate": 48000,
+        "label": "bent A4 wheel 25",
+        "expectedHz": 415.3046975799451,
+        "measuredHz": 415.3046618037278,
+        "effectiveHz": 415.3046975799451,
+        "quantizationBoundHz": 0.025394284006763627
+      },
+      {
+        "rate": 48000,
+        "label": "successive bent B4 wheel 25",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.16373070816616,
+        "effectiveHz": 466.1637610698684,
+        "quantizationBoundHz": 0.02856317536674877
+      },
+      {
+        "rate": 48000,
+        "label": "bend plus modulation wheel 25",
+        "expectedHz": 508.35518662380014,
+        "measuredHz": 508.3551794160806,
+        "effectiveHz": 508.35518613501114,
+        "quantizationBoundHz": 0.031120543365033365
+      },
+      {
+        "rate": 48000,
+        "label": "modulation off preserves bend 25",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.1637172528015,
+        "effectiveHz": 466.1637610698684,
+        "quantizationBoundHz": 0.02856317454230038
+      },
+      {
+        "rate": 48000,
+        "label": "bend centered from 25",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.88325071243435,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.03015834449764628
+      },
+      {
+        "rate": 48000,
+        "label": "bent A4 wheel 75",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.1637567858939,
+        "effectiveHz": 466.1637615180899,
+        "quantizationBoundHz": 0.028563176964605193
+      },
+      {
+        "rate": 48000,
+        "label": "successive bent B4 wheel 75",
+        "expectedHz": 523.2511306011974,
+        "measuredHz": 523.251146289107,
+        "effectiveHz": 523.2511300980857,
+        "quantizationBoundHz": 0.03195515334782304
+      },
+      {
+        "rate": 48000,
+        "label": "bend plus modulation wheel 75",
+        "expectedHz": 570.6094040464444,
+        "measuredHz": 570.6093508058191,
+        "effectiveHz": 570.6094034977971,
+        "quantizationBoundHz": 0.03496510541308386
+      },
+      {
+        "rate": 48000,
+        "label": "modulation off preserves bend 75",
+        "expectedHz": 523.2511306011974,
+        "measuredHz": 523.2511474146226,
+        "effectiveHz": 523.2511300980857,
+        "quantizationBoundHz": 0.03195515341655871
+      },
+      {
+        "rate": 48000,
+        "label": "bend centered from 75",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.88325142802375,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.03024810151914444
+      },
+      {
+        "rate": 96000,
+        "label": "held footage 32",
+        "expectedHz": 110,
+        "measuredHz": 109.99999550958128,
+        "effectiveHz": 110,
+        "quantizationBoundHz": 0.006813062784940282
+      },
+      {
+        "rate": 96000,
+        "label": "held footage 16",
+        "expectedHz": 220,
+        "measuredHz": 219.9999910848151,
+        "effectiveHz": 220,
+        "quantizationBoundHz": 0.01362612557394688
+      },
+      {
+        "rate": 96000,
+        "label": "held footage 8",
+        "expectedHz": 440,
+        "measuredHz": 439.999984751368,
+        "effectiveHz": 440,
+        "quantizationBoundHz": 0.027069350292310113
+      },
+      {
+        "rate": 96000,
+        "label": "held footage 4",
+        "expectedHz": 880,
+        "measuredHz": 879.9999618263083,
+        "effectiveHz": 880,
+        "quantizationBoundHz": 0.05377777544494106
+      },
+      {
+        "rate": 96000,
+        "label": "held footage 2",
+        "expectedHz": 1760,
+        "measuredHz": 1759.9998879678722,
+        "effectiveHz": 1760,
+        "quantizationBoundHz": 0.10755554870914774
+      },
+      {
+        "rate": 96000,
+        "label": "nonzero modulation",
+        "expectedHz": 479.82340237271336,
+        "measuredHz": 479.82341058721437,
+        "effectiveHz": 479.82340237271336,
+        "quantizationBoundHz": 0.029426188830014903
+      },
+      {
+        "rate": 96000,
+        "label": "modulation switch off",
+        "expectedHz": 440,
+        "measuredHz": 439.9999832588347,
+        "effectiveHz": 440,
+        "quantizationBoundHz": 0.02706935020048759
+      },
+      {
+        "rate": 96000,
+        "label": "next note after switch off",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.8832876939838,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.030429230109971662
+      },
+      {
+        "rate": 96000,
+        "label": "mod wheel zero",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.88328872544463,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.03042923017352222
+      },
+      {
+        "rate": 96000,
+        "label": "bent A4 wheel 25",
+        "expectedHz": 415.3046975799451,
+        "measuredHz": 415.30466174337823,
+        "effectiveHz": 415.3046975799451,
+        "quantizationBoundHz": 0.025666365617392127
+      },
+      {
+        "rate": 96000,
+        "label": "successive bent B4 wheel 25",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.16373001053125,
+        "effectiveHz": 466.1637610698684,
+        "quantizationBoundHz": 0.02847335401795238
+      },
+      {
+        "rate": 96000,
+        "label": "bend plus modulation wheel 25",
+        "expectedHz": 508.35518662380014,
+        "measuredHz": 508.35517421591095,
+        "effectiveHz": 508.35518613501114,
+        "quantizationBoundHz": 0.03130147643649513
+      },
+      {
+        "rate": 96000,
+        "label": "modulation off preserves bend 25",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.16372152940437,
+        "effectiveHz": 466.1637610698684,
+        "quantizationBoundHz": 0.028653564598024595
+      },
+      {
+        "rate": 96000,
+        "label": "bend centered from 25",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.8832783699292,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.030429229535496254
+      },
+      {
+        "rate": 96000,
+        "label": "bent A4 wheel 75",
+        "expectedHz": 466.1637615180899,
+        "measuredHz": 466.1637714580043,
+        "effectiveHz": 466.1637615180899,
+        "quantizationBoundHz": 0.028653567666972905
+      },
+      {
+        "rate": 96000,
+        "label": "successive bent B4 wheel 75",
+        "expectedHz": 523.2511306011974,
+        "measuredHz": 523.251164201535,
+        "effectiveHz": 523.2511300980857,
+        "quantizationBoundHz": 0.03204491611152223
+      },
+      {
+        "rate": 96000,
+        "label": "bend plus modulation wheel 75",
+        "expectedHz": 570.6094040464444,
+        "measuredHz": 570.6094051434632,
+        "effectiveHz": 570.6094034977971,
+        "quantizationBoundHz": 0.034965108742719894
+      },
+      {
+        "rate": 96000,
+        "label": "modulation off preserves bend 75",
+        "expectedHz": 523.2511306011974,
+        "measuredHz": 523.2511384169877,
+        "effectiveHz": 523.2511300980857,
+        "quantizationBoundHz": 0.03222595924729901
+      },
+      {
+        "rate": 96000,
+        "label": "bend centered from 75",
+        "expectedHz": 493.8833012561241,
+        "measuredHz": 493.88330190904924,
+        "effectiveHz": 493.88330078125,
+        "quantizationBoundHz": 0.030248104610877517
+      }
+    ],
+    "osc3Activation": [
+      {
+        "rate": 44100,
+        "path": "sustain",
+        "referenceHz": 534.7092115319006,
+        "joinedHz": 1009.3950130010218,
+        "errorCents": -0.0026859408276277835,
+        "boundCents": 2.163903521949829
+      },
+      {
+        "rate": 44100,
+        "path": "overlap",
+        "referenceHz": 646.3903936898067,
+        "joinedHz": 1220.3370888325928,
+        "errorCents": 0.16245990705617136,
+        "boundCents": 1.911761335351626
+      },
+      {
+        "rate": 44100,
+        "path": "handback",
+        "referenceHz": 599.7593168884956,
+        "joinedHz": 1132.2463561952113,
+        "errorCents": 0.07879279030977453,
+        "boundCents": 2.2918462647741435
+      },
+      {
+        "rate": 48000,
+        "path": "sustain",
+        "referenceHz": 534.7088538993137,
+        "joinedHz": 1009.395822067106,
+        "errorCents": -0.00014038413107165883,
+        "boundCents": 2.3691950482161115
+      },
+      {
+        "rate": 48000,
+        "path": "overlap",
+        "referenceHz": 645.9422046055244,
+        "joinedHz": 1219.3686637130577,
+        "errorCents": -0.01113826578544339,
+        "boundCents": 1.7272489939672555
+      },
+      {
+        "rate": 48000,
+        "path": "handback",
+        "referenceHz": 600.2335274740362,
+        "joinedHz": 1133.0293929173731,
+        "errorCents": -0.09262831682787048,
+        "boundCents": 2.3814172516067873
+      },
+      {
+        "rate": 96000,
+        "path": "sustain",
+        "referenceHz": 534.7087452278847,
+        "joinedHz": 1009.3961958091492,
+        "errorCents": 0.0008524748482604251,
+        "boundCents": 2.0427000841375493
+      },
+      {
+        "rate": 96000,
+        "path": "overlap",
+        "referenceHz": 637.7259348376718,
+        "joinedHz": 1203.968470672794,
+        "errorCents": 0.1469835542834943,
+        "boundCents": 1.8962313177151606
+      },
+      {
+        "rate": 96000,
+        "path": "handback",
+        "referenceHz": 600.263895379917,
+        "joinedHz": 1133.1350739608017,
+        "errorCents": -0.018745412538980297,
+        "boundCents": 1.880073385285604
+      }
+    ],
+    "frequencyModes": [
+      {
+        "rate": 44100,
+        "actualRate": 44100,
+        "nativeHold": true,
+        "nearDeadline": false,
+        "events": [
+          {
+            "time": 0.2525170068027211
+          },
+          {
+            "time": 0.5021315192743764
+          },
+          {
+            "time": 0.7517460317460317
+          },
+          {
+            "time": 0.9026757369614512
+          }
+        ],
+        "rejoin": 0.9026757369614512,
+        "deadline": 1.2521315192743763,
+        "bridgeEnd": 0.9056757369614512,
+        "maxBridgeError": 3.007065392974596,
+        "bridgeBound": 4.325685803130875,
+        "maxTrackedError": 0.00006103515625
+      },
+      {
+        "rate": 44100,
+        "actualRate": 44100,
+        "nativeHold": true,
+        "nearDeadline": true,
+        "events": [
+          {
+            "time": 0.2525170068027211
+          },
+          {
+            "time": 0.5021315192743764
+          },
+          {
+            "time": 0.7517460317460317
+          },
+          {
+            "time": 0.9026757369614512
+          }
+        ],
+        "rejoin": 0.9026757369614512,
+        "deadline": 0.901,
+        "bridgeEnd": 0.9056757369614512,
+        "maxBridgeError": 4.621118990102218,
+        "bridgeBound": 6.616741353383459,
+        "maxTrackedError": 0
+      },
+      {
+        "rate": 44100,
+        "actualRate": 44100,
+        "nativeHold": false,
+        "nearDeadline": false,
+        "events": [
+          {
+            "time": 0.2525170068027211
+          },
+          {
+            "time": 0.5021315192743764
+          },
+          {
+            "time": 0.7517460317460317
+          },
+          {
+            "time": 0.9026757369614512
+          }
+        ],
+        "rejoin": 0.9026757369614512,
+        "deadline": 1.2521315192743763,
+        "bridgeEnd": 0.9056757369614512,
+        "maxBridgeError": 3.007065392974596,
+        "bridgeBound": 4.325685803130875,
+        "maxTrackedError": 0.00006103515625
+      },
+      {
+        "rate": 44100,
+        "actualRate": 44100,
+        "nativeHold": false,
+        "nearDeadline": true,
+        "events": [
+          {
+            "time": 0.2525170068027211
+          },
+          {
+            "time": 0.5021315192743764
+          },
+          {
+            "time": 0.7517460317460317
+          },
+          {
+            "time": 0.9026757369614512
+          }
+        ],
+        "rejoin": 0.9026757369614512,
+        "deadline": 0.901,
+        "bridgeEnd": 0.9056757369614512,
+        "maxBridgeError": 4.621118990102218,
+        "bridgeBound": 6.616741353383459,
+        "maxTrackedError": 0
+      },
+      {
+        "rate": 48000,
+        "actualRate": 48000,
+        "nativeHold": true,
+        "nearDeadline": false,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5013333333333333
+          },
+          {
+            "time": 0.752
+          },
+          {
+            "time": 0.9013333333333333
+          }
+        ],
+        "rejoin": 0.9013333333333333,
+        "deadline": 1.2513333333333332,
+        "bridgeEnd": 0.9043333333333333,
+        "maxBridgeError": 0.00007714165576544474,
+        "bridgeBound": 3.9888707729763455,
+        "maxTrackedError": 0.00006103515625
+      },
+      {
+        "rate": 48000,
+        "actualRate": 48000,
+        "nativeHold": true,
+        "nearDeadline": true,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5013333333333333
+          },
+          {
+            "time": 0.752
+          },
+          {
+            "time": 0.9013333333333333
+          }
+        ],
+        "rejoin": 0.9013333333333333,
+        "deadline": 0.901,
+        "bridgeEnd": 0.9043333333333333,
+        "maxBridgeError": 0.00008138020825754211,
+        "bridgeBound": 6.111311111111111,
+        "maxTrackedError": 0
+      },
+      {
+        "rate": 48000,
+        "actualRate": 48000,
+        "nativeHold": false,
+        "nearDeadline": false,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5013333333333333
+          },
+          {
+            "time": 0.752
+          },
+          {
+            "time": 0.9013333333333333
+          }
+        ],
+        "rejoin": 0.9013333333333333,
+        "deadline": 1.2513333333333332,
+        "bridgeEnd": 0.9043333333333333,
+        "maxBridgeError": 0.00007714165576544474,
+        "bridgeBound": 3.9888707729763455,
+        "maxTrackedError": 0.00006103515625
+      },
+      {
+        "rate": 48000,
+        "actualRate": 48000,
+        "nativeHold": false,
+        "nearDeadline": true,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5013333333333333
+          },
+          {
+            "time": 0.752
+          },
+          {
+            "time": 0.9013333333333333
+          }
+        ],
+        "rejoin": 0.9013333333333333,
+        "deadline": 0.901,
+        "bridgeEnd": 0.9043333333333333,
+        "maxBridgeError": 0.00008138020825754211,
+        "bridgeBound": 6.111311111111111,
+        "maxTrackedError": 0
+      },
+      {
+        "rate": 96000,
+        "actualRate": 96000,
+        "nativeHold": true,
+        "nearDeadline": false,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5
+          },
+          {
+            "time": 0.7506666666666667
+          },
+          {
+            "time": 0.9
+          }
+        ],
+        "rejoin": 0.9,
+        "deadline": 1.25,
+        "bridgeEnd": 0.903,
+        "maxBridgeError": 0.00008265177416433289,
+        "bridgeBound": 1.9964202707926433,
+        "maxTrackedError": 0.00006103515625
+      },
+      {
+        "rate": 96000,
+        "actualRate": 96000,
+        "nativeHold": true,
+        "nearDeadline": true,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5
+          },
+          {
+            "time": 0.7506666666666667
+          },
+          {
+            "time": 0.9
+          }
+        ],
+        "rejoin": 0.9,
+        "deadline": 0.901,
+        "bridgeEnd": 0.901,
+        "maxBridgeError": 0.00004069010424245789,
+        "bridgeBound": 9.166866666666666,
+        "maxTrackedError": 0
+      },
+      {
+        "rate": 96000,
+        "actualRate": 96000,
+        "nativeHold": false,
+        "nearDeadline": false,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5
+          },
+          {
+            "time": 0.7506666666666667
+          },
+          {
+            "time": 0.9
+          }
+        ],
+        "rejoin": 0.9,
+        "deadline": 1.25,
+        "bridgeEnd": 0.903,
+        "maxBridgeError": 0.00008265177416433289,
+        "bridgeBound": 1.9964202707926433,
+        "maxTrackedError": 0.00006103515625
+      },
+      {
+        "rate": 96000,
+        "actualRate": 96000,
+        "nativeHold": false,
+        "nearDeadline": true,
+        "events": [
+          {
+            "time": 0.25066666666666665
+          },
+          {
+            "time": 0.5
+          },
+          {
+            "time": 0.7506666666666667
+          },
+          {
+            "time": 0.9
+          }
+        ],
+        "rejoin": 0.9,
+        "deadline": 0.901,
+        "bridgeEnd": 0.901,
+        "maxBridgeError": 0.00004069010424245789,
+        "bridgeBound": 9.166866666666666,
+        "maxTrackedError": 0
+      }
+    ]
+  },
+  "productionDryPitchAndFinalRelease": [
+    {
+      "scenario": "osc3:lo:0:0:50:0",
+      "rate": 44100,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 3.4375,
+          "measured": 3.437499887243692,
+          "cents": -0.00005678765460018906,
+          "bound": 0.0019700151396496043
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 3.0624643436074157,
+          "measured": 3.062464136732643,
+          "cents": -0.00011694786378290313,
+          "bound": 0.0019708729064775773
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ],
+      "captureWindow": "Initial complete 40-second capture; strict bound passed"
+    },
+    {
+      "scenario": "osc3:lo:0:0:50:0",
+      "rate": 48000,
+      "checks": [
+        {
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 3.4375,
+          "measured": 3.4374998649664135,
+          "cents": -0.00006800719926928394,
+          "bound": 0.0018232597865328207
+        },
+        {
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 3.0624643436074157,
+          "measured": 3.0624641804053927,
+          "cents": -0.00009225932946469084,
+          "bound": 0.0018257042212094807
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ],
+      "captureWindow": "Initial complete 40-second capture; strict bound passed"
+    },
+    {
+      "scenario": "osc3:lo:0:0:50:0",
+      "rate": 96000,
+      "checks": [
+        {
+          "discardedIntervals": 0,
+          "label": "keyboard-off OSC3 sounds its fixed application pitch",
+          "expected": 3.4375,
+          "measured": 3.4374998650622564,
+          "cents": -0.00006795892971648634,
+          "bound": 0.000911629653159256
+        },
+        {
+          "discardedIntervals": 1,
+          "label": "OSC3 joins at the replayed pitch",
+          "expected": 3.0624643436074157,
+          "measured": 3.06246417971826,
+          "cents": -0.00009264777064050299,
+          "bound": 0.0012551714450135777
+        },
+        {
+          "label": "OSC3 releases",
+          "rms": 0
+        }
+      ],
+      "publicationChecks": [],
+      "filterAttacks": [
+        1727.0159503785326
+      ],
+      "captureWindow": "Connection boundaries trimmed; longest contiguous crossing run; strict bound unchanged"
+    }
+  ],
+  "mutations": [
+    {
+      "name": "historical-main-3ee013e",
+      "summary": [
+        "Tests  26 failed | 20 passed (46)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "historical-unmute-only",
+      "summary": [
+        "Tests  26 failed | 20 passed (46)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "normal-range-drift",
+      "summary": [
+        "Tests  15 failed | 31 passed (46)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "global-floor-lowered",
+      "summary": [
+        "Tests  4 failed | 42 passed (46)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "historical-lo",
+      "summary": [
+        "Tests  4 failed | 42 passed (46)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "slow-synthetic-lo",
+      "summary": [
+        "Tests  3 failed | 43 passed (46)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "mixer-muted",
+      "summary": [
+        "Tests  3 failed | 43 passed (46)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "fixed-range-only",
+      "summary": [
+        "Tests  1 failed | 45 passed (46)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "freeze-logical-notes",
+      "summary": [
+        "Tests  26 failed | 20 passed (46)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "rebase-from-fixed",
+      "summary": [
+        "Tests  7 failed | 39 passed (46)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "retune-from-fixed",
+      "summary": [
+        "Tests  2 failed | 44 passed (46)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "delay-rejoin-deadline",
+      "summary": [
+        "Tests  10 failed | 36 passed (46)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "semitone-off-knob",
+      "summary": [
+        "Tests  16 failed | 30 passed (46)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "instant-fixed",
+      "summary": [
+        "Tests  3 failed | 43 passed (46)"
+      ],
+      "fixtureExceptions": 0
+    }
+  ],
+  "manualListening": "pending for Space Mod, Dream Pad, Watery Lead and custom LO patches",
+  "hardwareCalibration": "not verified; approved application approximation",
+  "guardsAndVoiceFrequencyChanged": false,
+  "presetsChanged": false,
+  "staticBaselinesChanged": false
+}

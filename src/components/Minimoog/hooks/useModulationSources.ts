@@ -60,7 +60,8 @@ export function useModulationSources() {
             // Authentic Minimoog uses 8-12Hz base frequency for musical vibrato
             const baseFreq = 10; // Musical frequency for vibrato effect
             const rangeMultiplier = rangeToMultiplier[oscillator3.range] || 1;
-            const modulationFreq = baseFreq * rangeMultiplier;
+            // Preserve the independent synthetic LO rate; audible LO uses 1/128.
+            const modulationFreq = oscillator3.range === "lo" ? 5 : baseFreq * rangeMultiplier;
             const phase = (modulationFreq * time) % 1;
 
             // Generate the actual oscillator waveform

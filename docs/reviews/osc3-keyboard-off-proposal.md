@@ -1,6 +1,6 @@
 # OSC3 keyboard-off proposal after PR #30
 
-Status: architecture and compatibility policy approved by the maintainer; implemented on `fix/osc3-keyboard-independent-pitch` from latest main `3ee013e`, open as [PR #31](https://github.com/stevebarakat/Minimoog/pull/31) for independent review; not merged. PR #30 completed the test/documentation/licensing follow-ups with 989 application tests / 66 files and 78 DSP/runtime checks.
+Status: architecture and compatibility policy approved by the maintainer; implemented on `fix/osc3-keyboard-independent-pitch` from latest main `3ee013e`, merged as [PR #31](https://github.com/stevebarakat/Minimoog/pull/31), merge `ce86b36`. PR #30 completed the test/documentation/licensing follow-ups with 989 application tests / 66 files and 78 DSP/runtime checks.
 
 The maintainer approved H8=440 Hz as an **application approximation**, the proposed logarithmic six-octave taper across −8…+8 with the same slope for valid saved values up to ±12, preserved master tuning/bend/modulation, and a continuous 3 ms mode bridge shortened where necessary to retain tracked deadlines. Newly audible off-mode patches are intentional. The synthetic modulation source stays unchanged and LO calibration remains separate. The investigation/proposal below records the evidence and design; the implementation and verification section records delivered behavior.
 
@@ -123,3 +123,8 @@ VOICE_BROWSER_URL=http://127.0.0.1:9250 VOICE_APP_URL=http://localhost:5192 node
 Keyboard-off OSC3 is a **gated fixed-pitch voice**, not an always-audible output bypass. Audible OSC3 and its synthetic OSC3 modulation source remain decoupled in rate, knob response and phase. LO still duplicates 16′. The 440 Hz anchor and logarithmic taper remain application approximations. Automated correctness does not establish hardware calibration or listening quality; neither is claimed.
 
 Filter coefficients, delay buffers, WASM behavior, MIDI policy, branding and analog warmth remain unchanged. Neither Huovilainen processor is removed or renamed. Source/modulation unification and unused-processor removal are separate future work.
+
+
+## Follow-up after merge
+
+The [LO investigation](lo-range-proposal.md) adds an isolated footage-only fixed-pitch regression; removing the owner's `rangeChanged` condition fails it. It also corrects the stale gain-only comment in `useEnvelopes.ts` without changing emitted JavaScript. Space Mod, Dream Pad and Watery Lead are the three factory presets whose enabled off-keyboard OSC3 became audible in PR #31; their settings are unchanged and **manual listening remains pending for all three**. The LO proposal records their settings, startup-readiness investigation, later validation baseline and guard/source decisions. This does not change the original PR #31 measurements above.

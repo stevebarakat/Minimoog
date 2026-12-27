@@ -1,0 +1,356 @@
+{
+  "baseline": "ce86b36",
+  "baselineGate": {
+    "applicationTests": 1026,
+    "applicationFiles": 67,
+    "dspRuntimeChecks": 78
+  },
+  "scope": "LO investigation and PR31 test/comment/documentation follow-ups only; no LO production implementation.",
+  "followupGate": {
+    "applicationTests": 1027,
+    "applicationFiles": 67,
+    "expectedFailures": 0,
+    "dspRuntimeChecks": 78,
+    "audioOfflineChecks": 6,
+    "eslint": "pass",
+    "css": "pass",
+    "applicationTypes": "pass",
+    "testTypes": "pass",
+    "reproducibleFilterBuild": "Emscripten 4.0.14 byte-for-byte match",
+    "productionBuild": "pass",
+    "distributionSourceLicenses": "pass"
+  },
+  "commentOnlyEmittedJavaScriptUnchanged": true,
+  "presets": {
+    "definitionsIncludingDevelopmentStarter": 36,
+    "productionDefinitions": 35,
+    "loSelections": 0,
+    "pr31AudibilityAffected": [
+      {
+        "id": "space-mod",
+        "name": "Space Mod",
+        "osc3Control": false,
+        "ranges": [
+          "16",
+          "32",
+          "32"
+        ],
+        "osc3": {
+          "waveform": "pulse1",
+          "range": "32",
+          "frequency": 1.38,
+          "enabled": true,
+          "volume": 6
+        },
+        "nominalFixedHz": 157.46197991068763,
+        "manualListening": "pending"
+      },
+      {
+        "id": "dream-pad",
+        "name": "Dream Pad",
+        "osc3Control": false,
+        "ranges": [
+          "16",
+          "16",
+          "16"
+        ],
+        "osc3": {
+          "waveform": "pulse2",
+          "range": "16",
+          "frequency": -4,
+          "enabled": true,
+          "volume": 3
+        },
+        "nominalFixedHz": 77.78174593052023,
+        "manualListening": "pending"
+      },
+      {
+        "id": "watery-lead",
+        "name": "Watery Lead",
+        "osc3Control": false,
+        "ranges": [
+          "8",
+          "2",
+          "8"
+        ],
+        "osc3": {
+          "waveform": "rev_saw",
+          "range": "8",
+          "frequency": -1.79,
+          "enabled": true,
+          "volume": 7.37
+        },
+        "nominalFixedHz": 276.30343996527546,
+        "manualListening": "pending"
+      }
+    ],
+    "settingsChanged": false
+  },
+  "mutationHistoricalAnchor": "3ee013e",
+  "mutations": [
+    {
+      "name": "historical-main-3ee013e",
+      "summary": [
+        "Tests  23 failed | 15 passed (38)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "historical-unmute-only",
+      "summary": [
+        "Tests  23 failed | 15 passed (38)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "mixer-muted",
+      "summary": [
+        "Tests  3 failed | 35 passed (38)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "fixed-range-only",
+      "summary": [
+        "Tests  1 failed | 37 passed (38)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "freeze-logical-notes",
+      "summary": [
+        "Tests  26 failed | 12 passed (38)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "rebase-from-fixed",
+      "summary": [
+        "Tests  7 failed | 31 passed (38)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "retune-from-fixed",
+      "summary": [
+        "Tests  2 failed | 36 passed (38)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "delay-rejoin-deadline",
+      "summary": [
+        "Tests  10 failed | 28 passed (38)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "semitone-off-knob",
+      "summary": [
+        "Tests  16 failed | 22 passed (38)"
+      ],
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "instant-fixed",
+      "summary": [
+        "Tests  3 failed | 35 passed (38)"
+      ],
+      "fixtureExceptions": 0
+    }
+  ],
+  "proposedMapping": {
+    "status": "not implemented; application approximation requiring approval",
+    "audibleLoFactor": 0.0078125,
+    "neutralFixedVisibleMinimumHz": 0.4296875,
+    "neutralFixedCenterHz": 3.4375,
+    "neutralFixedVisibleMaximumHz": 27.5,
+    "visibleMinimumPeriodSeconds": 2.327272727272727,
+    "overlapWith32Hz": [
+      13.75,
+      27.5
+    ],
+    "retainedUnscaledFloorHz": 20,
+    "proposedUnbentLoFloorHz": 0.15625,
+    "nominalPointOneHzImplemented": false,
+    "currentAnalyticLoHz": 5,
+    "tableOnlyAnalyticLoHz": 0.078125,
+    "recommendedAnalyticLoHz": 5
+  },
+  "nativeFeasibility": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.0.0 Safari/537.36",
+    "scope": "Feasibility probe with a hypothetical 1/128 range getter on the unchanged VoiceFrequency class. No production range-table or source changes; no filter, mixer, VCA or listening verification.",
+    "rows": [
+      {
+        "mode": "tracked-floor",
+        "range": 0.0078125,
+        "input": 8.175798915643707,
+        "expected": 0.15625,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 5,
+        "hz": 0.1562500021466887,
+        "cents": 0.000023785091428850968,
+        "boundCents": 0.002453564767234914,
+        "seconds": 40
+      },
+      {
+        "mode": "fixed-visible-minimum",
+        "range": 0.0078125,
+        "input": 55,
+        "expected": 0.4296875,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 15,
+        "hz": 0.4296874858488204,
+        "cents": -0.00005701586472569716,
+        "boundCents": 0.002249100798584405,
+        "seconds": 40
+      },
+      {
+        "mode": "fixed-center",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 3.4375,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 133,
+        "hz": 3.437499884447666,
+        "cents": -0.0000581958219949816,
+        "boundCents": 0.0020292637483260083,
+        "seconds": 40
+      },
+      {
+        "mode": "normal-8-foot-floor",
+        "range": 1,
+        "input": 8.175798915643707,
+        "expected": 20,
+        "requestedRate": 44100,
+        "actualRate": 44100,
+        "cycles": 779,
+        "hz": 20.0000002722885,
+        "cents": 0.00002356975582083899,
+        "boundCents": 0.0020157654072883147,
+        "seconds": 40
+      },
+      {
+        "mode": "tracked-floor",
+        "range": 0.0078125,
+        "input": 8.175798915643707,
+        "expected": 0.15625,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 5,
+        "hz": 0.15625000378398107,
+        "cents": 0.000041926123565824976,
+        "boundCents": 0.0022542125234416817,
+        "seconds": 40
+      },
+      {
+        "mode": "fixed-visible-minimum",
+        "range": 0.0078125,
+        "input": 55,
+        "expected": 0.4296875,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 15,
+        "hz": 0.4296874831160535,
+        "cents": -0.0000680263300690478,
+        "boundCents": 0.002066361236605218,
+        "seconds": 40
+      },
+      {
+        "mode": "fixed-center",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 3.4375,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 133,
+        "hz": 3.4374998649754356,
+        "cents": -0.00006800265533674685,
+        "boundCents": 0.0018643859694135964,
+        "seconds": 40
+      },
+      {
+        "mode": "normal-8-foot-floor",
+        "range": 1,
+        "input": 8.175798915643707,
+        "expected": 20,
+        "requestedRate": 48000,
+        "actualRate": 48000,
+        "cycles": 779,
+        "hz": 20.000000483308803,
+        "cents": 0.00004183603219492997,
+        "boundCents": 0.0018519843998355016,
+        "seconds": 40
+      },
+      {
+        "mode": "tracked-floor",
+        "range": 0.0078125,
+        "input": 8.175798915643707,
+        "expected": 0.15625,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 5,
+        "hz": 0.15625000378261386,
+        "cents": 0.00004191097507480347,
+        "boundCents": 0.0011271058947771924,
+        "seconds": 40
+      },
+      {
+        "mode": "fixed-visible-minimum",
+        "range": 0.0078125,
+        "input": 55,
+        "expected": 0.4296875,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 15,
+        "hz": 0.429687483116815,
+        "cents": -0.00006802326189109042,
+        "boundCents": 0.001033180310194819,
+        "seconds": 40
+      },
+      {
+        "mode": "fixed-center",
+        "range": 0.0078125,
+        "input": 440,
+        "expected": 3.4375,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 133,
+        "hz": 3.4374998656783546,
+        "cents": -0.00006764864299415911,
+        "boundCents": 0.0009321927338306237,
+        "seconds": 40
+      },
+      {
+        "mode": "normal-8-foot-floor",
+        "range": 1,
+        "input": 8.175798915643707,
+        "expected": 20,
+        "requestedRate": 96000,
+        "actualRate": 96000,
+        "cycles": 779,
+        "hz": 20.000000483399518,
+        "cents": 0.0000418438845619234,
+        "boundCents": 0.0009259919522488174,
+        "seconds": 40
+      }
+    ]
+  },
+  "nativeProductionLoVerificationPerformed": false,
+  "readinessInvestigation": {
+    "harness": "scripts/voice-app.check.mjs",
+    "navigationFixedWaitMs": 1500,
+    "powerFixedWaitMs": 2000,
+    "existingBoundedDomWaitMs": 10000,
+    "replacementImplemented": false,
+    "requirement": "Bounded navigation, committed page controls, running persistent graph and acknowledged worklet routing; error and cancellation coverage before replacement."
+  },
+  "limits": [
+    "No hardware calibration or manual listening performed.",
+    "No production LO mapping, global guard, synthetic source, preset, DSP or processor changes.",
+    "Native owner-only probe is hypothetical and excludes full-app routing/filter/VCA behavior."
+  ]
+}

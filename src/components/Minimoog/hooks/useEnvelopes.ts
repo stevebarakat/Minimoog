@@ -93,8 +93,8 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
       generation.voiceSource = active?.note === note ? active.source : null;
       osc1?.triggerAttack?.(note);
       osc2?.triggerAttack?.(note);
-      // Track the same note/glide while muted. Keyboard control owns mixer
-      // gain only, so enabling OSC3 exposes its current pitch without an attack.
+      // Keep OSC3's logical note/glide current in either pitch mode. Its
+      // frequency owner handles rejoin; mixer gain is independent of keyboard control.
       osc3?.triggerAttack?.(note);
       filterEnvelope?.triggerAttack?.(note);
       loudness.triggerAttack();

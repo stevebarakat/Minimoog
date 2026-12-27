@@ -14,7 +14,7 @@ import { useModulationSources } from "../useModulationSources";
 
 vi.mock("@/store/synthStore", () => ({ useSynthStore: vi.fn() }));
 
-function setup(sampleRate = 48000, native = true) {
+function setup(sampleRate = 48000, native = true, productionFine = false) {
   const state = createMockStore({ osc3Control: false, glideOn: false, masterTune: createMasterTuneRange(0),
     pitchWheel: createPitchWheelRange(50), oscillatorModulationOn: false, decaySwitchOn: true });
   for (const key of ["oscillator1", "oscillator2", "oscillator3"] as const) {
@@ -32,7 +32,7 @@ function setup(sampleRate = 48000, native = true) {
     const { setModSignalFunction } = manager;
     useEffect(() => setModSignalFunction(signal), [setModSignalFunction]);
     const config = (oscillatorKey: "oscillator1" | "oscillator2" | "oscillator3") => ({
-      oscillatorKey, detuneCents: 0, volumeBoost: 1, oscillatorModulation: manager,
+      oscillatorKey, detuneCents: productionFine ? ({oscillator1:2,oscillator2:-1,oscillator3:0}[oscillatorKey]) : 0, volumeBoost: 1, oscillatorModulation: manager,
       createOscillator: (p: Parameters<typeof createBaseOscillator>[0], m?: AudioNode) => {
         const voice = createBaseOscillator(p, () => { throw Error("Standard waveform fixture"); }, m);
         const start = voice.start;
@@ -97,7 +97,7 @@ it.each(["32", "16", "8", "4", "2", "lo"] as const)("preserves %s footage, maste
   h.patch({ oscillator3: { ...h.state.oscillator3, range, frequency: createFrequencyRange(4) },
     masterTune: createMasterTuneRange(2), pitchWheel: createPitchWheelRange(75),
     oscillatorModulationOn: true, modWheel: createModWheelRange(50) }); h.advance(32);
-  const factor = { "32": .25, "16": .5, "8": 1, "4": 2, "2": 4, lo: .5 }[range];
+  const factor = { "32": .25, "16": .5, "8": 1, "4": 2, "2": 4, lo: 1 / 128 }[range];
   expect(h.hz()).toBeCloseTo(440 * factor * 2 ** (1.5 + 2 / 12 + 137.5 / 1200), 8);
   h.patch({ oscillatorModulationOn: false }); h.advance(3);
   expect(h.hz()).toBeCloseTo(440 * factor * 2 ** (1.5 + 2 / 12 + 100 / 1200), 8);
@@ -212,4 +212,51 @@ it.each(["tuning", "range"])("keeps hidden glide equivalent through live %s edit
   const now = h.context.currentTime;
   for (const time of [now + .003, now + .1, now + 3]) expect(h.hz(time)).toBeCloseTo(h.effectivePitch(h.oscillators[0], time), 9);
   expect(h.param(h.node.frequency).calls.slice(-1)[0].time).toBe(h.param(h.oscillators[0].frequency).calls.slice(-1)[0].time);
+});
+
+
+it("retargets fixed-pitch OSC3 when only its footage changes", () => {
+  const h = setup(); h.on("C5"); h.advance(500);
+  const graph = [...h.graphEvents], gate = [...h.param(h.vca.gain).calls];
+  const attacks = h.filter.triggerAttack.mock.calls.length, gain = h.gain();
+  const otherSchedules = h.oscillators.slice(0, 2).map(node => [...h.param(node.frequency).calls]);
+  expect(h.hz()).toBe(440);
+  const now = h.context.currentTime;
+  h.patch({ oscillator3: { ...h.state.oscillator3, range: "4" } }); // No tuning/mode edit to mask the range path.
+  expect(h.hz(now)).toBe(440);
+  expect(h.hz(now + .0015)).toBeCloseTo(660, 9);
+  h.advance(3); expect(h.hz()).toBe(880);
+  h.patch({ oscillator3: { ...h.state.oscillator3, range: "32" } }); h.advance(3);
+  expect(h.hz()).toBe(110);
+  h.oscillators.slice(0, 2).forEach((node, i) => expect(h.param(node.frequency).calls).toEqual(otherSchedules[i]));
+  expect(h.graphEvents).toEqual(graph); expect(h.param(h.vca.gain).calls).toEqual(gate);
+  expect(h.filter.triggerAttack.mock.calls).toHaveLength(attacks); expect(h.gain()).toBe(gain);
+  h.patch({ osc3Control: true }); h.advance(3);
+  expect(h.hz()).toBeCloseTo(523.2511306011972 / 4, 10);
+});
+
+
+it.each(["oscillator1", "oscillator2", "oscillator3"] as const)("$key LO retains tracking, floor and original glide deadline", key => {
+  const h = setup(48000, true, true); h.patch({ osc3Control: true, [key]: { ...h.state[key], range: "lo" } });
+  h.on("A4"); h.advance(5); const node = h.oscillators[Number(key.slice(-1)) - 1];
+  const ratio = 2 ** (({oscillator1:2,oscillator2:-1,oscillator3:0}[key]) / 1200);
+  expect(h.effectivePitch(node)).toBeCloseTo(440 / 128 * ratio, 10);
+  h.patch({ glideOn: true, glideTime: createGlideTimeRange(10) }); h.on("A5", "midi");
+  const now = h.context.currentTime;
+  expect(h.effectivePitch(node, now + 1)).toBeCloseTo(660 / 128 * ratio, 10);
+  expect(h.effectivePitch(node, now + 2)).toBeCloseTo(880 / 128 * ratio, 10);
+});
+
+it.each(["triangle", "sawtooth", "pulse1", "pulse2", "pulse3"] as const)("preserves synthetic LO %s samples at 5 Hz", waveform => {
+  const state = createMockStore({ osc3FilterEgSwitch: false, noiseLfoSwitch: true, modMix: createModMixRange(0),
+    oscillator3: { ...createMockStore().oscillator3, waveform, range: "lo" } });
+  vi.mocked(useSynthStore).mockImplementation(() => state);
+  const h = renderHook(useModulationSources);
+  for (const t of [0, .013, .037, .099, .251]) {
+    const phase = (5 * t) % 1;
+    const expected = waveform === "sawtooth" ? 2 * phase - 1 : waveform === "triangle" ? (phase < .5 ? 4 * phase - 1 : 3 - 4 * phase) : phase < ({pulse1:.5,pulse2:.8,pulse3:.2}[waveform]) ? 1 : -1;
+    expect(h.result.current.getModulationSignal(t)).toBe(expected);
+    state.osc3Control = false; h.rerender();
+    expect(h.result.current.getModulationSignal(t)).toBe(expected);
+  }
 });
