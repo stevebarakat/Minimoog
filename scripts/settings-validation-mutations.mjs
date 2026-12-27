@@ -3,7 +3,7 @@ const root=process.cwd(),scratch=await fs.mkdtemp(path.join(os.tmpdir(),'setting
 for(const file of ['src/utils/settingsContract.ts','src/utils/settingsPrimitives.ts','src/utils/typedStorage.ts','src/types/branded.ts','src/utils/__tests__/settingsValidation.test.ts','src/utils/__tests__/fixtures/settings-baseline.json']){await fs.mkdir(path.dirname(path.join(scratch,file)),{recursive:true});await fs.copyFile(path.join(root,file),path.join(scratch,file));}
 const rows=[];
 for(const[name,file,before,after,pattern]of [
- ['historical-unchecked-storage','src/utils/typedStorage.ts','    const result = validatePersistedSettings(input);','    return input as SynthSettings;\n    const result = validatePersistedSettings(input);','repairs null volume'],
+ ['historical-unchecked-storage','src/utils/typedStorage.ts','    const result = validatePersistedSettings(input);','    return input as SynthSettings;\n    const result = validatePersistedSettings(input);','repairs null volume|contains malformed JSON'],
  ['comparison-only-number','src/utils/settingsPrimitives.ts','Number.isFinite(value) && value >= range[0] && value <= range[1]','!(value < range[0] || value > range[1])','brands reject non-finite'],
  ['shallow-reconstruction','src/utils/settingsContract.ts','  let repaired = false;','  return {settings: {...DEFAULT_SYNTH_STATE, ...(record(input)?input:{})} as PersistentSettings, repaired:true};\n  let repaired = false;','preserves siblings'],
  ['drop-falsy','src/utils/settingsContract.ts','if (SETTINGS_FIELDS[path]?.(value))','if (value && SETTINGS_FIELDS[path]?.(value))','preserves siblings'],

@@ -13,7 +13,7 @@
       "name": "historical-unchecked-storage",
       "rejected": true,
       "summary": [
-        "Tests  1 failed | 47 skipped (48)"
+        "Tests  2 failed | 46 skipped (48)"
       ]
     },
     {
@@ -1250,5 +1250,6 @@
     "cleanStartupAfterReset": true,
     "deniedFeedback": "Saved settings could not be cleared. Check browser storage access.",
     "urlRetainedForDeferredPRB": true
-  }
+  },
+  "verificationBuild": "Isolated git archive of PR content, excluding concurrent workspace branding edits"
 }
