@@ -1,6 +1,6 @@
 # Delay-buffer sizing and safety proposal
 
-Status: **awaiting approval; no delay production changes**. Baseline main `6687c31`, merged PR #36. Phase 5 remains complete. Permitted filter regression/documentation follow-ups are included; no filter DSP, oscillator scheduling, source architecture or preset changes.
+Status: **approved and implemented, awaiting independent review**. [Implementation and evidence](delay-buffer-implementation.md). The investigation checkpoint below is historical; its defective measurements are not current candidate results. Baseline main `6687c31`, merged PR #36. Phase 5 remains complete. Permitted filter regression/documentation follow-ups are included; no filter DSP, oscillator scheduling, source architecture or preset changes.
 
 ## Ownership and current behavior
 

@@ -1,5 +1,7 @@
 // Paired with isolated old/new release servers; no production service worker changes.
 import fs from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const delayMode=process.argv.includes('--delay');
 const endpoint=process.env.VOICE_BROWSER_URL??'http://127.0.0.1:9261';
 const target=(await(await fetch(endpoint+'/json')).json()).find(t=>t.type==='page');
 const ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise(r=>ws.addEventListener('open',r,{once:true}));let id=0;const pending=new Map();
@@ -12,20 +14,21 @@ const injection=await send('Page.addScriptToEvaluateOnNewDocument',{source:`
  window.AudioContext=class extends Native{constructor(o){super({...o,sampleRate:48000});upgradeProbe.context=this;upgradeProbe.meter=this.createAnalyser();upgradeProbe.meter.fftSize=4096;const mute=this.createGain();mute.gain.value=0;connect.call(upgradeProbe.meter,mute);connect.call(mute,this.destination);}};
  AudioNode.prototype.connect=function(t,...r){return connect.call(this,t===this.context.destination?upgradeProbe.meter:t,...r);};
  const add=Worklet.prototype.addModule;Worklet.prototype.addModule=function(url,...r){upgradeProbe.urls.push(String(url));return add.call(this,url,...r);};
- const WorkletNode=AudioWorkletNode;window.AudioWorkletNode=class extends WorkletNode{constructor(...a){super(...a);upgradeProbe.names.push(a[1]);if(String(a[1]).includes('huovilainen')){upgradeProbe.node=this;this.port.addEventListener('message',e=>{if(e.data?.type==='filter-ready')upgradeProbe.ready=true;});this.port.start();}}};
+ const WorkletNode=AudioWorkletNode;window.AudioWorkletNode=class extends WorkletNode{constructor(...a){super(...a);upgradeProbe.names.push(a[1]);if(a[1]==='delay-processor'){upgradeProbe.delay=this;upgradeProbe.delayMeter=this.context.createAnalyser();upgradeProbe.delayMeter.fftSize=4096;connect.call(this,upgradeProbe.delayMeter);}if(String(a[1]).includes('huovilainen')){upgradeProbe.node=this;this.port.addEventListener('message',e=>{if(e.data?.type==='filter-ready')upgradeProbe.ready=true;});this.port.start();}}};
 `});
 const waitPage=()=>evaluate(async()=>{const end=performance.now()+15000;while(!document.querySelector('[data-testid="power-button"]')){if(performance.now()>end)throw Error('DOM timeout');await new Promise(r=>setTimeout(r,10));}return true;});
 const rows=[];
 try{
  await send('Page.enable');await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
  await send('Network.enable');
- for(const port of [5198,5199]){
+ const ports=(process.env.UPGRADE_PORTS??'5198,5199').split(',').map(Number);
+ for(const port of ports){
   const origin='http://localhost:'+port;await send('Storage.clearDataForOrigin',{origin,storageTypes:'all'});await send('Page.navigate',{url:origin});await new Promise(r=>setTimeout(r,300));await waitPage();
   await evaluate(async old=>{
    await navigator.serviceWorker.ready;const end=performance.now()+15000;while(!navigator.serviceWorker.controller){if(performance.now()>end)throw Error('old control timeout');await new Promise(r=>setTimeout(r,10));}
    const names=await caches.keys();const cache=await caches.open(old.legacy?'minimoog-audio-v1':names.filter(n=>n.startsWith('minimoog-release-')).at(-1));
-   for(const path of ['/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js','/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js?v='+old.version])await cache.put(path,new Response(old.bytes,{headers:{'Content-Type':'application/javascript'}}));
-  },{legacy:port===5199,version:process.env.HISTORICAL_VERSION,bytes:await fs.readFile('scripts/fixtures/historical-huovilainen-basic.txt','utf8')});
+   for(const path of [old.path,old.path+'?v='+old.version])await cache.put(path,new Response(old.bytes,{headers:{'Content-Type':'application/javascript'}}));
+  },{legacy:port===ports[1],path:delayMode?'/audio/audio-processors/delay-processor.js':'/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js',version:delayMode?createHash('sha256').update(await fs.readFile('scripts/fixtures/historical-delay-processor.txt')).digest('hex').slice(0,16):process.env.HISTORICAL_VERSION,bytes:await fs.readFile(delayMode?'scripts/fixtures/historical-delay-processor.txt':'scripts/fixtures/historical-huovilainen-basic.txt','utf8')});
   // Wait for the second OLD application to finish loading before switching the deployment.
   const second=await send('Target.createTarget',{url:origin});
   const attached=await send('Target.attachToTarget',{targetId:second.targetId,flatten:true});
@@ -50,9 +53,9 @@ try{
   if(!other.result.value.includes(index)||oldWindow.result.value.includes(index))throw Error('old window did not reload to new release');
   await send('Target.closeTarget',{targetId:second.targetId});
   await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
-  await send('Page.navigate',{url:origin+'/?filter_type=huovilainen&filter_contour=0&filter_mod_on=false&osc_mod_on=false&loudness_attack=0&loudness_sustain=10&osc1_enabled=true&osc2_enabled=false&osc3_enabled=false&effects_enabled=false'});
+  await send('Page.navigate',{url:origin+'/?filter_type=huovilainen&filter_contour=0&filter_mod_on=false&osc_mod_on=false&loudness_attack=0&loudness_sustain=10&osc1_enabled=true&osc2_enabled=false&osc3_enabled=false&effects_enabled=false'+(delayMode?'&delay_enabled=true&delay_mix=10&delay_time=10&delay_feedback=0':'')});
   await new Promise(r=>setTimeout(r,500));await waitPage();
-  const result=await evaluate(async()=>{
+  const result=await evaluate(async delayMode=>{
    const wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async f=>{const end=performance.now()+20000;while(!f()){if(performance.now()>end)throw Error('audio ready timeout');await wait(10);}};
    document.querySelector('[data-testid="power-button"]').click();await until(()=>upgradeProbe.ready);
    const p=upgradeProbe;const key=document.querySelector('[data-testid="key-C4"]');key.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}));
@@ -62,8 +65,8 @@ try{
    if(!(high>1e-5&&low<high*.5))throw Error(JSON.stringify({high,low}));
    const url=p.urls.find(u=>u.includes('/huovilainen-worklet-processor.js?v='));if(!url||!p.names.includes('huovilainen-worklet-processor-optimized'))throw Error('wrong processor');
    const bytes=await(await fetch(url)).text();if(!bytes.includes('exports.setSampleRate(sampleRate)')||!bytes.includes('huovilainen-worklet-processor-optimized'))throw Error('stale basic bytes');
-   const cachesNow=await caches.keys();return {actualRate:p.context.sampleRate,high,low,url,registration:p.names,ready:p.ready,caches:cachesNow,offline:true};
-  });rows.push({origin,legacy:port===5199,...failedInstall,oldWindowReloaded:true,...result});
+   let delayEvidence=null;if(delayMode){if(!p.delay)throw Error('delay unavailable');p.delay.parameters.get('delayTime').setValueAtTime(2,p.context.currentTime);p.delay.parameters.get('feedback').setValueAtTime(0,p.context.currentTime);p.delay.parameters.get('wetLevel').setValueAtTime(1,p.context.currentTime);p.delay.parameters.get('dryLevel').setValueAtTime(0,p.context.currentTime);p.node.port.postMessage({filterControls:{cutoff:5,contour:0,keyboardControl1:false,keyboardControl2:false}});await wait(2300);const a=new Float32Array(4096);p.delayMeter.getFloatTimeDomainData(a);const rms=Math.sqrt(a.reduce((s,v)=>s+v*v,0)/a.length);if(!a.every(Number.isFinite)||!(rms>1e-6))throw Error('offline 2s delay');const delayUrl=p.urls.find(u=>u.includes('/delay-processor.js?v=')),text=await(await fetch(delayUrl)).text();if(!text.includes('Math.ceil(sampleRate * 2)')||!text.includes('Number.isFinite(currentDelayTime)'))throw Error('old delay bytes');delayEvidence={url:delayUrl,rms,seconds:2,finite:true};}const cachesNow=await caches.keys();return {actualRate:p.context.sampleRate,high,low,url,registration:p.names,ready:p.ready,caches:cachesNow,offline:true,delayEvidence};
+  },delayMode);rows.push({origin,legacy:port===ports[1],...failedInstall,oldWindowReloaded:true,...result});
   await send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
  }
 }finally{await fs.writeFile(process.argv[2]??'/tmp/filter-upgrade-native.json',JSON.stringify(rows,null,2));await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:injection.identifier});await send('Page.navigate',{url:'about:blank'});ws.close();}

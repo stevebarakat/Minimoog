@@ -3,13 +3,14 @@ class DelayProcessor extends AudioWorkletProcessor {
     super();
 
     // Initialize delay buffer
-    this.bufferSize = 44100 * 2; // 2 seconds max delay
+    this.bufferSize = Math.ceil(sampleRate * 2); // 2 seconds at the rendering rate
     this.delayBuffer = new Float32Array(this.bufferSize);
     this.writeIndex = 0;
     this.readIndex = 0;
 
     // Default parameters
-    this.delayTime = options.delayTime || 0.1; // seconds
+    this.delayTime = Number.isFinite(options.delayTime) && options.delayTime >= 0.001 && options.delayTime <= 2
+      ? options.delayTime : 0.1; // seconds
     this.feedback = options.feedback || 0.3; // 0-1
     this.wetLevel = options.wetLevel || 0.5; // 0-1
     this.dryLevel = options.dryLevel || 0.5; // 0-1
@@ -22,7 +23,7 @@ class DelayProcessor extends AudioWorkletProcessor {
   updateReadIndex() {
     const delaySamples = Math.floor(this.delayTime * sampleRate);
     this.readIndex =
-      (this.writeIndex - delaySamples + this.bufferSize) % this.bufferSize;
+      ((this.writeIndex - delaySamples) % this.bufferSize + this.bufferSize) % this.bufferSize;
   }
 
   process(inputs, outputs, parameters) {
@@ -54,7 +55,8 @@ class DelayProcessor extends AudioWorkletProcessor {
       : this.enabled;
 
     // Update delay time if changed
-    if (currentDelayTime !== this.delayTime) {
+    if (Number.isFinite(currentDelayTime) && currentDelayTime >= 0.001 &&
+        currentDelayTime <= 2 && currentDelayTime !== this.delayTime) {
       this.delayTime = currentDelayTime;
       this.updateReadIndex();
     }

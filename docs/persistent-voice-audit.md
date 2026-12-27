@@ -989,3 +989,8 @@ Historical 96 kHz composition sensitivity is reproduced (one of three, 1.01523 a
 ## After merged PR #36
 
 Main `6687c31` completes actual-rate filter coefficients and processor rename, independently approved. The retained file is `huovilainen-worklet-processor.js`, registered as `huovilainen-worklet-processor-optimized`; older filenames in prior records are historical. [Independent reviewer measurements/limitations](reviews/pr36-independent-follow-ups.md) include the remaining 96k release-equivalence failure; native measurement reliability remains open. Five smoothing/clamp regressions and isolated mutations pass without DSP changes. [Delay proposal](reviews/delay-buffer-proposal.md) reproduces allocation/index defects and stops before implementation. Manual release tasks remain unchanged.
+
+
+## Approved delay safety correction after PR #36
+
+The [delay implementation report](reviews/delay-buffer-implementation.md) records actual-rate one-ring allocation, non-negative wrapping and narrow invalid-time rejection with unchanged taps, gain/feedback/bypass/tail semantics. Implementation awaits independent review. Full gate: 1,057 application tests / 67 files, 167 DSP/runtime checks and ten offline checks. Native production echo/lifecycle tests cover actual 44.1/48/96k; current/legacy real-browser upgrades load the new asset offline. The five filter follow-up tests, their mutations, attributed review measurements, native 96k intermittence and stress-bound limitations remain intact. No filter DSP, oscillator scheduling, fallback, constructor processorOptions or preset correction is included. Manual release tasks remain open.

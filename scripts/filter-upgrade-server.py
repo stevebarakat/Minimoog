@@ -16,6 +16,7 @@ class Handler(SimpleHTTPRequestHandler):
   super().do_GET()
  def end_headers(self):self.send_header('Cache-Control','no-store');super().end_headers()
  def log_message(self,*a):pass
-for port,legacy in [(5198,False),(5199,True)]:
+first_port=int(sys.argv[2]) if len(sys.argv)>2 else 5198
+for port,legacy in [(first_port,False),(first_port+1,True)]:
  s=ThreadingHTTPServer(('127.0.0.1',port),Handler);s.new=False;s.fail=False;s.legacy=legacy;threading.Thread(target=s.serve_forever,daemon=True).start()
 threading.Event().wait()
