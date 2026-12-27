@@ -4,6 +4,7 @@ import {
   mapContourAmount,
   mapEnvelopeTime,
   calculateKeyboardControlledCutoff,
+  noteToFrequency,
 } from "@/utils";
 import { calculateKeyboardControlOffset } from "./useKeyboardControl";
 
@@ -51,10 +52,6 @@ export function useFilterEnvelope({
           return;
         }
 
-        // Only trigger envelope if contour amount is greater than 0
-        if (filterContourAmount <= 0) {
-          return;
-        }
 
         // Apply keyboard control offset to the base cutoff
         // Use the single source of truth for keyboard-controlled cutoff calculation
@@ -72,7 +69,14 @@ export function useFilterEnvelope({
         const sustainLevel = Math.max(0.01, filterSustain / 10); // Convert 0-10 to 0.01-1
 
         if (filterNode instanceof AudioWorkletNode) {
+          const selected = note ?? (typeof activeKeys === "string" ? activeKeys : activeKeys?.note);
+          const noteOctaves = selected ? Math.log2(noteToFrequency(selected) / noteToFrequency("C4")) : 0;
+          if (filterContourAmount <= 0) {
+            filterNode.port.postMessage({ noteTracking: { octaves: noteOctaves } });
+            return;
+          }
           filterNode.port.postMessage({
+            noteOctaves,
             envelopeAttack: {
               startCutoff: baseCutoff,
               peakCutoff,
@@ -91,10 +95,6 @@ export function useFilterEnvelope({
           return;
         }
 
-        // Only trigger envelope if contour amount is greater than 0
-        if (filterContourAmount <= 0) {
-          return;
-        }
 
         // Apply keyboard control offset to the base cutoff
         // Use the single source of truth for keyboard-controlled cutoff calculation

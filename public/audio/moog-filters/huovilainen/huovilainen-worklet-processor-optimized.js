@@ -46,8 +46,12 @@ class HuovilainenOptimizedWorkletProcessor extends AudioWorkletProcessor {
     this.setEnvelopeDecayTime = null;
     this.setEnvelopeSustainLevel = null;
     this.updateEnvelope = null;
+    this.setFilterControls = null;
+    this.setKeyboardOctaves = null;
+    this.setFilterModulation = null;
 
     this.port.onmessage = (e) => {
+      if (!(e.data instanceof ArrayBuffer) && this.applyControlMessage(e.data)) return;
       // Handle WASM instantiation
       if (e.data instanceof ArrayBuffer) {
         this.initializeWasm(e.data);
@@ -78,6 +82,10 @@ class HuovilainenOptimizedWorkletProcessor extends AudioWorkletProcessor {
         seed: () => Math.floor(Math.random() * 1000000),
         // Math functions required by the WASM module
         fmin: Math.min,
+        fmaxf: Math.max,
+        expf: Math.exp,
+        exp2f: x => 2 ** x,
+        powf: Math.pow,
         fmax: Math.max,
         fabs: Math.abs,
         sqrt: Math.sqrt,
@@ -176,6 +184,9 @@ class HuovilainenOptimizedWorkletProcessor extends AudioWorkletProcessor {
         this.setEnvelopeDecayTime = exports.setEnvelopeDecayTime;
         this.setEnvelopeSustainLevel = exports.setEnvelopeSustainLevel;
         this.updateEnvelope = exports.updateEnvelope;
+        this.setFilterControls = exports.setFilterControls;
+        this.setKeyboardOctaves = exports.setKeyboardOctaves;
+        this.setFilterModulation = exports.setFilterModulation;
 
         this.port.postMessage({ type: "filter-ready" });
         this.reportPerformance("initialized");
@@ -338,6 +349,35 @@ class HuovilainenOptimizedWorkletProcessor extends AudioWorkletProcessor {
     return totalMemory;
   }
 
+  applyControlMessage(data) {
+    if (this.disposed) return true;
+    if (this.updateEnvelope) this.updateEnvelope(this.frameCount / sampleRate);
+    if (data.type === "parameter-update") {
+      this.port.onmessage({ data: { [data.parameter]: data.value } });
+      return true;
+    }
+    if (data.filterControls) {
+      const c = data.filterControls;
+      this.setFilterControls?.(c.cutoff, Number(c.keyboardControl1), Number(c.keyboardControl2), c.contour);
+      return true;
+    }
+    if (data.filterModulation) {
+      const m = data.filterModulation;
+      this.setFilterModulation?.(Number(m.enabled), m.signal, m.wheel);
+      return true;
+    }
+    if (data.noteTracking) {
+      this.setKeyboardOctaves?.(data.noteTracking.octaves);
+      return true;
+    }
+    if (data.envelopeAttack && Number.isFinite(data.noteOctaves)) this.setKeyboardOctaves?.(data.noteOctaves);
+    if (data.setEnvelopeCutoff !== undefined) {
+      this.setEnvelopeCutoff?.(data.setEnvelopeCutoff);
+      return true;
+    }
+    return false;
+  }
+
   cleanup() {
     this.disposed = true;
     // Clear WASM memory reference
@@ -354,6 +394,9 @@ class HuovilainenOptimizedWorkletProcessor extends AudioWorkletProcessor {
     this.setEnvelopeDecayTime = null;
     this.setEnvelopeSustainLevel = null;
     this.updateEnvelope = null;
+    this.setFilterControls = null;
+    this.setKeyboardOctaves = null;
+    this.setFilterModulation = null;
 
     // Clear buffers
     this.inputStart = null;
@@ -389,14 +432,7 @@ class HuovilainenOptimizedWorkletProcessor extends AudioWorkletProcessor {
       return true;
     }
 
-    // Update envelope timing with optimized time calculation
-    if (this.updateEnvelope) {
-      const currentTime = this.frameCount / 44100;
-      if (Math.abs(currentTime - this.lastTime) > 0.001) {
-        this.updateEnvelope(currentTime);
-        this.lastTime = currentTime;
-      }
-    }
+    if (this.updateEnvelope) this.updateEnvelope(this.frameCount / sampleRate);
 
     // Copy input data efficiently
     this.inputBuffer.set(inputList[0][0]);

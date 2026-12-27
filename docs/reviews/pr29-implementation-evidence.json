@@ -1,0 +1,469 @@
+{
+  "nativeSpectralControls": [
+    {
+      "mode": "plain",
+      "rate": 44100,
+      "modulationInputProbe": 0.5,
+      "readings": [
+        {
+          "label": "attack",
+          "actualTime": 0.5369614512471655,
+          "bandEnergy": 0.0008282918701583286
+        },
+        {
+          "label": "decay",
+          "actualTime": 1.340952380952381,
+          "bandEnergy": 0.0013158821542355408
+        },
+        {
+          "label": "sustain",
+          "actualTime": 2.0956009070294783,
+          "bandEnergy": 0.0005854863255082982
+        },
+        {
+          "label": "release",
+          "actualTime": 2.739954648526077,
+          "bandEnergy": 0.00022167516646474082
+        }
+      ],
+      "voices": 3,
+      "controls": 3,
+      "stops": 0,
+      "protocol": {
+        "filterControls": 1,
+        "attacks": 1,
+        "legacyDeactivation": 0
+      }
+    },
+    {
+      "mode": "zero",
+      "rate": 44100,
+      "modulationInputProbe": 0.5,
+      "readings": [
+        {
+          "label": "attack",
+          "actualTime": 0.5340589569160997,
+          "bandEnergy": 0.0008452117680189446
+        },
+        {
+          "label": "decay",
+          "actualTime": 1.329342403628118,
+          "bandEnergy": 0.0012603837593814565
+        },
+        {
+          "label": "sustain",
+          "actualTime": 2.0956009070294783,
+          "bandEnergy": 0.0006045205563549218
+        },
+        {
+          "label": "release",
+          "actualTime": 2.7341496598639456,
+          "bandEnergy": 0.00022762972640322847
+        }
+      ],
+      "voices": 3,
+      "controls": 3,
+      "stops": 0,
+      "protocol": {
+        "filterControls": 1,
+        "attacks": 1,
+        "legacyDeactivation": 0
+      }
+    },
+    {
+      "mode": "both",
+      "rate": 44100,
+      "modulationInputProbe": 0.5,
+      "readings": [
+        {
+          "label": "attack",
+          "actualTime": 0.5398639455782314,
+          "bandEnergy": 0.0013296186990097772
+        },
+        {
+          "label": "decay",
+          "actualTime": 1.3351473922902493,
+          "bandEnergy": 0.0015705982021792027
+        },
+        {
+          "label": "sustain",
+          "actualTime": 2.089795918367347,
+          "bandEnergy": 0.0010641951197931632
+        },
+        {
+          "label": "release",
+          "actualTime": 2.7341496598639456,
+          "bandEnergy": 0.0006889792234948765
+        }
+      ],
+      "voices": 3,
+      "controls": 3,
+      "stops": 0,
+      "protocol": {
+        "filterControls": 1,
+        "attacks": 1,
+        "legacyDeactivation": 0
+      }
+    },
+    {
+      "mode": "no-contour",
+      "rate": 44100,
+      "modulationInputProbe": 0.5,
+      "readings": [
+        {
+          "label": "attack",
+          "actualTime": 0.5340589569160998,
+          "bandEnergy": 0.00015539557909002803
+        },
+        {
+          "label": "decay",
+          "actualTime": 1.3351473922902493,
+          "bandEnergy": 0.0001650460273736391
+        },
+        {
+          "label": "sustain",
+          "actualTime": 2.0956009070294788,
+          "bandEnergy": 0.0001518080812510836
+        },
+        {
+          "label": "release",
+          "actualTime": 2.7341496598639456,
+          "bandEnergy": 0.00016405417439556368
+        }
+      ],
+      "voices": 3,
+      "controls": 3,
+      "stops": 0,
+      "protocol": {
+        "filterControls": 1,
+        "attacks": 1,
+        "legacyDeactivation": 0
+      }
+    },
+    {
+      "mode": "plain",
+      "rate": 48000,
+      "modulationInputProbe": 0.5,
+      "readings": [
+        {
+          "label": "attack",
+          "actualTime": 0.5413333333333333,
+          "bandEnergy": 0.0010313439192616012
+        },
+        {
+          "label": "decay",
+          "actualTime": 1.336,
+          "bandEnergy": 0.0014283383916711672
+        },
+        {
+          "label": "sustain",
+          "actualTime": 2.090666666666667,
+          "bandEnergy": 0.0006978448863824621
+        },
+        {
+          "label": "release",
+          "actualTime": 2.7253333333333334,
+          "bandEnergy": 0.000302739160188882
+        }
+      ],
+      "voices": 3,
+      "controls": 3,
+      "stops": 0,
+      "protocol": {
+        "filterControls": 1,
+        "attacks": 1,
+        "legacyDeactivation": 0
+      }
+    },
+    {
+      "mode": "zero",
+      "rate": 48000,
+      "modulationInputProbe": 0.5,
+      "readings": [
+        {
+          "label": "attack",
+          "actualTime": 0.5413333333333333,
+          "bandEnergy": 0.001018970851305104
+        },
+        {
+          "label": "decay",
+          "actualTime": 1.336,
+          "bandEnergy": 0.0013923435275779467
+        },
+        {
+          "label": "sustain",
+          "actualTime": 2.08,
+          "bandEnergy": 0.0006981399229532514
+        },
+        {
+          "label": "release",
+          "actualTime": 2.7306666666666666,
+          "bandEnergy": 0.0003222383663559548
+        }
+      ],
+      "voices": 3,
+      "controls": 3,
+      "stops": 0,
+      "protocol": {
+        "filterControls": 1,
+        "attacks": 1,
+        "legacyDeactivation": 0
+      }
+    },
+    {
+      "mode": "both",
+      "rate": 48000,
+      "modulationInputProbe": 0.5,
+      "readings": [
+        {
+          "label": "attack",
+          "actualTime": 0.5333333333333333,
+          "bandEnergy": 0.0014006072285940245
+        },
+        {
+          "label": "decay",
+          "actualTime": 1.3359999999999999,
+          "bandEnergy": 0.0017712980067739056
+        },
+        {
+          "label": "sustain",
+          "actualTime": 2.08,
+          "bandEnergy": 0.0011890952094971887
+        },
+        {
+          "label": "release",
+          "actualTime": 2.7253333333333334,
+          "bandEnergy": 0.0008121234342302002
+        }
+      ],
+      "voices": 3,
+      "controls": 3,
+      "stops": 0,
+      "protocol": {
+        "filterControls": 1,
+        "attacks": 1,
+        "legacyDeactivation": 0
+      }
+    },
+    {
+      "mode": "no-contour",
+      "rate": 48000,
+      "modulationInputProbe": 0.5,
+      "readings": [
+        {
+          "label": "attack",
+          "actualTime": 0.5333333333333333,
+          "bandEnergy": 0.00021687993271081137
+        },
+        {
+          "label": "decay",
+          "actualTime": 1.336,
+          "bandEnergy": 0.00020178415949290637
+        },
+        {
+          "label": "sustain",
+          "actualTime": 2.0853333333333333,
+          "bandEnergy": 0.0002115147349997972
+        },
+        {
+          "label": "release",
+          "actualTime": 2.7253333333333334,
+          "bandEnergy": 0.00019973531081333098
+        }
+      ],
+      "voices": 3,
+      "controls": 3,
+      "stops": 0,
+      "protocol": {
+        "filterControls": 1,
+        "attacks": 1,
+        "legacyDeactivation": 0
+      }
+    },
+    {
+      "mode": "plain",
+      "rate": 96000,
+      "modulationInputProbe": 0.5,
+      "readings": [
+        {
+          "label": "attack",
+          "actualTime": 0.5346666666666666,
+          "bandEnergy": 0.002059128935772749
+        },
+        {
+          "label": "decay",
+          "actualTime": 1.3319999999999999,
+          "bandEnergy": 0.00222696563213982
+        },
+        {
+          "label": "sustain",
+          "actualTime": 2.0813333333333333,
+          "bandEnergy": 0.0017374539568330597
+        },
+        {
+          "label": "release",
+          "actualTime": 2.7266666666666666,
+          "bandEnergy": 0.0012508115542294166
+        }
+      ],
+      "voices": 3,
+      "controls": 3,
+      "stops": 0,
+      "protocol": {
+        "filterControls": 1,
+        "attacks": 1,
+        "legacyDeactivation": 0
+      }
+    },
+    {
+      "mode": "zero",
+      "rate": 96000,
+      "modulationInputProbe": 0.5,
+      "readings": [
+        {
+          "label": "attack",
+          "actualTime": 0.5346666666666666,
+          "bandEnergy": 0.0021579496276328343
+        },
+        {
+          "label": "decay",
+          "actualTime": 1.3306666666666667,
+          "bandEnergy": 0.002244900300397977
+        },
+        {
+          "label": "sustain",
+          "actualTime": 2.086666666666667,
+          "bandEnergy": 0.0018780977951423266
+        },
+        {
+          "label": "release",
+          "actualTime": 2.7293333333333334,
+          "bandEnergy": 0.001281747922610994
+        }
+      ],
+      "voices": 3,
+      "controls": 3,
+      "stops": 0,
+      "protocol": {
+        "filterControls": 1,
+        "attacks": 1,
+        "legacyDeactivation": 0
+      }
+    },
+    {
+      "mode": "both",
+      "rate": 96000,
+      "modulationInputProbe": 0.5,
+      "readings": [
+        {
+          "label": "attack",
+          "actualTime": 0.5373333333333333,
+          "bandEnergy": 0.0023341451122170873
+        },
+        {
+          "label": "decay",
+          "actualTime": 1.3253333333333335,
+          "bandEnergy": 0.0023652599134032343
+        },
+        {
+          "label": "sustain",
+          "actualTime": 2.0866666666666664,
+          "bandEnergy": 0.002278840943418895
+        },
+        {
+          "label": "release",
+          "actualTime": 2.7319999999999998,
+          "bandEnergy": 0.001859317595161016
+        }
+      ],
+      "voices": 3,
+      "controls": 3,
+      "stops": 0,
+      "protocol": {
+        "filterControls": 1,
+        "attacks": 1,
+        "legacyDeactivation": 0
+      }
+    },
+    {
+      "mode": "no-contour",
+      "rate": 96000,
+      "modulationInputProbe": 0.5,
+      "readings": [
+        {
+          "label": "attack",
+          "actualTime": 0.536,
+          "bandEnergy": 0.001176361312454565
+        },
+        {
+          "label": "decay",
+          "actualTime": 1.3266666666666667,
+          "bandEnergy": 0.0011071987018873633
+        },
+        {
+          "label": "sustain",
+          "actualTime": 2.076,
+          "bandEnergy": 0.0011120184387148704
+        },
+        {
+          "label": "release",
+          "actualTime": 2.7266666666666666,
+          "bandEnergy": 0.0010773615261674642
+        }
+      ],
+      "voices": 3,
+      "controls": 3,
+      "stops": 0,
+      "protocol": {
+        "filterControls": 1,
+        "attacks": 1,
+        "legacyDeactivation": 0
+      }
+    }
+  ],
+  "mutations": [
+    {
+      "name": "cancel-on-modulation",
+      "assertionFailures": 8,
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "ignore-modulation-during-contour",
+      "assertionFailures": 5,
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "freeze-release",
+      "assertionFailures": 35,
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "attack-decay-jump",
+      "assertionFailures": 4,
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "old-clock",
+      "assertionFailures": 4,
+      "fixtureExceptions": 0
+    },
+    {
+      "name": "historical-347d7e6",
+      "assertionFailures": 6,
+      "fixtureExceptions": 0
+    }
+  ],
+  "staticFilterFixtures": "Original filter-audio-baseline.json unchanged; 28 static scenarios pass",
+  "nativeInput": "Diagnostic +0.5 modulation probe at MessagePort boundary; original 16 ms source still sampled. Filter output metered before VCA. No-contour diagnostic suppresses only attack messages.",
+  "nativeLifetimeSummary": {
+    "scenarios": 18,
+    "rates": [
+      44100,
+      48000,
+      96000
+    ],
+    "checks": 138,
+    "synchronous": 102,
+    "errors": []
+  }
+}

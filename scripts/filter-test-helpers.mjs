@@ -23,7 +23,7 @@ export const scenarios = [
 export async function instantiateFilter(binary) {
   const memory = new WebAssembly.Memory({ initial: 64, maximum: 128 });
   const { instance } = await WebAssembly.instantiate(binary, {
-    env: { memory, __memory_base: 0, fmin: Math.min, exp: Math.exp, tanh: Math.tanh },
+    env: { memory, __memory_base: 0, fmin: Math.min, fmax: Math.max, fmaxf: Math.max, expf: Math.exp, exp2f: x => 2 ** x, powf: Math.pow, exp: Math.exp, tanh: Math.tanh },
   });
   const exports = instance.exports;
   exports.init();

@@ -888,3 +888,15 @@ VOICE_BROWSER_URL=http://127.0.0.1:9242 VOICE_APP_URL=http://127.0.0.1:5192/ nod
 ```
 
 Serve the production build on port 5192 and launch isolated headless Chromium with CDP port 9242 and autoplay enabled. No source-module access or store injection is needed in this native matrix.
+
+
+## PR #29 blocking ownership investigation at 347d7e6
+
+The timing-only checks above do not establish an audible contour. Independent full-app native message capture confirms a later modulation-start `setEnvelopeActive:false`; real-worklet/WASM rendering and native production-app audio controls confirm contour cancellation even at zero modulation wheel. PR #29 is blocked and must not merge as-is. No production correction is implemented. The proposed combined immediate-attack/single-cutoff-owner correction, demonstrated release/transition dependencies, compatibility choices and rendered-audio regression plan await approval in [the architectural review](reviews/pr29-filter-cutoff-proposal.md). Stale pitch expectations are recorded [separately for a test-only PR](reviews/pr29-native-pitch-follow-up.md).
+
+
+## Approved combined cutoff-owner implementation on PR #29
+
+The maintainer approved the architecture and compatibility policy after the `347d7e6` blocker. Expanded PR #29 now uses one WASM cutoff composer, a normalized contour, independent modulation contribution, real release, continuous attack/decay and actual envelope sample time. Read the [implementation and intentional behavior changes](reviews/pr29-filter-cutoff-proposal.md#approved-implementation-and-verification) before reviewing. No second held-note ledger/envelope engine, audio node or arbitrary delay is introduced. React no longer supplies a competing composed cutoff or cancels the contour. Static ladder processing/coefficient code and all 28 static audio baseline cases are preserved; the two obsolete envelope/override fixture assertions are replaced with behavioral tests, not silently rebaselined.
+
+Evidence: 980 ordinary Vitest tests / 66 files; 78 DSP/runtime checks; exact zero-wheel rendered equivalence and simultaneous contour/modulation across four phases at all three rates; five targeted mutations and six historical rendered failures; the complete quality gate; 18 native readiness/lifetime scenarios and 12 native production-app spectral pages at actual 44.1/48/96 kHz. Full measurements and limits are in the linked proposal and retained JSON. The separate native pitch expectation follow-up remains unmodified. PR #29 stays open for independent review; do not merge automatically.

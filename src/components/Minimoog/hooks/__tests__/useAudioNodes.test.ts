@@ -2,11 +2,13 @@ import { StrictMode } from "react";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAudioNodes } from "../useAudioNodes";
+import { useFilterModulation } from "../useFilterModulation";
+import { useFilterParameters } from "../useFilterParameters";
 import { useFilterEnvelope } from "../useFilterEnvelope";
 import { useEffectsNodes } from "../useEffectsNodes";
 import { useSynthStore } from "@/store/synthStore";
 import { createMockStore } from "@/test/testHelpers";
-import { createFilterCutoffRange, createFilterEmphasisRange, createVolumeRange, createFilterEnvelopeRange } from "@/store/types/synth";
+import { createFilterCutoffRange, createFilterEmphasisRange, createVolumeRange, createFilterEnvelopeRange, createModWheelRange } from "@/store/types/synth";
 import { calculateKeyboardControlledCutoff, mapResonance } from "@/utils/core";
 import { filterSingleton } from "@/utils/filterSingleton";
 
@@ -177,7 +179,7 @@ describe("audio graph readiness", () => {
     act(() => useSynthStore.setState({ filterCutoff: createFilterCutoffRange(4) }));
     act(() => node.message({ type: "filter-ready" }));
     await waitFor(() => expect(result.current.filterNode).toBe(node));
-    expect(node.port.postMessage).toHaveBeenCalledWith({ type: "parameter-update", parameter: "cutOff", value: calculateKeyboardControlledCutoff(4, 0) });
+    expect(node.port.postMessage).toHaveBeenCalledWith({ filterControls: expect.objectContaining({ cutoff: 4 }) });
     expect(node.port.postMessage).toHaveBeenCalledWith({ type: "parameter-update", parameter: "resonance", value: mapResonance(6) });
     expect(result.current.mixerNode?.connect).toHaveBeenLastCalledWith(node);
     expect(node.connect).toHaveBeenCalledWith(result.current.loudnessEnvelopeGain);
@@ -421,4 +423,35 @@ it.each([false, true])("retains the latest queued note payload at readiness (mod
   expect(node.port.postMessage).toHaveBeenCalledWith(expect.objectContaining({ envelopeAttack: expect.objectContaining({
     startCutoff: calculateKeyboardControlledCutoff(-2, 1.25),
   }) }));
+});
+
+
+it("keeps filter sampling phase through note/parameter edits and never writes cutoff or envelope lifecycle", () => {
+  vi.useFakeTimers();
+  const context = testContext(), node = new AudioWorkletNode(context, "test-filter");
+  useSynthStore.setState({ filterModulationOn: true });
+  const source = vi.fn(() => .25);
+  const hook = renderHook(() => {
+    useFilterParameters({ audioContext: context, filterNode: node });
+    useFilterModulation({ audioContext: context, filterNode: node, getModSignal: source });
+    return useFilterEnvelope({ audioContext: context, filterNode: node });
+  });
+  act(() => hook.result.current.triggerAttack("C5"));
+  act(() => vi.advanceTimersByTime(16));
+  expect(source).toHaveBeenCalledTimes(1);
+  act(() => vi.advanceTimersByTime(4));
+  act(() => useSynthStore.setState({ activeKeys: "G4", modWheel: createModWheelRange(25) }));
+  expect(source).toHaveBeenCalledTimes(1);
+  expect(node.port.postMessage).toHaveBeenLastCalledWith({ filterModulation: { enabled: true, signal: .25, wheel: 25 } });
+  act(() => vi.advanceTimersByTime(12));
+  expect(source).toHaveBeenCalledTimes(2);
+  const messages = vi.mocked(node.port.postMessage).mock.calls.map(([m]) => m);
+  expect(messages.some(m => "cutOff" in m || "setEnvelopeActive" in m)).toBe(false);
+  expect(messages.filter(m => m.envelopeAttack)).toHaveLength(1);
+  expect(messages.filter(m => m.filterControls)).toHaveLength(1);
+  act(() => hook.result.current.triggerRelease("C5"));
+  act(() => useSynthStore.setState({ filterModulationOn: false }));
+  const calls = source.mock.calls.length;
+  act(() => vi.advanceTimersByTime(100));expect(source).toHaveBeenCalledTimes(calls);
+  hook.unmount();expect(vi.getTimerCount()).toBe(0);
 });
