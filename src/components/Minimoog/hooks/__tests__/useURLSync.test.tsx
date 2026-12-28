@@ -153,3 +153,48 @@ it('does not repeat application in StrictMode when history writes fail', () => {
   expect(h.result.current.historyWarning).toBe(true);
   h.unmount();
 });
+
+it('recovers the original patch in a new document when a consumed link has no saved patch', () => {
+  open(); renderHook(() => useURLSync()).unmount();
+  history.replaceState({ ...history.state, __minimoogSharedLink: { ...history.state.__minimoogSharedLink, documentId: 'previous-document' } }, '');
+  saved = null; rig.base = structuredClone(DEFAULT_SYNTH_STATE);
+  const h = renderHook(() => useURLSync());
+  expect(rig.load).toHaveBeenCalledTimes(2);
+  expect(rig.base.mainVolume).toBe(0);
+  h.unmount();
+});
+it('retains live edits on same-document remount when saving is unavailable', () => {
+  open(); renderHook(() => useURLSync()).unmount();
+  edit(); saved = null;
+  const h = renderHook(() => useURLSync());
+  expect(rig.load).toHaveBeenCalledTimes(1);
+  expect(rig.base.mainVolume).toBe(3.25);
+  expect(h.result.current.persistenceWarning).toBe(true);
+  h.unmount();
+});
+it('does not allow a matching query marker from a different path to consume this link', () => {
+  open(); renderHook(() => useURLSync()).unmount();
+  history.replaceState(history.state, '', '/other?v=1&main_volume=0');
+  edit(); renderHook(() => useURLSync()).unmount();
+  expect(rig.load).toHaveBeenCalledTimes(2);
+  expect(rig.base.mainVolume).toBe(0);
+});
+it('reports saved edits differing from the original link without claiming a persistence failure', () => {
+  open(); renderHook(() => useURLSync()).unmount(); edit();
+  const h = renderHook(() => useURLSync());
+  expect(h.result.current.usingSavedEdits).toBe(true);
+  expect(h.result.current.persistenceWarning).toBe(false);
+  expect(rig.base.mainVolume).toBe(3.25);
+  h.unmount();
+});
+
+it('query-only recovery never clears or rewrites synth, preferences, identity or layout storage', () => {
+  open(); const h = renderHook(() => useURLSync());
+  vi.mocked(localStorage.clear).mockClear(); vi.mocked(localStorage.setItem).mockClear(); vi.mocked(localStorage.removeItem).mockClear();
+  vi.spyOn(console, 'error').mockImplementation(() => {}); // jsdom cannot navigate; native checks verify the actual navigation.
+  h.result.current.openWithoutLink();
+  expect(localStorage.clear).not.toHaveBeenCalled();
+  expect(localStorage.setItem).not.toHaveBeenCalled();
+  expect(localStorage.removeItem).not.toHaveBeenCalled();
+  h.unmount();
+});

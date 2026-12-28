@@ -20,12 +20,19 @@ import {
   createLfoRateRange,
   createModMixRange,
 } from "../types/synth";
-import { saveUserSettings, saveSynthSettings } from "@/utils/data";
+import { saveUserSettings, saveSynthSettings, savePresetIdentity } from "@/utils/data";
+
+import { validateSettingsPatch } from "@/utils/settingsContract";
+import { validatePreferences } from "@/utils/uiSettingsContract";
+import { isPlainRecord } from "@/utils/settingsPrimitives";
+import { matchingPresetId } from "@/utils/presetIdentity";
 
 function saveSynthState(state: SynthState) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { audioContext, activeKeys, options, ...synthSettings } = state;
-  saveSynthSettings(synthSettings);
+  const { audioContext, activeKeys, options, presetId, ...synthSettings } = state;
+  // Consent is session-only; startup already forces this off. Persist that policy
+  // so a legitimate utility toggle does not masquerade as corrupted patch data.
+  saveSynthSettings({ ...synthSettings, mixer: { ...synthSettings.mixer, external: { ...synthSettings.mixer.external, enabled: false } } });
 }
 
 function setWithSave(
@@ -34,6 +41,8 @@ function setWithSave(
 ) {
   set((state: SynthState) => {
     const newState = { ...state, ...updater(state) };
+    if (state.presetId && matchingPresetId(state.presetId, newState) !== state.presetId) { newState.presetId = null; }
+    savePresetIdentity(newState.presetId ?? null);
     saveSynthState(newState);
     return newState;
   });
@@ -250,29 +259,25 @@ export function createSynthActions(
         },
       })),
 
-    loadPreset: (preset: Partial<SynthState>) => {
+    loadPreset: (preset: unknown, presetId?: string) => {
       set((state: SynthState) => {
-        // Completely replace state with preset values, preserving only essential non-preset properties
-        const newState = {
-          ...state, // Start with current state
-          ...preset, // Override with preset values
-          // Preserve essential non-preset properties
-          audioContext: state.audioContext,
-          activeKeys: state.activeKeys,
-          options: state.options, // Preserve user settings when loading presets
-        };
-        // Save the new synth settings to localStorage (excluding options)
+        const result = validateSettingsPatch(preset, state);
+        const newState = { ...state, ...result.patch };
+        newState.presetId = result.repaired ? null : matchingPresetId(presetId, newState);
+        savePresetIdentity(newState.presetId);
         saveSynthState(newState);
         return newState;
       });
     },
 
+    clearPresetIdentity: () => {
+      savePresetIdentity(null);
+      set({ presetId: null });
+    },
+
     setOptions: (settings) =>
       set((state: SynthState) => {
-        const newUserSettings = {
-          ...state.options,
-          ...settings,
-        };
+        const newUserSettings = validatePreferences({ ...state.options, ...(isPlainRecord(settings) ? settings : {}) }).value;
         // Save to localStorage
         saveUserSettings(newUserSettings);
         return { options: newUserSettings };
@@ -280,10 +285,7 @@ export function createSynthActions(
 
     toggleOption: (key) =>
       set((state: SynthState) => {
-        const newUserSettings = {
-          ...state.options,
-          [key]: !state.options[key],
-        };
+        const newUserSettings = validatePreferences({ ...state.options, [key]: !state.options[key] }).value;
         // Save to localStorage
         saveUserSettings(newUserSettings);
         return { options: newUserSettings };

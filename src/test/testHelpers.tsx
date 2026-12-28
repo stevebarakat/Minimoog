@@ -230,6 +230,7 @@ export function createMockStore(
     setDelay: vi.fn(),
     setReverb: vi.fn(),
     loadPreset: vi.fn(),
+    clearPresetIdentity: vi.fn(),
     setOptions: vi.fn(),
     toggleOption: vi.fn(),
     ...overrides,

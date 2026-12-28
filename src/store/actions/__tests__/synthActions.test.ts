@@ -16,7 +16,7 @@ import {
 
 describe("synthActions", () => {
   describe("loadPreset", () => {
-    it("should completely replace state with preset values", () => {
+    it("replaces known values and strips obsolete mixer fields", () => {
       const mockSet = vi.fn();
       const actions = createSynthActions(mockSet);
 
@@ -73,9 +73,6 @@ describe("synthActions", () => {
         volume: 5,
       });
       expect(capturedState!.mixer).toEqual({
-        osc1: { enabled: false, volume: 0 },
-        osc2: { enabled: true, volume: 5 },
-        osc3: { enabled: false, volume: 0 },
         noise: { enabled: true, volume: 8, noiseType: "pink" },
         external: { enabled: false, volume: 0.001 },
       });

@@ -58,3 +58,6 @@ Seven focused tests were added. Before correction, the two new malformed-value a
 ## Status after merged PR #38
 
 PR A merged as `3d6b147`, including its narrow pre-merge mixer-URL correction. The historical PR B limitations above are superseded by the separate [PR B implementation](settings-validation-b-implementation.md), pending independent review. Its tests also isolate consent-only and unknown-field-only persistence repairs. PR C and all deferred release verification remain open.
+
+
+Phase 7C disposition after merged PR #39: the previously deferred preset/preference/panel/identity boundaries are now implemented pending independent review. [C behavior and validation](settings-validation-c-implementation.md). Earlier A/B limitations remain historical evidence, not claims that the C boundaries are still unimplemented.

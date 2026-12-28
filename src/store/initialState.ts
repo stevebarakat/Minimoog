@@ -2,7 +2,9 @@ import { getPresetById } from "@/data/presets";
 import { SynthState } from "./types/synth";
 import { DEFAULT_SYNTH_STATE, DEFAULT_PRESET_ID } from "@/config";
 import { convertPresetToStoreFormat } from "@/utils/data";
-import { loadUserSettings, loadSynthSettings } from "@/utils";
+import { loadUserSettings, loadSynthSettings, loadPresetIdentity, savePresetIdentity } from "@/utils";
+
+import { matchingPresetId } from "@/utils/presetIdentity";
 
 function withExternalInputOff(state: SynthState): SynthState {
   return {
@@ -16,7 +18,8 @@ function withExternalInputOff(state: SynthState): SynthState {
 
 export function createInitialState(): SynthState {
   const options = loadUserSettings();
-  const savedSynthSettings = loadSynthSettings();
+  let repaired = false;
+  const savedSynthSettings = loadSynthSettings(() => { repaired = true; });
 
   // Start with the base default state
   const initialState = {
@@ -44,5 +47,8 @@ export function createInitialState(): SynthState {
     }
   }
 
-  return withExternalInputOff(initialState);
+  const result = withExternalInputOff(initialState);
+  result.presetId = savedSynthSettings ? (repaired ? null : matchingPresetId(loadPresetIdentity(), result)) : matchingPresetId(DEFAULT_PRESET_ID, result);
+  if (savedSynthSettings && !result.presetId) savePresetIdentity(null);
+  return result;
 }

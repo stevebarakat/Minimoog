@@ -1,10 +1,10 @@
 import { DEFAULT_SYNTH_STATE } from "@/config/constants";
 import type { SynthState } from "@/store/types/synth";
-import { numberInRange, SETTING_RANGES } from "./settingsPrimitives";
-export type PersistentSettings = Omit<SynthState, "audioContext" | "activeKeys" | "options">;
+import { numberInRange, SETTING_RANGES, isBoolean, isPlainRecord } from "./settingsPrimitives";
+export type PersistentSettings = Omit<SynthState, "audioContext" | "activeKeys" | "options" | "presetId">;
 type Validator = (value: unknown) => boolean;
 const numeric = (domain: keyof typeof SETTING_RANGES): Validator => value => numberInRange(value, SETTING_RANGES[domain]);
-const boolean: Validator = value => typeof value === "boolean";
+const boolean: Validator = isBoolean;
 const enumeration = (...values: string[]): Validator => value => typeof value === "string" && values.includes(value);
 const oscillator = (prefix: string): Record<string, Validator> => ({
   [`${prefix}.waveform`]: enumeration("triangle", "tri_saw", "sawtooth", "rev_saw", "pulse1", "pulse2", "pulse3"),
@@ -27,7 +27,7 @@ export const SETTINGS_FIELDS: Readonly<Record<string, Validator>> = {
   "delay.enabled": boolean, "delay.time": numeric("filterEnvelope"), "delay.mix": numeric("volume"), "delay.feedback": numeric("volume"),
   "reverb.enabled": boolean, "reverb.mix": numeric("volume"), "reverb.tone": numeric("filterEnvelope"),
 };
-const record = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value) && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+const record = isPlainRecord;
 // Only the default shape is traversed. Unknown/runtime/prototype keys cannot enter state.
 export function validatePersistedSettings(input: unknown): { settings: PersistentSettings; repaired: boolean } {
   let repaired = false;
@@ -48,4 +48,34 @@ export function validatePersistedSettings(input: unknown): { settings: Persisten
   if (settings.mixer.external.enabled) repaired = true;
   settings.mixer.external.enabled = false;
   return { settings, repaired };
+}
+
+
+/** Validate an external partial patch. Present nested roots are completed from the safe current patch. */
+export function validateSettingsPatch(input: unknown, base: unknown = DEFAULT_SYNTH_STATE): { patch: Partial<PersistentSettings>; repaired: boolean } {
+  const current = validatePersistedSettings(base).settings;
+  let repaired = !record(input);
+  function overlay(defaults: Record<string, unknown>, source: Record<string, unknown>, previous: Record<string, unknown>, prefix = ""): Record<string, unknown> {
+    if (Object.keys(source).some(key => !Object.prototype.hasOwnProperty.call(defaults, key))) repaired = true;
+    const result: Record<string, unknown> = {};
+    for (const [key, fallback] of Object.entries(defaults)) {
+      if (!Object.prototype.hasOwnProperty.call(source, key)) continue;
+      const path = prefix ? prefix + "." + key : key, value = source[key];
+      if (record(fallback)) {
+        if (record(value)) result[key] = { ...(previous[key] as Record<string, unknown>), ...overlay(fallback, value, previous[key] as Record<string, unknown>, path) };
+        else { repaired = true; result[key] = structuredClone(fallback); }
+      } else if (SETTINGS_FIELDS[path](value)) result[key] = value;
+      else { repaired = true; result[key] = fallback; }
+    }
+    return result;
+  }
+  const patch = overlay(DEFAULT_SYNTH_STATE, record(input) ? input : {}, current) as Partial<PersistentSettings>;
+  if (patch.mixer) { if (patch.mixer.external.enabled) repaired = true; patch.mixer.external.enabled = false; }
+  return { patch, repaired };
+}
+
+/** Compare only setting leaves, never runtime state or action functions. */
+export function sameSettings(a: unknown, b: unknown): boolean {
+  const get = (value: unknown, path: string) => path.split(".").reduce<unknown>((v, key) => record(v) ? v[key] : undefined, value);
+  return Object.keys(SETTINGS_FIELDS).every(path => Object.is(get(a, path), get(b, path)));
 }

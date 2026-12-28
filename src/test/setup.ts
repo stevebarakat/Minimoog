@@ -44,6 +44,9 @@ vi.mock("@/utils/typedStorage", () => ({
   loadSynthSettings: vi.fn(() => null),
   saveSynthSettings: vi.fn(),
   clearSynthSettings: vi.fn(),
+  loadPresetIdentity: vi.fn(() => null),
+  savePresetIdentity: vi.fn(),
+  resetSynthSettingsResult: vi.fn(() => ({settingsCleared: true, identityCleared: true})),
 }));
 
 // Mock the main utils module with proper partial mocking
@@ -64,6 +67,9 @@ vi.mock("@/utils", async (importOriginal) => {
     loadSynthSettings: vi.fn(() => null),
     saveSynthSettings: vi.fn(),
     clearSynthSettings: vi.fn(),
+  loadPresetIdentity: vi.fn(() => null),
+  savePresetIdentity: vi.fn(),
+  resetSynthSettingsResult: vi.fn(() => ({settingsCleared: true, identityCleared: true})),
   };
 });
 

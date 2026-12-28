@@ -1,0 +1,6485 @@
+{
+  "browser": "Chrome/143.0.7499.4",
+  "app": "http://127.0.0.1:5214",
+  "historical": false,
+  "buildEntry": "/js/index-DkSuIdB3.js",
+  "rows": [
+    {
+      "kind": "edit-reload",
+      "rate": 44100,
+      "edited": 0.05,
+      "afterReload": 0.05,
+      "preserved": true
+    },
+    {
+      "kind": "copy-current",
+      "rate": 44100,
+      "copiedVolume": 0.05
+    },
+    {
+      "kind": "recovery-back",
+      "rate": 44100,
+      "edited": 0.05,
+      "preserved": true,
+      "unrelatedStorage": "keep"
+    },
+    {
+      "kind": "fresh-navigation",
+      "rate": 44100,
+      "originalApplied": true
+    },
+    {
+      "kind": "new-tab",
+      "rate": 44100,
+      "originalApplied": true
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1440,
+      "height": 789,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1440,
+      "height": 789,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1440,
+      "height": 789,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1440,
+      "height": 789,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1440,
+      "height": 789,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1440,
+      "height": 789,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1366,
+      "height": 768,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1366,
+      "height": 768,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1366,
+      "height": 768,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1366,
+      "height": 768,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1366,
+      "height": 768,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1366,
+      "height": 768,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1280,
+      "height": 720,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1280,
+      "height": 720,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1280,
+      "height": 720,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1280,
+      "height": 720,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1280,
+      "height": 720,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1280,
+      "height": 720,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1024,
+      "height": 768,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 874.375,
+        "y": 105,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 146
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 170
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1024,
+      "height": 768,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 874.375,
+        "y": 105,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 146
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 170
+      },
+      "focus": {
+        "x": 874.375,
+        "y": 105,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1024,
+      "height": 768,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 874.375,
+        "y": 105,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 146
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 170
+      },
+      "focus": {
+        "x": 874.375,
+        "y": 105,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1024,
+      "height": 768,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 874.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1024,
+      "height": 768,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 874.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 874.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1024,
+      "height": 768,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 874.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 874.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 800,
+      "height": 600,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 800,
+      "height": 600,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "focus": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 800,
+      "height": 600,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "focus": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 800,
+      "height": 600,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 800,
+      "height": 600,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "focus": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 800,
+      "height": 600,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "focus": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1920,
+      "height": 1080,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1920,
+      "height": 1080,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1920,
+      "height": 1080,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1920,
+      "height": 1080,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1920,
+      "height": 1080,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 1920,
+      "height": 1080,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 390,
+      "height": 844,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 134.625,
+        "y": 136,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 176
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 390,
+      "height": 844,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 134.625,
+        "y": 136,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 176
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "focus": {
+        "x": 134.625,
+        "y": 136,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 390,
+      "height": 844,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 134.625,
+        "y": 136,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 176
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "focus": {
+        "x": 134.625,
+        "y": 136,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 390,
+      "height": 844,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 152
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 390,
+      "height": 844,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 152
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "focus": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 44100,
+      "width": 390,
+      "height": 844,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 152
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "focus": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "real-app-update-reload",
+      "rate": 44100,
+      "edited": 0.05,
+      "preserved": true,
+      "markerPreserved": true,
+      "actualRate": 44100
+    },
+    {
+      "kind": "edit-reload",
+      "rate": 48000,
+      "edited": 0.05,
+      "afterReload": 0.05,
+      "preserved": true
+    },
+    {
+      "kind": "copy-current",
+      "rate": 48000,
+      "copiedVolume": 0.05
+    },
+    {
+      "kind": "recovery-back",
+      "rate": 48000,
+      "edited": 0.05,
+      "preserved": true,
+      "unrelatedStorage": "keep"
+    },
+    {
+      "kind": "fresh-navigation",
+      "rate": 48000,
+      "originalApplied": true
+    },
+    {
+      "kind": "new-tab",
+      "rate": 48000,
+      "originalApplied": true
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1440,
+      "height": 789,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1440,
+      "height": 789,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1440,
+      "height": 789,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1440,
+      "height": 789,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1440,
+      "height": 789,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1440,
+      "height": 789,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1366,
+      "height": 768,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1366,
+      "height": 768,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1366,
+      "height": 768,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1366,
+      "height": 768,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1366,
+      "height": 768,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1366,
+      "height": 768,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1280,
+      "height": 720,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1280,
+      "height": 720,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1280,
+      "height": 720,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1280,
+      "height": 720,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1280,
+      "height": 720,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1280,
+      "height": 720,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1024,
+      "height": 768,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 874.375,
+        "y": 105,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 146
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 170
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1024,
+      "height": 768,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 874.375,
+        "y": 105,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 146
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 170
+      },
+      "focus": {
+        "x": 874.375,
+        "y": 105,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1024,
+      "height": 768,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 874.375,
+        "y": 105,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 146
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 170
+      },
+      "focus": {
+        "x": 874.375,
+        "y": 105,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1024,
+      "height": 768,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 874.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1024,
+      "height": 768,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 874.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 874.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1024,
+      "height": 768,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 874.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 874.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 800,
+      "height": 600,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 800,
+      "height": 600,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "focus": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 800,
+      "height": 600,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "focus": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 800,
+      "height": 600,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 800,
+      "height": 600,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "focus": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 800,
+      "height": 600,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "focus": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1920,
+      "height": 1080,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1920,
+      "height": 1080,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1920,
+      "height": 1080,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1920,
+      "height": 1080,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1920,
+      "height": 1080,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 1920,
+      "height": 1080,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 390,
+      "height": 844,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 134.625,
+        "y": 136,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 176
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 390,
+      "height": 844,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 134.625,
+        "y": 136,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 176
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "focus": {
+        "x": 134.625,
+        "y": 136,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 390,
+      "height": 844,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 134.625,
+        "y": 136,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 176
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "focus": {
+        "x": 134.625,
+        "y": 136,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 390,
+      "height": 844,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 152
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 390,
+      "height": 844,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 152
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "focus": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 390,
+      "height": 844,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 152
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "focus": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "real-app-update-reload",
+      "rate": 48000,
+      "edited": 0.05,
+      "preserved": true,
+      "markerPreserved": true,
+      "actualRate": 48000
+    },
+    {
+      "kind": "edit-reload",
+      "rate": 96000,
+      "edited": 0.05,
+      "afterReload": 0.05,
+      "preserved": true
+    },
+    {
+      "kind": "copy-current",
+      "rate": 96000,
+      "copiedVolume": 0.05
+    },
+    {
+      "kind": "recovery-back",
+      "rate": 96000,
+      "edited": 0.05,
+      "preserved": true,
+      "unrelatedStorage": "keep"
+    },
+    {
+      "kind": "fresh-navigation",
+      "rate": 96000,
+      "originalApplied": true
+    },
+    {
+      "kind": "new-tab",
+      "rate": 96000,
+      "originalApplied": true
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1440,
+      "height": 789,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1440,
+      "height": 789,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1440,
+      "height": 789,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1440,
+      "height": 789,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1440,
+      "height": 789,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1440,
+      "height": 789,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 742.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1143.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1366,
+      "height": 768,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1366,
+      "height": 768,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1366,
+      "height": 768,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1366,
+      "height": 768,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1366,
+      "height": 768,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1366,
+      "height": 768,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1106.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1280,
+      "height": 720,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1280,
+      "height": 720,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1280,
+      "height": 720,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1280,
+      "height": 720,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1280,
+      "height": 720,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1280,
+      "height": 720,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 673.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1063.875,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1024,
+      "height": 768,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 874.375,
+        "y": 105,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 146
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 170
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1024,
+      "height": 768,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 874.375,
+        "y": 105,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 146
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 170
+      },
+      "focus": {
+        "x": 874.375,
+        "y": 105,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1024,
+      "height": 768,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 874.375,
+        "y": 105,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 146
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 170
+      },
+      "focus": {
+        "x": 874.375,
+        "y": 105,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1024,
+      "height": 768,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 874.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1024,
+      "height": 768,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 874.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 874.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1024,
+      "height": 768,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 874.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 721.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 874.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 800,
+      "height": 600,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 800,
+      "height": 600,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "focus": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 800,
+      "height": 600,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "focus": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 800,
+      "height": 600,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 800,
+      "height": 600,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "focus": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 800,
+      "height": 600,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 124,
+          "bottom": 206
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 553.40625,
+        "instrumentTop": 230
+      },
+      "focus": {
+        "x": 650.375,
+        "y": 165,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1920,
+      "height": 1080,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1920,
+      "height": 1080,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1920,
+      "height": 1080,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1920,
+      "height": 1080,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1920,
+      "height": 1080,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 1920,
+      "height": 1080,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 64,
+          "bottom": 144
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 1033.40625,
+        "instrumentTop": 168
+      },
+      "focus": {
+        "x": 1391.375,
+        "y": 104,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 390,
+      "height": 844,
+      "version": 1,
+      "action": "pointer",
+      "rect": {
+        "x": 134.625,
+        "y": 136,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 176
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 390,
+      "height": 844,
+      "version": 1,
+      "action": "Enter",
+      "rect": {
+        "x": 134.625,
+        "y": 136,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 176
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "focus": {
+        "x": 134.625,
+        "y": 136,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 390,
+      "height": 844,
+      "version": 1,
+      "action": "Space",
+      "rect": {
+        "x": 134.625,
+        "y": 136,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 176
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "focus": {
+        "x": 134.625,
+        "y": 136,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 390,
+      "height": 844,
+      "version": "unsupported",
+      "action": "pointer",
+      "rect": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 152
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "input": [
+        {
+          "type": "pointerdown",
+          "trusted": true
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 390,
+      "height": 844,
+      "version": "unsupported",
+      "action": "Enter",
+      "rect": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 152
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "focus": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter"
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "recovery-layout",
+      "rate": 96000,
+      "width": 390,
+      "height": 844,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 152
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "focus": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "real-app-update-reload",
+      "rate": 96000,
+      "edited": 0.05,
+      "preserved": true,
+      "markerPreserved": true,
+      "actualRate": 96000
+    }
+  ]
+}

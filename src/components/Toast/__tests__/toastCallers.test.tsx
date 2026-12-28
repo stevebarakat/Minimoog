@@ -79,6 +79,19 @@ describe("error paths report through showToast", () => {
     expect(showToast).not.toHaveBeenCalled();
   });
 
+  it("SavePreset repairs damaged settings before formatting clipboard text", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    Object.assign(useSynthStore, { getState: () => ({ oscillator1: null, delay: null, mixer: null, reverb: { mix: NaN }, mainVolume: 0, effectsEnabled: false }) });
+    render(<SavePreset />, { wrapper: ToastSpy });
+    fireEvent.click(screen.getByRole("button", { name: /save current state/i }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const text = writeText.mock.calls[0][0];
+    expect(text).toContain("mainVolume: 0");
+    expect(text).not.toMatch(/\b(NaN|Infinity|undefined|null)\b/);
+    expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ title: "Preset Saved", variant: "success" }));
+  });
+
   it("usePresetsDropdown shows an error toast when a preset fails to load", () => {
     mockStore(() => {
       throw new Error("boom");

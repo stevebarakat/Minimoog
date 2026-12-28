@@ -1,71 +1,37 @@
 import { typedLocalStorage } from "@yeunoia/typed-storage";
 import { logger } from "./logUtils";
-import { DEFAULT_USER_SETTINGS } from "@/config/constants";
 import { validatePersistedSettings } from "./settingsContract";
 import type { SynthState } from "@/store/types/synth";
 
-// User Settings Storage
-export type Options = {
-  welcomeTour: boolean;
-  tooltips: boolean;
-  magnifyKnobs: boolean;
-  onboardingVisible: boolean;
-};
+import { validatePreferences, validateOpenEffects, validatePanelPositions } from "./uiSettingsContract";
+import type { Options, EffectType, PanelPositions } from "./uiSettingsContract";
+import { isPlainRecord } from "./settingsPrimitives";
+export type { Options, EffectType } from "./uiSettingsContract";
 
-const userSettingsStorage = () => typedLocalStorage<"options", Options>({
-  options: {
-    prefix: "minimoog",
-    serializer: {
-      serialize: (value) => JSON.stringify(value),
-      deserialize: (value) => {
-        try {
-          return JSON.parse(value);
-        } catch (error) {
-          logger.warn("Failed to deserialize user settings:", error);
-          return DEFAULT_USER_SETTINGS;
-        }
-      },
-    },
-  },
-});
-
-// Effects Storage
-export type EffectType = "delay" | "reverb";
-
-const effectsStorage = () => typedLocalStorage<
-  "effects-open" | "effects-positions",
-  Set<EffectType> | Record<string, { x: number; y: number }>
->({
-  options: {
-    prefix: "minimoog",
-    serializer: {
-      serialize: (value) => {
-        if (value instanceof Set) {
-          return JSON.stringify(Array.from(value));
-        }
-        return JSON.stringify(value);
-      },
-      deserialize: (value) => {
-        try {
-          const parsed = JSON.parse(value);
-          // Determine if it's a Set (effects-open) or Record (positions)
-          if (Array.isArray(parsed)) {
-            return new Set(parsed);
-          }
-          return parsed;
-        } catch (error) {
-          logger.warn("Failed to deserialize effects data:", error);
-          return {};
-        }
-      },
-    },
-  },
-});
+// UI records retain their existing independent keys and bare JSON formats.
+function readValidated<T>(key: string, validate: (input: unknown) => { value: T; repaired: boolean }, serialize: (value: T) => string = JSON.stringify): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return validate(undefined).value;
+    let input: unknown;
+    try { input = JSON.parse(raw); } catch { input = undefined; }
+    const result = validate(input);
+    if (result.repaired) {
+      try { localStorage.setItem(key, serialize(result.value)); }
+      catch (error) { logger.warn("Unable to persist repaired UI settings:", error); }
+    }
+    return result.value;
+  } catch (error) { logger.warn("Unable to read UI settings:", error); return validate(undefined).value; }
+}
+function writeRecord(key: string, value: unknown): void {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch (error) { logger.warn("Unable to persist UI settings:", error); }
+}
 
 // Synth Settings Storage
 export type SynthSettings = Omit<
   SynthState,
-  "audioContext" | "activeKeys" | "options" | "effectsEnabled"
+  "audioContext" | "activeKeys" | "options" | "effectsEnabled" | "presetId"
 > & { effectsEnabled?: boolean };
 
 const synthSettingsStorage = () => typedLocalStorage<
@@ -88,79 +54,31 @@ const synthSettingsStorage = () => typedLocalStorage<
   },
 });
 
-// User Settings API
-export function loadUserSettings(): Options {
-  try {
-    const stored = userSettingsStorage().get("options");
-    if (stored) {
-      return {
-        welcomeTour: stored.welcomeTour ?? DEFAULT_USER_SETTINGS.welcomeTour,
-        tooltips: stored.tooltips ?? DEFAULT_USER_SETTINGS.tooltips,
-        magnifyKnobs: stored.magnifyKnobs ?? DEFAULT_USER_SETTINGS.magnifyKnobs,
-        onboardingVisible:
-          stored.onboardingVisible ?? DEFAULT_USER_SETTINGS.onboardingVisible,
-      };
-    }
-  } catch (error) {
-    logger.warn("Failed to load user settings from typed storage:", error);
-  }
-
-  return { ...DEFAULT_USER_SETTINGS };
+// Preferences and layout never enter the synthesizer settings record.
+export function loadUserSettings(): Options { return readValidated("minimoog:options", validatePreferences); }
+export function saveUserSettings(settings: unknown): void {
+  const current = loadUserSettings();
+  writeRecord("minimoog:options", validatePreferences({ ...current, ...(isPlainRecord(settings) ? settings : {}) }).value);
 }
-
-export function saveUserSettings(settings: Partial<Options>): void {
-  try {
-    const current = loadUserSettings();
-    const updated = { ...current, ...settings };
-    userSettingsStorage().set("options", updated);
-  } catch (error) {
-    logger.warn("Failed to save user settings to typed storage:", error);
-  }
-}
-
-// Effects API
 export function loadOpenEffects(): Set<EffectType> {
-  try {
-    const stored = effectsStorage().get("effects-open");
-    return stored instanceof Set ? stored : new Set();
-  } catch (error) {
-    logger.warn("Failed to load open effects from typed storage:", error);
-    return new Set();
-  }
+  return readValidated("minimoog:effects-open", validateOpenEffects, value => JSON.stringify([...value]));
 }
+export function saveOpenEffects(effects: unknown): void { writeRecord("minimoog:effects-open", [...validateOpenEffects(effects).value]); }
+export function loadPanelPositions(): PanelPositions { return readValidated("minimoog:effects-positions", validatePanelPositions); }
+export function savePanelPositions(positions: unknown): void { writeRecord("minimoog:effects-positions", validatePanelPositions(positions).value); }
 
-export function saveOpenEffects(effects: Set<EffectType>): void {
-  try {
-    effectsStorage().set("effects-open", effects);
-  } catch (error) {
-    logger.warn("Failed to save open effects to typed storage:", error);
-  }
+// Preset identity is display metadata only, never a second patch snapshot.
+export function loadPresetIdentity(): string | null {
+  try { return localStorage.getItem("lastLoadedPresetId"); }
+  catch (error) { logger.warn("Unable to read preset identity:", error); return null; }
 }
-
-export function loadPanelPositions(): Record<string, { x: number; y: number }> {
-  try {
-    const stored = effectsStorage().get("effects-positions");
-    return stored && typeof stored === "object" && !(stored instanceof Set)
-      ? (stored as Record<string, { x: number; y: number }>)
-      : {};
-  } catch (error) {
-    logger.warn("Failed to load panel positions from typed storage:", error);
-    return {};
-  }
-}
-
-export function savePanelPositions(
-  positions: Record<string, { x: number; y: number }>
-): void {
-  try {
-    effectsStorage().set("effects-positions", positions);
-  } catch (error) {
-    logger.warn("Failed to save panel positions to typed storage:", error);
-  }
+export function savePresetIdentity(id: string | null): void {
+  try { if (id === null) localStorage.removeItem("lastLoadedPresetId"); else localStorage.setItem("lastLoadedPresetId", id); }
+  catch (error) { logger.warn("Unable to save preset identity:", error); }
 }
 
 // Synth Settings API
-export function loadSynthSettings(): SynthSettings | null {
+export function loadSynthSettings(onRepair?: () => void): SynthSettings | null {
   try {
     const raw = localStorage.getItem("minimoog:synth-settings");
     if (raw == null) return null;
@@ -168,6 +86,8 @@ export function loadSynthSettings(): SynthSettings | null {
     try { input = JSON.parse(raw); } catch { input = undefined; }
     const result = validatePersistedSettings(input);
     if (result.repaired) {
+      onRepair?.();
+      savePresetIdentity(null);
       try { localStorage.setItem("minimoog:synth-settings", JSON.stringify(result.settings)); }
       catch (error) { logger.warn("Unable to persist repaired synth settings:", error); }
     }
@@ -194,11 +114,16 @@ export function clearSynthSettings(): void {
   }
 }
 
-/** Explicit recovery removes only patch state and stale patch identity. */
+/** Attempt both removals and report partial success accurately. */
+export function resetSynthSettingsResult(): { settingsCleared: boolean; identityCleared: boolean } {
+  const result = { settingsCleared: false, identityCleared: false };
+  for (const [key, field] of [["minimoog:synth-settings", "settingsCleared"], ["lastLoadedPresetId", "identityCleared"]] as const) {
+    try { localStorage.removeItem(key); result[field] = true; }
+    catch (error) { logger.warn("Unable to reset saved settings:", error); }
+  }
+  return result;
+}
 export function resetSynthSettings(): boolean {
-  try {
-    localStorage.removeItem("minimoog:synth-settings");
-    localStorage.removeItem("lastLoadedPresetId");
-    return true;
-  } catch (error) { logger.warn("Unable to reset synth settings:", error); return false; }
+  const result = resetSynthSettingsResult();
+  return result.settingsCleared && result.identityCleared;
 }
