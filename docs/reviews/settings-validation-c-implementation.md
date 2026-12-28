@@ -84,3 +84,13 @@ Internal saves now persist external-input consent as off, consistent with the ex
 For completeness, main volume and effects master enable/volume are sound controls; oscillator mode/keyboard-tracking switches, noise mixing, decay/glide switches and all filter/loudness envelope fields are also sound controls when preset-defined. Aux enable/volume remain utility controls. Exclusion changes identity metadata only, not their routing or audible effects.
 
 Both native scripts returned exit code zero. The link/update matrix precedes the final session-consent serialization adjustment; the boundary suite was rerun on the final production bundle, while the utility reload assertion exercises that adjustment directly.
+
+## Startup identity persistence follow-up after `64eb339`
+
+The maintainer-supplied independent review and verified scratch fix identified that a fresh configured startup preset had an in-memory ID but no stored ID. A first utility write saved the patch without saving its retained identity, so reload lost the name. `setWithSave` now persists the resulting ID after its existing invalidation decision, whether retained or cleared. Matching, partial application and audio behavior are unchanged.
+
+Regressions start with no synth or identity record and check pitch bend/release, tuner on, main output off and genuine sound edits through reload. The mutation removing the retained-ID write is rejected. Native trusted pointer checks repeat those four flows at actual 44.1/48/96 kHz: twelve successful production reload cases, with normal script exit. Evidence: `settings-validation-c-startup-native.json` and `settings-validation-c-startup-mutations.json`; reproduction: `node scripts/startup-identity.check.mjs <output.json>`.
+
+The visible **Aux Output** switch is wired to **effectsEnabled**, the effects master, intentionally a preset-defined sound parameter. It is distinct from the separate **auxOutput.enabled/volume** utility settings excluded from identity. This follow-up changes neither classification nor UI wiring. All previously recorded non-blocking test observations and deferred qualification remain retained above.
+
+Complete gate: 1,307 application tests / 76 files, 179 DSP/runtime checks, ten asset/offline checks, lint/CSS/app/test types, build, distribution/licensing and reproducible WASM pass.

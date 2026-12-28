@@ -41,7 +41,8 @@ function setWithSave(
 ) {
   set((state: SynthState) => {
     const newState = { ...state, ...updater(state) };
-    if (state.presetId && matchingPresetId(state.presetId, newState) !== state.presetId) { newState.presetId = null; savePresetIdentity(null); }
+    if (state.presetId && matchingPresetId(state.presetId, newState) !== state.presetId) { newState.presetId = null; }
+    savePresetIdentity(newState.presetId ?? null);
     saveSynthState(newState);
     return newState;
   });

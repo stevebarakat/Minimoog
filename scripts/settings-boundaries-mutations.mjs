@@ -20,6 +20,7 @@ for(const[name,file,test,pattern]of[
  ['historical-consumed-link-loss',hook,hookTests,'new document when a consumed'],
 ]){const p=path.join(scratch,file),current=await fs.readFile(p,'utf8');const old=spawnSync('git',['show',(name==='historical-full-state-identity'?'1235933':'9c92a7d')+':'+file],{encoding:'utf8'});assert.equal(old.status,0);try{await fs.writeFile(p,old.stdout);reject(name,test,pattern);}finally{await fs.writeFile(p,current);}}
 for(const[name,file,before,after,test,pattern]of[
+ ['omit-startup-identity-save','src/store/actions/synthActions.ts','    savePresetIdentity(newState.presetId ?? null);','',tests,'fresh startup →'],
  ['missing-delay-defaults','src/utils/presetConversionUtils.ts','fullLegacyPreset && isPlainRecord(value) ? { ...defaults, ...value } : value','value',tests,'historical missing delay defaults'],
  ['external-input-admission','src/utils/settingsContract.ts','patch.mixer.external.enabled = false','patch.mixer.external.enabled = true',tests,'historical missing delay defaults'],
  ['omit-successful-reset-reload','src/components/ErrorBoundary/ErrorBoundary.tsx','(this.props.reload ?? (() => window.location.reload()))(); else','void 0; else','src/components/ErrorBoundary/__tests__/resetFeedback.test.tsx','reloads exactly once'],

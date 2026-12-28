@@ -26,7 +26,7 @@ beforeEach(() => {
 });
 afterEach(() => { vi.restoreAllMocks(); vi.mocked(utilsAPI.loadSynthSettings).mockReturnValue(null); });
 function rig(initial?: SynthState) {
-  let state: SynthState & SynthActions = { ...createMockStore(), ...structuredClone(DEFAULT_SYNTH_STATE), ...initial, presetId: null };
+  let state: SynthState & SynthActions = { ...createMockStore(), ...structuredClone(DEFAULT_SYNTH_STATE), ...initial, presetId: initial?.presetId ?? null };
   const actions = createSynthActions(((update: Partial<SynthState> | ((state: SynthState) => Partial<SynthState>)) => {
     state = { ...state, ...(typeof update === 'function' ? update(state) : update) };
   }) as Parameters<typeof createSynthActions>[0]);
@@ -200,4 +200,18 @@ it('historical missing delay defaults and external admission are observable asse
  const p={...presets[0],effects:{delay:{enabled:true}}};
  expect(convertPresetToStoreFormat(p,{...DEFAULT_SYNTH_STATE,delay:{enabled:false,time:9,mix:9,feedback:9}}).delay).toEqual({enabled:true,time:2.5,mix:5,feedback:3});
  const r=rig();r.actions.loadPreset({mixer:{external:{enabled:true,volume:0}}});expect(r.get().mixer.external).toEqual({enabled:false,volume:0});
+});
+
+it.each(['pitch bend and release','tuner enabled','main output disabled','sound edit'])('fresh startup → %s → reload persists the correct identity', kind => {
+ records.clear(); const initial=createInitialState(); expect(initial.presetId).toBeTruthy();
+ expect(records.has('lastLoadedPresetId')).toBe(false);
+ const r=rig(initial);
+ if(kind==='pitch bend and release'){r.actions.setPitchWheel(100);r.actions.setPitchWheel(50);}
+ if(kind==='tuner enabled')r.actions.setTunerOn(true);
+ if(kind==='main output disabled')r.actions.setIsMainActive(false);
+ if(kind==='sound edit')r.actions.setMainVolume(r.get().mainVolume===0?1:0);
+ const expected=kind==='sound edit'?null:initial.presetId;
+ expect(r.get().presetId).toBe(expected);
+ expect(records.get('lastLoadedPresetId')??null).toBe(expected);
+ expect(createInitialState().presetId).toBe(expected);
 });
