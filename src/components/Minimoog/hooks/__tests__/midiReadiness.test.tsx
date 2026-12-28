@@ -958,3 +958,14 @@ describe("explicit powered-off MIDI admission", () => {
     await act(async()=>{await rig.audio.context.resume();});expect(rig.audio.context.state).toBe("running");rig.off(67); expectSounding(rig,60,"C4");rig.off(60);expectSilent(rig);
   });
 });
+
+it('viewport retirement empties all input owners so late releases cannot hand back old notes', async()=>{
+ const rig=await start();rig.on(60);rig.ready();
+ act(()=>{rig.latest.current!.synth.noteOn?.('G4','keyboard');rig.latest.current!.synth.noteOn?.('C5','pointer');});
+ expect(activeNote()).toBe('C5');
+ act(()=>rig.latest.current!.synth.releaseAllNotes?.());expect(activeNote()).toBeNull();
+ rig.off(60);expect(activeNote()).toBeNull();act(()=>{expect(rig.latest.current!.synth.noteOff?.('C5','pointer')).toBeNull();});
+ expect(activeNote()).toBeNull();
+ act(()=>{expect(rig.latest.current!.synth.noteOff?.('G4','keyboard')).toBeNull();});
+ expectSilent(rig);
+});

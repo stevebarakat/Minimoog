@@ -37,6 +37,7 @@ class AuditWorklet {
 }
 
 beforeEach(() => {
+  vi.mocked(window.matchMedia).mockImplementation(query => ({matches:false,media:query,onchange:null,addListener:vi.fn(),removeListener:vi.fn(),addEventListener:vi.fn(),removeEventListener:vi.fn(),dispatchEvent:vi.fn()}));
   vi.useFakeTimers();
   vi.stubGlobal("AudioWorkletNode", AuditWorklet);
   const state = createMockStore({ glideOn: false, osc3Control: true, filterModulationOn: false,
@@ -954,3 +955,23 @@ it.each((["pointer", "keyboard", "midi"] as const).flatMap(source => [false, tru
     expect(packets().filter(message => message.envelopeRelease)).toHaveLength(1);
   }
 );
+
+it("unsupported viewport rejects initialization before allocating an AudioContext", async () => {
+  vi.mocked(window.matchMedia).mockReturnValue({ ...window.matchMedia(""), matches: true });
+  const constructor = vi.mocked(globalThis.AudioContext);
+  constructor.mockClear();
+  const control = renderHook(useAudioContextManagement, { wrapper: ({ children }) => createElement(ToastContext.Provider, { value: { showToast: vi.fn(), closeToast: vi.fn() } }, children) });
+  await act(async () => { await control.result.current.initialize(); });
+  expect(constructor).not.toHaveBeenCalled();
+  expect(control.result.current.audioContext).toBeNull();
+});
+
+it("unsupported viewport rejects a stale power-on request for the retained context", async () => {
+  const h = setup(), control = await powerControls(h);
+  await switchPower(h, () => control.result.current.onDispose());
+  vi.mocked(h.context.resume).mockClear();
+  vi.mocked(window.matchMedia).mockReturnValue({ ...window.matchMedia(""), matches: true });
+  await act(async () => { await control.result.current.onInitialize(); });
+  expect(h.context.resume).not.toHaveBeenCalled();
+  expect(h.context.state).toBe("suspended");
+});

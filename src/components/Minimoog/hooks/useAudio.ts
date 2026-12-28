@@ -133,9 +133,10 @@ export function useAudio(audioContext: AudioContext | null) {
   const synthObj = useEnvelopes(envelopeConfig);
 
   // Set up MIDI handling with the synth object (skip on mobile)
-  useMidiHandling(synthObj, isMobile);
+  const midi = useMidiHandling(synthObj, isMobile);
 
   return {
+    midi,
     ...(engineError ? { engineError } : {}),
     mixerNode,
     filterNode,

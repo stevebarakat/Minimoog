@@ -1,8 +1,10 @@
 # Phase 7 B — safe, versioned and durable shared links
 
+Status: **Phase 7 COMPLETE** following independent approval and merged PR #40 (`dc814c0`). PRs #38/#39/#40 complete A/B/C; final merged baseline: **1,307 application tests / 76 files, 179 DSP/runtime checks and ten offline checks**. Historical implementation/review evidence below is retained. Manual release qualification remains outstanding.
+
 Status: merged in PR #39 (`9c92a7d`). The [Phase 7C report](settings-validation-c-implementation.md) supersedes the remaining C work and documents consumed-link recovery/focus follow-ups. The measurements below remain historical PR #39 evidence.
 
-Implemented from merged PR #38 (`3d6b147`), 2026-12-27. This is the approved URL boundary work. PR A's settings descriptors, primitive validators, canonical defaults and Zustand ownership remain authoritative. PR C and Phase 7 overall remain open.
+Implemented from merged PR #38 (`3d6b147`), 2026-12-27. This is the approved URL boundary work. PR A's settings descriptors, primitive validators, canonical defaults and Zustand ownership remain authoritative. PR C subsequently completed Phase 7.
 
 ## Transport and compatibility
 

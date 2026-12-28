@@ -24,6 +24,7 @@ import {
 import { initializeAudioWorkletPerformanceHandler } from "@/utils/audioWorkletPerformance";
 import { filterSingleton } from "@/utils/filterSingleton";
 import { useToast } from "@/components/Toast/hooks/useToast";
+import { notifyInstrumentPowerOff } from "@/utils/audioPowerLifecycle";
 import { useInstrumentPower } from "./useInstrumentPower";
 
 export function useAudioContext() {
@@ -36,6 +37,7 @@ export function useAudioContext() {
   const { showToast } = useToast();
 
   const initialize = async () => {
+    if (window.matchMedia("(max-width: 760px)").matches) return;
     try {
       // Only create if we don't have a context or it's closed
       if (
@@ -102,9 +104,13 @@ export function useAudioContext() {
         );
       }
 
+      if (window.matchMedia("(max-width: 760px)").matches) {
+        notifyInstrumentPowerOff(audioContextRef.current);
+        await audioContextRef.current.suspend();
+      }
       setAudioContextState(audioContextRef.current);
       setAudioContext({
-        isReady: true,
+        isReady: audioContextRef.current.state === "running",
         error: null,
         context: audioContextRef.current,
       });

@@ -116,3 +116,13 @@ it("releases owned registrations when a live adapter becomes disabled", async ()
   expect(port.onmidimessage).toBeNull(); expect(a.onstatechange).toBeNull();
   act(() => old(note)); expect(message).not.toHaveBeenCalled();
 });
+
+it('publishes pending, connected, disconnect and retry feedback without another subscription owner', async()=>{
+ const p=pending(),port=input(),a=access(port);
+ vi.spyOn(navigator.midi!,'requestAccess').mockReturnValueOnce(p.promise).mockResolvedValue(a);
+ const h=mount();expect(h.result.current.isRetrying).toBe(true);
+ await act(async()=>p.resolve(a));expect(h.result.current.connectedInputs).toBe(1);expect(h.result.current.isRetrying).toBe(false);
+ act(()=>{port.state='disconnected';a.onstatechange!({port});});expect(h.result.current.connectedInputs).toBe(0);
+ act(()=>h.result.current.resetMidiState());await flush();expect(h.result.current.permissionState).toBe('granted');
+ h.unmount();expect(port.onmidimessage).toBeNull();
+});

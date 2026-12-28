@@ -1,0 +1,66 @@
+[
+  {
+    "name": "omit-hidden-release",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 21 skipped (22)",
+      "AssertionError: expected \"spy\" to be called at least once"
+    ]
+  },
+  {
+    "name": "retain-hidden-owners",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 102 skipped (103)",
+      "AssertionError: expected 'G4' to be null"
+    ]
+  },
+  {
+    "name": "omit-pending-feedback",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 10 skipped (11)",
+      "AssertionError: expected false to be true // Object.is equality"
+    ]
+  },
+  {
+    "name": "omit-connection-count",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 10 skipped (11)",
+      "AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+  },
+  {
+    "name": "omit-initialization-width-guard",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 145 skipped (146)",
+      "AssertionError: expected \"spy\" to not be called at all, but actually been called 1 times"
+    ]
+  },
+  {
+    "name": "omit-resume-width-guard",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 145 skipped (146)",
+      "AssertionError: expected \"spy\" to not be called at all, but actually been called 1 times"
+    ]
+  },
+  {
+    "name": "historical-hidden-engine",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 21 skipped (22)",
+      "AssertionError: expected \"spy\" to be called at least once"
+    ]
+  },
+  {
+    "name": "historical-midi-feedback",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 10 skipped (11)",
+      "AssertionError: expected false to be true // Object.is equality"
+    ]
+  }
+]

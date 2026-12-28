@@ -70,7 +70,7 @@ export function useMidiHandling(
     isRetrying,
     retryMidiAccess,
     resetMidiState,
-    retryCount,
+    retryCount, connectedInputs,
   } = useMidiDeviceSetup(handleMidiMessage, releaseMidiInput, isMobile);
 
   // Use extracted animation frame loop
@@ -89,6 +89,6 @@ export function useMidiHandling(
     isRetrying,
     retryMidiAccess,
     resetMidiState,
-    retryCount,
+    retryCount, connectedInputs,
   };
 }

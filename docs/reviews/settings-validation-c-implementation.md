@@ -1,6 +1,8 @@
 # Phase 7 C — presets, preferences, layout and identity
 
-Implemented from merged PR #39, main `9c92a7d`, following the approved A/B/C settings-validation proposal. Phase 7's scoped boundaries are implemented; completion awaits independent review. Later phases and manual release qualification remain open.
+Status: **Phase 7 COMPLETE** following independent approval and merged PR #40 (`dc814c0`). PRs #38/#39/#40 complete A/B/C; final merged baseline: **1,307 application tests / 76 files, 179 DSP/runtime checks and ten offline checks**. Historical implementation/review evidence below is retained. Manual release qualification remains outstanding.
+
+Implemented from merged PR #39, main `9c92a7d`, following the approved A/B/C settings-validation proposal. Phase 7's scoped boundaries are complete following independent approval and merged PR #40. Later phases and manual release qualification remain open.
 
 ## Boundaries and compatibility
 

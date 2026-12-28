@@ -1,4 +1,4 @@
-import { memo, useEffect } from "react";
+import { memo, useEffect, useLayoutEffect } from "react";
 import { useKeyboardState } from "@/store/selectors";
 import Container from "../Container";
 import Side from "../Side";
@@ -31,19 +31,19 @@ const Minimoog = memo(function Minimoog() {
   useFirstClickDetection({
     onFirstClick: () => {
       console.log("First click detected, isInitialized:", isInitialized);
-      if (!isInitialized) {
+      if (!isInitialized && !window.matchMedia("(max-width: 760px)").matches) {
         console.log("Calling onInitialize()");
         onInitialize();
       }
     },
-    enabled: !isInitialized,
+    enabled: !isInitialized && !isMobile,
   });
 
   // Activate power when onboarding is closed
   useEffect(() => {
     const handleOnboardingCompleted = () => {
       console.log("Onboarding completed, isInitialized:", isInitialized);
-      if (!isInitialized) {
+      if (!isInitialized && !window.matchMedia("(max-width: 760px)").matches) {
         console.log("Calling onInitialize() from onboarding completion");
         onInitialize();
       }
@@ -63,7 +63,12 @@ const Minimoog = memo(function Minimoog() {
   const sharedLink = useURLSync();
 
   // Audio processing
-  const { mixerNode, synthObj, engineError } = useAudio(audioContext);
+  const { mixerNode, synthObj, engineError, midi } = useAudio(audioContext);
+  useLayoutEffect(() => {
+    if (!isMobile) return;
+    synthObj?.releaseAllNotes?.();
+    if (audioContext) void onDispose();
+  }, [isMobile, synthObj, audioContext, onDispose]);
 
   // Keyboard control for filter tracking
   useKeyboardControl(activeKeys);
@@ -109,6 +114,10 @@ const Minimoog = memo(function Minimoog() {
     <>
       {engineError && <p role="alert" className={styles.engineError}>{engineError}</p>}
       {sharedLinkNotice}
+      {midi && <aside aria-label="MIDI status" className={styles.midiStatus}>
+        <span role="status">{midi.error ?? (midi.isRetrying ? "Connecting to MIDI…" : midi.permissionState === "unsupported" ? "MIDI is not supported in this browser." : midi.permissionState === "granted" ? `MIDI: ${midi.connectedInputs} input(s) connected` : "Requesting MIDI access…")}</span>
+        {midi.error && <button type="button" disabled={midi.isRetrying} onClick={midi.resetMidiState}>Retry MIDI access</button>}
+      </aside>}
       <Container className={styles.container}>
         <Side />
         <div className={styles.synth}>

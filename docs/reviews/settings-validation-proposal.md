@@ -1,6 +1,6 @@
 # Phase 7 settings-validation proposal
 
-Status: **approved with amendments; PRs A/B merged, PR C implemented and awaiting independent review**. [Implementation evidence and A/B/C boundaries](settings-validation-a-implementation.md). The proposal checkpoint below is historical. Baseline main `d940cf9`, independently approved merged PR #37 (`30a9ac3` implementation). Phase 6 is complete. This branch contains the permitted delay test/documentation corrections and a read-only settings investigation.
+Status: **Phase 7 COMPLETE** following independent approval and merged PRs #38/#39/#40 (main `dc814c0`; 1,307 application tests / 76 files, 179 DSP/runtime and ten offline checks). Manual release qualification remains open. [Implementation evidence and A/B/C boundaries](settings-validation-a-implementation.md). The proposal checkpoint below is historical. Baseline main `d940cf9`, independently approved merged PR #37 (`30a9ac3` implementation). Phase 6 is complete. This branch contains the permitted delay test/documentation corrections and a read-only settings investigation.
 
 ## Phase 6 closure and PR #37 review
 
