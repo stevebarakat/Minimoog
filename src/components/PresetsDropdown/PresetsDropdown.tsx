@@ -31,7 +31,7 @@ function PresetsDropdown({ disabled }: { disabled: boolean }) {
           segmented={true}
           icon={<SlidersHorizontal />}
         >
-          Presets
+          <span>Presets</span> · {currentPreset ?? "Modified patch"}
         </Dropdown.Trigger>
         <Dropdown.Content>
           <CategoryFilter

@@ -1,0 +1,161 @@
+[
+  {
+    "name": "merged-PR38-grouped-delay-startup",
+    "rejected": true,
+    "assertions": [
+      "Tests  4 failed | 2 passed | 47 skipped (53)",
+      "AssertionError: expected [Function] to not throw an error but 'Error: Filter envelope must be betwee…' was thrown",
+      "AssertionError: expected { enabled: true, mix: +0, …(2) } to deeply equal { enabled: true, time: 4, …(2) }"
+    ]
+  },
+  {
+    "name": "reviewed-hook-reapplies-edits",
+    "rejected": true,
+    "assertions": [
+      "Tests  3 failed | 19 skipped (22)",
+      "AssertionError: expected \"spy\" to be called 1 times, but got 2 times"
+    ]
+  },
+  {
+    "name": "reviewed-unbounded-parser",
+    "rejected": true,
+    "assertions": [
+      "Tests  3 failed | 1 skipped (4)",
+      "AssertionError: expected 1 to be +0 // Object.is equality",
+      "AssertionError: expected +0 to be undefined"
+    ]
+  },
+  {
+    "name": "global-applied-flag",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 21 skipped (22)",
+      "AssertionError: expected \"spy\" to be called 2 times, but got 1 times"
+    ]
+  },
+  {
+    "name": "drop-history-properties",
+    "rejected": true,
+    "assertions": [
+      "Tests  3 failed | 19 skipped (22)",
+      "AssertionError: expected undefined to deeply equal { router: 'keep' }"
+    ]
+  },
+  {
+    "name": "mark-before-application",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 21 skipped (22)",
+      "AssertionError: expected { unrelated: { router: 'keep' }, …(1) } to deeply equal { unrelated: { router: 'keep' } }"
+    ]
+  },
+  {
+    "name": "omit-token-limit",
+    "rejected": true,
+    "assertions": [
+      "Tests  3 failed | 1 skipped (4)",
+      "AssertionError: expected 1 to be +0 // Object.is equality",
+      "AssertionError: expected +0 to be undefined"
+    ]
+  },
+  {
+    "name": "discard-current-siblings",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 52 skipped (53)",
+      "AssertionError: expected { waveform: 'triangle', …(4) } to deeply equal { waveform: 'triangle', …(4) }"
+    ]
+  },
+  {
+    "name": "numeric-prefix",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 5 passed | 47 skipped (53)",
+      "AssertionError: expected { enabled: true, mix: +0, …(2) } to deeply equal { enabled: true, time: 4, …(2) }"
+    ]
+  },
+  {
+    "name": "skip-domain-check",
+    "rejected": true,
+    "assertions": [
+      "Tests  31 failed | 22 skipped (53)",
+      "AssertionError: expected -12.000001 to be +0 // Object.is equality",
+      "AssertionError: expected -0.000001 to be 5 // Object.is equality",
+      "AssertionError: expected -0.000001 to be 50 // Object.is equality",
+      "AssertionError: expected -5.000001 to be 3.9 // Object.is equality",
+      "AssertionError: expected -0.000001 to be +0 // Object.is equality",
+      "AssertionError: expected -0.000001 to be 4.71 // Object.is equality",
+      "AssertionError: expected -0.000001 to be 0.3 // Object.is equality",
+      "AssertionError: expected -0.000001 to be 4.5 // Object.is equality",
+      "AssertionError: expected -0.000001 to be 0.5 // Object.is equality",
+      "AssertionError: expected -0.000001 to be 0.1 // Object.is equality",
+      "AssertionError: expected -0.000001 to be 2.5 // Object.is equality",
+      "AssertionError: expected -0.000001 to be 7 // Object.is equality",
+      "AssertionError: expected -0.000001 to be 4 // Object.is equality"
+    ]
+  },
+  {
+    "name": "ignore-v0-gates",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 2 skipped (3)",
+      "AssertionError: expected { oscillator1: { …(5) }, …(37) } to deeply equal { Object (glideOn, glideTime, ...) }"
+    ]
+  },
+  {
+    "name": "admit-unknown-version",
+    "rejected": true,
+    "assertions": [
+      "Tests  4 failed | 49 skipped (53)",
+      "AssertionError: expected 'ok' to be 'unsupported' // Object.is equality"
+    ]
+  },
+  {
+    "name": "reset-missing-v1-siblings",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 52 skipped (53)",
+      "AssertionError: expected { waveform: 'triangle', …(4) } to deeply equal { waveform: 'triangle', …(4) }"
+    ]
+  },
+  {
+    "name": "unsafe-writer",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 52 skipped (53)",
+      "AssertionError: expected [Function] to not throw an error but 'TypeError: Cannot read properties of …' was thrown"
+    ]
+  },
+  {
+    "name": "external-consent",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 52 skipped (53)",
+      "AssertionError: expected { enabled: true, volume: +0 } to deeply equal { enabled: false, volume: +0 }"
+    ]
+  },
+  {
+    "name": "clear-link-timer",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 21 skipped (22)",
+      "AssertionError: expected '' to be '?v=1&main_volume=0' // Object.is equality"
+    ]
+  },
+  {
+    "name": "skip-consent-repair-persistence",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 49 skipped (50)",
+      "AssertionError: expected { pitchWheel: 50, …(37) } to deeply equal { pitchWheel: 50, …(37) }"
+    ]
+  },
+  {
+    "name": "skip-unknown-repair-persistence",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 49 skipped (50)",
+      "AssertionError: expected { pitchWheel: 50, …(38) } to deeply equal { pitchWheel: 50, …(37) }"
+    ]
+  }
+]

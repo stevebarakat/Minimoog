@@ -2,7 +2,7 @@ import type { SynthState } from "@/store/types/synth";
 import { DEFAULT_SYNTH_STATE } from "@/config/constants";
 import { SETTINGS_FIELDS, validatePersistedSettings } from "./settingsContract";
 import { parseCompleteNumber } from "./settingsPrimitives";
-export type PersistentSynthState = Omit<SynthState, "audioContext" | "activeKeys" | "options">;
+export type PersistentSynthState = Omit<SynthState, "audioContext" | "activeKeys" | "options" | "presetId">;
 // Transport names/defaults are compatibility policy, not another validation schema.
 export const URL_FIELDS: Readonly<Record<string,string>> = {
   "osc1_waveform": "oscillator1.waveform",

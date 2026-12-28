@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useSynthStore } from "@/store/synthStore";
 import { presets, Preset, getCategories } from "@/data/presets";
 import { convertPresetToStoreFormat } from "@/utils/data";
@@ -9,42 +9,16 @@ import { track } from "@vercel/analytics";
 export function usePresetsDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [currentPreset, setCurrentPreset] = useState<string | null>(null);
+  const presetId = useSynthStore(state => state.presetId);
+  const currentPreset = presets.find(preset => preset.id === presetId)?.name ?? null;
   const [error, setError] = useState<string | null>(null);
   const loadPreset = useSynthStore((state) => state.loadPreset);
   const { showToast } = useToast();
 
-  // Simple approach: track the last loaded preset by ID
-  // This is much more reliable than trying to match all parameters
-  const [lastLoadedPresetId, setLastLoadedPresetId] = useState<string | null>(
-    () => {
-      // Load from localStorage on initialization
-      if (typeof window !== "undefined") {
-        try { return localStorage.getItem("lastLoadedPresetId"); }
-        catch (error) { logger.warn("Unable to read preset identity:", error); }
-      }
-      return null;
-    }
-  );
-
-  // Update current preset name when lastLoadedPresetId changes
-  useEffect(() => {
-    if (lastLoadedPresetId) {
-      const preset = presets.find((p) => p.id === lastLoadedPresetId);
-      if (preset) {
-        setCurrentPreset(preset.name);
-      } else {
-        setCurrentPreset(null);
-      }
-    } else {
-      setCurrentPreset(null);
-    }
-  }, [lastLoadedPresetId]);
-
   const filteredPresets: Preset[] = (() => {
     const filtered =
       selectedCategory === "All"
-        ? presets
+        ? [...presets]
         : presets.filter((preset) => preset.category === selectedCategory);
 
     // Sort to put current preset at the top
@@ -61,19 +35,14 @@ export function usePresetsDropdown() {
 
   const handlePresetSelect = (preset: Preset) => {
     try {
-      const presetParameters = convertPresetToStoreFormat(preset);
-      loadPreset(presetParameters);
-      setLastLoadedPresetId(preset.id);
+      const presetParameters = convertPresetToStoreFormat(preset, useSynthStore.getState());
+      loadPreset(presetParameters, preset.id);
 
       // Track preset usage
       track("preset_selected", {
         preset_name: preset.name,
         preset_category: preset.category,
       });
-
-      if (typeof window !== "undefined") {
-        localStorage.setItem("lastLoadedPresetId", preset.id);
-      }
 
       setIsOpen(false);
       setError(null);
@@ -90,12 +59,7 @@ export function usePresetsDropdown() {
     setSelectedCategory(category);
   };
 
-  const clearActivePreset = () => {
-    setLastLoadedPresetId(null);
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("lastLoadedPresetId");
-    }
-  };
+  const clearActivePreset = () => useSynthStore.getState().clearPresetIdentity();
 
   return {
     isOpen,
@@ -103,7 +67,6 @@ export function usePresetsDropdown() {
     selectedCategory,
     setSelectedCategory: handleCategoryChange,
     currentPreset,
-    setCurrentPreset,
     filteredPresets,
     handlePresetSelect,
     clearActivePreset,

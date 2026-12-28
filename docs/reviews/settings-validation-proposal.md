@@ -1,6 +1,6 @@
 # Phase 7 settings-validation proposal
 
-Status: **approved with amendments; PR A implemented and awaiting independent review**. [Implementation evidence and A/B/C boundaries](settings-validation-a-implementation.md). The proposal checkpoint below is historical. Baseline main `d940cf9`, independently approved merged PR #37 (`30a9ac3` implementation). Phase 6 is complete. This branch contains the permitted delay test/documentation corrections and a read-only settings investigation.
+Status: **approved with amendments; PRs A/B merged, PR C implemented and awaiting independent review**. [Implementation evidence and A/B/C boundaries](settings-validation-a-implementation.md). The proposal checkpoint below is historical. Baseline main `d940cf9`, independently approved merged PR #37 (`30a9ac3` implementation). Phase 6 is complete. This branch contains the permitted delay test/documentation corrections and a read-only settings investigation.
 
 ## Phase 6 closure and PR #37 review
 
@@ -112,3 +112,12 @@ The complete gate passes 1,235 application tests / 72 files, 179 DSP/runtime che
 ### PR #39 independent-review amendments
 
 The maintainer approved a history-entry-scoped application marker after REQUEST CHANGES at `ddca462`. Supported patches apply once per matching path/query entry, only marking after successful application; reload/app-update reload/Back retain persisted edits. Fresh entries apply again. History/storage failure limitations are explicit, with no second settings store. Recovery now sits above the instrument with readable, keyboard-accessible controls and live status. Numeric text is bounded at 64 characters before regex work. Invalid present effects-enabled falls back to true intentionally. [Corrected behavior, reproduction, mutation and trusted native input evidence](settings-validation-b-implementation.md#request-changes-corrections-after-ddca462).
+
+
+## PR C implementation
+
+Following merged PR #39 (`9c92a7d`), the remaining preset conversion/application/export, four preferences, effect panel records and preset identity boundaries are implemented through the shared contract/primitives. Valid historical factory/starter states and exports are frozen unchanged. Identity is guarded display metadata in the existing store; no second patch state or schema dependency. Partial reset feedback reports the actual removals.
+
+Focused PR #39 follow-ups recover a consumed link when a new document has no saved patch, preserve same-document live edits, clarify saved-versus-original settings and correct the native forward-Tab/focus preparation. The maintainer-supplied `f8619c3` review's independent 44.1 kHz update is distinguished from retained repository 48/96 kHz evidence. [Implementation, compatibility policy, rejection evidence and limitations](settings-validation-c-implementation.md).
+
+Phase 7's scoped implementation awaits independent review. Manual fragment navigation, notice layout optimization and VoiceOver/NVDA qualification remain release tasks. No mobile expansion, DSP/scheduling changes, preset retuning or sonic-fidelity work is included.

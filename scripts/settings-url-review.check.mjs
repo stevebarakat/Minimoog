@@ -7,8 +7,9 @@ const endpoint = process.env.VOICE_BROWSER_URL ?? 'http://127.0.0.1:9271';
 const app = process.env.VOICE_APP_URL ?? 'http://127.0.0.1:5214';
 const historical = process.argv.includes('--historical');
 const rows = [], events = [];
+let failure, phase = "startup";
 const version = await (await fetch(endpoint + '/json/version')).json();
-const target = (await (await fetch(endpoint + '/json')).json()).find(t => t.type === 'page');
+const target = await (await fetch(endpoint + '/json/new?about:blank', { method: 'PUT' })).json();
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise(r => ws.addEventListener('open', r, { once: true }));
 let serial = 0;
@@ -40,6 +41,7 @@ async function reload() {
 }
 const recovery = `[aria-label="Shared settings link"] button`;
 async function key(key, code, virtual, modifiers = 0) {
+  await send('Page.bringToFront');
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: virtual, modifiers, ...(key === 'Enter' || key === ' ' ? {text:key==='Enter'?'\r':' ',unmodifiedText:key==='Enter'?'\r':' '} : {}) });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: virtual, nativeVirtualKeyCode: virtual, modifiers });
 }
@@ -64,7 +66,10 @@ async function power(rate) {
 const saved = () => evaluate(`JSON.parse(localStorage.getItem('minimoog:synth-settings'))`);
 async function edit(rate) {
   await power(rate);
-  await evaluate(`document.querySelector('#main-volume').focus()`);
+  await send('Page.bringToFront');
+  // The clicked rocker queues a focus callback. Observe stable focus across frames rather
+  // than assuming that programmatic focus has survived that callback or adding a sleep.
+  await evaluate(`(async()=>{const n=document.querySelector('#main-volume'),end=performance.now()+15000;while(performance.now()<end){n.focus();await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);if(document.activeElement===n&&!n.classList.contains('disabled'))return true;}throw Error('stable knob focus timeout');})()`);
   await key('ArrowRight', 'ArrowRight', 39);
   await until(`Number(document.querySelector('#main-volume').getAttribute('aria-valuenow'))>0`);
   const s = await saved(); assert.ok(s.mainVolume > 0); return s.mainVolume;
@@ -92,7 +97,7 @@ const server = createServer(async (req, res) => {
   } catch { res.writeHead(404); res.end(); }
 });
 await new Promise(r => server.listen(5226, '127.0.0.1', r));
-await send('Page.enable'); await send('Runtime.enable'); await send('Runtime.addBinding', { name: 'reportInteraction' }); await send('Network.enable');
+await send('Page.enable'); await send('Page.bringToFront'); await send('Emulation.setFocusEmulationEnabled', { enabled: true }); await send('Runtime.enable'); await send('Runtime.addBinding', { name: 'reportInteraction' }); await send('Network.enable');
 await send('Network.setCacheDisabled', { cacheDisabled: true }); await send('Network.setBypassServiceWorker', { bypass: true });
 try {
   for (const rate of historical ? [48000] : [44100, 48000, 96000]) {
@@ -100,18 +105,23 @@ try {
     try {
       await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 789, deviceScaleFactor: 1, mobile: false });
       await navigate(app);
-      await evaluate(`localStorage.clear();localStorage.setItem('minimoog:synth-settings',${JSON.stringify(JSON.stringify(canonical))});localStorage.setItem('unrelated-review','keep');`);
+      await evaluate(`localStorage.clear();localStorage.setItem('minimoog:synth-settings',${JSON.stringify(JSON.stringify(canonical))});localStorage.setItem('unrelated-review','keep');localStorage.setItem('minimoog:options',JSON.stringify({welcomeTour:false,tooltips:false,magnifyKnobs:false,onboardingVisible:false}));localStorage.setItem('minimoog:effects-open','[]');localStorage.setItem('minimoog:effects-positions',JSON.stringify({delay:{x:-12.25,y:29.5}}));`);
       await fresh(app + link);
       // Simulate an existing navigation consumer without dropping the installed marker.
       await evaluate(`history.replaceState({...history.state,router:{key:'keep'}},'')`);
       const originalState = await evaluate('history.state');
+      phase = JSON.stringify({rate,stage:'edit/reload'});
       const edited = await edit(rate);
       await reload(); await ready();
       const afterReload = (await saved()).mainVolume;
       rows.push({ kind: 'edit-reload', rate, edited, afterReload, preserved: afterReload === edited });
       if (!historical) {
         assert.equal(afterReload, edited);
-        assert.deepEqual(await evaluate('history.state'), originalState);
+        const reloadedEntry = await evaluate('history.state');
+        assert.deepEqual(reloadedEntry.router, originalState.router);
+        assert.equal(reloadedEntry.__minimoogSharedLink.url, originalState.__minimoogSharedLink.url);
+        assert.equal(typeof reloadedEntry.__minimoogSharedLink.documentId, 'string');
+        assert.notEqual(reloadedEntry.__minimoogSharedLink.documentId, originalState.__minimoogSharedLink.documentId);
         await power(rate);
         await pointer('[aria-label="Copy current settings as URL to share or save"]');
         await until('!!urlReview.copied');
@@ -129,6 +139,7 @@ try {
         rows.push({ kind: 'recovery-back', rate, edited, preserved: true, unrelatedStorage: 'keep' });
         await fresh(app + link); assert.equal((await saved()).mainVolume, 0);
         rows.push({ kind: 'fresh-navigation', rate, originalApplied: true });
+        phase = JSON.stringify({rate,stage:'new-tab preparation'});
         await edit(rate);
         // A genuine separate browsing context starts with no application marker.
         const newTab = await send('Target.createTarget', { url: app + link });
@@ -155,15 +166,26 @@ try {
           assert.ok(layout.live && layout.buttonOutsideLive && layout.notice.bottom <= layout.footerTop);
           if(layout.instrumentTop!==undefined)assert.ok(layout.notice.bottom <= layout.instrumentTop);
           for (const action of ['pointer', 'Enter', 'Space']) {
-            console.log('Input', rate, width, height, query, action);
+            phase = JSON.stringify({rate,width,height,query,action});
+            console.log('Input', phase);
             if (action !== 'pointer') { await fresh(app + '/' + query); }
             await evaluate(`{const b=document.querySelector(${JSON.stringify(recovery)});for(const type of ['pointerdown','click','keydown']) b.addEventListener(type,e=>reportInteraction(JSON.stringify({type:e.type,trusted:e.isTrusted,key:e.key})));}`);
             let focus;
+            const storageBefore = await evaluate(`Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))`);
             const start = events.length;
             if (action === 'pointer') await pointer(recovery, false);
             else {
-              await evaluate(`document.querySelector(${JSON.stringify(recovery)}).focus()`);
-              await key('Tab', 'Tab', 9, 8); await key('Tab', 'Tab', 9);
+              // Start in the document, then use only forward Tab. Shift-Tab from the first
+              // focusable element can move focus into browser chrome and strand the next key.
+              await send('Page.bringToFront');
+              await evaluate(`{document.body.tabIndex=-1;document.body.focus();document.body.removeAttribute('tabindex');}`);
+              let reached = false;
+              for(let count=0;count<200;count++) {
+                await key('Tab', 'Tab', 9);
+                reached = await evaluate(`document.activeElement===document.querySelector(${JSON.stringify(recovery)})`);
+                if(reached)break;
+              }
+              assert.ok(reached, 'forward Tab reaches recovery');
               focus = await hit(recovery, false);
               assert.ok(await evaluate(`document.activeElement===document.querySelector(${JSON.stringify(recovery)})`));
               assert.ok(focus.outline !== 'none' && parseFloat(focus.outlineWidth) >= 3);
@@ -171,9 +193,10 @@ try {
             }
             await until(`!location.search && document.readyState==='complete'`);
             assert.equal(await evaluate(`localStorage.getItem('unrelated-review')`), 'keep');
+            assert.deepEqual(await evaluate(`Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))`),storageBefore);
             const input = events.slice(start); assert.ok(input.some(e => e.type === 'click' && e.trusted));
             if (action === 'pointer') assert.ok(input.some(e => e.type === 'pointerdown' && e.trusted));
-            rows.push({ kind: 'recovery-layout', rate, width, height, version: query.includes('99') ? 'unsupported' : 1, action, rect, layout, focus, input, unrelatedStorage: 'keep' });
+            rows.push({ kind: 'recovery-layout', rate, width, height, version: query.includes('99') ? 'unsupported' : 1, action, rect, layout, focus, input, unrelatedStorage: 'all records preserved' });
           }
         }
       }
@@ -193,7 +216,10 @@ try {
         await pointer(update);
         await until(`!!navigator.serviceWorker.controller && !!document.querySelector('[aria-label="Shared settings link"]') && performance.getEntriesByType('navigation')[0].type==='reload'`);
         assert.equal((await saved()).mainVolume, edited);
-        assert.deepEqual(await evaluate('history.state'), before);
+        const updated = await evaluate('history.state');
+        assert.equal(updated.__minimoogSharedLink.url, before.__minimoogSharedLink.url);
+        assert.equal(typeof updated.__minimoogSharedLink.documentId, 'string');
+        assert.notEqual(updated.__minimoogSharedLink.documentId, before.__minimoogSharedLink.documentId);
         await power(rate);
         rows.push({ kind: 'real-app-update-reload', rate, edited, preserved: true, markerPreserved: true, actualRate: await evaluate('urlReview.context.sampleRate') });
         await send('Network.setBypassServiceWorker', { bypass: true });
@@ -201,8 +227,13 @@ try {
       console.log('Verified', rate, 'Hz', historical ? 'historical reproduction' : 'review corrections');
     } finally { await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: injected.identifier }); }
   }
+} catch(error) {
+  let page;
+  try { page = await evaluate(`({url:location.href,focused:document.hasFocus(),active:document.activeElement?.outerHTML.slice(0,400),state:history.state})`); } catch { page = 'navigation context unavailable'; }
+  failure = {message:String(error),phase,page,events:events.slice(-12)};
+  throw error;
 } finally {
-  await fs.writeFile(process.argv.find(x => x.endsWith('.json')) ?? '/tmp/settings-url-review.json', JSON.stringify({ browser: version.Browser, app, historical, buildEntry: (await (await fetch(app)).text()).match(/src="([^"]*\/js\/index-[^"]+)"/)?.[1], rows }, null, 2) + '\n');
-  await send('Page.navigate', { url: 'about:blank' }); ws.close(); server.closeAllConnections(); server.close();
+  await fs.writeFile(process.argv.find(x => x.endsWith('.json')) ?? '/tmp/settings-url-review.json', JSON.stringify({ browser: version.Browser, app, historical, failure, buildEntry: (await (await fetch(app)).text()).match(/src="([^"]*\/js\/index-[^"]+)"/)?.[1], rows }, null, 2) + '\n');
+  await send('Page.navigate', { url: 'about:blank' }); await send('Target.closeTarget', { targetId: target.id }); ws.close(); server.closeAllConnections(); server.close();
 }
 console.log(rows.length, 'native review observations');

@@ -84,7 +84,9 @@ const Minimoog = memo(function Minimoog() {
           <p>
             {sharedLink.status === "unsupported"
               ? "This link version is not supported. No settings from this link were applied."
-              : "This link represents the original patch. Later edits are saved separately in this browser when storage is available."}
+              : sharedLink.usingSavedEdits
+                ? "Loaded saved settings that differ from the original patch in this link. Later edits are saved when browser storage is available; Save Settings shares the current patch."
+                : "This link represents the original patch. Later edits are saved separately in this browser when storage is available."}
           </p>
           {sharedLink.historyWarning && <p>Reload protection is unavailable. Reloading may restore the original patch. Copy your edits with Save Settings before leaving.</p>}
           {sharedLink.persistenceWarning && <p>Your current patch could not be verified in browser storage. Edits may be lost after leaving. Copy your edits with Save Settings.</p>}

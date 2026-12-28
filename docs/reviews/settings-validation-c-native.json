@@ -1,0 +1,334 @@
+{
+  "browser": "Chrome/143.0.7499.4",
+  "app": "http://127.0.0.1:5214",
+  "buildEntry": "/js/index-B0Gf2iCV.js",
+  "rows": [
+    {
+      "kind": "malformed-ui",
+      "rate": 44100,
+      "actualRate": 44100,
+      "prefs": {
+        "welcomeTour": false,
+        "tooltips": false,
+        "magnifyKnobs": false,
+        "onboardingVisible": false
+      },
+      "open": [
+        "delay"
+      ],
+      "positions": {
+        "delay": {
+          "x": 20.25,
+          "y": 80
+        }
+      },
+      "writes": [
+        "minimoog:options",
+        "minimoog:effects-open",
+        "minimoog:effects-positions"
+      ],
+      "reload": true
+    },
+    {
+      "kind": "valid-ui",
+      "rate": 44100,
+      "actualRate": 44100,
+      "prefs": {
+        "welcomeTour": false,
+        "tooltips": false,
+        "magnifyKnobs": false,
+        "onboardingVisible": false
+      },
+      "open": [
+        "reverb"
+      ],
+      "positions": {
+        "reverb": {
+          "x": 800.25,
+          "y": 80.5
+        }
+      },
+      "writes": [],
+      "reload": true
+    },
+    {
+      "kind": "malformed-json",
+      "rate": 44100,
+      "actualRate": 44100,
+      "prefs": {
+        "welcomeTour": true,
+        "tooltips": false,
+        "magnifyKnobs": false,
+        "onboardingVisible": false
+      },
+      "open": [],
+      "positions": {
+        "reverb": {
+          "x": 800.25,
+          "y": 80.5
+        }
+      },
+      "writes": [
+        "minimoog:options"
+      ],
+      "reload": true
+    },
+    {
+      "kind": "denied",
+      "rate": 44100,
+      "actualRate": 44100,
+      "usable": true,
+      "finite": true
+    },
+    {
+      "kind": "clean",
+      "rate": 44100,
+      "actualRate": 44100,
+      "prefs": {
+        "welcomeTour": false,
+        "tooltips": false,
+        "magnifyKnobs": false,
+        "onboardingVisible": false
+      },
+      "open": [],
+      "positions": {
+        "reverb": {
+          "x": 800.25,
+          "y": 80.5
+        }
+      },
+      "writes": [],
+      "reload": true
+    },
+    {
+      "kind": "preset-identity-and-link-recovery",
+      "rate": 44100,
+      "actualRate": 44100,
+      "preset": "taurus-bass",
+      "edited": 7.05,
+      "editReload": true,
+      "URLModified": true,
+      "savedEditsNotice": true,
+      "missingPatchRecovered": true,
+      "deniedPatchRecovered": true
+    },
+    {
+      "kind": "malformed-ui",
+      "rate": 48000,
+      "actualRate": 48000,
+      "prefs": {
+        "welcomeTour": false,
+        "tooltips": false,
+        "magnifyKnobs": false,
+        "onboardingVisible": false
+      },
+      "open": [
+        "delay"
+      ],
+      "positions": {
+        "delay": {
+          "x": 20.25,
+          "y": 80
+        }
+      },
+      "writes": [
+        "minimoog:options",
+        "minimoog:effects-open",
+        "minimoog:effects-positions"
+      ],
+      "reload": true
+    },
+    {
+      "kind": "valid-ui",
+      "rate": 48000,
+      "actualRate": 48000,
+      "prefs": {
+        "welcomeTour": false,
+        "tooltips": false,
+        "magnifyKnobs": false,
+        "onboardingVisible": false
+      },
+      "open": [
+        "reverb"
+      ],
+      "positions": {
+        "reverb": {
+          "x": 800.25,
+          "y": 80.5
+        }
+      },
+      "writes": [],
+      "reload": true
+    },
+    {
+      "kind": "malformed-json",
+      "rate": 48000,
+      "actualRate": 48000,
+      "prefs": {
+        "welcomeTour": true,
+        "tooltips": false,
+        "magnifyKnobs": false,
+        "onboardingVisible": false
+      },
+      "open": [],
+      "positions": {
+        "reverb": {
+          "x": 800.25,
+          "y": 80.5
+        }
+      },
+      "writes": [
+        "minimoog:options"
+      ],
+      "reload": true
+    },
+    {
+      "kind": "denied",
+      "rate": 48000,
+      "actualRate": 48000,
+      "usable": true,
+      "finite": true
+    },
+    {
+      "kind": "clean",
+      "rate": 48000,
+      "actualRate": 48000,
+      "prefs": {
+        "welcomeTour": false,
+        "tooltips": false,
+        "magnifyKnobs": false,
+        "onboardingVisible": false
+      },
+      "open": [],
+      "positions": {
+        "reverb": {
+          "x": 800.25,
+          "y": 80.5
+        }
+      },
+      "writes": [],
+      "reload": true
+    },
+    {
+      "kind": "preset-identity-and-link-recovery",
+      "rate": 48000,
+      "actualRate": 48000,
+      "preset": "taurus-bass",
+      "edited": 7.05,
+      "editReload": true,
+      "URLModified": true,
+      "savedEditsNotice": true,
+      "missingPatchRecovered": true,
+      "deniedPatchRecovered": true
+    },
+    {
+      "kind": "malformed-ui",
+      "rate": 96000,
+      "actualRate": 96000,
+      "prefs": {
+        "welcomeTour": false,
+        "tooltips": false,
+        "magnifyKnobs": false,
+        "onboardingVisible": false
+      },
+      "open": [
+        "delay"
+      ],
+      "positions": {
+        "delay": {
+          "x": 20.25,
+          "y": 80
+        }
+      },
+      "writes": [
+        "minimoog:options",
+        "minimoog:effects-open",
+        "minimoog:effects-positions"
+      ],
+      "reload": true
+    },
+    {
+      "kind": "valid-ui",
+      "rate": 96000,
+      "actualRate": 96000,
+      "prefs": {
+        "welcomeTour": false,
+        "tooltips": false,
+        "magnifyKnobs": false,
+        "onboardingVisible": false
+      },
+      "open": [
+        "reverb"
+      ],
+      "positions": {
+        "reverb": {
+          "x": 800.25,
+          "y": 80.5
+        }
+      },
+      "writes": [],
+      "reload": true
+    },
+    {
+      "kind": "malformed-json",
+      "rate": 96000,
+      "actualRate": 96000,
+      "prefs": {
+        "welcomeTour": true,
+        "tooltips": false,
+        "magnifyKnobs": false,
+        "onboardingVisible": false
+      },
+      "open": [],
+      "positions": {
+        "reverb": {
+          "x": 800.25,
+          "y": 80.5
+        }
+      },
+      "writes": [
+        "minimoog:options"
+      ],
+      "reload": true
+    },
+    {
+      "kind": "denied",
+      "rate": 96000,
+      "actualRate": 96000,
+      "usable": true,
+      "finite": true
+    },
+    {
+      "kind": "clean",
+      "rate": 96000,
+      "actualRate": 96000,
+      "prefs": {
+        "welcomeTour": false,
+        "tooltips": false,
+        "magnifyKnobs": false,
+        "onboardingVisible": false
+      },
+      "open": [],
+      "positions": {
+        "reverb": {
+          "x": 800.25,
+          "y": 80.5
+        }
+      },
+      "writes": [],
+      "reload": true
+    },
+    {
+      "kind": "preset-identity-and-link-recovery",
+      "rate": 96000,
+      "actualRate": 96000,
+      "preset": "taurus-bass",
+      "edited": 7.05,
+      "editReload": true,
+      "URLModified": true,
+      "savedEditsNotice": true,
+      "missingPatchRecovered": true,
+      "deniedPatchRecovered": true
+    }
+  ]
+}

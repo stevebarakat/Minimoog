@@ -1,0 +1,164 @@
+{
+  "browser": "Chrome/143.0.7499.4",
+  "app": "http://127.0.0.1:5214",
+  "failure": {
+    "message": "Error: Native readiness timeout: Number(document.querySelector('#main-volume').getAttribute('aria-valuenow'))>0",
+    "phase": "{\"rate\":48000,\"width\":390,\"height\":844,\"query\":\"?v=99\",\"action\":\"Space\"}",
+    "page": {
+      "url": "http://127.0.0.1:5214/?v=1&main_volume=0&effects_enabled=false#original",
+      "focused": true,
+      "active": "<label for=\"power-switch\" tabindex=\"0\"><input id=\"power-switch\" data-testid=\"power-button\" class=\"_4O094J-r\" type=\"checkbox\"><div class=\"r6fNkNs2\" role=\"button\" aria-pressed=\"true\" aria-label=\"Power Switch\"><span class=\"sr-only\">Power Switch</span></div></label>",
+      "state": {
+        "__minimoogSharedLink": {
+          "version": 1,
+          "url": "/?v=1&main_volume=0&effects_enabled=false",
+          "documentTimeOrigin": 1798420398747.4
+        }
+      }
+    },
+    "events": [
+      {
+        "type": "pointerdown",
+        "trusted": true
+      },
+      {
+        "type": "click",
+        "trusted": true
+      },
+      {
+        "type": "keydown",
+        "trusted": true,
+        "key": "Enter"
+      },
+      {
+        "type": "click",
+        "trusted": true
+      },
+      {
+        "type": "keydown",
+        "trusted": true,
+        "key": " "
+      },
+      {
+        "type": "click",
+        "trusted": true
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true
+      },
+      {
+        "type": "click",
+        "trusted": true
+      },
+      {
+        "type": "keydown",
+        "trusted": true,
+        "key": "Enter"
+      },
+      {
+        "type": "click",
+        "trusted": true
+      },
+      {
+        "type": "keydown",
+        "trusted": true,
+        "key": " "
+      },
+      {
+        "type": "click",
+        "trusted": true
+      }
+    ]
+  },
+  "completedObservations": 100,
+  "precedingObservations": [
+    {
+      "kind": "recovery-layout",
+      "rate": 48000,
+      "width": 390,
+      "height": 844,
+      "version": "unsupported",
+      "action": "Space",
+      "rect": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "16px",
+        "notice": {
+          "top": 12,
+          "bottom": 152
+        },
+        "live": true,
+        "buttonOutsideLive": true,
+        "footerTop": 754.21875
+      },
+      "focus": {
+        "x": 134.625,
+        "y": 112,
+        "width": 203.25,
+        "height": 46,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "16px",
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "visible": true
+      },
+      "input": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": " "
+        },
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ],
+      "unrelatedStorage": "all records preserved"
+    },
+    {
+      "kind": "real-app-update-reload",
+      "rate": 48000,
+      "edited": 0.05,
+      "preserved": true,
+      "markerPreserved": true,
+      "actualRate": 48000
+    },
+    {
+      "kind": "edit-reload",
+      "rate": 96000,
+      "edited": 0.05,
+      "afterReload": 0.05,
+      "preserved": true
+    },
+    {
+      "kind": "copy-current",
+      "rate": 96000,
+      "copiedVolume": 0.05
+    },
+    {
+      "kind": "recovery-back",
+      "rate": 96000,
+      "edited": 0.05,
+      "preserved": true,
+      "unrelatedStorage": "keep"
+    },
+    {
+      "kind": "fresh-navigation",
+      "rate": 96000,
+      "originalApplied": true
+    }
+  ],
+  "scope": "Repository-observed input-preparation timeout before stable focus was added. The retained phase string was the previous layout phase; the stack in the native log located edit() before new-tab creation."
+}

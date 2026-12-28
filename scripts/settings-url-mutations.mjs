@@ -15,7 +15,7 @@ const storageTests = 'src/utils/__tests__/settingsValidation.test.ts';
 const hookTests = 'src/components/Minimoog/hooks/__tests__/useURLSync.test.tsx';
 for (const file of [url, hook, versionTests, storageTests, hookTests,
   'src/components/CopyUrl/hooks/useCopyUrl.ts', 'src/components/Toast/__tests__/toastCallers.test.tsx',
-  'src/utils/settingsPrimitives.ts', 'src/utils/__tests__/numericTokenLimit.test.ts', 'src/utils/__tests__/urlCompatibility.test.ts', 'src/utils/__tests__/fixtures/url-v0.json']) {
+  'src/utils/settingsContract.ts', 'src/utils/settingsPrimitives.ts', 'src/utils/__tests__/numericTokenLimit.test.ts', 'src/utils/__tests__/urlCompatibility.test.ts', 'src/utils/__tests__/fixtures/url-v0.json']) {
   await fs.mkdir(path.dirname(path.join(scratch, file)), { recursive: true });
   await fs.copyFile(path.join(root, file), path.join(scratch, file));
 }

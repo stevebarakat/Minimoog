@@ -100,6 +100,8 @@ export type Options = {
 };
 
 export type SynthState = {
+  // Runtime display metadata; excluded from every settings ingress/export/persistence schema.
+  presetId?: string | null;
   // ============================================================================
   // AUDIO CONTEXT STATE
   // ============================================================================
@@ -317,11 +319,12 @@ export type SynthActions = {
   // ============================================================================
   // PRESET ACTIONS
   // ============================================================================
-  loadPreset: (preset: Partial<SynthState>) => void;
+  loadPreset: (preset: unknown, presetId?: string) => void;
+  clearPresetIdentity: () => void;
 
   // ============================================================================
   // OPTIONS ACTIONS
   // ============================================================================
-  setOptions: (settings: Partial<Options>) => void;
+  setOptions: (settings: unknown) => void;
   toggleOption: (key: keyof Options) => void;
 };
