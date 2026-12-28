@@ -158,3 +158,52 @@
   border-radius: 4px;
   color: #fff;
 }
+
+/* In normal flow above the instrument: no fixed-footer or synth hit-target overlap. */
+.sharedLink {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 12px auto 24px;
+  padding: 16px;
+  width: calc(100% - 32px);
+  max-width: 1100px;
+  background: #222;
+  border: 1px solid #888;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.sharedLinkMessage {
+  flex: 1 1 400px;
+
+  p {
+    margin: 0;
+  }
+
+  p + p {
+    margin-top: 8px;
+  }
+}
+
+.sharedLink button {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  min-height: 44px;
+  background: #fff;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  color: #111;
+  font: inherit;
+  font-weight: 600;
+}
+
+.sharedLink button:focus-visible {
+  outline: 3px solid #ffc857;
+  outline-offset: 4px;
+}

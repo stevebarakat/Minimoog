@@ -15,7 +15,7 @@ const storageTests = 'src/utils/__tests__/settingsValidation.test.ts';
 const hookTests = 'src/components/Minimoog/hooks/__tests__/useURLSync.test.tsx';
 for (const file of [url, hook, versionTests, storageTests, hookTests,
   'src/components/CopyUrl/hooks/useCopyUrl.ts', 'src/components/Toast/__tests__/toastCallers.test.tsx',
-  'src/utils/__tests__/urlCompatibility.test.ts', 'src/utils/__tests__/fixtures/url-v0.json']) {
+  'src/utils/settingsPrimitives.ts', 'src/utils/__tests__/numericTokenLimit.test.ts', 'src/utils/__tests__/urlCompatibility.test.ts', 'src/utils/__tests__/fixtures/url-v0.json']) {
   await fs.mkdir(path.dirname(path.join(scratch, file)), { recursive: true });
   await fs.copyFile(path.join(root, file), path.join(scratch, file));
 }
@@ -35,7 +35,22 @@ try {
   await fs.writeFile(f, historical.stdout);
   reject('merged-PR38-grouped-delay-startup', versionTests, 'defaults invalid grouped delay token');
 } finally { await fs.writeFile(f, current); }
+for (const [name, file, pattern] of [
+  ['reviewed-hook-reapplies-edits', hook, 'open → edit'],
+  ['reviewed-unbounded-parser', 'src/utils/settingsPrimitives.ts', 'oversized tokens'],
+]) {
+  const p = path.join(scratch, file), original = await fs.readFile(p, 'utf8');
+  const old = spawnSync('git', ['show', 'ddca462:' + file], { encoding: 'utf8' });
+  assert.equal(old.status, 0);
+  try { await fs.writeFile(p, old.stdout); reject(name, file === hook ? hookTests : 'src/utils/__tests__/numericTokenLimit.test.ts', pattern); }
+  finally { await fs.writeFile(p, original); }
+}
 for (const [name, file, before, after, test, pattern] of [
+  ['global-applied-flag', hook, 'marker.version === 1 && marker.url === identity', 'marker.version === 1', hookTests, 'actual path/query'],
+  ['drop-history-properties', hook, '{ ...entry, [MARKER]:', '{ [MARKER]:', hookTests, 'open → edit'],
+  ['mark-before-application', hook, '      useSynthStore.getState().loadPreset(result.state);', '      window.history.replaceState({ ...entry, [MARKER]: { version: 1, url: identity } }, "");\n      useSynthStore.getState().loadPreset(result.state);', hookTests, 'only after successful'],
+  ['omit-token-limit', 'src/utils/settingsPrimitives.ts', '  if (value.length > 64) return;', '', 'src/utils/__tests__/numericTokenLimit.test.ts', 'oversized tokens'],
+  ['discard-current-siblings', url, 'structuredClone(get(safeBase, root))', 'structuredClone(get(DEFAULT_SYNTH_STATE, root))', versionTests, 'validates the current patch'],
   ['numeric-prefix', url, 'parseCompleteNumber(raw)', 'parseFloat(raw)', versionTests, 'defaults invalid grouped delay token'],
   ['skip-domain-check', url, 'SETTINGS_FIELDS[URL_FIELDS[key]](value)', 'value !== undefined && value !== null', versionTests, 'URL boundary'],
   ['ignore-v0-gates', url, 'if (params.has(gate))', 'if(true)', 'src/utils/__tests__/urlCompatibility.test.ts', 'version-zero'],

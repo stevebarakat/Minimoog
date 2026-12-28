@@ -10,6 +10,8 @@ export function numberInRange(value: unknown, range: readonly [number, number]):
   return typeof value === "number" && Number.isFinite(value) && value >= range[0] && value <= range[1];
 }
 export function parseCompleteNumber(value: string): number | undefined {
+  // Bound regex/backtracking and trim work before examining untrusted numeric text.
+  if (value.length > 64) return;
   const text = value.trim();
   if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) return;
   const parsed = Number(text);

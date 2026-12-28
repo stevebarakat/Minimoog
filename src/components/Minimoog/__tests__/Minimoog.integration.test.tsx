@@ -76,7 +76,7 @@ vi.mock("../hooks/usePerformanceMonitoring", () => ({
 
 vi.mock("../hooks/useURLSync", () => ({
   useURLSync: vi.fn(() => ({
-    status: "none",
+    status: "none", historyWarning: false, persistenceWarning: false,
     openWithoutLink: vi.fn(),
   })),
 }));
@@ -112,7 +112,7 @@ describe("Minimoog - Integration Tests", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(useIsMobile).mockReturnValue(false);
-    vi.mocked(useURLSync).mockReturnValue({ status: "none", openWithoutLink: vi.fn() });
+    vi.mocked(useURLSync).mockReturnValue({ status: "none", historyWarning: false, persistenceWarning: false, openWithoutLink: vi.fn() });
     vi.mocked(useKeyboardState).mockReturnValue({ activeKeys: null, isDisabled: false });
 
     // Create mock state with the new audioContext structure
@@ -163,10 +163,12 @@ describe("Minimoog - Integration Tests", () => {
   it.each([false, true])("offers unsupported-link recovery when mobile=%s", isMobile => {
     const openWithoutLink = vi.fn();
     vi.mocked(useIsMobile).mockReturnValue(isMobile);
-    vi.mocked(useURLSync).mockReturnValue({ status: "unsupported", openWithoutLink });
+    vi.mocked(useURLSync).mockReturnValue({ status: "unsupported", historyWarning: false, persistenceWarning: false, openWithoutLink });
     customRender(<Minimoog />, { withToast: true });
-    expect(screen.getByText(/saved settings have been preserved/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Open without this link" }));
+    expect(screen.getByText(/no settings from this link were applied/i)).toBeInTheDocument();
+    const button = screen.getByRole("button", { name: "Open without this link" });
+    expect(screen.getByRole("status")).not.toContainElement(button);
+    fireEvent.click(button);
     expect(openWithoutLink).toHaveBeenCalledTimes(1);
   });
 

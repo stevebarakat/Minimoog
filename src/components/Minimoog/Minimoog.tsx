@@ -79,12 +79,16 @@ const Minimoog = memo(function Minimoog() {
 
   const sharedLinkNotice = (
     sharedLink.status !== "none" && (
-      <aside aria-label="Shared settings link">
-        <span>
-          {sharedLink.status === "unsupported"
-            ? "This link version is not supported. Saved settings have been preserved."
-            : "Shared settings loaded. This link will remain available."}
-        </span>
+      <aside aria-label="Shared settings link" className={styles.sharedLink}>
+        <div role="status" aria-live="polite" aria-atomic="true" className={styles.sharedLinkMessage}>
+          <p>
+            {sharedLink.status === "unsupported"
+              ? "This link version is not supported. No settings from this link were applied."
+              : "This link represents the original patch. Later edits are saved separately in this browser when storage is available."}
+          </p>
+          {sharedLink.historyWarning && <p>Reload protection is unavailable. Reloading may restore the original patch. Copy your edits with Save Settings before leaving.</p>}
+          {sharedLink.persistenceWarning && <p>Your current patch could not be verified in browser storage. Edits may be lost after leaving. Copy your edits with Save Settings.</p>}
+        </div>
         <button type="button" onClick={event => {
           event.stopPropagation();
           sharedLink.openWithoutLink();
@@ -102,6 +106,7 @@ const Minimoog = memo(function Minimoog() {
   return (
     <>
       {engineError && <p role="alert" className={styles.engineError}>{engineError}</p>}
+      {sharedLinkNotice}
       <Container className={styles.container}>
         <Side />
         <div className={styles.synth}>
@@ -130,7 +135,6 @@ const Minimoog = memo(function Minimoog() {
         </div>
         <Side position="right" />
       </Container>
-      {sharedLinkNotice}
     </>
   );
 });

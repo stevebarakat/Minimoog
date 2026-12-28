@@ -28,3 +28,10 @@ it('reads all frozen production factory links without changing legitimate fields
     expect(loadStateFromURL()).toEqual(legacy);
   }
 });
+
+it('explicit v=0 preserves every frozen unversioned group/default fixture', () => {
+  for (const row of JSON.parse(readFileSync(file, 'utf8'))) {
+    window.history.replaceState({}, '', `/?v=0&${row.query}`);
+    expect(loadStateFromURL()).toEqual(row.state);
+  }
+});

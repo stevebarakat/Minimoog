@@ -33,7 +33,7 @@ const probe = async ({ rate, kind, durable = false }) => {
   if (kind === 'mixer') assert(saved.mixer.noise.volume === 0 && saved.mixer.external.volume === 0, 'mixer zero fallbacks');
   if (kind === 'enum') assert(saved.oscillator3.waveform === 'triangle' && saved.oscillator3.range === '8' && saved.oscillator3.frequency === -9, 'enum fallback and valid sibling');
   if (kind === 'partial') assert(saved.oscillator3.frequency === 9 && saved.oscillator3.volume === 2.25 && saved.oscillator3.range === '4' && saved.mainVolume === 0 && saved.modWheel === 0 && saved.effectsEnabled === false && saved.delay.feedback === 0, 'v1 partial siblings and zero/false');
-  if (kind === 'unknown') assert(urlCheck.writes === 0 && document.body.innerText.includes('Saved settings have been preserved.'), 'unknown version did not apply');
+  if (kind === 'unknown') assert(urlCheck.writes === 0 && document.body.innerText.includes('No settings from this link were applied.'), 'unknown version did not apply');
   const query = location.search;
   if (durable) { await wait(11000); assert(location.search === query, 'link retained beyond ten seconds'); }
   document.querySelector('[data-testid="power-button"]').click();

@@ -77,3 +77,17 @@ it('URL booleans preserve false and reject coercion', () => {
       expect(leaf(decodeURLSettings('?v=1&' + key + '=' + x).state, path)).toBe(key === 'effects_enabled');
   }
 });
+
+it('validates the current patch while preserving valid siblings in partial v1 objects', () => {
+  const base = { ...DEFAULT_SYNTH_STATE, activeKeys: 'runtime', oscillator1: { ...DEFAULT_SYNTH_STATE.oscillator1, frequency: NaN, volume: 2.25, enabled: false }, delay: { enabled: false, time: null, mix: 0, feedback: 7 } };
+  const result = decodeURLSettings('?v=1&osc1_waveform=triangle&delay_feedback=bad', base).state;
+  expect(result?.oscillator1).toEqual({ waveform: 'triangle', range: '8', frequency: 0, volume: 2.25, enabled: false });
+  expect(result?.delay).toEqual({ enabled: false, time: 2.5, mix: 0, feedback: 0 });
+  expect(result).not.toHaveProperty('activeKeys');
+  expect(base.oscillator1.volume).toBe(2.25);
+});
+it('intentionally defaults invalid present effects_enabled to true, preserving valid false', () => {
+  expect(decodeURLSettings('?effects_enabled=bad').state?.effectsEnabled).toBe(true);
+  expect(decodeURLSettings('?v=0&effects_enabled=false').state?.effectsEnabled).toBe(false);
+  expect(decodeURLSettings('?v=1&effects_enabled=bad').state?.effectsEnabled).toBe(true);
+});
