@@ -14,7 +14,7 @@ const originalDescriptor=Object.getOwnPropertyDescriptor(window,"localStorage")!
 let data: Map<string,string>;
 beforeEach(()=>{data=new Map();vi.mocked(localStorage.clear).mockImplementation(()=>data.clear());vi.mocked(localStorage.getItem).mockImplementation(key=>data.get(key)??null);vi.mocked(localStorage.setItem).mockImplementation((key,value)=>{data.set(key,value);});vi.mocked(localStorage.removeItem).mockImplementation(key=>{data.delete(key);});vi.mocked(localStorage.setItem).mockClear();});
 afterEach(()=>{Object.defineProperty(window,"localStorage",originalDescriptor);vi.mocked(localStorage.getItem).mockReset();vi.mocked(localStorage.setItem).mockReset();vi.mocked(localStorage.removeItem).mockReset();});
-const snapshots={canonical:DEFAULT_SYNTH_STATE,startup:convertPresetToStoreFormat(getPresetById(DEFAULT_PRESET_ID!)!),factory:presets.map(p=>({id:p.id,state:convertPresetToStoreFormat(p),url:saveStateToURL({...DEFAULT_SYNTH_STATE,...convertPresetToStoreFormat(p)})}))};
+const snapshots={canonical:DEFAULT_SYNTH_STATE,startup:convertPresetToStoreFormat(getPresetById(DEFAULT_PRESET_ID!)!),factory:presets.map(p=>({id:p.id,state:convertPresetToStoreFormat(p),url:saveStateToURL({...DEFAULT_SYNTH_STATE,...convertPresetToStoreFormat(p)}).replace(/&v=1$/,"")}))};
 const fixturePath="src/utils/__tests__/fixtures/settings-baseline.json";
 if(process.env.FREEZE_SETTINGS_FIXTURES==="1")writeFileSync(fixturePath,JSON.stringify(snapshots,null,2)+"\n");
 describe("persisted settings boundary",()=>{
@@ -43,6 +43,17 @@ describe("persisted settings boundary",()=>{
  it("repairs null volume and saves canonical data once across reload reads",()=>{
   data.set("minimoog:synth-settings",JSON.stringify({...DEFAULT_SYNTH_STATE,oscillator1:{...DEFAULT_SYNTH_STATE.oscillator1,volume:null},mixer:{...DEFAULT_SYNTH_STATE.mixer,external:{enabled:true,volume:0}}}));
   const a=storage.loadSynthSettings();expect(a?.oscillator1.volume).toBe(DEFAULT_SYNTH_STATE.oscillator1.volume);expect(a?.mixer.external).toEqual({enabled:false,volume:0});expect(storage.loadSynthSettings()).toEqual(a);expect(localStorage.setItem).toHaveBeenCalledTimes(1);
+ });
+ it.each(["external consent", "unknown field"])("persists a %s-only repair exactly once",kind=>{
+  const input=structuredClone(DEFAULT_SYNTH_STATE) as Record<string,unknown>;
+  if(kind==="external consent") input.mixer={...DEFAULT_SYNTH_STATE.mixer,external:{...DEFAULT_SYNTH_STATE.mixer.external,enabled:true}};
+  else input.unknown="stripped";
+  data.set("minimoog:synth-settings",JSON.stringify(input));
+  expect(storage.loadSynthSettings()).toEqual(DEFAULT_SYNTH_STATE);
+  expect(JSON.parse(data.get("minimoog:synth-settings")!)).toEqual(DEFAULT_SYNTH_STATE);
+  expect(localStorage.setItem).toHaveBeenCalledTimes(1);
+  expect(storage.loadSynthSettings()).toEqual(DEFAULT_SYNTH_STATE);
+  expect(localStorage.setItem).toHaveBeenCalledTimes(1);
  });
  it("contains malformed JSON and missing records with distinct startup policy",()=>{expect(storage.loadSynthSettings()).toBeNull();data.set("minimoog:synth-settings","{}");expect(storage.loadSynthSettings()).toEqual(DEFAULT_SYNTH_STATE);data.set("minimoog:synth-settings","{invalid");expect(storage.loadSynthSettings()).toEqual(DEFAULT_SYNTH_STATE);expect(JSON.parse(data.get("minimoog:synth-settings")!)).toEqual(DEFAULT_SYNTH_STATE);});
  it("does not rewrite valid bare records even with different key order",()=>{data.set("minimoog:synth-settings",JSON.stringify(Object.fromEntries(Object.entries(DEFAULT_SYNTH_STATE).reverse())));expect(storage.loadSynthSettings()).toEqual(DEFAULT_SYNTH_STATE);expect(localStorage.setItem).not.toHaveBeenCalled();});

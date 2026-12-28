@@ -1,45 +1,200 @@
-// URL functionality for saving/loading synth state to/from URL parameters
-
-import { SynthState } from "@/store/types/synth";
-import {
-  createVolumeRange,
-  createFilterCutoffRange,
-  createFilterEmphasisRange,
-  createFilterEnvelopeRange,
-  createFilterContourRange,
-  createLfoRateRange,
-  createModMixRange,
-  createPitchWheelRange,
-  createModWheelRange,
-  createMasterTuneRange,
-  createGlideTimeRange,
-  createExternalInputVolumeRange,
-  createNoiseVolumeRange,
-} from "@/store/types/synth";
-import { OscillatorWaveform, OscillatorRange } from "@/types/oscillator";
-import { parseOrDefault } from "@/utils";
-
-// Type for persistent state that can be saved to URL
-export type PersistentSynthState = Omit<
-  SynthState,
-  "audioContext" | "activeKeys" | "options"
->;
-
-// Shared-link oscillator volume default is 5 (independent of the startup patch).
-// Require a complete decimal number: parseFloat would accept e.g. "5junk".
-function parseOscillatorVolume(raw: string | null) {
-  const text = raw?.trim() ?? "";
-  const value = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(text)
-    ? Number(text) : NaN;
-  return createVolumeRange(Number.isFinite(value) && value >= 0 && value <= 10 ? value : 5);
+import type { SynthState } from "@/store/types/synth";
+import { DEFAULT_SYNTH_STATE } from "@/config/constants";
+import { SETTINGS_FIELDS, validatePersistedSettings } from "./settingsContract";
+import { parseCompleteNumber } from "./settingsPrimitives";
+export type PersistentSynthState = Omit<SynthState, "audioContext" | "activeKeys" | "options">;
+// Transport names/defaults are compatibility policy, not another validation schema.
+export const URL_FIELDS: Readonly<Record<string,string>> = {
+  "osc1_waveform": "oscillator1.waveform",
+  "osc1_freq": "oscillator1.frequency",
+  "osc1_range": "oscillator1.range",
+  "osc1_enabled": "oscillator1.enabled",
+  "osc1_volume": "oscillator1.volume",
+  "osc2_waveform": "oscillator2.waveform",
+  "osc2_freq": "oscillator2.frequency",
+  "osc2_range": "oscillator2.range",
+  "osc2_enabled": "oscillator2.enabled",
+  "osc2_volume": "oscillator2.volume",
+  "osc3_waveform": "oscillator3.waveform",
+  "osc3_freq": "oscillator3.frequency",
+  "osc3_range": "oscillator3.range",
+  "osc3_enabled": "oscillator3.enabled",
+  "osc3_volume": "oscillator3.volume",
+  "mix_noise_enabled": "mixer.noise.enabled",
+  "mix_noise_vol": "mixer.noise.volume",
+  "mix_noise_type": "mixer.noise.noiseType",
+  "mix_ext_vol": "mixer.external.volume",
+  "filter_type": "filterType",
+  "filter_cutoff": "filterCutoff",
+  "filter_emphasis": "filterEmphasis",
+  "filter_contour": "filterContourAmount",
+  "filter_attack": "filterAttack",
+  "filter_decay": "filterDecay",
+  "filter_sustain": "filterSustain",
+  "filter_mod_on": "filterModulationOn",
+  "loudness_attack": "loudnessAttack",
+  "loudness_decay": "loudnessDecay",
+  "loudness_sustain": "loudnessSustain",
+  "lfo_waveform": "lfoWaveform",
+  "lfo_rate": "lfoRate",
+  "mod_mix": "modMix",
+  "osc_mod_on": "oscillatorModulationOn",
+  "glide_on": "glideOn",
+  "glide_time": "glideTime",
+  "main_volume": "mainVolume",
+  "main_active": "isMainActive",
+  "keyboard_control1": "keyboardControl1",
+  "keyboard_control2": "keyboardControl2",
+  "osc3_control": "osc3Control",
+  "osc3_filter_eg": "osc3FilterEgSwitch",
+  "noise_lfo_switch": "noiseLfoSwitch",
+  "decay_switch": "decaySwitchOn",
+  "master_tune": "masterTune",
+  "pitch_wheel": "pitchWheel",
+  "mod_wheel": "modWheel",
+  "tuner_on": "tunerOn",
+  "aux_enabled": "auxOutput.enabled",
+  "aux_volume": "auxOutput.volume",
+  "effects_enabled": "effectsEnabled",
+  "effects_volume": "effectsVolume",
+  "delay_enabled": "delay.enabled",
+  "delay_mix": "delay.mix",
+  "delay_time": "delay.time",
+  "delay_feedback": "delay.feedback",
+  "reverb_enabled": "reverb.enabled",
+  "reverb_mix": "reverb.mix",
+  "reverb_tone": "reverb.tone",
+};
+const NUMBER_DEFAULTS: Readonly<Record<string,number>> = {
+  "mix_noise_vol": 0,
+  "mix_ext_vol": 0,
+  "filter_cutoff": 3.9,
+  "filter_emphasis": 0,
+  "filter_contour": 4.71,
+  "filter_attack": 0.3,
+  "filter_decay": 0,
+  "filter_sustain": 4.5,
+  "loudness_attack": 0.5,
+  "loudness_decay": 0,
+  "loudness_sustain": 5,
+  "lfo_rate": 5,
+  "mod_mix": 0,
+  "glide_time": 0.1,
+  "main_volume": 2.5,
+  "master_tune": 0,
+  "pitch_wheel": 50,
+  "mod_wheel": 50,
+  "aux_volume": 0,
+  "effects_volume": 7,
+  "delay_mix": 0,
+  "delay_time": 4,
+  "delay_feedback": 0,
+  "reverb_mix": 0,
+  "reverb_tone": 5,
+  "osc1_freq": 0,
+  "osc1_volume": 5,
+  "osc2_freq": 0,
+  "osc2_volume": 5,
+  "osc3_freq": 0,
+  "osc3_volume": 5,
+};
+const LEGACY_GROUPS: ReadonlyArray<readonly [string,readonly string[]]> = [
+  ["osc1_waveform", ["osc1_waveform","osc1_freq","osc1_range","osc1_enabled","osc1_volume"]],
+  ["osc2_waveform", ["osc2_waveform","osc2_freq","osc2_range","osc2_enabled","osc2_volume"]],
+  ["osc3_waveform", ["osc3_waveform","osc3_freq","osc3_range","osc3_enabled","osc3_volume"]],
+  ["mix_noise_enabled", ["mix_noise_enabled","mix_noise_vol","mix_noise_type","mix_ext_vol"]],
+  ["filter_cutoff", ["filter_type","filter_cutoff","filter_emphasis","filter_contour","filter_attack","filter_decay","filter_sustain","filter_mod_on"]],
+  ["loudness_attack", ["loudness_attack","loudness_decay","loudness_sustain"]],
+  ["lfo_waveform", ["lfo_waveform","lfo_rate","mod_mix","osc_mod_on"]],
+  ["glide_on", ["glide_on","glide_time"]],
+  ["main_volume", ["main_volume","main_active"]],
+  ["keyboard_control1", ["keyboard_control1","keyboard_control2"]],
+  ["osc3_control", ["osc3_control","osc3_filter_eg"]],
+  ["noise_lfo_switch", ["noise_lfo_switch","decay_switch"]],
+  ["master_tune", ["master_tune","pitch_wheel","mod_wheel"]],
+  ["tuner_on", ["tuner_on"]],
+  ["aux_enabled", ["aux_enabled","aux_volume"]],
+  ["effects_volume", ["effects_volume"]],
+  ["delay_enabled", ["delay_enabled","delay_mix","delay_time","delay_feedback"]],
+  ["reverb_enabled", ["reverb_enabled","reverb_mix","reverb_tone"]],
+  ["effects_enabled", ["effects_enabled"]],
+];
+function get(object: unknown, path: string): unknown {
+  return path.split(".").reduce<unknown>((value, key) =>
+    value && typeof value === "object" ? (value as Record<string, unknown>)[key] : undefined, object);
 }
 
-/**
- * Save the complete synth state to URL parameters for sharing and persistence.
- * @param state - The persistent synth state to serialize
- * @returns URL-encoded string of all synth parameters
- */
-export function saveStateToURL(state: PersistentSynthState): string {
+function put(object: Record<string, unknown>, path: string, value: unknown) {
+  const keys = path.split(".");
+  let parent = object;
+  for (const key of keys.slice(0, -1)) {
+    if (!parent[key]) parent[key] = {};
+    parent = parent[key] as Record<string, unknown>;
+  }
+  parent[keys[keys.length - 1]] = value;
+}
+
+function fallback(key: string): unknown {
+  if (key in NUMBER_DEFAULTS) return NUMBER_DEFAULTS[key];
+  const value = get(DEFAULT_SYNTH_STATE, URL_FIELDS[key]);
+  return typeof value === "boolean" ? key === "effects_enabled" : value;
+}
+
+function decodeField(params: URLSearchParams, key: string): unknown {
+  const defaultValue = fallback(key), raw = params.get(key);
+  let value: unknown = raw;
+  if (typeof defaultValue === "number") value = raw === null ? undefined : parseCompleteNumber(raw);
+  if (typeof defaultValue === "boolean") value = raw === "true" ? true : raw === "false" ? false : undefined;
+  return SETTINGS_FIELDS[URL_FIELDS[key]](value) ? value : defaultValue;
+}
+
+type URLSettingsResult = {
+  status: "none" | "ok" | "unsupported";
+  state?: Partial<SynthState>;
+  version?: 0 | 1;
+};
+
+export function decodeURLSettings(
+  search = window.location.search,
+  base: unknown = DEFAULT_SYNTH_STATE,
+): URLSettingsResult {
+  const params = new URLSearchParams(search);
+  if (!params.toString()) return { status: "none" };
+  const versions = params.getAll("v");
+  const version = versions.length === 0 || (versions.length === 1 && versions[0] === "0")
+    ? 0 : versions.length === 1 && versions[0] === "1" ? 1 : undefined;
+  if (version === undefined) return { status: "unsupported" };
+
+  const patch: Record<string, unknown> = {};
+  if (version === 0) {
+    // An unversioned orphan field must remain ignored, even if it is individually valid.
+    for (const [gate, keys] of LEGACY_GROUPS) {
+      if (params.has(gate)) {
+        for (const key of keys) put(patch, URL_FIELDS[key], decodeField(params, key));
+      }
+    }
+    if (!params.has("effects_enabled") && Object.keys(patch).length) patch.effectsEnabled = true;
+  } else {
+    const safeBase = validatePersistedSettings(base).settings;
+    for (const key of Object.keys(URL_FIELDS)) {
+      if (!params.has(key)) continue;
+      const path = URL_FIELDS[key], root = path.split(".")[0];
+      // loadPreset replaces nested objects. Fill their missing siblings before that boundary.
+      if (path.includes(".") && !patch[root]) patch[root] = structuredClone(get(safeBase, root));
+      put(patch, path, decodeField(params, key));
+    }
+  }
+  // No transport field can enable external input, including a partial mixer link.
+  if (patch.mixer) (patch.mixer as { external: { enabled: boolean } }).external.enabled = false;
+  return { status: "ok", version, state: patch as Partial<SynthState> };
+}
+
+export function loadStateFromURL(): Partial<SynthState> | null {
+  return decodeURLSettings().state ?? null;
+}
+
+export function saveStateToURL(input: unknown): string {
+  const state = validatePersistedSettings(input).settings;
   const params = new URLSearchParams();
 
   // Save oscillator settings
@@ -121,217 +276,10 @@ export function saveStateToURL(state: PersistentSynthState): string {
   params.set("reverb_mix", state.reverb.mix.toString());
   params.set("reverb_tone", state.reverb.tone.toString());
 
+  params.set("v", "1");
   return params.toString();
 }
 
-/**
- * Load synth state from URL parameters, returning null if no parameters exist.
- * @returns Partial synth state object or null if no URL parameters found
- */
-export function loadStateFromURL(): Partial<SynthState> | null {
-  const params = new URLSearchParams(window.location.search);
-
-  if (params.toString() === "") {
-    return null;
-  }
-
-  const state: Partial<SynthState> = {};
-
-  // Load oscillator settings
-  if (params.has("osc1_waveform")) {
-    state.oscillator1 = {
-      waveform: params.get("osc1_waveform") as OscillatorWaveform,
-      frequency: parseFloat(params.get("osc1_freq") || "0"),
-      range: params.get("osc1_range") as OscillatorRange,
-      enabled: params.get("osc1_enabled") === "true",
-      volume: parseOscillatorVolume(params.get("osc1_volume")),
-    };
-  }
-
-  if (params.has("osc2_waveform")) {
-    state.oscillator2 = {
-      waveform: params.get("osc2_waveform") as OscillatorWaveform,
-      frequency: parseFloat(params.get("osc2_freq") || "0"),
-      range: params.get("osc2_range") as OscillatorRange,
-      enabled: params.get("osc2_enabled") === "true",
-      volume: parseOscillatorVolume(params.get("osc2_volume")),
-    };
-  }
-
-  if (params.has("osc3_waveform")) {
-    state.oscillator3 = {
-      waveform: params.get("osc3_waveform") as OscillatorWaveform,
-      frequency: parseFloat(params.get("osc3_freq") || "0"),
-      range: params.get("osc3_range") as OscillatorRange,
-      enabled: params.get("osc3_enabled") === "true",
-      volume: parseOscillatorVolume(params.get("osc3_volume")),
-    };
-  }
-
-  // Load mixer settings
-  if (params.has("mix_noise_enabled")) {
-    state.mixer = {
-      noise: {
-        enabled: params.get("mix_noise_enabled") === "true",
-        volume: createNoiseVolumeRange(
-          parseOrDefault(params.get("mix_noise_vol"), 0)
-        ),
-        noiseType:
-          (params.get("mix_noise_type") as "white" | "pink") || "white",
-      },
-      external: {
-        enabled: false,
-        volume: createExternalInputVolumeRange(
-          parseOrDefault(params.get("mix_ext_vol"), 0)
-        ),
-      },
-    };
-  }
-
-  // Load filter settings
-  if (params.has("filter_cutoff")) {
-    state.filterType =
-      (params.get("filter_type") as "huovilainen") || "huovilainen";
-    state.filterCutoff = createFilterCutoffRange(
-      parseOrDefault(params.get("filter_cutoff"), 3.9)
-    );
-    state.filterEmphasis = createFilterEmphasisRange(
-      parseOrDefault(params.get("filter_emphasis"), 0)
-    );
-    state.filterContourAmount = createFilterContourRange(
-      parseOrDefault(params.get("filter_contour"), 4.71)
-    );
-    state.filterAttack = createFilterEnvelopeRange(
-      parseOrDefault(params.get("filter_attack"), 0.3)
-    );
-    state.filterDecay = createFilterEnvelopeRange(
-      parseOrDefault(params.get("filter_decay"), 0)
-    );
-    state.filterSustain = createFilterEnvelopeRange(
-      parseOrDefault(params.get("filter_sustain"), 4.5)
-    );
-    state.filterModulationOn = params.get("filter_mod_on") === "true";
-  }
-
-  // Load loudness envelope
-  if (params.has("loudness_attack")) {
-    state.loudnessAttack = createFilterEnvelopeRange(
-      parseOrDefault(params.get("loudness_attack"), 0.5)
-    );
-    state.loudnessDecay = createFilterEnvelopeRange(
-      parseOrDefault(params.get("loudness_decay"), 0)
-    );
-    state.loudnessSustain = createFilterEnvelopeRange(
-      parseOrDefault(params.get("loudness_sustain"), 5)
-    );
-  }
-
-  // Load modulation settings
-  if (params.has("lfo_waveform")) {
-    state.lfoWaveform = params.get("lfo_waveform") as "triangle" | "square";
-    state.lfoRate = createLfoRateRange(
-      parseOrDefault(params.get("lfo_rate"), 5)
-    );
-    state.modMix = createModMixRange(parseOrDefault(params.get("mod_mix"), 0));
-    state.oscillatorModulationOn = params.get("osc_mod_on") === "true";
-  }
-
-  // Load other settings
-  if (params.has("glide_on")) {
-    state.glideOn = params.get("glide_on") === "true";
-    state.glideTime = createGlideTimeRange(
-      parseOrDefault(params.get("glide_time"), 0.1)
-    );
-  }
-
-  if (params.has("main_volume")) {
-    state.mainVolume = createVolumeRange(
-      parseOrDefault(params.get("main_volume"), 2.5)
-    );
-    state.isMainActive = params.get("main_active") === "true";
-  }
-
-  if (params.has("keyboard_control1")) {
-    state.keyboardControl1 = params.get("keyboard_control1") === "true";
-    state.keyboardControl2 = params.get("keyboard_control2") === "true";
-  }
-
-  // Load oscillator 3 controls and modulation switches
-  if (params.has("osc3_control")) {
-    state.osc3Control = params.get("osc3_control") === "true";
-    state.osc3FilterEgSwitch = params.get("osc3_filter_eg") === "true";
-  }
-
-  if (params.has("noise_lfo_switch")) {
-    state.noiseLfoSwitch = params.get("noise_lfo_switch") === "true";
-    state.decaySwitchOn = params.get("decay_switch") === "true";
-  }
-
-  if (params.has("master_tune")) {
-    state.masterTune = createMasterTuneRange(
-      parseOrDefault(params.get("master_tune"), 0)
-    );
-    state.pitchWheel = createPitchWheelRange(
-      parseOrDefault(params.get("pitch_wheel"), 50)
-    );
-    state.modWheel = createModWheelRange(
-      parseOrDefault(params.get("mod_wheel"), 50)
-    );
-  }
-
-  if (params.has("tuner_on")) {
-    state.tunerOn = params.get("tuner_on") === "true";
-  }
-
-  // Load aux output settings
-  if (params.has("aux_enabled")) {
-    state.auxOutput = {
-      enabled: params.get("aux_enabled") === "true",
-      volume: createVolumeRange(parseOrDefault(params.get("aux_volume"), 0)),
-    };
-  }
-
-  // Load effects settings
-  if (params.has("effects_volume")) {
-    state.effectsVolume = createVolumeRange(
-      parseOrDefault(params.get("effects_volume"), 7)
-    );
-  }
-
-  // Load delay settings
-  if (params.has("delay_enabled")) {
-    state.delay = {
-      enabled: params.get("delay_enabled") === "true",
-      mix: createVolumeRange(parseOrDefault(params.get("delay_mix"), 0)),
-      time: createFilterEnvelopeRange(
-        parseOrDefault(params.get("delay_time"), 4)
-      ),
-      feedback: createVolumeRange(
-        parseOrDefault(params.get("delay_feedback"), 0)
-      ),
-    };
-  }
-
-  // Load reverb settings
-  if (params.has("reverb_enabled")) {
-    state.reverb = {
-      enabled: params.get("reverb_enabled") === "true",
-      mix: createVolumeRange(parseOrDefault(params.get("reverb_mix"), 0)),
-      tone: createFilterEnvelopeRange(
-        parseOrDefault(params.get("reverb_tone"), 5)
-      ),
-    };
-  }
-
-  if (params.has("effects_enabled")) {
-    state.effectsEnabled = params.get("effects_enabled") === "true";
-  } else if (Object.keys(state).length > 0) {
-    // Older synth links preserve the original behavior: effects output enabled.
-    state.effectsEnabled = true;
-  }
-
-  return state;
-}
 
 /**
  * Update the browser URL with the current synth state without page reload.

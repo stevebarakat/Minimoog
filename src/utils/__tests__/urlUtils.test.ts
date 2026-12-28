@@ -129,7 +129,7 @@ describe("legacy mixer URL NaN fallback", () => {
     expect(() => loadStateFromURL()).not.toThrow();
     expect(loadStateFromURL()?.mixer).toEqual({noise:{enabled:true,noiseType:"white",volume:0},external:{enabled:false,volume:0}});
   });
-  it.each([["0",0],["2.5",2.5],["10",10],["2junk",2]])("preserves legacy mixer parsing of %s", (raw, expected) => {
+  it.each([["0",0],["2.5",2.5],["10",10],["2junk",0]])("preserves valid mixer values and rejects malformed token %s", (raw, expected) => {
     openLink(new URLSearchParams({mix_noise_enabled:"false",mix_noise_type:"pink",mix_noise_vol:String(raw),mix_ext_vol:String(raw)}).toString());
     const mixer=loadStateFromURL()?.mixer;expect(mixer?.noise.volume).toBe(expected);expect(mixer?.external.volume).toBe(expected);expect(mixer?.noise.enabled).toBe(false);expect(mixer?.external.enabled).toBe(false);
   });

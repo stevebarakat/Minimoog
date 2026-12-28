@@ -100,3 +100,10 @@ PR B separately implements URL decoding/versioning/durability/serialization, pre
 
 
 PR #38 pre-merge follow-up: stricter numeric brands introduced new startup exceptions for bare-parsed malformed URL noise/external volumes. The two callers now use existing parseOrDefault(..., 0), preserving legacy grouping/defaults and valid values. This is a narrow regression correction, not implementation of broader PR B. [Evidence and attribution](settings-validation-a-implementation.md#pr-38-pre-merge-malformed-mixer-url-correction).
+
+
+## PR B implementation (approved scope)
+
+Following merged PR #38 (`3d6b147`), the URL adapter now delegates domains to PR A, preserves frozen v0 gates/defaults, writes v1, validates before serialization and retains links across reloads. V1 missing fields retain safe current siblings; invalid present fields use transport-specific compatibility defaults. Unknown/duplicate versions apply nothing and offer query-only recovery preserving saved patches. Known links retain existing autosave behavior. External input stays off. [Implementation, intentional invalid-input differences and evidence](settings-validation-b-implementation.md).
+
+The complete gate passes 1,235 application tests / 72 files, 179 DSP/runtime checks and ten offline checks. Historical grouped-delay rejection, ten mutations and production Chromium startup/reload/share/recovery at actual 44.1/48/96 kHz are retained. PR B awaits independent review; PR C, deferred technical work and manual release verification remain open. Earlier investigation tables describe the pre-implementation state, not current unresolved URL defects.

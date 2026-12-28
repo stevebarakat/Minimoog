@@ -2,6 +2,8 @@ import { screen, act, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import Minimoog from "../Minimoog";
+import { useURLSync } from "../hooks/useURLSync";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 import { useSynthStore } from "@/store/synthStore";
 import { useKeyboardState } from "@/store/selectors";
 import { useAudioContext } from "@/hooks/useAudioContext";
@@ -74,13 +76,8 @@ vi.mock("../hooks/usePerformanceMonitoring", () => ({
 
 vi.mock("../hooks/useURLSync", () => ({
   useURLSync: vi.fn(() => ({
-    title: "Test Title",
-    description: "Test Description",
-    variant: "success",
-    initialSeconds: 10,
-    onComplete: vi.fn(),
-    isVisible: false,
-    onOpenChange: vi.fn(),
+    status: "none",
+    openWithoutLink: vi.fn(),
   })),
 }));
 
@@ -114,6 +111,8 @@ describe("Minimoog - Integration Tests", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(useIsMobile).mockReturnValue(false);
+    vi.mocked(useURLSync).mockReturnValue({ status: "none", openWithoutLink: vi.fn() });
     vi.mocked(useKeyboardState).mockReturnValue({ activeKeys: null, isDisabled: false });
 
     // Create mock state with the new audioContext structure
@@ -159,6 +158,16 @@ describe("Minimoog - Integration Tests", () => {
       osc3: createMockOscillator(),
       synthObj: mockSynthObj,
     });
+  });
+
+  it.each([false, true])("offers unsupported-link recovery when mobile=%s", isMobile => {
+    const openWithoutLink = vi.fn();
+    vi.mocked(useIsMobile).mockReturnValue(isMobile);
+    vi.mocked(useURLSync).mockReturnValue({ status: "unsupported", openWithoutLink });
+    customRender(<Minimoog />, { withToast: true });
+    expect(screen.getByText(/saved settings have been preserved/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Open without this link" }));
+    expect(openWithoutLink).toHaveBeenCalledTimes(1);
   });
 
   it("lets the owned-note gate publish without duplicate keyboard writes", () => {

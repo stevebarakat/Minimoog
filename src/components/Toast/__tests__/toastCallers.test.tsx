@@ -65,6 +65,20 @@ describe("error paths report through showToast", () => {
     expect(result.current.showCopiedMessage).toBe(false);
   });
 
+  it("useCopyUrl validates damaged nested state before reconstructing a link", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    Object.assign(useSynthStore, { getState: () => ({ oscillator1: null, delay: null, mainVolume: NaN }) });
+    const { result } = renderHook(() => useCopyUrl(), { wrapper: ToastSpy });
+    await act(() => result.current.handleCopyURL());
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const query = new URL(writeText.mock.calls[0][0]).searchParams;
+    expect(query.get("v")).toBe("1");
+    expect(query.get("delay_time")).toBe("2.5");
+    expect(query.get("main_volume")).toBe("5");
+    expect(showToast).not.toHaveBeenCalled();
+  });
+
   it("usePresetsDropdown shows an error toast when a preset fails to load", () => {
     mockStore(() => {
       throw new Error("boom");

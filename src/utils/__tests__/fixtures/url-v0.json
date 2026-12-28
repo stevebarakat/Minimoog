@@ -1,0 +1,175 @@
+[
+  {
+    "query": "glide_on=false",
+    "state": {
+      "glideOn": false,
+      "glideTime": 0.1,
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "filter_cutoff=0",
+    "state": {
+      "filterType": "huovilainen",
+      "filterCutoff": 0,
+      "filterEmphasis": 0,
+      "filterContourAmount": 4.71,
+      "filterAttack": 0.3,
+      "filterDecay": 0,
+      "filterSustain": 4.5,
+      "filterModulationOn": false,
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "main_volume=0",
+    "state": {
+      "mainVolume": 0,
+      "isMainActive": false,
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "master_tune=0",
+    "state": {
+      "masterTune": 0,
+      "pitchWheel": 50,
+      "modWheel": 50,
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "osc1_waveform=triangle&osc1_range=8",
+    "state": {
+      "oscillator1": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "8",
+        "enabled": false,
+        "volume": 5
+      },
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "mix_noise_enabled=false",
+    "state": {
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      },
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "loudness_attack=0",
+    "state": {
+      "loudnessAttack": 0,
+      "loudnessDecay": 0,
+      "loudnessSustain": 5,
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "lfo_waveform=triangle",
+    "state": {
+      "lfoWaveform": "triangle",
+      "lfoRate": 5,
+      "modMix": 0,
+      "oscillatorModulationOn": false,
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "keyboard_control1=false",
+    "state": {
+      "keyboardControl1": false,
+      "keyboardControl2": false,
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "osc3_control=false",
+    "state": {
+      "osc3Control": false,
+      "osc3FilterEgSwitch": false,
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "noise_lfo_switch=false",
+    "state": {
+      "noiseLfoSwitch": false,
+      "decaySwitchOn": false,
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "aux_enabled=false",
+    "state": {
+      "auxOutput": {
+        "enabled": false,
+        "volume": 0
+      },
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "effects_volume=0",
+    "state": {
+      "effectsVolume": 0,
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "delay_enabled=false",
+    "state": {
+      "delay": {
+        "enabled": false,
+        "mix": 0,
+        "time": 4,
+        "feedback": 0
+      },
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "reverb_enabled=false",
+    "state": {
+      "reverb": {
+        "enabled": false,
+        "mix": 0,
+        "tone": 5
+      },
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "tuner_on=false",
+    "state": {
+      "tunerOn": false,
+      "effectsEnabled": true
+    }
+  },
+  {
+    "query": "effects_enabled=false",
+    "state": {
+      "effectsEnabled": false
+    }
+  },
+  {
+    "query": "glide_time=2&mix_noise_vol=3",
+    "state": {}
+  },
+  {
+    "query": "utm_source=test",
+    "state": {}
+  }
+]
