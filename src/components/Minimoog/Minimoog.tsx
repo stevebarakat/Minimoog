@@ -11,7 +11,6 @@ import { useAudioContextManagement } from "./hooks/useAudioContextManagement";
 import { useScrollControls } from "./hooks/useScrollControls";
 import { usePerformanceMonitoring } from "./hooks/usePerformanceMonitoring";
 import { useURLSync } from "./hooks/useURLSync";
-import { CountdownToast } from "@/components/CountdownToast";
 import { ControlsContainer } from "./components";
 import styles from "./Minimoog.module.css";
 import { useIsMobile } from "@/hooks/useMediaQuery";
@@ -61,7 +60,7 @@ const Minimoog = memo(function Minimoog() {
   }, [isInitialized, onInitialize]);
 
   // URL synchronization
-  const countdownToast = useURLSync();
+  const sharedLink = useURLSync();
 
   // Audio processing
   const { mixerNode, synthObj, engineError } = useAudio(audioContext);
@@ -78,13 +77,36 @@ const Minimoog = memo(function Minimoog() {
   const safeActiveKeys =
     typeof activeKeys === "string" ? activeKeys : activeKeys?.note || null;
 
-  // Don't render on mobile devices (width <= 760px)
+  const sharedLinkNotice = (
+    sharedLink.status !== "none" && (
+      <aside aria-label="Shared settings link" className={styles.sharedLink}>
+        <div role="status" aria-live="polite" aria-atomic="true" className={styles.sharedLinkMessage}>
+          <p>
+            {sharedLink.status === "unsupported"
+              ? "This link version is not supported. No settings from this link were applied."
+              : "This link represents the original patch. Later edits are saved separately in this browser when storage is available."}
+          </p>
+          {sharedLink.historyWarning && <p>Reload protection is unavailable. Reloading may restore the original patch. Copy your edits with Save Settings before leaving.</p>}
+          {sharedLink.persistenceWarning && <p>Your current patch could not be verified in browser storage. Edits may be lost after leaving. Copy your edits with Save Settings.</p>}
+        </div>
+        <button type="button" onClick={event => {
+          event.stopPropagation();
+          sharedLink.openWithoutLink();
+        }}>
+          Open without this link
+        </button>
+      </aside>
+    )
+  );
+
+  // Keep link recovery available even where the instrument is hidden (width <= 760px)
   // Tablets (761px-979px) and desktop (980px+) are supported
-  if (isMobile) return null;
+  if (isMobile) return sharedLinkNotice;
 
   return (
     <>
       {engineError && <p role="alert" className={styles.engineError}>{engineError}</p>}
+      {sharedLinkNotice}
       <Container className={styles.container}>
         <Side />
         <div className={styles.synth}>
@@ -113,15 +135,6 @@ const Minimoog = memo(function Minimoog() {
         </div>
         <Side position="right" />
       </Container>
-      <CountdownToast
-        title={countdownToast.title}
-        description={countdownToast.description}
-        variant={countdownToast.variant}
-        initialSeconds={countdownToast.initialSeconds}
-        onComplete={countdownToast.onComplete}
-        isVisible={countdownToast.isVisible}
-        onOpenChange={countdownToast.onOpenChange}
-      />
     </>
   );
 });

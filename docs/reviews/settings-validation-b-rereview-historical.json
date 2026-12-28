@@ -1,0 +1,215 @@
+{
+  "browser": "Chrome/143.0.7499.4",
+  "app": "http://127.0.0.1:5215",
+  "historical": true,
+  "buildEntry": "/js/index-BFFJFuKb.js",
+  "rows": [
+    {
+      "kind": "edit-reload",
+      "rate": 48000,
+      "edited": 0.05,
+      "afterReload": 0,
+      "preserved": false
+    },
+    {
+      "kind": "historical-layout",
+      "rate": 48000,
+      "width": 1440,
+      "height": 789,
+      "rect": {
+        "x": 305.1796875,
+        "y": 754.8828125,
+        "width": 82.515625,
+        "height": 7.796875,
+        "hit": false,
+        "hitTag": "DIV",
+        "font": "7.8px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "7.8px",
+        "notice": {
+          "top": 750.984375,
+          "bottom": 758.78125
+        },
+        "live": false,
+        "buttonOutsideLive": true,
+        "footerTop": 759.40625,
+        "instrumentTop": 0
+      }
+    },
+    {
+      "kind": "historical-layout",
+      "rate": 48000,
+      "width": 1366,
+      "height": 768,
+      "rect": {
+        "x": 305.1796875,
+        "y": 754.8828125,
+        "width": 82.515625,
+        "height": 7.796875,
+        "hit": false,
+        "hitTag": "DIV",
+        "font": "7.8px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "7.8px",
+        "notice": {
+          "top": 750.984375,
+          "bottom": 758.78125
+        },
+        "live": false,
+        "buttonOutsideLive": true,
+        "footerTop": 738.40625,
+        "instrumentTop": 0
+      }
+    },
+    {
+      "kind": "historical-layout",
+      "rate": 48000,
+      "width": 1280,
+      "height": 720,
+      "rect": {
+        "x": 305.1796875,
+        "y": 754.8828125,
+        "width": 82.515625,
+        "height": 7.796875,
+        "hit": false,
+        "font": "7.8px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": false
+      },
+      "layout": {
+        "font": "7.8px",
+        "notice": {
+          "top": 750.984375,
+          "bottom": 758.78125
+        },
+        "live": false,
+        "buttonOutsideLive": true,
+        "footerTop": 690.40625,
+        "instrumentTop": 0
+      }
+    },
+    {
+      "kind": "historical-layout",
+      "rate": 48000,
+      "width": 1024,
+      "height": 768,
+      "rect": {
+        "x": 305.1796875,
+        "y": 765.8828125,
+        "width": 82.515625,
+        "height": 7.796875,
+        "hit": false,
+        "hitTag": "DIV",
+        "font": "7.8px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "7.8px",
+        "notice": {
+          "top": 761.984375,
+          "bottom": 769.78125
+        },
+        "live": false,
+        "buttonOutsideLive": true,
+        "footerTop": 738.40625,
+        "instrumentTop": 0
+      }
+    },
+    {
+      "kind": "historical-layout",
+      "rate": 48000,
+      "width": 800,
+      "height": 600,
+      "rect": {
+        "x": 305.1796875,
+        "y": 746.8984375,
+        "width": 82.515625,
+        "height": 7.796875,
+        "hit": false,
+        "font": "7.8px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": false
+      },
+      "layout": {
+        "font": "7.8px",
+        "notice": {
+          "top": 743,
+          "bottom": 750.796875
+        },
+        "live": false,
+        "buttonOutsideLive": true,
+        "footerTop": 570.40625,
+        "instrumentTop": 0
+      }
+    },
+    {
+      "kind": "historical-layout",
+      "rate": 48000,
+      "width": 1920,
+      "height": 1080,
+      "rect": {
+        "x": 305.1796875,
+        "y": 754.8828125,
+        "width": 82.515625,
+        "height": 7.796875,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "7.8px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "7.8px",
+        "notice": {
+          "top": 750.984375,
+          "bottom": 758.78125
+        },
+        "live": false,
+        "buttonOutsideLive": true,
+        "footerTop": 1050.40625,
+        "instrumentTop": 0
+      }
+    },
+    {
+      "kind": "historical-layout",
+      "rate": 48000,
+      "width": 390,
+      "height": 844,
+      "rect": {
+        "x": 305.1796875,
+        "y": 3.8984375,
+        "width": 82.515625,
+        "height": 7.796875,
+        "hit": true,
+        "hitTag": "BUTTON",
+        "font": "7.8px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "layout": {
+        "font": "7.8px",
+        "notice": {
+          "top": 0,
+          "bottom": 7.796875
+        },
+        "live": false,
+        "buttonOutsideLive": true,
+        "footerTop": 771.21875
+      }
+    }
+  ]
+}
