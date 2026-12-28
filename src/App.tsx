@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Minimoog from "./components/Minimoog";
 import Toolbar from "./components/Toolbar";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -9,13 +10,14 @@ import MobileMessage from "./components/MobileMessage";
 import OfflineStatus from "./components/OfflineStatus";
 
 function App() {
+  const [midiStatusTarget, setMidiStatusTarget] = useState<HTMLDivElement | null>(null);
   return (
     <RadixTooltip.Provider>
       <ToastProvider>
         <ErrorBoundary>
           <OfflineStatus />
-          <Toolbar />
-          <Minimoog />
+          <Toolbar midiStatusRef={setMidiStatusTarget} />
+          <Minimoog midiStatusTarget={midiStatusTarget} />
           <Footer />
           <Onboarding />
         </ErrorBoundary>

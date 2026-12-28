@@ -122,12 +122,11 @@ describe("Keyboard note endings", () => {
   });
 
   it("sounds the next key of a slide even when React has not rendered yet", () => {
-    fireEvent.mouseDown(key("C4"));
     press("C4");
     wait(50);
+    Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => key("D4") });
     act(() => {
-      fireEvent.pointerLeave(key("C4"));
-      fireEvent.pointerEnter(key("D4"));
+      fireEvent.pointerMove(key("C4"), { clientX: 20, clientY: 20 });
       vi.advanceTimersByTime(20);
     });
 
@@ -136,17 +135,17 @@ describe("Keyboard note endings", () => {
   });
 
   it("keeps a pointer slide owned through QWERTY focus cleanup until pointer-up", () => {
-    fireEvent.mouseDown(key("C4"));
+    press("C4");
+    Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => key("D4") });
     act(() => {
-      fireEvent.pointerEnter(key("D4"));
+      fireEvent.pointerMove(key("C4"), { clientX: 20, clientY: 20 });
       fireEvent.blur(window);
       vi.advanceTimersByTime(20);
     });
-
-    expect(events).toEqual(["attack D4"]);
+    expect(events).toEqual(["attack C4", "release", "attack D4"]);
     expect(key("D4")).toHaveAttribute("aria-pressed", "true");
-    release("D4");
-    expect(events).toEqual(["attack D4", "release"]);
+    release("C4"); // Capture delivers the ending to the original key.
+    expect(events).toEqual(["attack C4", "release", "attack D4", "release"]);
     expect(key("D4")).toHaveAttribute("aria-pressed", "false");
   });
 

@@ -1,6 +1,7 @@
 .wheel {
   position: relative;
   cursor: pointer;
+  touch-action: none;
 
   --wheel-width: 14px;
 }
@@ -65,4 +66,9 @@
   background: hsl(0deg 0% 0% / 25%);
   border-radius: 25%;
   filter: blur(4px);
+}
+
+.wheel:focus-visible {
+  outline: 2px solid #ffc857;
+  outline-offset: 4px;
 }

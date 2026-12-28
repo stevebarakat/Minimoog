@@ -4,13 +4,14 @@
   padding: 10px;
   width: clamp(250px, 350px, 400px);
   min-width: 150px;
-  max-width: 400px;
+  max-width: calc(100vw - 20px);
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
   background: var(--color-off-black);
   border: 2px solid var(--color-black, hsl(0deg 0% 0%));
   border-radius: 8px;
   box-shadow: 0 4px 12px hsl(0deg 0% 0% / 50%);
   color: var(--color-text);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   animation: fade-in 0.3s ease-out;
   pointer-events: auto;
   scrollbar-width: thin;
@@ -99,13 +100,15 @@
 }
 
 .dot {
+  flex-shrink: 0;
+  padding: 0;
   width: 12px;
   height: 12px;
-  aspect-ratio: 1;
   background: var(--color-off-black);
   border: 1px solid var(--color-text);
   border-radius: 50%;
   transition: all 0.2s ease;
+  aspect-ratio: 1;
 }
 
 .dot.active {

@@ -1,6 +1,10 @@
 # Phase 8 — MIDI feedback and unsupported-layout lifecycle
 
-Implemented from main `dc814c0`, merged PR #40, on 2026-12-27. Phase 7 is formally complete following independent approval; its merged baseline is 1,307 application tests / 76 files, 179 DSP/runtime checks and ten audio/offline checks. Phase 8's scoped corrections are implemented and awaiting independent review. Phase 9 has not begun.
+Implemented from main `dc814c0`, merged PR #40, on 2026-12-27. Phase 7 is formally complete following independent approval; its merged baseline is 1,307 application tests / 76 files, 179 DSP/runtime checks and ten audio/offline checks. **PHASE 8 — COMPLETE** following independent approval and merged PR #41 (`f76271a`).
+
+## Closure and independent review attribution
+
+The maintainer supplied the independent review/approval of implementation **`5126130`** and its subsequent merge as PR #41. This is maintainer-supplied review evidence; no raw independent review report, measurements or scripts were provided for this closure. The test counts, native results and mutation files below remain repository-retained implementation evidence, not newly attributed independent measurements. Phase 9A addresses the remaining status placement/retry interaction polish separately. Manual release qualification remains open.
 
 ## Inspection and remaining defects
 

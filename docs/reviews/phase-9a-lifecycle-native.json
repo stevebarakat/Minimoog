@@ -1,0 +1,53 @@
+{
+  "browser": "Chrome/143.0.7499.4",
+  "rows": [
+    {
+      "rate": 44100,
+      "actualRate": 44100,
+      "unsupportedColdStart": true,
+      "retiredHeldMidi": true,
+      "noReplay": true,
+      "contextReused": true,
+      "normalReturn": true,
+      "status": "MIDI: 0 input(s) connected"
+    },
+    {
+      "rate": 44100,
+      "actualRate": 44100,
+      "pendingInitializationSuspended": true,
+      "retryFeedback": true
+    },
+    {
+      "rate": 48000,
+      "actualRate": 48000,
+      "unsupportedColdStart": true,
+      "retiredHeldMidi": true,
+      "noReplay": true,
+      "contextReused": true,
+      "normalReturn": true,
+      "status": "MIDI: 0 input(s) connected"
+    },
+    {
+      "rate": 48000,
+      "actualRate": 48000,
+      "pendingInitializationSuspended": true,
+      "retryFeedback": true
+    },
+    {
+      "rate": 96000,
+      "actualRate": 96000,
+      "unsupportedColdStart": true,
+      "retiredHeldMidi": true,
+      "noReplay": true,
+      "contextReused": true,
+      "normalReturn": true,
+      "status": "MIDI: 0 input(s) connected"
+    },
+    {
+      "rate": 96000,
+      "actualRate": 96000,
+      "pendingInitializationSuspended": true,
+      "retryFeedback": true
+    }
+  ]
+}

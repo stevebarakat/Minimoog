@@ -49,6 +49,7 @@ export function useOnboarding(totalSteps: number = 14) {
     if (newValue === false) {
       setOptions({ welcomeTour: newValue, onboardingVisible: false });
       setIsVisible(false);
+      window.dispatchEvent(new CustomEvent("onboarding-completed"));
     }
   }
 
