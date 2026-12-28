@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import styles from "./Wheel.module.css";
 import { slugify } from "@/utils";
 import { cn } from "@/utils";
@@ -45,35 +45,37 @@ const Wheel = React.memo(function Wheel({
   isDisabled = false,
 }: ModWheelProps) {
   const sliderRef = useRef<HTMLDivElement>(null);
-  const [isDragging, setIsDragging] = useState(false);
+  const pointer = useRef<number | null>(null);
+  const keyboardActive = useRef(false);
+  const release = useRef(onMouseUp);
+  release.current = onMouseUp;
   const percentage = calculatePercentage(value, min, max);
   const id = slugify(label);
 
-  function handleMouseDown(e: React.MouseEvent): void {
-    setIsDragging(true);
-    handleMouseMove(e);
-  }
+  const finish = useCallback(() => {
+    if (pointer.current === null && !keyboardActive.current) return;
+    const id = pointer.current;
+    pointer.current = null;
+    keyboardActive.current = false;
+    if (id !== null && sliderRef.current?.hasPointerCapture?.(id)) {
+      sliderRef.current.releasePointerCapture(id);
+    }
+    release.current?.();
+  }, []);
 
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent | MouseEvent): void => {
-      if (!isDragging || !sliderRef.current) return;
+  const changeFromPointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (isDisabled || !sliderRef.current) return;
+    const rect = sliderRef.current.getBoundingClientRect();
+    if (rect.height <= 0) return;
+    onChange(calculateWheelValueFromPosition(event.clientY - rect.top, rect.height, min, max, step));
+  };
 
-      const rect = sliderRef.current.getBoundingClientRect();
-      const y = e.clientY - rect.top;
-      const newValue = calculateWheelValueFromPosition(
-        y,
-        rect.height,
-        min,
-        max,
-        step
-      );
-      onChange(newValue);
-    },
-    [isDragging, min, max, onChange, step]
-  );
+  useEffect(() => { if (isDisabled) finish(); }, [isDisabled, finish]);
+  useEffect(() => finish, [finish]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent): void => {
+      if (isDisabled) return;
       const isShiftPressed = e.shiftKey;
       const multiplier = isShiftPressed ? 10 : 1;
       const stepSize = step * multiplier;
@@ -87,31 +89,18 @@ const Wheel = React.memo(function Wheel({
         case "ArrowDown":
           newValue = Math.max(min, value - stepSize);
           break;
+        case "Home": newValue = min; break;
+        case "End": newValue = max; break;
         default:
           return;
       }
 
+      e.preventDefault();
+      keyboardActive.current = true;
       onChange(Math.max(min, Math.min(max, newValue)));
     },
-    [max, min, onChange, step, value]
+    [max, min, onChange, step, value, isDisabled]
   );
-
-  useEffect(() => {
-    function handleMouseUp(): void {
-      setIsDragging(false);
-      onMouseUp?.();
-    }
-
-    if (isDragging) {
-      document.addEventListener("mousemove", handleMouseMove);
-      document.addEventListener("mouseup", handleMouseUp);
-    }
-
-    return () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-    };
-  }, [handleMouseMove, onMouseUp, isDragging]);
 
   const wheelElement = (
     <div className={cn(styles.wheelContainer, isDisabled && styles.disabled)}>
@@ -119,11 +108,25 @@ const Wheel = React.memo(function Wheel({
         id={id}
         ref={sliderRef}
         className={styles.wheel}
-        onMouseDown={handleMouseDown}
+        onPointerDown={event => {
+          if (isDisabled || event.button > 0 || pointer.current !== null) return;
+          event.preventDefault();
+          event.currentTarget.focus({ preventScroll: true });
+          pointer.current = event.pointerId;
+          event.currentTarget.setPointerCapture?.(event.pointerId);
+          changeFromPointer(event);
+        }}
+        onPointerMove={event => { if (pointer.current === event.pointerId) changeFromPointer(event); }}
+        onPointerUp={event => { if (pointer.current === event.pointerId) finish(); }}
+        onPointerCancel={event => { if (pointer.current === event.pointerId) finish(); }}
+        onLostPointerCapture={event => { if (pointer.current === event.pointerId) finish(); }}
+        onKeyUp={event => { if (["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) finish(); }}
+        onBlur={finish}
         onKeyDown={handleKeyDown}
         style={{ "--thumb-position": `${percentage}%` } as React.CSSProperties}
-        tabIndex={0}
+        tabIndex={isDisabled ? -1 : 0}
         role="slider"
+        aria-orientation="vertical"
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={value}

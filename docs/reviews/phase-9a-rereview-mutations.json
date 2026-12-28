@@ -1,0 +1,75 @@
+[
+  {
+    "name": "release-before-last-contact",
+    "rejected": true,
+    "assertions": [
+      "Tests  3 failed | 107 skipped (110)",
+      "AssertionError: C4 gate: expected 0 to be greater than 0"
+    ]
+  },
+  {
+    "name": "clear-all-on-one-ending",
+    "rejected": true,
+    "assertions": [
+      "Tests  3 failed | 107 skipped (110)",
+      "AssertionError: expected 0.8 to be +0 // Object.is equality",
+      "AssertionError: D4 gate: expected 0 to be greater than 0"
+    ]
+  },
+  {
+    "name": "replace-duplicate-pointer-down",
+    "rejected": true,
+    "assertions": [
+      "Tests  3 failed | 107 skipped (110)",
+      "AssertionError: C4 pitch: expected 293.6647679174076 to be close to 261.6255653005986, received difference is 32.03920261680895, but expected 5e-10"
+    ]
+  },
+  {
+    "name": "percentage-as-pixels",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 7 skipped (8)",
+      "AssertionError: expected 10 to be close to 337.5, received difference is 327.5, but expected 0.005"
+    ]
+  },
+  {
+    "name": "historical-9abec5e-two-pointer review sequence 1",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 109 skipped (110)",
+      "AssertionError: C4 pitch: expected 293.6647679174076 to be close to 261.6255653005986, received difference is 32.03920261680895, but expected 5e-10"
+    ]
+  },
+  {
+    "name": "historical-9abec5e-two-pointer review sequence 2",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 109 skipped (110)",
+      "AssertionError: C4 pitch: expected 293.6647679174076 to be close to 261.6255653005986, received difference is 32.03920261680895, but expected 5e-10"
+    ]
+  },
+  {
+    "name": "historical-9abec5e-two-pointer review sequence 3",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 109 skipped (110)",
+      "AssertionError: D4 gate: expected 0 to be greater than 0"
+    ]
+  },
+  {
+    "name": "historical-f76271a-two contacts share a note until final pointerup",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 109 skipped (110)",
+      "AssertionError: C4 gate: expected 0 to be greater than 0"
+    ]
+  },
+  {
+    "name": "historical-progress-before-primary",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 7 skipped (8)",
+      "Error: expect(element).toHaveFocus()"
+    ]
+  }
+]

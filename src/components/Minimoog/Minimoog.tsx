@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import { MidiStatus } from "@/components/Toolbar/components/MidiStatus";
 import { memo, useEffect, useLayoutEffect } from "react";
 import { useKeyboardState } from "@/store/selectors";
 import Container from "../Container";
@@ -16,7 +18,7 @@ import styles from "./Minimoog.module.css";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { useFirstClickDetection } from "@/hooks/useFirstClickDetection";
 
-const Minimoog = memo(function Minimoog() {
+const Minimoog = memo(function Minimoog({ midiStatusTarget }: { midiStatusTarget?: HTMLDivElement | null }) {
   const isMobile = useIsMobile();
   const { activeKeys } = useKeyboardState();
 
@@ -114,10 +116,7 @@ const Minimoog = memo(function Minimoog() {
     <>
       {engineError && <p role="alert" className={styles.engineError}>{engineError}</p>}
       {sharedLinkNotice}
-      {midi && <aside aria-label="MIDI status" className={styles.midiStatus}>
-        <span role="status">{midi.error ?? (midi.isRetrying ? "Connecting to MIDI…" : midi.permissionState === "unsupported" ? "MIDI is not supported in this browser." : midi.permissionState === "granted" ? `MIDI: ${midi.connectedInputs} input(s) connected` : "Requesting MIDI access…")}</span>
-        {midi.error && <button type="button" disabled={midi.isRetrying} onClick={midi.resetMidiState}>Retry MIDI access</button>}
-      </aside>}
+      {midi && midiStatusTarget && createPortal(<MidiStatus {...midi} />, midiStatusTarget)}
       <Container className={styles.container}>
         <Side />
         <div className={styles.synth}>

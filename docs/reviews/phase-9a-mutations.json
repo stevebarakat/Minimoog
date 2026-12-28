@@ -1,0 +1,82 @@
+[
+  {
+    "name": "omit-wheel-capture",
+    "rejected": true,
+    "assertions": [
+      "Tests  3 failed | 3 skipped (6)",
+      "AssertionError: expected \"spy\" to be called 1 times, but got 0 times"
+    ]
+  },
+  {
+    "name": "omit-wheel-cancel",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 5 skipped (6)",
+      "AssertionError: expected \"spy\" to be called 1 times, but got 0 times"
+    ]
+  },
+  {
+    "name": "allow-disabled-wheel-keys",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 5 skipped (6)",
+      "AssertionError: expected \"spy\" to not be called at all, but actually been called 1 times"
+    ]
+  },
+  {
+    "name": "omit-key-cancel",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 5 skipped (6)",
+      "AssertionError: expected last \"spy\" call to have been called with [ 'D4', 'pointer' ]"
+    ]
+  },
+  {
+    "name": "delay-dialog-completion",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 1 passed | 4 skipped (6)",
+      "AssertionError: expected \"spy\" to be called 1 times, but got 0 times"
+    ]
+  },
+  {
+    "name": "restore-nonfocusable-power",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 5 skipped (6)",
+      "Error: expect(element).toHaveFocus()"
+    ]
+  },
+  {
+    "name": "drop-retry-while-pending",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 1 skipped (2)",
+      "Error: expect(element).toHaveFocus()"
+    ]
+  },
+  {
+    "name": "allow-duplicate-pending-retry",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 1 skipped (2)",
+      "AssertionError: expected \"spy\" to be called 1 times, but got 2 times"
+    ]
+  },
+  {
+    "name": "historical-mouse-only-wheel",
+    "rejected": true,
+    "assertions": [
+      "Tests  3 failed | 3 skipped (6)",
+      "AssertionError: expected \"spy\" to be called 1 times, but got 0 times"
+    ]
+  },
+  {
+    "name": "historical-unnamed-keys",
+    "rejected": true,
+    "assertions": [
+      "Tests  2 failed | 4 skipped (6)",
+      "Error: expect(element).toHaveAccessibleName()"
+    ]
+  }
+]

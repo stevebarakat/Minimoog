@@ -14,7 +14,7 @@ import { isDevMode } from "@/config";
 import { useSynthStore } from "@/store/synthStore";
 import { useState } from "react";
 
-function Toolbar() {
+function Toolbar({ midiStatusRef }: { midiStatusRef?: React.Ref<HTMLDivElement> }) {
   const isInitialized = useIsSynthReady();
   const isMobile = useIsMobile();
   const devMode = isDevMode();
@@ -41,7 +41,7 @@ function Toolbar() {
   );
 
   return (
-    <div>
+    <div data-testid="toolbar">
       <Suspense fallback={<div className="loader"></div>}>
         {conditionalControls}
         <Ribbon
@@ -54,6 +54,7 @@ function Toolbar() {
           <LazyPresetsDropdown disabled={!isInitialized} />
           <LazyEffectsDropdown disabled={!isInitialized} />
           <LazyCopyUrl disabled={!isInitialized} />
+          <div ref={midiStatusRef} />
         </Row>
       </Suspense>
     </div>

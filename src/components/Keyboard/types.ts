@@ -19,11 +19,9 @@ export type KeyboardProps = {
 
 export type WhiteKeyProps = {
   isActive: boolean;
-  onPointerDown: () => void;
-  onPointerUp: () => void;
-  onPointerEnter: () => void;
-  onPointerLeave: () => void;
   note: string;
+  onKeyboardPress: (note: string, event: React.KeyboardEvent<HTMLButtonElement>) => void;
+  onKeyboardBlur: (note: string) => void;
 };
 
 export type BlackKeyProps = WhiteKeyProps & {

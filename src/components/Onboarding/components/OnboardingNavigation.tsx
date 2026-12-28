@@ -28,13 +28,6 @@ export function OnboardingNavigation({
   onGoToStep,
   onToggleOnboarding,
 }: OnboardingNavigationProps) {
-  function handleDotKeyDown(e: React.KeyboardEvent, index: number) {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      onGoToStep(index);
-    }
-  }
-
   function handleChange() {
     onGoToStep(0);
     onToggleOnboarding();
@@ -42,25 +35,6 @@ export function OnboardingNavigation({
 
   return (
     <div className={styles.navigation}>
-      <div className={styles.progress}>
-        {Array.from({ length: totalSteps }, (_, index) => (
-          <div
-            key={index}
-            className={cn(
-              styles.dot,
-              index === currentStep && styles.active,
-              index < currentStep && styles.completed
-            )}
-            onClick={() => onGoToStep(index)}
-            style={{ cursor: "pointer" }}
-            role="button"
-            tabIndex={0}
-            aria-label={`Go to step ${index + 1}`}
-            onKeyDown={(e) => handleDotKeyDown(e, index)}
-          />
-        ))}
-      </div>
-
       <div className={styles.buttons}>
         {!isFirstStep && (
           <Button
@@ -86,6 +60,24 @@ export function OnboardingNavigation({
             Next
           </Button>
         )}
+      </div>
+
+      <div className={styles.progress}>
+        {Array.from({ length: totalSteps }, (_, index) => (
+          <button
+            type="button"
+            key={index}
+            className={cn(
+              styles.dot,
+              index === currentStep && styles.active,
+              index < currentStep && styles.completed
+            )}
+            onClick={() => onGoToStep(index)}
+            style={{ cursor: "pointer" }}
+            aria-label={`Go to step ${index + 1}`}
+            aria-current={index === currentStep ? "step" : undefined}
+          />
+        ))}
       </div>
 
       {isLastStep && (

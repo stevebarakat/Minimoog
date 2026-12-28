@@ -6,6 +6,7 @@ import { generateKeyboardKeys, calculateBlackKeyPosition } from "@/utils/core";
 import { useSynthStore } from "@/store/synthStore";
 import { useIsSynthDisabled } from "@/store/selectors";
 import { useKeyboardState } from "./hooks/useKeyboardState";
+import { usePianoKeyInteraction } from "./hooks/usePianoKeyInteraction";
 import { useKeyboardHandlers } from "./hooks/useKeyboardHandlers";
 import { KEYBOARD } from "@/config";
 import {
@@ -63,9 +64,6 @@ export function Keyboard({
     handleKeyRelease,
     handleMouseDown,
     handleMouseUp,
-    handleMouseLeave,
-    handleKeyInteraction,
-    handleKeyLeave,
   } = useKeyboardHandlers({
     isMouseDown,
     setIsMouseDown,
@@ -78,6 +76,14 @@ export function Keyboard({
     onMouseDown,
     onMouseUp,
     isDisabled,
+  });
+
+  const pointerInteractions = usePianoKeyInteraction(containerRef, {
+    disabled: isDisabled,
+    onPress: handleKeyPress,
+    onRelease: handleKeyRelease,
+    onStart: handleMouseDown,
+    onEnd: handleMouseUp,
   });
 
   // Track octave offset for shifting
@@ -233,20 +239,32 @@ export function Keyboard({
     ]
   );
 
+  const releasePhysicalKey = useCallback((physicalKey: string) => {
+    const note = heldNotesRef.current.get(physicalKey);
+    if (!note) return false;
+    heldNotesRef.current.delete(physicalKey);
+    if (![...heldNotesRef.current.values()].includes(note)) handleKeyRelease(note, "keyboard");
+    return true;
+  }, [handleKeyRelease]);
+
+  const handleNoteKeyDown = (note: string, event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (!["Enter", " "].includes(event.key) || !shouldInterceptKeyboardEvent(event.nativeEvent)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (isDisabled || event.repeat || heldNotesRef.current.has(event.code || event.key)) return;
+    heldNotesRef.current.set(event.code || event.key, note);
+    handleKeyPress(note, "keyboard");
+  };
+  const handleNoteBlur = (note: string) => {
+    for (const code of ["Enter", "NumpadEnter", "Space", " "]) {
+      if (heldNotesRef.current.get(code) === note) releasePhysicalKey(code);
+    }
+  };
+
   const handleQwertyKeyUp = useCallback(
     (e: KeyboardEvent) => {
-      // End the note this key started, even if focus, octave or modifiers
-      // have changed since; clicking the power lamp focuses its checkbox.
-      const heldNote = heldNotesRef.current.get(e.code || e.key);
-      if (heldNote) {
-        heldNotesRef.current.delete(e.code || e.key);
-        // Two physical keys can map to one pitch after an octave edit. The
-        // source-specific gate owns that pitch until its last key is released.
-        if (![...heldNotesRef.current.values()].includes(heldNote)) {
-          handleKeyRelease(heldNote, "keyboard");
-        }
-        return;
-      }
+      // Releases stay authoritative after focus/disabled changes.
+      if (releasePhysicalKey(e.code || e.key)) return;
 
       // Check if we should intercept this keyboard event
       if (!shouldInterceptKeyboardEvent(e) || !isSynthFocused()) {
@@ -263,7 +281,7 @@ export function Keyboard({
         return;
       }
     },
-    [handleKeyRelease, rampPitchTo]
+    [releasePhysicalKey, rampPitchTo]
   );
 
   useEffect(() => {
@@ -297,9 +315,7 @@ export function Keyboard({
       className={styles.keyboard}
       data-testid="keyboard-container"
       data-onboarding="keyboard"
-      onMouseDown={handleMouseDown}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseLeave}
+      {...pointerInteractions}
       onClick={handleClick}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
@@ -312,14 +328,9 @@ export function Keyboard({
               <WhiteKey
                 key={`white-${key.note}`}
                 note={key.note}
+                onKeyboardPress={handleNoteKeyDown}
+                onKeyboardBlur={handleNoteBlur}
                 isActive={activeKeys === key.note}
-                onPointerDown={() => {
-                  handleMouseDown();
-                  handleKeyPress(key.note);
-                }}
-                onPointerUp={() => handleKeyRelease(key.note)}
-                onPointerEnter={() => handleKeyInteraction(key.note)}
-                onPointerLeave={() => handleKeyLeave(key.note)}
               />
             );
           }
@@ -340,16 +351,11 @@ export function Keyboard({
               <BlackKey
                 key={`black-${key.note}`}
                 note={key.note}
+                onKeyboardPress={handleNoteKeyDown}
+                onKeyboardBlur={handleNoteBlur}
                 isActive={activeKeys === key.note}
                 position={position.position}
                 width={position.width}
-                onPointerDown={() => {
-                  handleMouseDown();
-                  handleKeyPress(key.note);
-                }}
-                onPointerUp={() => handleKeyRelease(key.note)}
-                onPointerEnter={() => handleKeyInteraction(key.note)}
-                onPointerLeave={() => handleKeyLeave(key.note)}
               />
             );
           }

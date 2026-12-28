@@ -1,0 +1,1061 @@
+{
+  "browser": "Chrome/143.0.7499.4",
+  "rows": [
+    {
+      "rate": 44100,
+      "actualRate": 44100,
+      "sequence": 1,
+      "measurements": [
+        {
+          "note": "C4",
+          "rms": 0.08595394243826501,
+          "crossings": 49,
+          "frequency": 261.9153674832962,
+          "bound": 0.42847025316247256,
+          "expected": 261.9279816544185,
+          "cents": -0.08337638566106666
+        },
+        {
+          "note": null,
+          "rms": 0,
+          "crossings": 0,
+          "frequency": null,
+          "bound": null
+        }
+      ]
+    },
+    {
+      "rate": 44100,
+      "actualRate": 44100,
+      "sequence": 2,
+      "measurements": [
+        {
+          "note": "C4",
+          "rms": 0.08605277326829165,
+          "crossings": 48,
+          "frequency": 261.9029567854435,
+          "bound": 0.4375670563080752,
+          "expected": 261.9279816544185,
+          "cents": -0.165411784973735
+        },
+        {
+          "note": null,
+          "rms": 0,
+          "crossings": 0,
+          "frequency": null,
+          "bound": null
+        }
+      ]
+    },
+    {
+      "rate": 44100,
+      "actualRate": 44100,
+      "sequence": 3,
+      "measurements": [
+        {
+          "note": "D4",
+          "rms": 0.08617533031905703,
+          "crossings": 54,
+          "frequency": 294,
+          "bound": 0.43558537129175906,
+          "expected": 294.0042187973584,
+          "cents": -0.024842425954302735
+        },
+        {
+          "note": null,
+          "rms": 0,
+          "crossings": 0,
+          "frequency": null,
+          "bound": null
+        }
+      ]
+    },
+    {
+      "rate": 44100,
+      "shared": {
+        "note": "C4",
+        "rms": 0.08604349137634532,
+        "crossings": 49,
+        "frequency": 261.94777874025493,
+        "bound": 0.4285232816597871,
+        "expected": 261.9279816544185,
+        "cents": 0.13084548543665667
+      },
+      "keyboard": {
+        "note": "A4",
+        "rms": 0.08642273505686768,
+        "crossings": 82,
+        "frequency": 440.5105438401776,
+        "bound": 0.4270434281808392,
+        "expected": 440.5086016556824,
+        "cents": 0.007632923631202037
+      },
+      "midi": {
+        "note": "G4",
+        "rms": 0.08641780519165668,
+        "crossings": 73,
+        "frequency": 392.4360400444939,
+        "bound": 0.42799358662148046,
+        "expected": 392.4485485448408,
+        "cents": -0.05518044823385246
+      },
+      "cancelPreservesOtherSources": true
+    },
+    {
+      "rate": 44100,
+      "resumed": {
+        "note": "D4",
+        "rms": 0.0861086507384151,
+        "crossings": 55,
+        "frequency": 294,
+        "bound": 0.4275179794703707,
+        "expected": 294.0042187973584,
+        "cents": -0.024842425954302735
+      },
+      "powerOffAdmissionAndRelease": true
+    },
+    {
+      "rate": 44100,
+      "layoutHidingRetiresContacts": true,
+      "contextReused": true,
+      "restarted": {
+        "note": "C4",
+        "rms": 0.08600886701767188,
+        "crossings": 49,
+        "frequency": 261.9153674832962,
+        "bound": 0.42847025316247256,
+        "expected": 261.9279816544185,
+        "cents": -0.08337638566106666
+      }
+    },
+    {
+      "rate": 44100,
+      "trustedPointerTrace": [
+        {
+          "type": "pointerdown",
+          "id": 1,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 1,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 2,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 3,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 2,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 2,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 3,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 3,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 4,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 5,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 5,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 5,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 4,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 4,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 6,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 7,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 6,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 6,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 7,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 7,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 8,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 9,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 8,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 8,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 9,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 9,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 10,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 11,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 10,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 10,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 12,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 12,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 12,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 11,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 11,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 13,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 14,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 13,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 14,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 1,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 1,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 15,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 15,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 15,
+          "trusted": true
+        }
+      ]
+    },
+    {
+      "rate": 48000,
+      "actualRate": 48000,
+      "sequence": 1,
+      "measurements": [
+        {
+          "note": "C4",
+          "rms": 0.08606194744264567,
+          "crossings": 44,
+          "frequency": 261.92893401015226,
+          "bound": 0.4394552756347515,
+          "expected": 261.9279816544185,
+          "cents": 0.006294660331357649
+        },
+        {
+          "note": null,
+          "rms": 0,
+          "crossings": 0,
+          "frequency": null,
+          "bound": null
+        }
+      ]
+    },
+    {
+      "rate": 48000,
+      "actualRate": 48000,
+      "sequence": 2,
+      "measurements": [
+        {
+          "note": "C4",
+          "rms": 0.08592210184621969,
+          "crossings": 45,
+          "frequency": 261.93724420190995,
+          "bound": 0.42948004414430613,
+          "expected": 261.9279816544185,
+          "cents": 0.061220469725670586
+        },
+        {
+          "note": null,
+          "rms": 0,
+          "crossings": 0,
+          "frequency": null,
+          "bound": null
+        }
+      ]
+    },
+    {
+      "rate": 48000,
+      "actualRate": 48000,
+      "sequence": 3,
+      "measurements": [
+        {
+          "note": "D4",
+          "rms": 0.0861108862952871,
+          "crossings": 50,
+          "frequency": 294,
+          "bound": 0.4328626223493821,
+          "expected": 294.0042187973584,
+          "cents": -0.024842425954302735
+        },
+        {
+          "note": null,
+          "rms": 0,
+          "crossings": 0,
+          "frequency": null,
+          "bound": null
+        }
+      ]
+    },
+    {
+      "rate": 48000,
+      "shared": {
+        "note": "C4",
+        "rms": 0.08586870533424912,
+        "crossings": 45,
+        "frequency": 261.9047619047619,
+        "bound": 0.4294267786041539,
+        "expected": 261.9279816544185,
+        "cents": -0.15347960484275033
+      },
+      "keyboard": {
+        "note": "A4",
+        "rms": 0.0864310595354072,
+        "crossings": 75,
+        "frequency": 440.4761904761905,
+        "bound": 0.4294267786041539,
+        "expected": 440.5086016556824,
+        "cents": -0.1273832148596968
+      },
+      "midi": {
+        "note": "G4",
+        "rms": 0.08638800582712569,
+        "crossings": 67,
+        "frequency": 392.4677898909812,
+        "bound": 0.4290011294574933,
+        "expected": 392.4485485448408,
+        "cents": 0.08487853281593036
+      },
+      "cancelPreservesOtherSources": true
+    },
+    {
+      "rate": 48000,
+      "resumed": {
+        "note": "D4",
+        "rms": 0.08606915781353355,
+        "crossings": 51,
+        "frequency": 294.00955531054757,
+        "bound": 0.42421809794871546,
+        "expected": 294.0042187973584,
+        "cents": 0.0314235949679853
+      },
+      "powerOffAdmissionAndRelease": true
+    },
+    {
+      "rate": 48000,
+      "layoutHidingRetiresContacts": true,
+      "contextReused": true,
+      "restarted": {
+        "note": "C4",
+        "rms": 0.08586532237014058,
+        "crossings": 45,
+        "frequency": 261.93724420190995,
+        "bound": 0.42948004414430613,
+        "expected": 261.9279816544185,
+        "cents": 0.061220469725670586
+      }
+    },
+    {
+      "rate": 48000,
+      "trustedPointerTrace": [
+        {
+          "type": "pointerdown",
+          "id": 1,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 1,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 2,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 3,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 2,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 2,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 3,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 3,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 4,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 5,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 5,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 5,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 4,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 4,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 6,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 7,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 6,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 6,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 7,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 7,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 8,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 9,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 8,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 8,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 9,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 9,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 10,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 11,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 10,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 10,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 12,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 12,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 12,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 11,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 11,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 13,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 14,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 13,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 14,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 1,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 1,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 15,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 15,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 15,
+          "trusted": true
+        }
+      ]
+    },
+    {
+      "rate": 96000,
+      "actualRate": 96000,
+      "sequence": 1,
+      "measurements": [
+        {
+          "note": "C4",
+          "rms": 0.08563699655208104,
+          "crossings": 23,
+          "frequency": 261.9047619047619,
+          "bound": 0.4294267786041539,
+          "expected": 261.9279816544185,
+          "cents": -0.15347960484275033
+        },
+        {
+          "note": null,
+          "rms": 0,
+          "crossings": 0,
+          "frequency": null,
+          "bound": null
+        }
+      ]
+    },
+    {
+      "rate": 96000,
+      "actualRate": 96000,
+      "sequence": 2,
+      "measurements": [
+        {
+          "note": "C4",
+          "rms": 0.08617097779419126,
+          "crossings": 22,
+          "frequency": 261.92022866051707,
+          "bound": 0.4499049009382699,
+          "expected": 261.9279816544185,
+          "cents": -0.051244794812812335
+        },
+        {
+          "note": null,
+          "rms": 0,
+          "crossings": 0,
+          "frequency": null,
+          "bound": null
+        }
+      ]
+    },
+    {
+      "rate": 96000,
+      "actualRate": 96000,
+      "sequence": 3,
+      "measurements": [
+        {
+          "note": "D4",
+          "rms": 0.08593251421116187,
+          "crossings": 26,
+          "frequency": 294.00955531054757,
+          "bound": 0.42421809794871546,
+          "expected": 294.0042187973584,
+          "cents": 0.0314235949679853
+        },
+        {
+          "note": null,
+          "rms": 0,
+          "crossings": 0,
+          "frequency": null,
+          "bound": null
+        }
+      ]
+    },
+    {
+      "rate": 96000,
+      "shared": {
+        "note": "C4",
+        "rms": 0.08562250879737739,
+        "crossings": 23,
+        "frequency": 261.93724420190995,
+        "bound": 0.42948004414430613,
+        "expected": 261.9279816544185,
+        "cents": 0.061220469725670586
+      },
+      "keyboard": {
+        "note": "A4",
+        "rms": 0.08632241122569033,
+        "crossings": 37,
+        "frequency": 440.5353728489484,
+        "bound": 0.44141612912966255,
+        "expected": 440.5086016556824,
+        "cents": 0.10520973452325247
+      },
+      "midi": {
+        "note": "G4",
+        "rms": 0.08632258119047462,
+        "crossings": 34,
+        "frequency": 392.4677898909812,
+        "bound": 0.4290011294574933,
+        "expected": 392.4485485448408,
+        "cents": 0.08487853281593036
+      },
+      "cancelPreservesOtherSources": true
+    },
+    {
+      "rate": 96000,
+      "resumed": {
+        "note": "D4",
+        "rms": 0.08622490723789762,
+        "crossings": 25,
+        "frequency": 293.99004721194336,
+        "bound": 0.44186678368173676,
+        "expected": 294.0042187973584,
+        "cents": -0.08345091992493359
+      },
+      "powerOffAdmissionAndRelease": true
+    },
+    {
+      "rate": 96000,
+      "layoutHidingRetiresContacts": true,
+      "contextReused": true,
+      "restarted": {
+        "note": "C4",
+        "rms": 0.08618648639375692,
+        "crossings": 22,
+        "frequency": 261.95426195426194,
+        "bound": 0.4499633681122412,
+        "expected": 261.9279816544185,
+        "cents": 0.17369304076224287
+      }
+    },
+    {
+      "rate": 96000,
+      "trustedPointerTrace": [
+        {
+          "type": "pointerdown",
+          "id": 1,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 1,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 2,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 3,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 2,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 2,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 3,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 3,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 4,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 5,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 5,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 5,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 4,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 4,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 6,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 7,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 6,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 6,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 7,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 7,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 8,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 9,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 8,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 8,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 9,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 9,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 10,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 11,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 10,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 10,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 12,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 12,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 12,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 11,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 11,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 13,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 14,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 13,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 14,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 1,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 1,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 15,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 15,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 15,
+          "trusted": true
+        }
+      ]
+    }
+  ]
+}

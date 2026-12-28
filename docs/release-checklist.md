@@ -1,6 +1,6 @@
 # Minimoog release checklist
 
-Repository release plan for Codrops Discover. Reconciled on 2026-12-27 against `main` at `dc814c0` after merged PR #40 (1,307 ordinary tests / 76 files, no expected failures) and the maintainer's reported phase 3 browser verification.
+Repository release plan for Codrops Discover. Reconciled on 2026-12-27 against `main` at `f76271a` after merged PR #41 (1,312 ordinary tests / 76 files, no expected failures) and the maintainer's reported phase 3 browser verification.
 
 ## Current status
 
@@ -14,12 +14,13 @@ Repository release plan for Codrops Discover. Reconciled on 2026-12-27 against `
 | Phase 5 · Voices and input | Complete following independent approval and merged PR #34; release/manual tasks remain open | PRs [#14](https://github.com/stevebarakat/Minimoog/pull/14), [#15](https://github.com/stevebarakat/Minimoog/pull/15), [#17](https://github.com/stevebarakat/Minimoog/pull/17)–[#34](https://github.com/stevebarakat/Minimoog/pull/34) merged; [closing audit](reviews/phase-5-closing-audit.md) |
 | Phase 6 · DSP | Complete following independent approval and merged PR #37 | PRs #29/#36/#37; [closure and attributed review](reviews/settings-validation-proposal.md#phase-6-closure-and-pr-37-review) |
 | Phase 7 · Data boundaries | Complete following independent approval and merged PR #40 | [A/B/C evidence](reviews/settings-validation-c-implementation.md) |
-| Phase 8 · Lifecycle | Implemented; awaiting independent review | [Lifecycle audit and verification](reviews/phase-8-lifecycle.md) |
-| Phase 9 and release testing | Outstanding | Manual release qualification and deferred tasks below |
+| Phase 8 · Lifecycle | Complete following independent approval and merged PR #41 | [Lifecycle audit and verification](reviews/phase-8-lifecycle.md) |
+| Phase 9A · Interaction and accessibility | Review corrections implemented; awaiting focused re-review | [Inspection and verification](reviews/phase-9a-interaction-accessibility.md) |
+| Phase 9B and release testing | Outstanding | CSP, configuration checking, SEO/manifest and manual release qualification remain open |
 
 Keep this file aligned with implementation: mark tasks complete with a commit or PR and record automated and manual verification separately. The numbers, letter codes and line references below come from the original audit; line numbers may have moved. Unchecked findings in later phases are retained planning items, not a claim that every one was re-audited during this reconciliation.
 
-Current merged PR #40 baseline: **1,307 application tests / 76 files, 179 DSP/runtime checks and ten offline checks**. **PHASE 7 — COMPLETE**, following independent approval and merge. [PR C implementation and limitations](reviews/settings-validation-c-implementation.md). Phase 8 adds focused lifecycle corrections and tests; [verification and retained evidence](reviews/phase-8-lifecycle.md). Manual release qualification remains open.
+Current merged PR #41 baseline: **1,312 application tests / 76 files, 179 DSP/runtime checks and ten offline checks**. **PHASE 8 — COMPLETE**, following the maintainer-supplied independent approval of `5126130` and merged PR #41 (`f76271a`). **PHASE 7 — COMPLETE**, following independent approval and merge. [PR C implementation and limitations](reviews/settings-validation-c-implementation.md). Phase 8 completed focused lifecycle corrections and tests; [verification and retained evidence](reviews/phase-8-lifecycle.md). Manual release qualification remains open.
 
 Historical closing/removal milestones: Merged PR #34 (`62656c9`) closes **PHASE 5 — COMPLETE**, following independent approval. Baseline: **1,057 application tests / 67 files**, **86 DSP/runtime checks**. [Closing audit](reviews/phase-5-closing-audit.md). The focused unused-processor cleanup retains all optimized-processor coverage with **82 DSP/runtime checks** (four obsolete duplicate cases removed), **seven audio/offline checks**, and unchanged application tests. [Removal and verification](reviews/unused-filter-processor-removal.md). Listening, physical MIDI, Firefox/Safari and deferred tasks remain open.
 
@@ -147,17 +148,27 @@ _Complete following independently approved PRs #38/#39/#40. One authoritative va
 
 ## Phase 8 · Lifecycle
 
-_MIDI and layout gating implemented; independent review pending. Phase 5 already completed handler ownership, disconnect cleanup and stale callback rejection._
+_Complete following independent approval of `5126130` (maintainer-supplied evidence) and merged PR #41. Phase 5 already completed handler ownership, disconnect cleanup and stale callback rejection. The independent review is attributed in the [Phase 8 report](reviews/phase-8-lifecycle.md); its raw artifacts were not supplied._
 
 - [x] **Clean up MIDI handlers and surface status** (#14, Medium) — Existing Phase 5 lifetime/port-object ownership and cleanup preserved. Expose connected input count, asynchronous pending status, access errors and manual retry through the existing adapter. No second subscription owner. [Audit and evidence](reviews/phase-8-lifecycle.md).
 - [x] **Gate the engine on unsupported layouts** (#19, Medium) — At ≤760 px, reject initialization and stale power-on requests. On hiding, clear the existing held-owner ledger and suspend using the existing power lifecycle. A pending initialization finishing hidden is suspended before publication. Returning to >760 px permits manual power-on using the same graph, with no note replay. Existing desktop/tablet design and mobile message preserved. [Policy and tests](reviews/phase-8-lifecycle.md).
 
-## Phase 9 · Polish
+## Phase 9A · Interaction and accessibility
 
-_Accessibility, onboarding, security headers and metadata._
+_REQUEST CHANGES corrections for PR #42 at `9abec5e` implemented; awaiting focused independent re-review. Preserve the Minimoog design and existing audio/ownership architecture. [Inspection, regressions and native evidence](reviews/phase-9a-interaction-accessibility.md)._
 
-- [ ] **Pointer events for wheels and keys** (#17, Medium) — Use pointer capture and pointercancel, honour disabled, name keys by note, and support Space/Enter. Files: `Wheel.tsx`, `WhiteKey.tsx`
-- [ ] **Turn onboarding into a dialog** (#18, Medium) — Manage focus and Escape, and start audio directly from the user's gesture. Files: `OnboardingTooltip.tsx`
+- [x] **Pointer events for wheels and keys** (#17, Medium) — Mouse/touch/pen capture, cancellation/lost-capture cleanup, disabled admission, note-specific names and Enter/Space held activation. PR #42 review correction: keyboard-level contact IDs and first-arrival/final-departure reference semantics preserve two-finger shared notes and slides; original audio ownership/priority remains authoritative. Existing QWERTY map/ownership and ordinary power semantics preserved; captured slides use hit testing. Focus indicators added without changing instrument styling. Files: `Wheel.tsx`, `WhiteKey.tsx`, `BlackKey.tsx`, `Keyboard.tsx`
+- [x] **Turn onboarding into a dialog** (#18, Medium) — Existing Radix Dialog supplies semantics, title/description, modal focus containment and Escape. Initial heading focus and opener/power-label restoration; close/completion dispatch synchronously with no exit timer. Escape alone does not grant browser audio activation; an eligible pointer/keyboard gesture may still be needed. Final-step percentage coordinates and primary-before-progress tab order are corrected. Unsupported layouts retain Phase 8 gating. Files: `OnboardingTooltip.tsx`
+- [x] **Integrate MIDI status and retry into the toolbar** — The existing adapter remains the only MIDI owner; a portal supplies the toolbar slot without copying state into a new store. Retry remains mounted and focusable through pending/error/success, advertises its busy state and rejects duplicate pending activation. Dedicated component and trusted-input checks cover it.
+- [x] **Compact shared-link notice** — Reduce padding, margins and gap while preserving 16 px text, recovery semantics, 44 px minimum action height and visible focus. Trusted pointer recovery/layout checks cover the established seven viewport sizes. VoiceOver/NVDA remains unverified.
+
+Current PR #42 correction gate: **1,344 application tests / 80 files, 179 DSP/runtime checks and ten audio/offline checks**; trusted multitouch/rendered-audio, corrected onboarding and all 24 native MIDI cases at actual 44.1/48/96 kHz. [REQUEST CHANGES evidence and compatibility](reviews/phase-9a-interaction-accessibility.md#pr-42-request-changes-correction--2026-12-28). Independent re-review remains required.
+
+## Phase 9B · Remaining release polish
+
+_Deferred: security headers, configuration type checking, SEO and manifest metadata. No implementation in Phase 9A._
+
+- [ ] **Complete configuration type checking** — Carry forward the Phase 1 deferred configuration checks; keep separate from this interaction/accessibility work.
 - [ ] **Use one CSP** (#22, Medium) — Restrict frame-ancestors and use 'wasm-unsafe-eval' where browsers support it. Remove the other copies. Files: `vercel.json`, `.htaccess`, `index.html`, `vite-security-plugin.ts`
 - [ ] **Fix SEO and manifest metadata** (#23, Low) — Update og:url to www.minimoog.app, add a canonical URL and absolute image URLs, fix icon types and sizes, remove the Play C4 shortcut, and add a noscript fallback. Files: `index.html`, `public/manifest.json`
 
@@ -190,7 +201,9 @@ _Manual passes before calling it ready._
 - [ ] **MIDI hardware** — Connect, disconnect and reconnect; access denied; overlapping notes; panic; bend plus modulation.
 - [ ] **Tablet layouts** — 761–979 px, landscape height, touch wheels, sliding across keys, pointer cancel, zoom.
 - [ ] **Accessibility** — Keyboard-only use, VoiceOver/NVDA, onboarding focus, control names, visible focus, contrast, reduced motion.
-- [ ] **Qualify shared-link UI and fragment navigation** (Release testing, Medium) — Manually verify fragment-only navigation/Back, optimize notice layout separately and test VoiceOver/NVDA announcements/focus. C's forward-Tab and stable-focus native checks do not qualify real AT. The maintainer-supplied `f8619c3` review independently completed the 44.1 kHz worker update; retained 48/96 kHz and new C runs are repository-run evidence. [Review attribution and timeout investigation](reviews/settings-validation-c-implementation.md#focused-pr-39-follow-ups).
+- [ ] **Qualify long MIDI access-error toolbar layout** — Retain the PR #42 independent review's non-blocking error-strip/wrapping observation for release qualification. Ordinary connected status remains inline. Do not expand the multitouch correction into another toolbar redesign.
+- [ ] **Remaining non-blocking Phase 9A mutation observations** — Retain the independent review's remaining coverage gaps/survivors for release qualification. Listed focused rejections do not establish comprehensive mutation coverage; no broad accessibility/mutation audit is claimed.
+- [ ] **Qualify shared-link UI and fragment navigation** (Release testing, Medium) — Manually verify fragment-only navigation/Back, test VoiceOver/NVDA announcements/focus. Phase 9A compacts and measures the notice at seven established viewports; this does not complete manual AT or fragment-navigation qualification. C's forward-Tab and stable-focus native checks do not qualify real AT. The maintainer-supplied `f8619c3` review independently completed the 44.1 kHz worker update; retained 48/96 kHz and new C runs are repository-run evidence. [Review attribution and timeout investigation](reviews/settings-validation-c-implementation.md#focused-pr-39-follow-ups).
 Independent PR #35 review successfully verified Chromium offline upgrades from both then-current main and the legacy pre-PR #7 service worker (maintainer-supplied result). This does not complete Firefox/Safari, other release matrix checks, or the future renamed-URL migration test.
 
 - [ ] **Deployment and install** — Upgrade from a release with the legacy service worker; verify offline cold load and installed-app reopen, complete-release caching, failed-update rollback, explicit update/reload across windows, failed impulse response, storage clearing/eviction and install metadata. Phase 3 browser verification was completed by the maintainer; repeat against the final release candidate. See [Offline use and updates](offline-updates.md).
