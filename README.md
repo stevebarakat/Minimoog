@@ -127,7 +127,10 @@ The application will be available at `http://localhost:5173`
 
 ```bash
 npm run dev           # Start development server with hot reload (includes --host)
-npm run build         # Build for production
+npm run typecheck:config # Check Vite/security/deployment configuration
+npm run check:security   # Check the authoritative HTTP policy and Apache adapter
+npm run build         # Type-check application/configuration and build production
+npm run check:metadata # Validate generated HTML and manifest against actual assets
 npm run preview       # Preview production build locally
 ```
 
@@ -253,3 +256,7 @@ LGPL source and modification requirements.
 ---
 
 _&copy; 2005 [Steve Barakat](https://stevebarakat.com)_
+
+### Production policy and hosting
+
+`vercel.json` owns the production HTTP Content Security Policy. Vite preview reads it; `.htaccess` is its generated Apache adapter (`npm run sync:security`). HTML has no second CSP meta tag. Run the complete gate before deployment; [Phase 9B policy and compatibility notes](docs/reviews/phase-9b-policy-metadata.md) describe required server headers, modern-browser WASM support and offline-update verification. Development adds HMR connections and omits HTTPS upgrading without granting JavaScript eval/inline execution.

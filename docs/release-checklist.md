@@ -1,13 +1,13 @@
 # Minimoog release checklist
 
-Repository release plan for Codrops Discover. Reconciled on 2026-12-27 against `main` at `f76271a` after merged PR #41 (1,312 ordinary tests / 76 files, no expected failures) and the maintainer's reported phase 3 browser verification.
+Repository release plan for Codrops Discover. Reconciled on 2026-12-28 against `main` at `5193bb8` after merged PR #42 (1,344 ordinary tests / 80 files, no expected failures) and the maintainer's reported phase 3 browser verification.
 
 ## Current status
 
 | Work | Status | Evidence |
 | --- | --- | --- |
 | Quick wins | Complete | [PR #4](https://github.com/stevebarakat/Minimoog/pull/4), merge `4346eaf` |
-| Phase 1 · Guardrails | Merged; configuration type checking remains deferred | [PR #5](https://github.com/stevebarakat/Minimoog/pull/5), merge `97307e5` |
+| Phase 1 · Guardrails | Complete; configuration checking implemented in Phase 9B | [PR #5](https://github.com/stevebarakat/Minimoog/pull/5), merge `97307e5` |
 | Phase 2 · Microphone | Complete | [PR #6](https://github.com/stevebarakat/Minimoog/pull/6), merge `b6cfea4` |
 | Phase 3 · Versioned audio and offline updates | Complete | [PR #7](https://github.com/stevebarakat/Minimoog/pull/7), merge `2fe0801` |
 | Phase 4 · Graph readiness | Complete; some checks carried forward to later phases and release testing | [PR #8](https://github.com/stevebarakat/Minimoog/pull/8), merge `42b8e91`; [verification guide](audio-graph-readiness.md) |
@@ -15,12 +15,13 @@ Repository release plan for Codrops Discover. Reconciled on 2026-12-27 against `
 | Phase 6 · DSP | Complete following independent approval and merged PR #37 | PRs #29/#36/#37; [closure and attributed review](reviews/settings-validation-proposal.md#phase-6-closure-and-pr-37-review) |
 | Phase 7 · Data boundaries | Complete following independent approval and merged PR #40 | [A/B/C evidence](reviews/settings-validation-c-implementation.md) |
 | Phase 8 · Lifecycle | Complete following independent approval and merged PR #41 | [Lifecycle audit and verification](reviews/phase-8-lifecycle.md) |
-| Phase 9A · Interaction and accessibility | Review corrections implemented; awaiting focused re-review | [Inspection and verification](reviews/phase-9a-interaction-accessibility.md) |
-| Phase 9B and release testing | Outstanding | CSP, configuration checking, SEO/manifest and manual release qualification remain open |
+| Phase 9A · Interaction and accessibility | Complete following independently approved 29080f7 and merged PR #42 | [Inspection and verification](reviews/phase-9a-interaction-accessibility.md) |
+| Phase 9B · Policy, configuration and metadata | Implemented; awaiting independent review | [Implementation and verification](reviews/phase-9b-policy-metadata.md) |
+| Release testing | Outstanding | All manual and separately deferred qualification below remains open |
 
 Keep this file aligned with implementation: mark tasks complete with a commit or PR and record automated and manual verification separately. The numbers, letter codes and line references below come from the original audit; line numbers may have moved. Unchecked findings in later phases are retained planning items, not a claim that every one was re-audited during this reconciliation.
 
-Current merged PR #41 baseline: **1,312 application tests / 76 files, 179 DSP/runtime checks and ten offline checks**. **PHASE 8 — COMPLETE**, following the maintainer-supplied independent approval of `5126130` and merged PR #41 (`f76271a`). **PHASE 7 — COMPLETE**, following independent approval and merge. [PR C implementation and limitations](reviews/settings-validation-c-implementation.md). Phase 8 completed focused lifecycle corrections and tests; [verification and retained evidence](reviews/phase-8-lifecycle.md). Manual release qualification remains open.
+Current merged PR #42 baseline: **1,344 application tests / 80 files, 179 DSP/runtime checks and ten audio/offline checks**. **PHASE 9A — COMPLETE**, following the maintainer-supplied independent approval of `29080f7` and merged PR #42 (`5193bb8`). [Phase 9A report](reviews/phase-9a-interaction-accessibility.md). Phase 9B adds configuration type checking, authoritative HTTP CSP and generated metadata checks; [measured verification](reviews/phase-9b-policy-metadata.md). Manual release qualification remains open.
 
 Historical closing/removal milestones: Merged PR #34 (`62656c9`) closes **PHASE 5 — COMPLETE**, following independent approval. Baseline: **1,057 application tests / 67 files**, **86 DSP/runtime checks**. [Closing audit](reviews/phase-5-closing-audit.md). The focused unused-processor cleanup retains all optimized-processor coverage with **82 DSP/runtime checks** (four obsolete duplicate cases removed), **seven audio/offline checks**, and unchanged application tests. [Removal and verification](reviews/unused-filter-processor-removal.md). Listening, physical MIDI, Firefox/Safari and deferred tasks remain open.
 
@@ -45,7 +46,7 @@ _Merged to main (PR #5): commits 2a3d53d (g1–g6) and 029f85a (g4b). CI now gat
 - [x] **Fix the Mixer keyboard-navigation test and act() warnings** (#13, Medium) — Focus moves from the knob into a touch popover. About 49 act() warnings come from Knob2. Files: `Mixer.integration.test.tsx`, `Tooltip.tsx`
 - [x] **Gate CI on tsc, lint, Vitest, filter checks and build** (#13, High) — The build script and the workflow skip the type check, lint and UI tests. Files: `package.json`, `.github/workflows`
 - [x] **Fix type errors in test files, then gate them in CI** (#13, Medium) — Done: 72 errors fixed and npm run typecheck:tests runs in CI. Mocks now use the shared typed store and AudioContext mocks; no any, ts-ignore or new casts (12 old casts removed). Files: `src/**/__tests__`, `src/test`
-- [ ] **Type-check the Vite and security config** (#22, Low) — Rechecked on 2026-12-25: `tsc -p tsconfig.node.json --noEmit` reports 11 errors across `security.config.ts`, `vite-security-plugin.ts` and `vite.config.ts`. This configuration check is separate from the passing application/test checks and is not gated in CI. Fix and gate it as part of the single-CSP work in Phase 9 (x3). Files: `tsconfig.node.json`, `security.config.ts`, `vite-security-plugin.ts`, `vite.config.ts`
+- [x] **Type-check the Vite and security config** (#22, Low) — Phase 9B resolves all 11 recorded errors without assertions/suppressions or adding DOM types to the Node configuration. `typecheck:config` is part of production build and CI. The Node-only policy adapter reads the authoritative hosting JSON; dormant nonce/Trusted Types scaffolding is removed. Files: `tsconfig.node.json`, `security.config.ts`, `vite-security-plugin.ts`, `vite.config.ts`
 
 ## Phase 2 · Microphone
 
@@ -155,22 +156,22 @@ _Complete following independent approval of `5126130` (maintainer-supplied evide
 
 ## Phase 9A · Interaction and accessibility
 
-_REQUEST CHANGES corrections for PR #42 at `9abec5e` implemented; awaiting focused independent re-review. Preserve the Minimoog design and existing audio/ownership architecture. [Inspection, regressions and native evidence](reviews/phase-9a-interaction-accessibility.md)._
+_Complete following independent approval of `29080f7` (maintainer-supplied) and merged PR #42. Preserve the Minimoog design and existing audio/ownership architecture. [Inspection, regressions and native evidence](reviews/phase-9a-interaction-accessibility.md)._
 
 - [x] **Pointer events for wheels and keys** (#17, Medium) — Mouse/touch/pen capture, cancellation/lost-capture cleanup, disabled admission, note-specific names and Enter/Space held activation. PR #42 review correction: keyboard-level contact IDs and first-arrival/final-departure reference semantics preserve two-finger shared notes and slides; original audio ownership/priority remains authoritative. Existing QWERTY map/ownership and ordinary power semantics preserved; captured slides use hit testing. Focus indicators added without changing instrument styling. Files: `Wheel.tsx`, `WhiteKey.tsx`, `BlackKey.tsx`, `Keyboard.tsx`
 - [x] **Turn onboarding into a dialog** (#18, Medium) — Existing Radix Dialog supplies semantics, title/description, modal focus containment and Escape. Initial heading focus and opener/power-label restoration; close/completion dispatch synchronously with no exit timer. Escape alone does not grant browser audio activation; an eligible pointer/keyboard gesture may still be needed. Final-step percentage coordinates and primary-before-progress tab order are corrected. Unsupported layouts retain Phase 8 gating. Files: `OnboardingTooltip.tsx`
 - [x] **Integrate MIDI status and retry into the toolbar** — The existing adapter remains the only MIDI owner; a portal supplies the toolbar slot without copying state into a new store. Retry remains mounted and focusable through pending/error/success, advertises its busy state and rejects duplicate pending activation. Dedicated component and trusted-input checks cover it.
 - [x] **Compact shared-link notice** — Reduce padding, margins and gap while preserving 16 px text, recovery semantics, 44 px minimum action height and visible focus. Trusted pointer recovery/layout checks cover the established seven viewport sizes. VoiceOver/NVDA remains unverified.
 
-Current PR #42 correction gate: **1,344 application tests / 80 files, 179 DSP/runtime checks and ten audio/offline checks**; trusted multitouch/rendered-audio, corrected onboarding and all 24 native MIDI cases at actual 44.1/48/96 kHz. [REQUEST CHANGES evidence and compatibility](reviews/phase-9a-interaction-accessibility.md#pr-42-request-changes-correction--2026-12-28). Independent re-review remains required.
+Current PR #42 correction gate: **1,344 application tests / 80 files, 179 DSP/runtime checks and ten audio/offline checks**; trusted multitouch/rendered-audio, corrected onboarding and all 24 native MIDI cases at actual 44.1/48/96 kHz. [REQUEST CHANGES evidence and compatibility](reviews/phase-9a-interaction-accessibility.md#pr-42-request-changes-correction--2026-12-28). Independent approval of `29080f7` is maintainer-supplied evidence; raw reviewer artifacts were not provided.
 
 ## Phase 9B · Remaining release polish
 
-_Deferred: security headers, configuration type checking, SEO and manifest metadata. No implementation in Phase 9A._
+_Implemented, awaiting independent review. This does not close manual release qualification. [Policy authority, compatibility and measured results](reviews/phase-9b-policy-metadata.md)._
 
-- [ ] **Complete configuration type checking** — Carry forward the Phase 1 deferred configuration checks; keep separate from this interaction/accessibility work.
-- [ ] **Use one CSP** (#22, Medium) — Restrict frame-ancestors and use 'wasm-unsafe-eval' where browsers support it. Remove the other copies. Files: `vercel.json`, `.htaccess`, `index.html`, `vite-security-plugin.ts`
-- [ ] **Fix SEO and manifest metadata** (#23, Low) — Update og:url to www.minimoog.app, add a canonical URL and absolute image URLs, fix icon types and sizes, remove the Play C4 shortcut, and add a noscript fallback. Files: `index.html`, `public/manifest.json`
+- [x] **Complete configuration type checking** — All 11 errors resolved; `typecheck:config` gates local production builds and CI.
+- [x] **Use one CSP** (#22, Medium) — `vercel.json` is authoritative; Vite production preview derives its response headers, Apache is generated/checked, and HTML has no CSP meta/nonce injection. `frame-ancestors none`, same-origin workers and `wasm-unsafe-eval` preserve current WASM behavior without JavaScript eval/inline permission. HMR/HTTP differences are development-only. [Compatibility boundaries and tests](reviews/phase-9b-policy-metadata.md).
+- [x] **Fix SEO and manifest metadata** (#23, Low) — Canonical/OG URL is https://www.minimoog.app/; social images use absolute production URLs. Existing PNG icon is accurately declared 513×513; existing WebP screenshot 1645×936. Obsolete Play C4 shortcut removed; useful noscript fallback added. Original install identity/assets retained; generated-byte metadata checks and Chromium installability pass.
 
 ## Separate sonic-fidelity work
 

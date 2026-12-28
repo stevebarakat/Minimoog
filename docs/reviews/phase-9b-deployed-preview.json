@@ -1,0 +1,77 @@
+{
+  "observedAt": "2026-12-28",
+  "deployment": "https://minimoog-9y7rnbs9c-stephane-barakats-projects.vercel.app/",
+  "deploymentId": "dpl_6bSt4i7AFnCosBvg43zHtY3UKaKn",
+  "commit": "cbd049bc6ebcbb35d30bfcd9b487da82024361c6",
+  "environment": "preview",
+  "access": "Authenticated Vercel connector; deployment protection unchanged. Temporary access credentials omitted.",
+  "assertions": {
+    "rootStatus": true,
+    "exactPolicy": true,
+    "noMeta": true,
+    "canonical": true,
+    "socialImage": true,
+    "manifestStatus": true,
+    "manifestMatches": true,
+    "swStatus": true,
+    "swPolicy": true
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+      "content-type": "text/html; charset=utf-8",
+      "permissions-policy": "camera=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()",
+      "x-frame-options": "DENY"
+    },
+    "cspMetaCount": 0,
+    "canonical": "https://www.minimoog.app/"
+  },
+  "manifest": {
+    "name": "Model D Synthesizer",
+    "short_name": "Model D",
+    "description": "Authentic Minimoog Model D synthesizer emulation",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "hsl(0deg 0% 10%)",
+    "theme_color": "hsl(0deg 0% 10%)",
+    "orientation": "landscape-primary",
+    "scope": "/",
+    "lang": "en",
+    "categories": [
+      "music",
+      "productivity",
+      "utilities"
+    ],
+    "icons": [
+      {
+        "src": "/images/minimoog-icon.png",
+        "sizes": "513x513",
+        "type": "image/png",
+        "purpose": "any maskable"
+      }
+    ],
+    "screenshots": [
+      {
+        "src": "/images/minimoog-screenshot.webp",
+        "sizes": "1645x936",
+        "type": "image/webp",
+        "form_factor": "wide"
+      }
+    ],
+    "prefer_related_applications": false,
+    "related_applications": [],
+    "edge_side_panel": {
+      "preferred_width": 400
+    }
+  },
+  "serviceWorker": {
+    "status": 200,
+    "contentType": "application/javascript; charset=utf-8",
+    "exactProductionPolicy": true
+  },
+  "limitations": [
+    "Remote response/metadata verification only; rendered audio and offline upgrade evidence is from local production builds in the linked reports.",
+    "No production promotion; existing production remains unchanged."
+  ]
+}

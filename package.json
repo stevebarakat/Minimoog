@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite --host",
-    "build": "npm run typecheck && vite build",
+    "build": "npm run typecheck && npm run typecheck:config && vite build",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "typecheck:tests": "tsc -p tsconfig.test.json --noEmit",
@@ -23,7 +23,11 @@
     "build:filters": "bash scripts/build-filters.sh",
     "check:filters": "bash scripts/build-filters.sh --check",
     "test:filters": "node --test scripts/filter-runtime.check.mjs scripts/filter-composition.check.mjs scripts/filter-sample-rate.check.mjs scripts/delay-runtime.check.mjs",
-    "check:audio-assets": "node --test scripts/audio-assets.check.mjs"
+    "check:audio-assets": "node --test scripts/audio-assets.check.mjs",
+    "typecheck:config": "tsc -p tsconfig.node.json --noEmit",
+    "check:security": "node --test scripts/security-policy.check.mjs",
+    "sync:security": "node scripts/security-policy.check.mjs --write",
+    "check:metadata": "node --test scripts/metadata.check.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
