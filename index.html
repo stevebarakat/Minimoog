@@ -19,6 +19,8 @@
     />
     <meta name="author" content="Steve Barakat" />
 
+    <link rel="canonical" href="https://www.minimoog.app/" />
+
     <!-- Open Graph Meta Tags for Social Media -->
     <meta property="og:title" content="Authentic Minimoog Synthesizer" />
     <meta
@@ -26,8 +28,8 @@
       content="Experience the legendary Moog sound in your browser with accurate filters, oscillators, and modulation."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://minimoog.stevebarakat.com" />
-    <meta property="og:image" content="/images/minimoog-screenshot.webp" />
+    <meta property="og:url" content="https://www.minimoog.app/" />
+    <meta property="og:image" content="https://www.minimoog.app/images/minimoog-screenshot.webp" />
     <meta property="og:site_name" content="Model D Synthesizer" />
 
     <!-- Twitter Card Meta Tags -->
@@ -37,14 +39,9 @@
       name="twitter:description"
       content="Experience the legendary Moog sound in your browser with accurate filters, oscillators, and modulation."
     />
-    <meta name="twitter:image" content="/images/minimoog-screenshot.webp" />
+    <meta name="twitter:image" content="https://www.minimoog.app/images/minimoog-screenshot.webp" />
 
-    <!-- Security Headers - These will be set by the Vite security plugin -->
-    <!-- CSP will be injected by Vite with proper nonce in development -->
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: ws: wss: ws://localhost:* wss://localhost:* https://va.vercel-scripts.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors *;"
-    />
+    <!-- Production CSP is enforced by HTTP response headers, not HTML meta. -->
 
     <!-- PWA Meta Tags -->
     <meta name="theme-color" content="hsl(0deg 0% 10%)" />
@@ -64,6 +61,9 @@
     <title>Minimoog</title>
   </head>
   <body>
+    <noscript>
+      <p>Minimoog needs JavaScript and a browser with Web Audio to run the instrument. Enable JavaScript, then reload to play. Saved patches stay in this browser when storage is available.</p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

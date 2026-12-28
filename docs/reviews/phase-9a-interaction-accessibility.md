@@ -1,6 +1,6 @@
 # Phase 9A — interaction and accessibility
 
-Implemented from main `f76271a`, following merged PR #41, on 2026-12-27. Phase 8 is complete following the maintainer-supplied independent approval of `5126130`; [review attribution](phase-8-lifecycle.md#closure-and-independent-review-attribution) distinguishes that approval from retained repository measurements. Phase 9A is implemented; the REQUEST CHANGES review of `9abec5e` is addressed below and awaits focused independent re-review. Phase 9B has not begun.
+Implemented from main `f76271a`, following merged PR #41, on 2026-12-27. Phase 8 is complete following the maintainer-supplied independent approval of `5126130`; [review attribution](phase-8-lifecycle.md#closure-and-independent-review-attribution) distinguishes that approval from retained repository measurements. **PHASE 9A — COMPLETE**, following independent approval of `29080f7` and merged PR #42 (`5193bb8`). The approval is maintainer-supplied evidence from the development conversation on 2026-12-28; raw independent reviewer scripts/artifacts were not supplied. Repository-retained measurements below remain implementation evidence. Phase 9B has not begun.
 
 ## Working-tree recovery
 

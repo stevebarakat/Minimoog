@@ -1,0 +1,67 @@
+[
+  {
+    "scenario": "power-policy",
+    "rate": 48000,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "initial ownership survives readiness",
+        "expected": 261.9279816544185,
+        "measured": 261.92796321303325,
+        "cents": -0.00012188982235363199,
+        "bound": 0.21471909534362474
+      },
+      {
+        "label": "off-time notes never replay",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "new on-time note plays",
+        "expected": 392.4485485448408,
+        "measured": 392.4485258572221,
+        "cents": -0.0001000833848146824,
+        "bound": 0.21286404148355542
+      },
+      {
+        "label": "panic and ignored overlap leave silence",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "browser-suspended note sounds",
+        "expected": 523.855963308837,
+        "measured": 523.856004545831,
+        "cents": 0.00013627960769337758,
+        "bound": 0.2135059501447035
+      },
+      {
+        "label": "browser-suspended note releases",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [
+      {
+        "label": "off-time notes do not replace held owner",
+        "active": [
+          "C4"
+        ]
+      },
+      {
+        "label": "off-time cleanup drains held owner",
+        "active": []
+      },
+      {
+        "label": "panic during off clears repeated held owner",
+        "active": []
+      },
+      {
+        "label": "browser suspension accepts ownership",
+        "active": [
+          "C5"
+        ]
+      }
+    ],
+    "filterAttacks": []
+  }
+]

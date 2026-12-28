@@ -38,30 +38,6 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: "./src/test/setup.ts", // optional setup file
   },
-  server: {
-    headers: {
-      // Security Headers (relaxed for local development)
-      "X-Content-Type-Options": "nosniff",
-      "X-Frame-Options": "DENY",
-      "X-XSS-Protection": "1; mode=block",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
-      "Permissions-Policy":
-        "camera=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()",
-      // Removed strict CORS headers for local network access
-    },
-  },
-  preview: {
-    headers: {
-      // Security Headers for production preview
-      "X-Content-Type-Options": "nosniff",
-      "X-Frame-Options": "DENY",
-      "X-XSS-Protection": "1; mode=block",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
-      "Permissions-Policy":
-        "camera=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()",
-      // Removed strict CORS headers for local development
-    },
-  },
   build: {
     // Increase chunk size warning limit to 1000kb for audio processing apps
     chunkSizeWarningLimit: 1000,
@@ -96,15 +72,16 @@ export default defineConfig({
         },
         entryFileNames: "js/[name]-[hash].js",
         assetFileNames: (assetInfo) => {
-          const info = assetInfo.name.split(".");
+          const name = assetInfo.names[0] ?? assetInfo.name ?? "asset";
+          const info = name.split(".");
           const ext = info[info.length - 1];
-          if (/\.(css)$/.test(assetInfo.name)) {
+          if (/\.(css)$/.test(name)) {
             return `css/[name]-[hash].${ext}`;
           }
-          if (/\.(png|jpe?g|gif|svg|webp|ico)$/.test(assetInfo.name)) {
+          if (/\.(png|jpe?g|gif|svg|webp|ico)$/.test(name)) {
             return `images/[name]-[hash].${ext}`;
           }
-          if (/\.(woff2?|eot|ttf|otf)$/.test(assetInfo.name)) {
+          if (/\.(woff2?|eot|ttf|otf)$/.test(name)) {
             return `fonts/[name]-[hash].${ext}`;
           }
           return `assets/[name]-[hash].${ext}`;

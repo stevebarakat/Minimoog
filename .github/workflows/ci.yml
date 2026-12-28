@@ -24,6 +24,10 @@ jobs:
         run: npm run lint:css:check
       - name: Type-check the application
         run: npm run typecheck
+      - name: Type-check Vite and deployment configuration
+        run: npm run typecheck:config
+      - name: Check authoritative security policy
+        run: npm run check:security
       - name: Type-check the tests
         run: npm run typecheck:tests
       - name: Run the unit and UI test suite
@@ -46,6 +50,8 @@ jobs:
         run: npm run test:filters
       - name: Build the production app
         run: npm run build
+      - name: Validate generated HTML and manifest metadata
+        run: npm run check:metadata
       - name: Verify published filter source and notices
         run: node scripts/check-filter-distribution.mjs
       - name: Verify versioned audio assets and offline service worker

@@ -1,0 +1,249 @@
+{
+  "browser": "Chrome/143.0.7499.4",
+  "rows": [
+    {
+      "rate": 44100,
+      "actualRate": 44100,
+      "filtered": {
+        "high": 0.060715908603826446,
+        "low": 0.0004112418383758211
+      },
+      "blocked": {
+        "evalBlocked": true,
+        "inlineBlocked": true,
+        "finished": true
+      },
+      "permissions": {
+        "microphone": true,
+        "midi": true
+      },
+      "modules": [
+        "/audio/audio-processors/overload-meter-processor.js?v=4a38553ec28bd315",
+        "/audio/noise-generators/pink-noise-processor.js?v=31c1098626006803",
+        "/audio/noise-generators/white-noise-processor.js?v=241d8ac14c2d4be1",
+        "/audio/audio-processors/modulation-monitor-processor.js?v=caf827f782c12a39",
+        "/audio/audio-processors/overload-meter-processor.js?v=4a38553ec28bd315",
+        "/audio/noise-generators/white-noise-processor.js?v=241d8ac14c2d4be1",
+        "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63",
+        "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js?v=e4fc4fb291bcebcd",
+        "/audio/noise-generators/white-noise-processor.js?v=241d8ac14c2d4be1"
+      ],
+      "cached": {
+        "names": [
+          "minimoog-release-bfcbaea0a02bcf1e"
+        ],
+        "htmlCsp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;"
+      },
+      "installabilityErrors": []
+    },
+    {
+      "rate": 48000,
+      "actualRate": 48000,
+      "filtered": {
+        "high": 0.060022122249749746,
+        "low": 0.0004103183289971944
+      },
+      "blocked": {
+        "evalBlocked": true,
+        "inlineBlocked": true,
+        "finished": true
+      },
+      "permissions": {
+        "microphone": true,
+        "midi": true
+      },
+      "modules": [
+        "/audio/audio-processors/overload-meter-processor.js?v=4a38553ec28bd315",
+        "/audio/noise-generators/pink-noise-processor.js?v=31c1098626006803",
+        "/audio/noise-generators/white-noise-processor.js?v=241d8ac14c2d4be1",
+        "/audio/audio-processors/modulation-monitor-processor.js?v=caf827f782c12a39",
+        "/audio/audio-processors/overload-meter-processor.js?v=4a38553ec28bd315",
+        "/audio/noise-generators/white-noise-processor.js?v=241d8ac14c2d4be1",
+        "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63",
+        "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js?v=e4fc4fb291bcebcd",
+        "/audio/noise-generators/white-noise-processor.js?v=241d8ac14c2d4be1"
+      ],
+      "cached": {
+        "names": [
+          "minimoog-release-bfcbaea0a02bcf1e"
+        ],
+        "htmlCsp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;"
+      },
+      "installabilityErrors": []
+    },
+    {
+      "rate": 96000,
+      "actualRate": 96000,
+      "filtered": {
+        "high": 0.045915461847870265,
+        "low": 0.0004872077357483314
+      },
+      "blocked": {
+        "evalBlocked": true,
+        "inlineBlocked": true,
+        "finished": true
+      },
+      "permissions": {
+        "microphone": true,
+        "midi": true
+      },
+      "modules": [
+        "/audio/audio-processors/overload-meter-processor.js?v=4a38553ec28bd315",
+        "/audio/noise-generators/pink-noise-processor.js?v=31c1098626006803",
+        "/audio/noise-generators/white-noise-processor.js?v=241d8ac14c2d4be1",
+        "/audio/audio-processors/modulation-monitor-processor.js?v=caf827f782c12a39",
+        "/audio/audio-processors/overload-meter-processor.js?v=4a38553ec28bd315",
+        "/audio/noise-generators/white-noise-processor.js?v=241d8ac14c2d4be1",
+        "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63",
+        "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js?v=e4fc4fb291bcebcd",
+        "/audio/noise-generators/white-noise-processor.js?v=241d8ac14c2d4be1"
+      ],
+      "cached": {
+        "names": [
+          "minimoog-release-bfcbaea0a02bcf1e"
+        ],
+        "htmlCsp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;"
+      },
+      "installabilityErrors": []
+    },
+    {
+      "frameAncestorsBlocked": true,
+      "securityLog": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Refused to execute script from 'http://127.0.0.1:5224/_vercel/insights/script.js' because its MIME type ('') is not executable, and strict MIME type checking is enabled.",
+        "Executing inline script violates the following Content Security Policy directive 'script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com'. Either the 'unsafe-inline' keyword, a hash ('sha256-C6itaDdlO3Vum/5MCfStyQAR1IUlvIjKtUzRNkz02tI='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Refused to execute script from 'http://127.0.0.1:5224/_vercel/insights/script.js' because its MIME type ('') is not executable, and strict MIME type checking is enabled.",
+        "Executing inline script violates the following Content Security Policy directive 'script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com'. Either the 'unsafe-inline' keyword, a hash ('sha256-C6itaDdlO3Vum/5MCfStyQAR1IUlvIjKtUzRNkz02tI='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Refused to execute script from 'http://127.0.0.1:5224/_vercel/insights/script.js' because its MIME type ('') is not executable, and strict MIME type checking is enabled.",
+        "Executing inline script violates the following Content Security Policy directive 'script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com'. Either the 'unsafe-inline' keyword, a hash ('sha256-C6itaDdlO3Vum/5MCfStyQAR1IUlvIjKtUzRNkz02tI='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "Framing 'http://127.0.0.1:5224/' violates the following Content Security Policy directive: \"frame-ancestors 'none'\". The request has been blocked.\n"
+      ]
+    },
+    {
+      "noscriptVisible": true,
+      "height": 8
+    }
+  ],
+  "responseHeaders": [
+    {
+      "Cache-Control": "no-cache",
+      "Content-Encoding": "gzip",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+      "Content-Type": "text/html",
+      "Cross-Origin-Embedder-Policy": "unsafe-none",
+      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+      "Cross-Origin-Resource-Policy": "cross-origin",
+      "Date": "Mon, 28 Dec 2026 20:10:06 GMT",
+      "Etag": "W/\"c79-4aNPsylHGDmZlBOI/U67W7FAiqE\"",
+      "Origin-Isolation": "unsafe-none",
+      "Permissions-Policy": "camera=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+      "Vary": "Origin",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-XSS-Protection": "1; mode=block"
+    },
+    {
+      "Cache-Control": "no-cache",
+      "Connection": "keep-alive",
+      "Content-Encoding": "gzip",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+      "Content-Type": "text/html;charset=utf-8",
+      "Cross-Origin-Embedder-Policy": "unsafe-none",
+      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+      "Cross-Origin-Resource-Policy": "cross-origin",
+      "Date": "Mon, 28 Dec 2026 20:10:06 GMT",
+      "ETag": "W/\"3193-1798488575263\"",
+      "Keep-Alive": "timeout=5",
+      "Last-Modified": "Mon, 28 Dec 2026 20:09:35 GMT",
+      "Origin-Isolation": "unsafe-none",
+      "Permissions-Policy": "camera=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+      "Transfer-Encoding": "chunked",
+      "Vary": "Origin",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-XSS-Protection": "1; mode=block"
+    },
+    {
+      "Cache-Control": "no-cache",
+      "Connection": "keep-alive",
+      "Content-Encoding": "gzip",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+      "Content-Type": "text/html;charset=utf-8",
+      "Cross-Origin-Embedder-Policy": "unsafe-none",
+      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+      "Cross-Origin-Resource-Policy": "cross-origin",
+      "Date": "Mon, 28 Dec 2026 20:10:06 GMT",
+      "ETag": "W/\"3193-1798488575263\"",
+      "Keep-Alive": "timeout=5",
+      "Last-Modified": "Mon, 28 Dec 2026 20:09:35 GMT",
+      "Origin-Isolation": "unsafe-none",
+      "Permissions-Policy": "camera=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+      "Transfer-Encoding": "chunked",
+      "Vary": "Origin",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-XSS-Protection": "1; mode=block"
+    },
+    {
+      "Connection": "keep-alive",
+      "Content-Length": "87",
+      "Content-Type": "text/html",
+      "Date": "Mon, 28 Dec 2026 20:10:10 GMT",
+      "Keep-Alive": "timeout=5"
+    },
+    {
+      "Cache-Control": "no-cache",
+      "Connection": "keep-alive",
+      "Content-Encoding": "gzip",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+      "Content-Type": "text/html;charset=utf-8",
+      "Cross-Origin-Embedder-Policy": "unsafe-none",
+      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+      "Cross-Origin-Resource-Policy": "cross-origin",
+      "Date": "Mon, 28 Dec 2026 20:10:06 GMT",
+      "ETag": "W/\"3193-1798488575263\"",
+      "Keep-Alive": "timeout=5",
+      "Last-Modified": "Mon, 28 Dec 2026 20:09:35 GMT",
+      "Origin-Isolation": "unsafe-none",
+      "Permissions-Policy": "camera=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+      "Transfer-Encoding": "chunked",
+      "Vary": "Origin",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-XSS-Protection": "1; mode=block"
+    },
+    {
+      "Cache-Control": "no-cache",
+      "Connection": "keep-alive",
+      "Content-Encoding": "gzip",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+      "Content-Type": "text/html;charset=utf-8",
+      "Cross-Origin-Embedder-Policy": "unsafe-none",
+      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+      "Cross-Origin-Resource-Policy": "cross-origin",
+      "Date": "Mon, 28 Dec 2026 20:10:06 GMT",
+      "ETag": "W/\"3193-1798488575263\"",
+      "Keep-Alive": "timeout=5",
+      "Last-Modified": "Mon, 28 Dec 2026 20:09:35 GMT",
+      "Origin-Isolation": "unsafe-none",
+      "Permissions-Policy": "camera=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+      "Transfer-Encoding": "chunked",
+      "Vary": "Origin",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-XSS-Protection": "1; mode=block"
+    }
+  ]
+}
