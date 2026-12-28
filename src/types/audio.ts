@@ -29,6 +29,7 @@ export type OscillatorInstance = {
 // MIDI source strings encode an input/channel tuple; other sources are unchanged.
 export type NoteSource = "pointer" | "keyboard" | "midi" | `midi:${string}`;
 export type OwnedNotes = {
+  releaseAllNotes?: () => void;
   releaseSources?: (sources: readonly NoteSource[], immediate?: boolean) => string | null;
   noteOn?: (note: string, source: NoteSource) => string | null;
   noteOff?: (note: string, source: NoteSource) => string | null;

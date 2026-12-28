@@ -1,4 +1,5 @@
-import { screen, act, fireEvent } from "@testing-library/react";
+import { useSyncExternalStore } from "react";
+import { screen, act, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import Minimoog from "../Minimoog";
@@ -8,6 +9,7 @@ import { useSynthStore } from "@/store/synthStore";
 import { useKeyboardState } from "@/store/selectors";
 import { useAudioContext } from "@/hooks/useAudioContext";
 import { useAudio } from "../hooks/useAudio";
+import { useAudioContextManagement } from "../hooks/useAudioContextManagement";
 import { createMockStore, customRender } from "@/test/testHelpers";
 import type { UseOscillatorResult } from "@/types/oscillator";
 import {
@@ -107,10 +109,12 @@ describe("Minimoog - Integration Tests", () => {
   const mockSynthObj = {
     triggerAttack: vi.fn(),
     triggerRelease: vi.fn(),
+    releaseAllNotes: vi.fn(),
   };
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(useAudioContextManagement).mockImplementation(() => ({audioContext:null,isInitialized:false,onInitialize:vi.fn(),onDispose:vi.fn(),initialize:vi.fn(),dispose:vi.fn()}));
     vi.mocked(useIsMobile).mockReturnValue(false);
     vi.mocked(useURLSync).mockReturnValue({ status: "none", historyWarning: false, persistenceWarning: false, usingSavedEdits: false, openWithoutLink: vi.fn() });
     vi.mocked(useKeyboardState).mockReturnValue({ activeKeys: null, isDisabled: false });
@@ -143,6 +147,7 @@ describe("Minimoog - Integration Tests", () => {
 
     // Mock the Minimoog audio hook
     mockedUseAudio.mockReturnValue({
+      midi: {error:null,permissionState:"granted",isRetrying:false,retryMidiAccess:vi.fn(),resetMidiState:vi.fn(),retryCount:0,connectedInputs:0},
       mixerNode: mockMixerNode,
       filterNode: mockFilterNode,
       loudnessEnvelopeGain: mockAudioContext.createGain(),
@@ -167,7 +172,7 @@ describe("Minimoog - Integration Tests", () => {
     customRender(<Minimoog />, { withToast: true });
     expect(screen.getByText(/no settings from this link were applied/i)).toBeInTheDocument();
     const button = screen.getByRole("button", { name: "Open without this link" });
-    expect(screen.getByRole("status")).not.toContainElement(button);
+    expect(within(screen.getByRole("complementary", { name: "Shared settings link" })).getByRole("status")).not.toContainElement(button);
     fireEvent.click(button);
     expect(openWithoutLink).toHaveBeenCalledTimes(1);
   });
@@ -175,9 +180,24 @@ describe("Minimoog - Integration Tests", () => {
   it("renders explicit history and persistence warnings outside the recovery button", () => {
     vi.mocked(useURLSync).mockReturnValue({ status: "ok", historyWarning: true, persistenceWarning: true, usingSavedEdits: false, openWithoutLink: vi.fn() });
     customRender(<Minimoog />, { withToast: true });
-    expect(screen.getByRole("status")).toHaveTextContent("Reload protection is unavailable");
-    expect(screen.getByRole("status")).toHaveTextContent("Edits may be lost after leaving");
-    expect(screen.getByRole("status")).not.toContainElement(screen.getByRole("button", { name: "Open without this link" }));
+    expect(within(screen.getByRole("complementary", { name: "Shared settings link" })).getByRole("status")).toHaveTextContent("Reload protection is unavailable");
+    expect(within(screen.getByRole("complementary", { name: "Shared settings link" })).getByRole("status")).toHaveTextContent("Edits may be lost after leaving");
+    expect(within(screen.getByRole("complementary", { name: "Shared settings link" })).getByRole("status")).not.toContainElement(screen.getByRole("button", { name: "Open without this link" }));
+  });
+
+  it("suspends and releases the existing graph when the instrument becomes hidden", () => {
+    const suspend = vi.fn();
+    vi.mocked(useAudioContextManagement).mockReturnValue({ ...useAudioContextManagement(), audioContext: mockAudioContext, onDispose: suspend });
+    let mobile=false;const listeners=new Set<()=>void>();
+    vi.mocked(useIsMobile).mockImplementation(()=>useSyncExternalStore(cb=>{listeners.add(cb);return()=>{listeners.delete(cb);};},()=>mobile));
+    customRender(<Minimoog />, {withToast:true});
+    act(()=>{mobile=true;for(const cb of listeners)cb();});
+    expect(mockSynthObj.releaseAllNotes).toHaveBeenCalled();
+    expect(suspend).toHaveBeenCalled();
+    expect(screen.queryByTestId("keyboard-container")).not.toBeInTheDocument();
+    act(()=>{mobile=false;for(const cb of listeners)cb();});
+    expect(screen.getByTestId("keyboard-container")).toBeInTheDocument();
+    expect(mockDispose).not.toHaveBeenCalled();
   });
 
   it("lets the owned-note gate publish without duplicate keyboard writes", () => {

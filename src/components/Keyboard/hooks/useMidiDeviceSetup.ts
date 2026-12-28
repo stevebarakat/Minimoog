@@ -38,6 +38,7 @@ export function useMidiDeviceSetup(
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
+  const [connectedInputs, setConnectedInputs] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const session = useRef<{ restart: () => void } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -48,11 +49,12 @@ export function useMidiDeviceSetup(
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
-    if (isMobile) return;
+    if (isMobile) { setConnectedInputs(0); return; }
     let active = true;
     let access: MIDIAccess | null = null;
     type Registration = { input: MIDIInput; live: boolean; handler: (event: MIDIMessageEvent) => void };
     const inputs = new Map<string, Registration>();
+    const publishInputs = () => { if (active) setConnectedInputs(inputs.size); };
     const retire = (registration: Registration, release: boolean) => {
       if (!registration.live) return;
       registration.live = false;
@@ -60,6 +62,7 @@ export function useMidiDeviceSetup(
       const ownsHandler = input.onmidimessage === registration.handler;
       if (ownsHandler) input.onmidimessage = null;
       if (inputs.get(input.id) === registration) inputs.delete(input.id);
+      publishInputs();
       if (release && active && ownsHandler) releaseMidiInput(input.id);
     };
     const bind = (input: MIDIInput) => {
@@ -78,6 +81,7 @@ export function useMidiDeviceSetup(
       } };
       inputs.set(input.id, registration);
       input.onmidimessage = registration.handler;
+      publishInputs();
     };
     const stateChanged = ({ port }: { port: MIDIPort }) => {
       if (!active || access?.onstatechange !== stateChanged || port.type !== "input") return;
@@ -94,7 +98,9 @@ export function useMidiDeviceSetup(
       if (active) setAttempt(value => value + 1);
     } };
     session.current = current;
-    setIsRetrying(false);
+    setIsRetrying(true);
+    setPermissionState("prompt");
+    setError(null);
     void (async () => {
       try {
         if (navigator.midi) access = await navigator.midi.requestAccess();
@@ -117,7 +123,7 @@ export function useMidiDeviceSetup(
           setError("MIDI access was denied. You can reset this in Page Info (click the tune icon next to the URL) or refresh the page to try again.");
         } else setError("Failed to connect to MIDI devices. Please check your MIDI settings and try again.");
       }
-    })();
+    })().finally(() => { if (active) setIsRetrying(false); });
     return () => {
       // A disabled/reconfigured live adapter releases its input owners. On
       // component unmount, the instrument generation retires them instead;
@@ -193,6 +199,6 @@ export function useMidiDeviceSetup(
     isRetrying,
     retryMidiAccess,
     resetMidiState,
-    retryCount,
+    retryCount, connectedInputs,
   };
 }

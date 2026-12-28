@@ -1,6 +1,8 @@
 # Phase 7 A — persisted settings validation
 
-Baseline `d940cf9` (merged PR #37), following explicit approval of the settings proposal with the oscillator-frequency amendment and A/B/C sequencing. This PR includes the already completed Phase 6 closure/delay regression follow-ups. Only PR A is implemented; independent review is required before merge.
+Status: **Phase 7 COMPLETE** following independent approval and merged PR #40 (`dc814c0`). PRs #38/#39/#40 complete A/B/C; final merged baseline: **1,307 application tests / 76 files, 179 DSP/runtime checks and ten offline checks**. Historical implementation/review evidence below is retained. Manual release qualification remains outstanding.
+
+Baseline `d940cf9` (merged PR #37), following explicit approval of the settings proposal with the oscillator-frequency amendment and A/B/C sequencing. This PR includes the already completed Phase 6 closure/delay regression follow-ups. This paragraph records the original PR A scope; subsequent B/C work is now merged.
 
 ## Contract, domain and compatibility
 

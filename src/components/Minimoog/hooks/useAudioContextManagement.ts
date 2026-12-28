@@ -25,6 +25,7 @@ export function useAudioContextManagement() {
       audioContext?.state
     );
 
+    if (window.matchMedia("(max-width: 760px)").matches) return;
     if (audioContext) await resume();
     else await initialize();
   }, [audioContext, resume, initialize]);

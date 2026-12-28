@@ -106,6 +106,12 @@ export function useEnvelopes({ audioContext, loudnessEnvelopeGain, osc1, osc2, o
     };
     return {
       triggerAttack, triggerRelease,
+      releaseAllNotes: () => {
+        if (graph.retired || !enterGeneration()) return;
+        for (const [key, entry] of held.current) if (entry.generation === generation) held.current.delete(key);
+        triggerRelease(); loudness.silence(); generation.voiceSource = null;
+        publishOwnedNote(null);
+      },
       releaseSources: (sources: readonly NoteSource[], immediate = false) => {
         if (graph.retired || !enterGeneration()) return null;
         const active = [...held.current.values()].slice(-1)[0];

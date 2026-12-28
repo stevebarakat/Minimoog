@@ -1,0 +1,1274 @@
+[
+  {
+    "scenario": "held",
+    "rate": 44100,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "last held MIDI note sounds at readiness",
+        "expected": 392.4485485448408,
+        "measured": 392.4485820199643,
+        "cents": 0.0001476710039641879,
+        "bound": 0.21251451999831802
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "QWERTY overlap",
+        "expected": 440.5086016556824,
+        "measured": 440.50859974632294,
+        "cents": -0.000007503935560067897,
+        "bound": 0.21219766153049427
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "QWERTY handback",
+        "expected": 392.4485485448408,
+        "measured": 392.4485457654933,
+        "cents": -0.000012260718146291928,
+        "bound": 0.21251450036500513
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "pointer overlap",
+        "expected": 523.855963308837,
+        "measured": 523.8558792592836,
+        "cents": -0.0002777661618411611,
+        "bound": 0.21202344039411963
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "pointer handback",
+        "expected": 392.4485485448408,
+        "measured": 392.448545734614,
+        "cents": -0.000012396937900963438,
+        "bound": 0.21251450034847746
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "handback to pre-ready C5",
+        "expected": 523.855963308837,
+        "measured": 523.8558632953116,
+        "cents": -0.0003305237492602221,
+        "bound": 0.21202343393257467
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "held note continues over a power cycle",
+        "expected": 523.855963308837,
+        "measured": 523.8559902019366,
+        "cents": 0.0000888760494643679,
+        "bound": 0.21312212020252075
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "handback to pre-ready C4",
+        "expected": 261.9279816544185,
+        "measured": 261.9279625983783,
+        "cents": -0.000125952433956188,
+        "bound": 0.21423217334182668
+      },
+      {
+        "label": "final release",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      1727.0159503785326,
+      1985.6799636224164,
+      1727.0159503785326,
+      2417.6582217527625,
+      1727.0159503785326,
+      2417.6582217527625,
+      503.59059103497987
+    ]
+  },
+  {
+    "scenario": "released",
+    "rate": 44100,
+    "checks": [
+      {
+        "label": "released notes stay silent",
+        "rms": 0
+      },
+      {
+        "label": "still silent later",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "a new note still plays",
+        "expected": 392.4485485448408,
+        "measured": 392.4485826975221,
+        "cents": 0.00015065995901212114,
+        "bound": 0.21399040685769785
+      },
+      {
+        "label": "new note releases",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      1727.0159503785326
+    ]
+  },
+  {
+    "scenario": "filter",
+    "rate": 44100,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "sounds before the filter loads",
+        "expected": 523.855963308837,
+        "measured": 523.8560147936955,
+        "cents": 0.00017014664716503899,
+        "bound": 0.2120234952532552
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "handback before the filter loads",
+        "expected": 261.9279816544185,
+        "measured": 261.92795369250257,
+        "cents": -0.00018481654083399684,
+        "bound": 0.21423216605736747
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "still sounding through the filter",
+        "expected": 261.9279816544185,
+        "measured": 261.9279532083605,
+        "cents": -0.00018801651688728162,
+        "bound": 0.21202345138654863
+      },
+      {
+        "label": "release after late filter",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      503.59059103497987
+    ]
+  },
+  {
+    "scenario": "osc3",
+    "rate": 44100,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "keyboard-off OSC3 sounds its fixed application pitch",
+        "expected": 440,
+        "measured": 439.99999577662385,
+        "cents": -0.000016617392322892913,
+        "bound": 0.10597307967002802
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "OSC3 joins at the replayed pitch",
+        "expected": 391.99543598174927,
+        "measured": 391.995395436416,
+        "cents": -0.00017906704693446352,
+        "bound": 0.10613129679552497
+      },
+      {
+        "label": "OSC3 releases",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      1727.0159503785326
+    ]
+  },
+  {
+    "scenario": "disconnect",
+    "rate": 44100,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "only the connected input sounds at readiness",
+        "expected": 261.9279816544185,
+        "measured": 261.9279857751344,
+        "cents": 0.000027236202718700985,
+        "bound": 0.21202347775008257
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "fresh same-ID input plays while the filter loads",
+        "expected": 392.4485485448408,
+        "measured": 392.44855055025596,
+        "cents": 0.000008846619770079572,
+        "bound": 0.21251450295638719
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "handback after a disconnect while the filter loads",
+        "expected": 261.9279816544185,
+        "measured": 261.9279502028457,
+        "cents": -0.00020788171093666168,
+        "bound": 0.21202344895352385
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "normal playback",
+        "expected": 392.4485485448408,
+        "measured": 392.44850146676777,
+        "cents": -0.0002076786068806794,
+        "bound": 0.21399036256247567
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "one handback, skipping the other lost note",
+        "expected": 261.9279816544185,
+        "measured": 261.9279727353728,
+        "cents": -0.00005895115039578487,
+        "bound": 0.21202346719390683
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "QWERTY is active",
+        "expected": 440.5086016556824,
+        "measured": 440.5086246186912,
+        "cents": 0.00009024645949094664,
+        "bound": 0.2135076164685228
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "inactive input disconnected",
+        "expected": 440.5086016556824,
+        "measured": 440.5086174877087,
+        "cents": 0.00006222112891055673,
+        "bound": 0.21350761301193938
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "handback to the connected input",
+        "expected": 261.9279816544185,
+        "measured": 261.9279716878392,
+        "cents": -0.00006587490823333727,
+        "bound": 0.21202346634599958
+      },
+      {
+        "label": "last input disconnected",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "same pitch has two device owners",
+        "expected": 392.4485485448408,
+        "measured": 392.4485209944965,
+        "cents": -0.00012153464677171139,
+        "bound": 0.21251448695070166
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "one disconnected owner leaves the other sounding",
+        "expected": 392.4485485448408,
+        "measured": 392.4485521074504,
+        "cents": 0.000015715973709182746,
+        "bound": 0.2125145037996818
+      },
+      {
+        "label": "both owners disconnected",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      503.59059103497987,
+      2417.6582217527625,
+      1727.0159503785326,
+      503.59059103497987,
+      1727.0159503785326,
+      1985.6799636224164,
+      503.59059103497987,
+      1727.0159503785326,
+      1727.0159503785326
+    ]
+  },
+  {
+    "scenario": "orphan",
+    "rate": 44100,
+    "checks": [
+      {
+        "label": "lost notes stay silent at readiness",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "the same key plays after reconnecting",
+        "expected": 392.4485485448408,
+        "measured": 392.4485457127999,
+        "cents": -0.00001249316793687037,
+        "bound": 0.2125145003365622
+      },
+      {
+        "label": "and releases",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      1727.0159503785326
+    ]
+  },
+  {
+    "scenario": "publication",
+    "rate": 44100,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "held note before closure",
+        "expected": 392.4485485448408,
+        "measured": 392.44854508875545,
+        "cents": -0.000015246056166265813,
+        "bound": 0.21251449999870622
+      }
+    ],
+    "publicationChecks": [
+      {
+        "label": "held ownership is published",
+        "active": [
+          "G4"
+        ]
+      },
+      {
+        "label": "power off preserves held publication",
+        "active": [
+          "G4"
+        ]
+      },
+      {
+        "label": "power on preserves held publication",
+        "active": [
+          "G4"
+        ]
+      },
+      {
+        "label": "native context closure clears published ownership",
+        "active": []
+      }
+    ],
+    "filterAttacks": [
+      1727.0159503785326
+    ]
+  },
+  {
+    "scenario": "power-policy",
+    "rate": 44100,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "initial ownership survives readiness",
+        "expected": 261.9279816544185,
+        "measured": 261.92797149154524,
+        "cents": -0.00006717232888439234,
+        "bound": 0.21423218061590807
+      },
+      {
+        "label": "off-time notes never replay",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "new on-time note plays",
+        "expected": 392.4485485448408,
+        "measured": 392.4485827341965,
+        "cents": 0.00015082174305626424,
+        "bound": 0.21251452038537255
+      },
+      {
+        "label": "panic and ignored overlap leave silence",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "browser-suspended note sounds",
+        "expected": 523.855963308837,
+        "measured": 523.8559896603572,
+        "cents": 0.00008708624340027198,
+        "bound": 0.21312211998228026
+      },
+      {
+        "label": "browser-suspended note releases",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [
+      {
+        "label": "off-time notes do not replace held owner",
+        "active": [
+          "C4"
+        ]
+      },
+      {
+        "label": "off-time cleanup drains held owner",
+        "active": []
+      },
+      {
+        "label": "panic during off clears repeated held owner",
+        "active": []
+      },
+      {
+        "label": "browser suspension accepts ownership",
+        "active": [
+          "C5"
+        ]
+      }
+    ],
+    "filterAttacks": [
+      503.59059103497987,
+      1727.0159503785326,
+      2417.6582217527625
+    ]
+  },
+  {
+    "scenario": "held",
+    "rate": 48000,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "last held MIDI note sounds at readiness",
+        "expected": 392.4485485448408,
+        "measured": 392.4485214412951,
+        "cents": -0.00011956365461228943,
+        "bound": 0.2128640390881995
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "QWERTY overlap",
+        "expected": 440.5086016556824,
+        "measured": 440.508601020293,
+        "cents": -0.000002497131378148521,
+        "bound": 0.21185281984435073
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "QWERTY handback",
+        "expected": 392.4485485448408,
+        "measured": 392.4485353890778,
+        "cents": -0.000058034881906095915,
+        "bound": 0.21286404665401887
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "pointer overlap",
+        "expected": 523.855963308837,
+        "measured": 523.8559795172096,
+        "cents": 0.000053565269995931164,
+        "bound": 0.21350593994330452
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "pointer handback",
+        "expected": 392.4485485448408,
+        "measured": 392.4485205719996,
+        "cents": -0.00012339843529675463,
+        "bound": 0.21286403861658496
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "handback to pre-ready C5",
+        "expected": 523.855963308837,
+        "measured": 523.8559980254277,
+        "cents": 0.00011473104459145738,
+        "bound": 0.21230640232129655
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "held note continues over a power cycle",
+        "expected": 523.855963308837,
+        "measured": 523.8560025623106,
+        "cents": 0.00012972448959096096,
+        "bound": 0.21230640416009414
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "handback to pre-ready C4",
+        "expected": 261.9279816544185,
+        "measured": 261.92797364947927,
+        "cents": -0.0000529092900989144,
+        "bound": 0.21230638176204833
+      },
+      {
+        "label": "final release",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      1727.0159503785326,
+      1985.6799636224164,
+      1727.0159503785326,
+      2417.6582217527625,
+      1727.0159503785326,
+      2417.6582217527625,
+      503.59059103497987
+    ]
+  },
+  {
+    "scenario": "released",
+    "rate": 48000,
+    "checks": [
+      {
+        "label": "released notes stay silent",
+        "rms": 0
+      },
+      {
+        "label": "still silent later",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "a new note still plays",
+        "expected": 392.4485485448408,
+        "measured": 392.4485388678407,
+        "cents": -0.0000426887863871453,
+        "bound": 0.21286404854086133
+      },
+      {
+        "label": "new note releases",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      1727.0159503785326
+    ]
+  },
+  {
+    "scenario": "filter",
+    "rate": 48000,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "sounds before the filter loads",
+        "expected": 523.855963308837,
+        "measured": 523.8559809642077,
+        "cents": 0.00005834729495280983,
+        "bound": 0.21230639540658744
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "handback before the filter loads",
+        "expected": 261.9279816544185,
+        "measured": 261.92794680568136,
+        "cents": -0.00023033554466887852,
+        "bound": 0.21471908189282385
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "still sounding through the filter",
+        "expected": 261.9279816544185,
+        "measured": 261.92795938369426,
+        "cents": -0.00014720014818991517,
+        "bound": 0.214719092204528
+      },
+      {
+        "label": "release after late filter",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      503.59059103497987
+    ]
+  },
+  {
+    "scenario": "osc3",
+    "rate": 48000,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "keyboard-off OSC3 sounds its fixed application pitch",
+        "expected": 440,
+        "measured": 439.99999024786484,
+        "cents": -0.000038370974194084574,
+        "bound": 0.10580086682408837
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "OSC3 joins at the replayed pitch",
+        "expected": 391.99543598174927,
+        "measured": 391.9954216447827,
+        "cents": -0.0000633187094850613,
+        "bound": 0.10590770582247011
+      },
+      {
+        "label": "OSC3 releases",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      1727.0159503785326
+    ]
+  },
+  {
+    "scenario": "disconnect",
+    "rate": 48000,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "only the connected input sounds at readiness",
+        "expected": 261.9279816544185,
+        "measured": 261.9279800485912,
+        "cents": -0.000010613844514298448,
+        "bound": 0.21230638694904105
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "fresh same-ID input plays while the filter loads",
+        "expected": 392.4485485448408,
+        "measured": 392.4485361919733,
+        "cents": -0.000054493016160128535,
+        "bound": 0.21286404708950316
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "handback after a disconnect while the filter loads",
+        "expected": 261.9279816544185,
+        "measured": 261.9279847336147,
+        "cents": 0.000020352195071282143,
+        "bound": 0.21471911298667842
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "normal playback",
+        "expected": 392.4485485448408,
+        "measured": 392.4485354025214,
+        "cents": -0.00005797557744586055,
+        "bound": 0.21286404666132178
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "one handback, skipping the other lost note",
+        "expected": 261.9279816544185,
+        "measured": 261.9279677348107,
+        "cents": -0.00009200276900847137,
+        "bound": 0.21230637696749127
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "QWERTY is active",
+        "expected": 440.5086016556824,
+        "measured": 440.508646854952,
+        "cents": 0.00017763673681123028,
+        "bound": 0.21327476062519232
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "inactive input disconnected",
+        "expected": 440.5086016556824,
+        "measured": 440.50858301658917,
+        "cents": -0.00007325312931644485,
+        "bound": 0.21185281118539534
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "handback to the connected input",
+        "expected": 261.9279816544185,
+        "measured": 261.92797772594463,
+        "cents": -0.00002596556387678871,
+        "bound": 0.2147191072415971
+      },
+      {
+        "label": "last input disconnected",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "same pitch has two device owners",
+        "expected": 392.4485485448408,
+        "measured": 392.4485183372632,
+        "cents": -0.00013325667555016618,
+        "bound": 0.21286403740468554
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "one disconnected owner leaves the other sounding",
+        "expected": 392.4485485448408,
+        "measured": 392.4485376812344,
+        "cents": -0.00004792334066941453,
+        "bound": 0.21286404789743615
+      },
+      {
+        "label": "both owners disconnected",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      503.59059103497987,
+      2417.6582217527625,
+      1727.0159503785326,
+      503.59059103497987,
+      1727.0159503785326,
+      1985.6799636224164,
+      503.59059103497987,
+      1727.0159503785326,
+      1727.0159503785326
+    ]
+  },
+  {
+    "scenario": "orphan",
+    "rate": 48000,
+    "checks": [
+      {
+        "label": "lost notes stay silent at readiness",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "the same key plays after reconnecting",
+        "expected": 392.4485485448408,
+        "measured": 392.448534106375,
+        "cents": -0.0000636933531755777,
+        "bound": 0.21286404595832015
+      },
+      {
+        "label": "and releases",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      1727.0159503785326
+    ]
+  },
+  {
+    "scenario": "publication",
+    "rate": 48000,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "held note before closure",
+        "expected": 392.4485485448408,
+        "measured": 392.4485352049663,
+        "cents": -0.00005884706529896709,
+        "bound": 0.21286404655408425
+      }
+    ],
+    "publicationChecks": [
+      {
+        "label": "held ownership is published",
+        "active": [
+          "G4"
+        ]
+      },
+      {
+        "label": "power off preserves held publication",
+        "active": [
+          "G4"
+        ]
+      },
+      {
+        "label": "power on preserves held publication",
+        "active": [
+          "G4"
+        ]
+      },
+      {
+        "label": "native context closure clears published ownership",
+        "active": []
+      }
+    ],
+    "filterAttacks": [
+      1727.0159503785326
+    ]
+  },
+  {
+    "scenario": "power-policy",
+    "rate": 48000,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "initial ownership survives readiness",
+        "expected": 261.9279816544185,
+        "measured": 261.9279676694163,
+        "cents": -0.0000924349984641293,
+        "bound": 0.21471909899699987
+      },
+      {
+        "label": "off-time notes never replay",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "new on-time note plays",
+        "expected": 392.4485485448408,
+        "measured": 392.4485287638426,
+        "cents": -0.00008726121811252819,
+        "bound": 0.21286404306021622
+      },
+      {
+        "label": "panic and ignored overlap leave silence",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "browser-suspended note sounds",
+        "expected": 523.855963308837,
+        "measured": 523.8560039019762,
+        "cents": 0.00013415180317675034,
+        "bound": 0.21230640470320053
+      },
+      {
+        "label": "browser-suspended note releases",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [
+      {
+        "label": "off-time notes do not replace held owner",
+        "active": [
+          "C4"
+        ]
+      },
+      {
+        "label": "off-time cleanup drains held owner",
+        "active": []
+      },
+      {
+        "label": "panic during off clears repeated held owner",
+        "active": []
+      },
+      {
+        "label": "browser suspension accepts ownership",
+        "active": [
+          "C5"
+        ]
+      }
+    ],
+    "filterAttacks": [
+      503.59059103497987,
+      1727.0159503785326,
+      2417.6582217527625
+    ]
+  },
+  {
+    "scenario": "held",
+    "rate": 96000,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "last held MIDI note sounds at readiness",
+        "expected": 392.4485485448408,
+        "measured": 392.44865124277646,
+        "cents": 0.00045303808719359946,
+        "bound": 0.21447681628144333
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "QWERTY overlap",
+        "expected": 440.5086016556824,
+        "measured": 440.5086322164468,
+        "cents": 0.00012010624500502909,
+        "bound": 0.21471588853585394
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "QWERTY handback",
+        "expected": 392.4485485448408,
+        "measured": 392.44851354537093,
+        "cents": -0.00015439546618701693,
+        "bound": 0.214476741023827
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "pointer overlap",
+        "expected": 523.855963308837,
+        "measured": 523.8559368792777,
+        "cents": -0.00008734415040816549,
+        "bound": 0.21471909962850913
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "pointer handback",
+        "expected": 392.4485485448408,
+        "measured": 392.4484983718302,
+        "cents": -0.0002213315098219257,
+        "bound": 0.21447673273079884
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "handback to pre-ready C5",
+        "expected": 523.855963308837,
+        "measured": 523.8559551365337,
+        "cents": -0.000027007747963473754,
+        "bound": 0.2123063849384328
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "held note continues over a power cycle",
+        "expected": 523.855963308837,
+        "measured": 523.8559068925325,
+        "cents": -0.00018644405971888939,
+        "bound": 0.21471908733694856
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "handback to pre-ready C4",
+        "expected": 261.9279816544185,
+        "measured": 261.9273306728694,
+        "cents": -0.004302720222917891,
+        "bound": 0.21471857677806283
+      },
+      {
+        "label": "final release",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      1727.0159503785326,
+      1985.6799636224164,
+      1727.0159503785326,
+      2417.6582217527625,
+      1727.0159503785326,
+      2417.6582217527625,
+      503.59059103497987
+    ]
+  },
+  {
+    "scenario": "released",
+    "rate": 96000,
+    "checks": [
+      {
+        "label": "released notes stay silent",
+        "rms": 0
+      },
+      {
+        "label": "still silent later",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "a new note still plays",
+        "expected": 392.4485485448408,
+        "measured": 392.4486790203219,
+        "cents": 0.0005755749606870934,
+        "bound": 0.21447683146303523
+      },
+      {
+        "label": "new note releases",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      1727.0159503785326
+    ]
+  },
+  {
+    "scenario": "filter",
+    "rate": 96000,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "sounds before the filter loads",
+        "expected": 523.855963308837,
+        "measured": 523.8559541351298,
+        "cents": -0.000030317177891215553,
+        "bound": 0.21230638453254436
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "handback before the filter loads",
+        "expected": 261.9279816544185,
+        "measured": 261.92796782110054,
+        "cents": -0.00009143242944994043,
+        "bound": 0.21471909912153364
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "still sounding through the filter",
+        "expected": 261.9279816544185,
+        "measured": 261.92796346264095,
+        "cents": -0.00012024002017277534,
+        "bound": 0.21471909554849047
+      },
+      {
+        "label": "release after late filter",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      503.59059103497987
+    ]
+  },
+  {
+    "scenario": "osc3",
+    "rate": 96000,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "keyboard-off OSC3 sounds its fixed application pitch",
+        "expected": 440,
+        "measured": 440.00004679110447,
+        "cents": 0.0001841053383923391,
+        "bound": 0.10651097528686916
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "OSC3 joins at the replayed pitch",
+        "expected": 391.99543598174927,
+        "measured": 391.9954223180848,
+        "cents": -0.000060345094193753206,
+        "bound": 0.10630586749926527
+      },
+      {
+        "label": "OSC3 releases",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      1727.0159503785326
+    ]
+  },
+  {
+    "scenario": "disconnect",
+    "rate": 96000,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "only the connected input sounds at readiness",
+        "expected": 261.9279816544185,
+        "measured": 261.9279711152559,
+        "cents": -0.00006965944375689795,
+        "bound": 0.21471910182207166
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "fresh same-ID input plays while the filter loads",
+        "expected": 392.4485485448408,
+        "measured": 392.4485414904324,
+        "cents": -0.000031119575315486526,
+        "bound": 0.21447675629689744
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "handback after a disconnect while the filter loads",
+        "expected": 261.9279816544185,
+        "measured": 261.9279715106522,
+        "cents": -0.00006704604000423142,
+        "bound": 0.21471910214609008
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "normal playback",
+        "expected": 392.4485485448408,
+        "measured": 392.4485640290639,
+        "cents": 0.00006830656870953347,
+        "bound": 0.21447676861536516
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "one handback, skipping the other lost note",
+        "expected": 261.9279816544185,
+        "measured": 261.92767131037704,
+        "cents": -0.0020512451032905217,
+        "bound": 0.2197126346819711
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "QWERTY is active",
+        "expected": 440.5086016556824,
+        "measured": 440.5086703036616,
+        "cents": 0.0002697920296670353,
+        "bound": 0.21471590710176444
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "inactive input disconnected",
+        "expected": 440.5086016556824,
+        "measured": 440.50861700656895,
+        "cents": 0.00006033021114963478,
+        "bound": 0.21471588112186626
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "handback to the connected input",
+        "expected": 261.9279816544185,
+        "measured": 261.92759190397106,
+        "cents": -0.0025760888278869667,
+        "bound": 0.21971256806927705
+      },
+      {
+        "label": "last input disconnected",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "same pitch has two device owners",
+        "expected": 392.4485485448408,
+        "measured": 392.4486860561055,
+        "cents": 0.0006066123641553911,
+        "bound": 0.21447683530820827
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "one disconnected owner leaves the other sounding",
+        "expected": 392.4485485448408,
+        "measured": 392.44852316396725,
+        "cents": -0.000111964317507828,
+        "bound": 0.2144767462807674
+      },
+      {
+        "label": "both owners disconnected",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      503.59059103497987,
+      2417.6582217527625,
+      1727.0159503785326,
+      503.59059103497987,
+      1727.0159503785326,
+      1985.6799636224164,
+      503.59059103497987,
+      1727.0159503785326,
+      1727.0159503785326
+    ]
+  },
+  {
+    "scenario": "orphan",
+    "rate": 96000,
+    "checks": [
+      {
+        "label": "lost notes stay silent at readiness",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "the same key plays after reconnecting",
+        "expected": 392.4485485448408,
+        "measured": 392.44869335723484,
+        "cents": 0.0006388203040619747,
+        "bound": 0.21447683929867076
+      },
+      {
+        "label": "and releases",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [],
+    "filterAttacks": [
+      1727.0159503785326
+    ]
+  },
+  {
+    "scenario": "publication",
+    "rate": 96000,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "held note before closure",
+        "expected": 392.4485485448408,
+        "measured": 392.4486504224342,
+        "cents": 0.00044941925858248426,
+        "bound": 0.21447681583289105
+      }
+    ],
+    "publicationChecks": [
+      {
+        "label": "held ownership is published",
+        "active": [
+          "G4"
+        ]
+      },
+      {
+        "label": "power off preserves held publication",
+        "active": [
+          "G4"
+        ]
+      },
+      {
+        "label": "power on preserves held publication",
+        "active": [
+          "G4"
+        ]
+      },
+      {
+        "label": "native context closure clears published ownership",
+        "active": []
+      }
+    ],
+    "filterAttacks": [
+      1727.0159503785326
+    ]
+  },
+  {
+    "scenario": "power-policy",
+    "rate": 96000,
+    "checks": [
+      {
+        "discardedIntervals": 0,
+        "label": "initial ownership survives readiness",
+        "expected": 261.9279816544185,
+        "measured": 261.9286310973863,
+        "cents": 0.004292540177686434,
+        "bound": 0.21471964288519815
+      },
+      {
+        "label": "off-time notes never replay",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "new on-time note plays",
+        "expected": 392.4485485448408,
+        "measured": 392.44868205887116,
+        "cents": 0.0005889791080288163,
+        "bound": 0.21447683312387017
+      },
+      {
+        "label": "panic and ignored overlap leave silence",
+        "rms": 0
+      },
+      {
+        "discardedIntervals": 0,
+        "label": "browser-suspended note sounds",
+        "expected": 523.855963308837,
+        "measured": 523.8560444045999,
+        "cents": 0.0002680044610627001,
+        "bound": 0.2123064211190044
+      },
+      {
+        "label": "browser-suspended note releases",
+        "rms": 0
+      }
+    ],
+    "publicationChecks": [
+      {
+        "label": "off-time notes do not replace held owner",
+        "active": [
+          "C4"
+        ]
+      },
+      {
+        "label": "off-time cleanup drains held owner",
+        "active": []
+      },
+      {
+        "label": "panic during off clears repeated held owner",
+        "active": []
+      },
+      {
+        "label": "browser suspension accepts ownership",
+        "active": [
+          "C5"
+        ]
+      }
+    ],
+    "filterAttacks": [
+      503.59059103497987,
+      1727.0159503785326,
+      2417.6582217527625
+    ]
+  }
+]
