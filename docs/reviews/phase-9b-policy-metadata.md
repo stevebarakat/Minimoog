@@ -62,7 +62,9 @@ SECURITY_CHECK=1 python3 scripts/filter-upgrade-server.py /path/to/built-main-ba
 SECURITY_CHECK=1 UPGRADE_PORTS=5260,5261 VOICE_BROWSER_URL=http://127.0.0.1:9271 node scripts/filter-upgrade-browser.check.mjs /tmp/phase9b-upgrade.json
 ```
 
-The branch's actual deployed-preview response check is recorded separately after Git deployment; local header checks are not labeled deployed evidence. Browser fixtures must run sequentially; the upgrade harness now owns its tab instead of selecting another test's first tab. No general recorder/readiness redesign was undertaken.
+The [actual Git-created preview response evidence](phase-9b-deployed-preview.json) verifies implementation commit `cbd049b` on a READY Vercel preview. Authenticated fetches returned HTTP 200 for `/`, `/manifest.json` and `/sw.js`. The root and worker carry the exact authoritative production CSP; the root has no CSP meta and has the canonical/social metadata, and the manifest exactly matches the committed declaration. Deployment protection was unchanged and temporary access credentials are omitted. This is remote HTTP/metadata evidence; the rendered audio and offline upgrade checks above use local production builds. Production was not promoted. The subsequent evidence-only commit does not change public assets or runtime configuration.
+
+Browser fixtures must run sequentially; the upgrade harness now owns its tab instead of selecting another test's first tab. No general recorder/readiness redesign was undertaken.
 
 ## Remaining release requirements
 
