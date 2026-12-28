@@ -15,7 +15,7 @@ Repository release plan for Codrops Discover. Reconciled on 2026-12-27 against `
 | Phase 6 · DSP | Complete following independent approval and merged PR #37 | PRs #29/#36/#37; [closure and attributed review](reviews/settings-validation-proposal.md#phase-6-closure-and-pr-37-review) |
 | Phase 7 · Data boundaries | Complete following independent approval and merged PR #40 | [A/B/C evidence](reviews/settings-validation-c-implementation.md) |
 | Phase 8 · Lifecycle | Complete following independent approval and merged PR #41 | [Lifecycle audit and verification](reviews/phase-8-lifecycle.md) |
-| Phase 9A · Interaction and accessibility | Implemented; awaiting independent review | [Inspection and verification](reviews/phase-9a-interaction-accessibility.md) |
+| Phase 9A · Interaction and accessibility | Review corrections implemented; awaiting focused re-review | [Inspection and verification](reviews/phase-9a-interaction-accessibility.md) |
 | Phase 9B and release testing | Outstanding | CSP, configuration checking, SEO/manifest and manual release qualification remain open |
 
 Keep this file aligned with implementation: mark tasks complete with a commit or PR and record automated and manual verification separately. The numbers, letter codes and line references below come from the original audit; line numbers may have moved. Unchecked findings in later phases are retained planning items, not a claim that every one was re-audited during this reconciliation.
@@ -155,12 +155,14 @@ _Complete following independent approval of `5126130` (maintainer-supplied evide
 
 ## Phase 9A · Interaction and accessibility
 
-_Implemented; awaiting independent review. Preserve the Minimoog design and existing audio/ownership architecture. [Inspection, regressions and native evidence](reviews/phase-9a-interaction-accessibility.md)._
+_REQUEST CHANGES corrections for PR #42 at `9abec5e` implemented; awaiting focused independent re-review. Preserve the Minimoog design and existing audio/ownership architecture. [Inspection, regressions and native evidence](reviews/phase-9a-interaction-accessibility.md)._
 
-- [x] **Pointer events for wheels and keys** (#17, Medium) — Mouse/touch/pen capture, cancellation/lost-capture cleanup, disabled admission, note-specific names and Enter/Space held activation. Existing QWERTY map/ownership and ordinary power semantics preserved; captured slides use hit testing. Focus indicators added without changing instrument styling. Files: `Wheel.tsx`, `WhiteKey.tsx`, `BlackKey.tsx`, `Keyboard.tsx`
-- [x] **Turn onboarding into a dialog** (#18, Medium) — Existing Radix Dialog supplies semantics, title/description, modal focus containment and Escape. Initial heading focus and opener/power-label restoration; close/completion dispatch directly within the gesture, with no exit timer. Unsupported layouts retain Phase 8 gating. Files: `OnboardingTooltip.tsx`
+- [x] **Pointer events for wheels and keys** (#17, Medium) — Mouse/touch/pen capture, cancellation/lost-capture cleanup, disabled admission, note-specific names and Enter/Space held activation. PR #42 review correction: keyboard-level contact IDs and first-arrival/final-departure reference semantics preserve two-finger shared notes and slides; original audio ownership/priority remains authoritative. Existing QWERTY map/ownership and ordinary power semantics preserved; captured slides use hit testing. Focus indicators added without changing instrument styling. Files: `Wheel.tsx`, `WhiteKey.tsx`, `BlackKey.tsx`, `Keyboard.tsx`
+- [x] **Turn onboarding into a dialog** (#18, Medium) — Existing Radix Dialog supplies semantics, title/description, modal focus containment and Escape. Initial heading focus and opener/power-label restoration; close/completion dispatch synchronously with no exit timer. Escape alone does not grant browser audio activation; an eligible pointer/keyboard gesture may still be needed. Final-step percentage coordinates and primary-before-progress tab order are corrected. Unsupported layouts retain Phase 8 gating. Files: `OnboardingTooltip.tsx`
 - [x] **Integrate MIDI status and retry into the toolbar** — The existing adapter remains the only MIDI owner; a portal supplies the toolbar slot without copying state into a new store. Retry remains mounted and focusable through pending/error/success, advertises its busy state and rejects duplicate pending activation. Dedicated component and trusted-input checks cover it.
 - [x] **Compact shared-link notice** — Reduce padding, margins and gap while preserving 16 px text, recovery semantics, 44 px minimum action height and visible focus. Trusted pointer recovery/layout checks cover the established seven viewport sizes. VoiceOver/NVDA remains unverified.
+
+Current PR #42 correction gate: **1,344 application tests / 80 files, 179 DSP/runtime checks and ten audio/offline checks**; trusted multitouch/rendered-audio, corrected onboarding and all 24 native MIDI cases at actual 44.1/48/96 kHz. [REQUEST CHANGES evidence and compatibility](reviews/phase-9a-interaction-accessibility.md#pr-42-request-changes-correction--2026-12-28). Independent re-review remains required.
 
 ## Phase 9B · Remaining release polish
 
@@ -199,6 +201,8 @@ _Manual passes before calling it ready._
 - [ ] **MIDI hardware** — Connect, disconnect and reconnect; access denied; overlapping notes; panic; bend plus modulation.
 - [ ] **Tablet layouts** — 761–979 px, landscape height, touch wheels, sliding across keys, pointer cancel, zoom.
 - [ ] **Accessibility** — Keyboard-only use, VoiceOver/NVDA, onboarding focus, control names, visible focus, contrast, reduced motion.
+- [ ] **Qualify long MIDI access-error toolbar layout** — Retain the PR #42 independent review's non-blocking error-strip/wrapping observation for release qualification. Ordinary connected status remains inline. Do not expand the multitouch correction into another toolbar redesign.
+- [ ] **Remaining non-blocking Phase 9A mutation observations** — Retain the independent review's remaining coverage gaps/survivors for release qualification. Listed focused rejections do not establish comprehensive mutation coverage; no broad accessibility/mutation audit is claimed.
 - [ ] **Qualify shared-link UI and fragment navigation** (Release testing, Medium) — Manually verify fragment-only navigation/Back, test VoiceOver/NVDA announcements/focus. Phase 9A compacts and measures the notice at seven established viewports; this does not complete manual AT or fragment-navigation qualification. C's forward-Tab and stable-focus native checks do not qualify real AT. The maintainer-supplied `f8619c3` review independently completed the 44.1 kHz worker update; retained 48/96 kHz and new C runs are repository-run evidence. [Review attribution and timeout investigation](reviews/settings-validation-c-implementation.md#focused-pr-39-follow-ups).
 Independent PR #35 review successfully verified Chromium offline upgrades from both then-current main and the legacy pre-PR #7 service worker (maintainer-supplied result). This does not complete Firefox/Safari, other release matrix checks, or the future renamed-URL migration test.
 

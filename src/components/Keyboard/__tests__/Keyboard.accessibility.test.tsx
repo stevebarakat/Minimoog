@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
+import { dispatchPointer as contact } from "@/test/pointerEvents";
 import Keyboard from "../Keyboard";
 import { useIsSynthDisabled } from "@/store/selectors";
 vi.mock("@/store/selectors",()=>({useIsSynthDisabled:vi.fn(()=>false)}));
@@ -34,4 +35,29 @@ it("leaves modified Enter/Space shortcuts to the browser",()=>{
  setup();const button=screen.getByRole("button",{name:"Piano key C4"});button.focus();
  for(const modifier of ["ctrlKey","metaKey","altKey"]) expect(fireEvent.keyDown(button,{key:" ",code:"Space",[modifier]:true})).toBe(true);
  expect(synth.noteOn).not.toHaveBeenCalled();
+});
+
+it("keeps contact identity through power-off and only admits new contacts when enabled",()=>{
+ const h=setup(),c=screen.getByTestId("key-C4"),d=screen.getByTestId("key-D4");
+ contact("pointerdown",c,11);contact("pointerdown",d,22);
+ vi.mocked(useIsSynthDisabled).mockReturnValue(true);h.rerender(<Keyboard synth={synth} octaveRange={{min:3,max:5}} extraKeys={0}/>);
+ contact("pointerdown",c,33);expect(synth.noteOn).toHaveBeenCalledTimes(2);
+ contact("pointerup",c,11);expect(synth.noteOff).toHaveBeenCalledExactlyOnceWith("C4","pointer");
+ vi.mocked(useIsSynthDisabled).mockReturnValue(false);h.rerender(<Keyboard synth={synth} octaveRange={{min:3,max:5}} extraKeys={0}/>);
+ contact("pointerup",d,22);expect(synth.noteOff).toHaveBeenLastCalledWith("D4","pointer");
+ contact("pointerup",c,33);expect(synth.noteOff).toHaveBeenCalledTimes(2);
+});
+it("unmount retires shared pointer ownership once and ignores retained endings",()=>{
+ const h=setup(),c=screen.getByTestId("key-C4");contact("pointerdown",c,11);contact("pointerdown",c,22);
+ expect(synth.noteOn).toHaveBeenCalledExactlyOnceWith("C4","pointer");h.unmount();
+ expect(synth.noteOff).toHaveBeenCalledExactlyOnceWith("C4","pointer");
+ contact("pointerup",c,11);contact("pointercancel",c,22);expect(synth.noteOff).toHaveBeenCalledTimes(1);
+});
+
+it("retires only the contact captured on a key removed by a supported layout change",()=>{
+ const h=setup(),c=screen.getByTestId("key-C4"),high=screen.getAllByTestId(/^key-/).slice(-1)[0];
+ const highNote=high.getAttribute("data-note")!;contact("pointerdown",c,11);contact("pointerdown",high,22);
+ h.rerender(<Keyboard synth={synth} octaveRange={{min:3,max:5}} extraKeys={0} view="tablet"/>);
+ expect(high).not.toBeInTheDocument();expect(synth.noteOff).toHaveBeenCalledExactlyOnceWith(highNote,"pointer");
+ contact("pointerup",c,11);expect(synth.noteOff).toHaveBeenLastCalledWith("C4","pointer");
 });

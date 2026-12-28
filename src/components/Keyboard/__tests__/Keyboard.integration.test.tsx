@@ -91,18 +91,16 @@ describe("Keyboard - Integration Tests", () => {
   });
 
   it("handles mouse drag interactions", async () => {
-    const user = userEvent.setup();
     customRender(<Keyboard {...defaultProps} />, { withToast: true });
 
     const fKey = screen.getByTestId("key-F4");
     const gKey = screen.getByTestId("key-G4");
 
-    // Simulate actual user drag behavior: press down on F4, drag to G4, release
-    await user.pointer([
-      { target: fKey, keys: "[MouseLeft>]" }, // Press down on F4
-      { target: gKey, keys: "[MouseLeft]" }, // Drag to G4 while holding
-      { target: gKey, keys: "[/MouseLeft]" }, // Release on G4
-    ]);
+    // Capture keeps events on the original key; coordinates resolve the new key.
+    Object.defineProperty(document, "elementFromPoint", {configurable:true,value:()=>gKey});
+    fireEvent.pointerDown(fKey);
+    fireEvent.pointerMove(fKey);
+    fireEvent.pointerUp(fKey);
 
     // When dragging from F4 to G4, we expect both keys to be triggered
     expect(mockSynth.triggerAttack).toHaveBeenCalledWith("F4");

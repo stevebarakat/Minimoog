@@ -35,24 +35,6 @@ export function OnboardingNavigation({
 
   return (
     <div className={styles.navigation}>
-      <div className={styles.progress}>
-        {Array.from({ length: totalSteps }, (_, index) => (
-          <button
-            type="button"
-            key={index}
-            className={cn(
-              styles.dot,
-              index === currentStep && styles.active,
-              index < currentStep && styles.completed
-            )}
-            onClick={() => onGoToStep(index)}
-            style={{ cursor: "pointer" }}
-            aria-label={`Go to step ${index + 1}`}
-            aria-current={index === currentStep ? "step" : undefined}
-          />
-        ))}
-      </div>
-
       <div className={styles.buttons}>
         {!isFirstStep && (
           <Button
@@ -78,6 +60,24 @@ export function OnboardingNavigation({
             Next
           </Button>
         )}
+      </div>
+
+      <div className={styles.progress}>
+        {Array.from({ length: totalSteps }, (_, index) => (
+          <button
+            type="button"
+            key={index}
+            className={cn(
+              styles.dot,
+              index === currentStep && styles.active,
+              index < currentStep && styles.completed
+            )}
+            onClick={() => onGoToStep(index)}
+            style={{ cursor: "pointer" }}
+            aria-label={`Go to step ${index + 1}`}
+            aria-current={index === currentStep ? "step" : undefined}
+          />
+        ))}
       </div>
 
       {isLastStep && (

@@ -96,6 +96,7 @@
 .progress {
   display: flex;
   justify-content: center;
+  order: 0;
   gap: 8px;
 }
 
@@ -133,6 +134,7 @@
 .checkbox {
   display: flex;
   justify-content: center;
+  order: 2;
   margin: 8px 0;
 }
 
@@ -162,6 +164,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  order: 1;
   gap: 8px;
 }
 

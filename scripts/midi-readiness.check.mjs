@@ -17,6 +17,8 @@ await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, de
 
 const instrument = rate => `
   localStorage.clear();
+  // This suite exercises instrument input, not the modal onboarding tour.
+  localStorage.setItem("minimoog:options", JSON.stringify({welcomeTour:false,tooltips:false,magnifyKnobs:false,onboardingVisible:false}));
   window.readiness = { contexts: [], errors: [], filterEvents: [], inputs: ['first', 'second'].map(id => ({ id, name: id, type: 'input', state: 'connected', onmidimessage: null })) };
   window.addEventListener('error', e => readiness.errors.push(e.message));
   window.addEventListener('unhandledrejection', e => readiness.errors.push(String(e.reason)));
@@ -74,6 +76,7 @@ const page = async scenario => {
     publicationChecks.push({ label, active: active() });
   };
   await until(() => button() && readiness.inputs.every(input => input.onmidimessage), 'page and MIDI inputs');
+  assert(!document.querySelector('[role="dialog"]'), 'onboarding is disabled before instrument keyboard input');
   assert(readiness.contexts.length === 0, 'no audio context may exist before power-on');
   const powerOn = async () => { button().click(); await until(() => readiness.contexts[0]?.voices.length === 3 && readiness.contexts[0].context.state === 'running', 'first graph'); return readiness.contexts[0]; };
   const attacks = () => readiness.filterEvents.filter(e => e.envelopeAttack).map(e => e.envelopeAttack.startCutoff);

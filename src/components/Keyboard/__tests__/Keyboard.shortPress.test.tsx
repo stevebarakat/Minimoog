@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { act, fireEvent, screen } from "@testing-library/react";
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
+import { dispatchPointer } from "@/test/pointerEvents";
 import { Keyboard } from "../Keyboard";
 import { useSynthStore } from "@/store/synthStore";
 import { createMockStore, customRender } from "@/test/testHelpers";
@@ -40,8 +41,10 @@ function StatefulKeyboard() {
 }
 
 const key = (note: string) => screen.getByTestId(`key-${note}`);
-const press = (note: string) => fireEvent.pointerDown(key(note));
-const release = (note: string) => fireEvent.pointerUp(key(note));
+const pointerIds = new Map<string, number>();
+const pointerId = (note: string) => { if (!pointerIds.has(note)) pointerIds.set(note, pointerIds.size + 1); return pointerIds.get(note)!; };
+const press = (note: string) => dispatchPointer("pointerdown", key(note), pointerId(note));
+const release = (note: string) => dispatchPointer("pointerup", key(note), pointerId(note));
 const togglePower = () => fireEvent.click(screen.getByText("Toggle power"));
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
@@ -126,7 +129,7 @@ describe("Keyboard note endings", () => {
     wait(50);
     Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => key("D4") });
     act(() => {
-      fireEvent.pointerMove(key("C4"), { clientX: 20, clientY: 20 });
+      dispatchPointer("pointermove", key("C4"), pointerId("C4"), { clientX: 20, clientY: 20 });
       vi.advanceTimersByTime(20);
     });
 
@@ -138,7 +141,7 @@ describe("Keyboard note endings", () => {
     press("C4");
     Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => key("D4") });
     act(() => {
-      fireEvent.pointerMove(key("C4"), { clientX: 20, clientY: 20 });
+      dispatchPointer("pointermove", key("C4"), pointerId("C4"), { clientX: 20, clientY: 20 });
       fireEvent.blur(window);
       vi.advanceTimersByTime(20);
     });

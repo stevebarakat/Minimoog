@@ -30,8 +30,9 @@ export function OnboardingTooltip(props: OnboardingTooltipProps) {
   useLayoutEffect(() => {
     const rect = content?.getBoundingClientRect();
     if (!rect) return;
-    const anchorTop = parseFloat(tooltipPosition.top), anchorLeft = parseFloat(tooltipPosition.left);
-    const anchorWidth = parseFloat(tooltipPosition.width), anchorHeight = parseFloat(tooltipPosition.height);
+    const pixels = (value: string, extent: number) => parseFloat(value) * (value.trim().endsWith("%") ? extent / 100 : 1);
+    const anchorTop = pixels(tooltipPosition.top, window.innerHeight), anchorLeft = pixels(tooltipPosition.left, window.innerWidth);
+    const anchorWidth = pixels(tooltipPosition.width, window.innerWidth), anchorHeight = pixels(tooltipPosition.height, window.innerHeight);
     const preferredTop = isFirstStep ? (window.innerHeight - rect.height) / 2 : step.position === "top" ? anchorTop - rect.height - 12 : anchorTop + anchorHeight + 12;
     const preferredLeft = isFirstStep ? (window.innerWidth - rect.width) / 2 : anchorLeft + anchorWidth / 2 - rect.width / 2;
     setPosition({

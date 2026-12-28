@@ -7,6 +7,7 @@ import { createBaseOscillator } from "@/components/OscillatorBank/audio/baseOsci
 import { useOscillatorFactory } from "@/components/OscillatorBank/hooks/useOscillatorFactory";
 import { useSynthStore } from "@/store/synthStore";
 import { createFilterCutoffRange, createFrequencyRange, createGlideTimeRange, createMasterTuneRange, createModWheelRange, createPitchWheelRange } from "@/store/types/synth";
+import { dispatchPointer as contact } from "@/test/pointerEvents";
 import { recordingAudioContext } from "@/test/recordingAudioContext";
 import { createMockStore, customRender } from "@/test/testHelpers";
 import type { SimpleSynthObject } from "@/types/audio";
@@ -968,4 +969,51 @@ it('viewport retirement empties all input owners so late releases cannot hand ba
  expect(activeNote()).toBeNull();
  act(()=>{expect(rig.latest.current!.synth.noteOff?.('G4','keyboard')).toBeNull();});
  expectSilent(rig);
+});
+
+it.each([1, 2, 3])("two-pointer review sequence %i preserves the remaining owner's voice pitch and gate", async sequence => {
+  const rig = await start(); rig.ready();
+  const c = screen.getByTestId("key-C4"), d = screen.getByTestId("key-D4"), f = screen.getByTestId("key-F4");
+  const previous = Object.getOwnPropertyDescriptor(document, "elementFromPoint");
+  let hit: Element = c;
+  Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => hit });
+  const move = (origin: Element, id: number, destination: Element) => { hit = destination; contact("pointermove", origin, id); };
+  try {
+    contact("pointerdown", c, 11);
+    if (sequence === 2) {
+      contact("pointerdown", f, 22); move(f, 22, c); move(f, 22, d); contact("pointerup", f, 22);
+      expectSounding(rig, 60, "C4"); contact("pointerup", c, 11);
+    } else {
+      move(c, 11, d); const second = sequence === 1 ? c : d;
+      contact("pointerdown", second, 22); contact("pointerup", c, 11);
+      expectSounding(rig, sequence === 1 ? 60 : 62, sequence === 1 ? "C4" : "D4");
+      contact("pointerup", second, 22);
+    }
+    expectSilent(rig);
+  } finally {
+    if (previous) Object.defineProperty(document, "elementFromPoint", previous);
+    else Reflect.deleteProperty(document, "elementFromPoint");
+  }
+});
+
+it.each(["pointerup", "pointercancel", "lostpointercapture"])("two contacts share a note until final %s, ignoring foreign and repeated pointer IDs", async ending => {
+  const rig = await start(); rig.ready();
+  const c = screen.getByTestId("key-C4"), d = screen.getByTestId("key-D4");
+  contact("pointerdown", c, 11); contact("pointerdown", c, 22);
+  contact(ending, c, 11); expectSounding(rig, 60, "C4");
+  contact(ending, c, 11); expectSounding(rig, 60, "C4");
+  contact(ending, c, 99); expectSounding(rig, 60, "C4");
+  contact("pointerdown", d, 22); // Duplicate down cannot move or replace this contact.
+  expectSounding(rig, 60, "C4");
+  contact(ending, c, 22); expectSilent(rig);
+});
+it("two-pointer cancellation hands back through physical keyboard and MIDI ownership", async () => {
+  const rig = await start(); rig.ready(); rig.on(67);
+  fireEvent.keyDown(window, { key: "h", code: "KeyH" });
+  const c = screen.getByTestId("key-C4");
+  contact("pointerdown", c, 11); contact("pointerdown", c, 22);
+  contact("pointercancel", c, 11); expectSounding(rig, 60, "C4");
+  contact("lostpointercapture", c, 22); expectSounding(rig, 69, "A4");
+  fireEvent.keyUp(window, { key: "h", code: "KeyH" }); expectSounding(rig, 67, "G4");
+  rig.off(67); expectSilent(rig);
 });

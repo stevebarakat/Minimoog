@@ -6,6 +6,7 @@ import { generateKeyboardKeys, calculateBlackKeyPosition } from "@/utils/core";
 import { useSynthStore } from "@/store/synthStore";
 import { useIsSynthDisabled } from "@/store/selectors";
 import { useKeyboardState } from "./hooks/useKeyboardState";
+import { usePianoKeyInteraction } from "./hooks/usePianoKeyInteraction";
 import { useKeyboardHandlers } from "./hooks/useKeyboardHandlers";
 import { KEYBOARD } from "@/config";
 import {
@@ -63,9 +64,6 @@ export function Keyboard({
     handleKeyRelease,
     handleMouseDown,
     handleMouseUp,
-    handleMouseLeave,
-    handleKeyInteraction,
-    handleKeyLeave,
   } = useKeyboardHandlers({
     isMouseDown,
     setIsMouseDown,
@@ -78,6 +76,14 @@ export function Keyboard({
     onMouseDown,
     onMouseUp,
     isDisabled,
+  });
+
+  const pointerInteractions = usePianoKeyInteraction(containerRef, {
+    disabled: isDisabled,
+    onPress: handleKeyPress,
+    onRelease: handleKeyRelease,
+    onStart: handleMouseDown,
+    onEnd: handleMouseUp,
   });
 
   // Track octave offset for shifting
@@ -309,9 +315,7 @@ export function Keyboard({
       className={styles.keyboard}
       data-testid="keyboard-container"
       data-onboarding="keyboard"
-      onMouseDown={handleMouseDown}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseLeave}
+      {...pointerInteractions}
       onClick={handleClick}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
@@ -324,19 +328,9 @@ export function Keyboard({
               <WhiteKey
                 key={`white-${key.note}`}
                 note={key.note}
-                onPressNote={handleKeyPress}
-                onReleaseNote={handleKeyRelease}
-                onPointerEnd={handleMouseUp}
                 onKeyboardPress={handleNoteKeyDown}
                 onKeyboardBlur={handleNoteBlur}
                 isActive={activeKeys === key.note}
-                onPointerDown={() => {
-                  handleMouseDown();
-                  handleKeyPress(key.note);
-                }}
-                onPointerUp={() => handleKeyRelease(key.note)}
-                onPointerEnter={() => handleKeyInteraction(key.note)}
-                onPointerLeave={() => handleKeyLeave(key.note)}
               />
             );
           }
@@ -357,21 +351,11 @@ export function Keyboard({
               <BlackKey
                 key={`black-${key.note}`}
                 note={key.note}
-                onPressNote={handleKeyPress}
-                onReleaseNote={handleKeyRelease}
-                onPointerEnd={handleMouseUp}
                 onKeyboardPress={handleNoteKeyDown}
                 onKeyboardBlur={handleNoteBlur}
                 isActive={activeKeys === key.note}
                 position={position.position}
                 width={position.width}
-                onPointerDown={() => {
-                  handleMouseDown();
-                  handleKeyPress(key.note);
-                }}
-                onPointerUp={() => handleKeyRelease(key.note)}
-                onPointerEnter={() => handleKeyInteraction(key.note)}
-                onPointerLeave={() => handleKeyLeave(key.note)}
               />
             );
           }

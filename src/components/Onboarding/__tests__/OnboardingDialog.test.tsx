@@ -8,10 +8,10 @@ import { useOnboarding } from "../hooks/useOnboarding";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 vi.mock("../hooks/useOnboarding");
 vi.mock("@/hooks/useMediaQuery",()=>({useIsMobile:vi.fn(()=>false)}));
-function DialogFixture({closed=vi.fn(),last=false,step=0}) {
+function DialogFixture({closed=vi.fn(),last=false,step=0,first=true,position={top:"0px",left:"0px",width:"1px",height:"1px"}}) {
  const [open,setOpen]=useState(true);
  const close=()=>{closed();setOpen(false);};
- return open?<OnboardingTooltip step={{id:"test",title:step?"Next step":"Welcome",description:"Tour description"}} tooltipPosition={{top:"0px",left:"0px",width:"1px",height:"1px"}} currentStep={step} totalSteps={2} isFirstStep isLastStep={last} isOnboardingEnabled onSkip={close} onComplete={close} onNext={vi.fn()} onPrevious={vi.fn()} onGoToStep={vi.fn()} onToggleOnboarding={vi.fn()}/>:null;
+ return open?<OnboardingTooltip step={{id:"test",title:step?"Next step":"Welcome",description:"Tour description",position:last?"top":"bottom"}} tooltipPosition={position} currentStep={step} totalSteps={2} isFirstStep={first} isLastStep={last} isOnboardingEnabled onSkip={close} onComplete={close} onNext={vi.fn()} onPrevious={vi.fn()} onGoToStep={vi.fn()} onToggleOnboarding={vi.fn()}/>:null;
 }
 afterEach(()=>{vi.mocked(useIsMobile).mockReturnValue(false);});
 it("has dialog name/description, focuses its heading, traps Tab and restores the opener on Escape",async()=>{
@@ -42,4 +42,19 @@ it("focuses the new step heading after navigation without moving focus on ordina
  const h=render(<DialogFixture/>);const next=screen.getByRole("button",{name:"Next"});next.focus();
  h.rerender(<DialogFixture step={1}/>);expect(screen.getByRole("heading",{name:"Next step"})).toHaveFocus();
  next.focus();h.rerender(<DialogFixture step={1}/>);expect(next).toHaveFocus();
+});
+
+it("uses viewport-relative percentage coordinates for the final unanchored step",async()=>{
+ const rect=vi.spyOn(HTMLElement.prototype,"getBoundingClientRect").mockReturnValue({top:0,left:0,width:350,height:240} as DOMRect);
+ try{render(<DialogFixture last first={false} position={{top:"50%",left:"50%",width:"1px",height:"1px"}}/>);
+  const dialog=screen.getByRole("dialog");
+  await waitFor(()=>expect(parseFloat(dialog.style.left)).toBeCloseTo(window.innerWidth/2+0.5-175));
+  expect(parseFloat(dialog.style.top)).toBeCloseTo(window.innerHeight/2-240-12);
+ }finally{rect.mockRestore();}
+});
+it("places primary navigation before progress buttons in keyboard order",async()=>{
+ render(<DialogFixture/>);const user=userEvent.setup();
+ await waitFor(()=>expect(screen.getByRole("heading")).toHaveFocus());
+ await user.tab();expect(screen.getByRole("button",{name:"Next"})).toHaveFocus();
+ await user.tab();expect(screen.getByRole("button",{name:"Go to step 1"})).toHaveFocus();
 });

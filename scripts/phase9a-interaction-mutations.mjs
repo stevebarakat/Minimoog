@@ -17,7 +17,7 @@ for(const[name,file,before,after,test,pattern]of[
  ['omit-wheel-capture',wheel,'event.currentTarget.setPointerCapture?.(event.pointerId);','',wheelTests,'captures and ends'],
  ['omit-wheel-cancel',wheel,'onPointerCancel={event => { if (pointer.current === event.pointerId) finish(); }}','onPointerCancel={() => {}}',wheelTests,'pointerCancel'],
  ['allow-disabled-wheel-keys',wheel,'if (isDisabled) return;','',wheelTests,'ignores pointer and keyboard'],
- ['omit-key-cancel',keys,'onPointerCancel: (event: PointerEvent<HTMLButtonElement>) => { if (gesture.current?.id === event.pointerId) finish(); },','onPointerCancel: () => {},',keyTests,'cancel and capture loss'],
+ ['omit-key-cancel',keys,'onPointerCancel: (event: PointerEvent<HTMLDivElement>) => finish(event.pointerId),','onPointerCancel: () => {},',keyTests,'cancel and capture loss'],
  ['delay-dialog-completion',dialog,'onComplete={onComplete}','onComplete={() => {setTimeout(onComplete,250);}}',dialogTests,'completes synchronously'],
  ['restore-nonfocusable-power',dialog,"document.querySelector('[data-testid=\"power-button\"]')?.closest('label')?.focus();","document.querySelector<HTMLElement>('[aria-label=\"Power Switch\"]')?.focus();",dialogTests,'focusable power label'],
  ['drop-retry-while-pending',midi,'(showRetry || error)','error',midiTests,'keeps retry focused'],

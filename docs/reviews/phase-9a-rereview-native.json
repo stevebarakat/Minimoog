@@ -1,0 +1,142 @@
+{
+  "browser": "Chrome/143.0.7499.4",
+  "rows": [
+    {
+      "rate": 44100,
+      "actualRate": 44100,
+      "dialogFocusTrap": true,
+      "escapeAfterPriorTabActivity": true,
+      "focusRestored": true,
+      "toolbarRetryFocus": true,
+      "wheelCaptureAndCenter": true,
+      "keyboardActivation": true,
+      "capturedSlideRelease": true,
+      "offTimePointerRelease": true,
+      "touchCancelMidiHandback": true
+    },
+    {
+      "rate": 48000,
+      "actualRate": 48000,
+      "dialogFocusTrap": true,
+      "escapeAfterPriorTabActivity": true,
+      "focusRestored": true,
+      "toolbarRetryFocus": true,
+      "wheelCaptureAndCenter": true,
+      "keyboardActivation": true,
+      "capturedSlideRelease": true,
+      "offTimePointerRelease": true,
+      "touchCancelMidiHandback": true
+    },
+    {
+      "rate": 96000,
+      "actualRate": 96000,
+      "dialogFocusTrap": true,
+      "escapeAfterPriorTabActivity": true,
+      "focusRestored": true,
+      "toolbarRetryFocus": true,
+      "wheelCaptureAndCenter": true,
+      "keyboardActivation": true,
+      "capturedSlideRelease": true,
+      "offTimePointerRelease": true,
+      "touchCancelMidiHandback": true
+    },
+    {
+      "rate": 48000,
+      "trustedGetStarted": true,
+      "gestureInitialization": true,
+      "finalPosition": {
+        "x": 683.5,
+        "y": 228.609375,
+        "width": 350,
+        "height": 286.78125,
+        "hit": true,
+        "hitTag": "DIV",
+        "font": "7.8px",
+        "outline": "none",
+        "outlineWidth": "0px",
+        "visible": true
+      },
+      "finalViewport": {
+        "width": 1366,
+        "height": 768
+      }
+    },
+    {
+      "rate": 48000,
+      "escapeAlone": {
+        "before": false,
+        "after": false,
+        "stateAfterEscape": "running"
+      },
+      "subsequentPowerOperation": true
+    },
+    {
+      "unsupported760": true,
+      "noAudio": true,
+      "noDialog": true
+    },
+    {
+      "viewportWidth": 1440,
+      "viewportHeight": 789,
+      "sharedLinkRecovery": true,
+      "height": 68,
+      "historicalPaddingHeight": 80,
+      "font": "16px",
+      "buttonHeight": 46
+    },
+    {
+      "viewportWidth": 1366,
+      "viewportHeight": 768,
+      "sharedLinkRecovery": true,
+      "height": 68,
+      "historicalPaddingHeight": 80,
+      "font": "16px",
+      "buttonHeight": 46
+    },
+    {
+      "viewportWidth": 1280,
+      "viewportHeight": 720,
+      "sharedLinkRecovery": true,
+      "height": 68,
+      "historicalPaddingHeight": 80,
+      "font": "16px",
+      "buttonHeight": 46
+    },
+    {
+      "viewportWidth": 1024,
+      "viewportHeight": 768,
+      "sharedLinkRecovery": true,
+      "height": 68,
+      "historicalPaddingHeight": 80,
+      "font": "16px",
+      "buttonHeight": 46
+    },
+    {
+      "viewportWidth": 800,
+      "viewportHeight": 600,
+      "sharedLinkRecovery": true,
+      "height": 70,
+      "historicalPaddingHeight": 82,
+      "font": "16px",
+      "buttonHeight": 46
+    },
+    {
+      "viewportWidth": 1920,
+      "viewportHeight": 1080,
+      "sharedLinkRecovery": true,
+      "height": 68,
+      "historicalPaddingHeight": 80,
+      "font": "16px",
+      "buttonHeight": 46
+    },
+    {
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "sharedLinkRecovery": true,
+      "height": 124,
+      "historicalPaddingHeight": 140,
+      "font": "16px",
+      "buttonHeight": 46
+    }
+  ]
+}
