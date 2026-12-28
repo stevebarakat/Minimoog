@@ -1,3 +1,4 @@
+import { createExternalInputVolumeRange } from '@/types/branded';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import { DEFAULT_SYNTH_STATE, DEFAULT_USER_SETTINGS } from '@/config/constants';
 import { presets } from '@/data/presets';
@@ -24,8 +25,8 @@ beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
 });
 afterEach(() => { vi.restoreAllMocks(); vi.mocked(utilsAPI.loadSynthSettings).mockReturnValue(null); });
-function rig() {
-  let state: SynthState & SynthActions = { ...createMockStore(), ...structuredClone(DEFAULT_SYNTH_STATE), presetId: null };
+function rig(initial?: SynthState) {
+  let state: SynthState & SynthActions = { ...createMockStore(), ...structuredClone(DEFAULT_SYNTH_STATE), ...initial, presetId: null };
   const actions = createSynthActions(((update: Partial<SynthState> | ((state: SynthState) => Partial<SynthState>)) => {
     state = { ...state, ...(typeof update === 'function' ? update(state) : update) };
   }) as Parameters<typeof createSynthActions>[0]);
@@ -154,17 +155,49 @@ it.each(['minimoog:synth-settings', 'lastLoadedPresetId'])('reports partial rese
   expect(records.get('minimoog:options')).toBe('keep'); expect(records.get('minimoog:effects-positions')).toBe('keep'); expect(localStorage.removeItem).toHaveBeenCalledTimes(2);
 });
 
-it('a stale ID cannot hide changes to fields omitted by a partial factory preset', () => {
+it('performance edits preserve identity across reload even when metadata removal is denied', () => {
   const r = rig(), p = presets[0];
   r.actions.loadPreset(convertPresetToStoreFormat(p), p.id);
   expect(r.get().presetId).toBe(p.id);
   vi.mocked(localStorage.removeItem).mockImplementation(() => { throw Error('metadata removal denied'); });
   r.actions.setPitchWheel(0);
   expect(records.get('lastLoadedPresetId')).toBe(p.id);
-  expect(createInitialState().presetId).toBeNull();
+  expect(createInitialState().presetId).toBe(p.id);
   expect(createInitialState().pitchWheel).toBe(0);
 });
 
 it('preserves valid legacy persistent fields and precedence in the broad oscillators container', () => {
   expect(convertPresetToStoreFormat({ controllers: { tune: 1 }, mainVolume: 2, oscillators: { masterTune: -9, mainVolume: 0, isMainActive: false, audioContext: { context: 'bad' }, presetId: 'bad' } })).toEqual({ masterTune: -9, mainVolume: 0, isMainActive: false });
+});
+
+it('all 1225 ordered transitions and 35 fresh selections preserve partial-patch identities', () => {
+  expect(presets).toHaveLength(35);
+  for (const p of presets) {
+    records.clear();
+    const fresh = rig(createInitialState()); fresh.actions.loadPreset(convertPresetToStoreFormat(p, fresh.get()), p.id);
+    expect(fresh.get().presetId, p.id).toBe(p.id);
+    fresh.actions.loadPreset(convertPresetToStoreFormat(p, fresh.get()), p.id);
+    expect(fresh.get().presetId).toBe(p.id);
+    for (const next of presets) {
+      const r = rig(); r.actions.loadPreset(convertPresetToStoreFormat(p,r.get()),p.id);
+      r.actions.setReverb({mix:9,tone:1});
+      r.actions.setTunerOn(true); r.actions.setAuxOutput({enabled:true,volume:8});
+      r.actions.loadPreset(convertPresetToStoreFormat(next,r.get()),next.id);
+      expect(r.get().presetId, p.id+' → '+next.id).toBe(next.id);
+    }
+  }
+});
+it('performance utilities and unchanged writes preserve identity; preset sound changes invalidate', () => {
+ const r=rig(),p=presets[0];r.actions.loadPreset(convertPresetToStoreFormat(p,r.get()),p.id);
+ for(const value of [0,100,50])r.actions.setPitchWheel(value);
+ r.actions.setTunerOn(true);r.actions.setAuxOutput({enabled:true,volume:8});r.actions.setIsMainActive(false);r.actions.setMixerExternal({enabled:true,volume:createExternalInputVolumeRange(8)});
+ expect(r.get().presetId).toBe(p.id);
+ expect(createInitialState().presetId).toBe(p.id);
+ r.actions.setModWheel(r.get().modWheel!);expect(r.get().presetId).toBe(p.id);
+ r.actions.setModWheel(r.get().modWheel===0?1:0);expect(r.get().presetId).toBeNull();
+});
+it('historical missing delay defaults and external admission are observable assertions',()=>{
+ const p={...presets[0],effects:{delay:{enabled:true}}};
+ expect(convertPresetToStoreFormat(p,{...DEFAULT_SYNTH_STATE,delay:{enabled:false,time:9,mix:9,feedback:9}}).delay).toEqual({enabled:true,time:2.5,mix:5,feedback:3});
+ const r=rig();r.actions.loadPreset({mixer:{external:{enabled:true,volume:0}}});expect(r.get().mixer.external).toEqual({enabled:false,volume:0});
 });

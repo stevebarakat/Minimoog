@@ -16,3 +16,11 @@ it.each([
   expect(screen.queryByRole('button', { name: 'Reload' }) !== null).toBe(result.settingsCleared);
   error.mockRestore();
 });
+
+it('reloads exactly once after a complete successful reset',()=>{
+ const error=vi.spyOn(console,'error').mockImplementation(()=>{}),reload=vi.fn();
+ vi.mocked(resetSynthSettingsResult).mockReturnValue({settingsCleared:true,identityCleared:true});
+ render(<ErrorBoundary reload={reload}><Broken /></ErrorBoundary>);
+ fireEvent.click(screen.getByRole('button',{name:'Reset saved synth settings and reload'}));
+ expect(reload).toHaveBeenCalledTimes(1);error.mockRestore();
+});

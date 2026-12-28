@@ -24,7 +24,7 @@ async function until(expression) {
   while (Date.now() < end) { try { if (await evaluate(expression)) return; } catch { /* navigation can destroy an old execution context */ } await wait(25); }
   throw Error('Native readiness timeout: ' + expression);
 }
-const ready = () => until(`document.readyState==='complete' && !!document.querySelector('[data-testid="power-button"]') && !!document.querySelector('[aria-label="Select a preset"]')`);
+const ready = () => until(`document.readyState==='complete' && !!document.querySelector('[data-testid="power-button"]') && !!document.querySelector('[aria-label^="Select a preset"]')`);
 async function navigate(url) {
   // Invalidate the old DOM before asking the browser to commit another document.
   await evaluate('document.documentElement.dataset.leaving="true"');
@@ -102,7 +102,7 @@ async function start(rate, kind) {
  }else rows.push({kind,rate,actualRate:await evaluate('urlReview.context.sampleRate'),usable:true,finite:true});
 }
 async function choosePreset(name) {
- await pointer('[aria-label="Select a preset"]');
+ await pointer('[aria-label^="Select a preset"]');
  await until(`!!document.querySelector('[role="listbox"]')`);
  await evaluate(`{const b=[...document.querySelectorAll('[role="listbox"] button')].find(b=>b.textContent.includes(${JSON.stringify(name)}));if(!b)throw Error('missing preset');b.dataset.nativePreset='target';}`);
  await pointer('[data-native-preset="target"]');
@@ -116,14 +116,16 @@ try {
    // Separate clean startup keeps floating panels from obscuring the preset interaction.
    await start(rate,'clean');
    await choosePreset('Taurus Bass');
-   await until(`document.querySelector('[aria-label="Select a preset"]').textContent.includes('Taurus Bass')`);
+   await until(`document.querySelector('[aria-label^="Select a preset"]').textContent.includes('Taurus Bass')`);
    assert.equal(await evaluate(`localStorage.getItem('lastLoadedPresetId')`),'taurus-bass');
+   assert.ok(await evaluate(`document.querySelector('[aria-label^="Select a preset"]').getAttribute('aria-label').includes('Taurus Bass')`));
    assert.ok(!(await saved()).presetId);
    const before=(await saved()).mainVolume,edited=await edit(rate);assert.notEqual(edited,before);
-   await until(`document.querySelector('[aria-label="Select a preset"]').textContent.includes('Modified patch')`);
+   await until(`document.querySelector('[aria-label^="Select a preset"]').textContent.includes('Modified patch')`);
    assert.equal(await evaluate(`localStorage.getItem('lastLoadedPresetId')`),null);
+   assert.ok(await evaluate(`document.querySelector('[aria-label^="Select a preset"]').getAttribute('aria-label').includes('Modified patch')`));
    await reload();await ready();await power(rate);assert.equal((await saved()).mainVolume,edited);
-   assert.ok(await evaluate(`document.querySelector('[aria-label="Select a preset"]').textContent.includes('Modified patch')`));
+   assert.ok(await evaluate(`document.querySelector('[aria-label^="Select a preset"]').textContent.includes('Modified patch')`));
    await choosePreset('Taurus Bass');
    await pointer('[aria-label="Copy current settings as URL to share or save"]');await until('!!urlReview.copied');
    const shared = await evaluate('urlReview.copied');
@@ -145,5 +147,5 @@ try {
   }finally{await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:injection.identifier});}
  }
 }catch(error){let page;try{page=await evaluate(`({url:location.href,text:document.body.innerText.slice(0,600),focus:document.hasFocus(),active:document.activeElement?.outerHTML.slice(0,300)})`);}catch{page='unavailable';}failure={message:String(error),phase,page,events};throw error;
-}finally{await fs.writeFile(process.argv.find(x=>x.endsWith('.json'))??'/tmp/settings-c-native.json',JSON.stringify({browser:version.Browser,app,buildEntry:(await(await fetch(app)).text()).match(/src="([^"]*\/js\/index-[^"]+)"/)?.[1],failure,rows},null,2)+'\n');await send('Page.navigate',{url:'about:blank'});await send('Target.closeTarget',{targetId:target.id});ws.close();}
+}finally{await fs.writeFile(process.argv.find(x=>x.endsWith('.json'))??'/tmp/settings-c-native.json',JSON.stringify({browser:version.Browser,app,buildEntry:(await(await fetch(app)).text()).match(/src="([^"]*\/js\/index-[^"]+)"/)?.[1],failure,rows},null,2)+'\n');await send('Page.navigate',{url:'about:blank'});ws.close();}
 console.log(rows.length,'Phase 7C native cases');

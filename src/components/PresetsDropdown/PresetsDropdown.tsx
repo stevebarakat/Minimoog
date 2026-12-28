@@ -21,7 +21,7 @@ function PresetsDropdown({ disabled }: { disabled: boolean }) {
       <Dropdown.Root
         isOpen={isOpen}
         onToggle={() => setIsOpen(!isOpen)}
-        ariaLabel="Select a preset"
+        ariaLabel={`Select a preset: ${currentPreset ?? "Modified patch"}`}
         ariaExpanded={isOpen}
         ariaHasPopup="listbox"
         className="dropdown-wrapper"

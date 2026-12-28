@@ -1,0 +1,166 @@
+[
+  {
+    "name": "historical-full-state-identity",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 33 skipped (34)",
+      "AssertionError: solo-lead: expected null to be 'solo-lead' // Object.is equality"
+    ]
+  },
+  {
+    "name": "historical-preference-types",
+    "rejected": true,
+    "assertions": [
+      "Tests  4 failed | 30 skipped (34)",
+      "AssertionError: expected 'false' to be true // Object.is equality",
+      "AssertionError: expected 'false' to be false // Object.is equality"
+    ]
+  },
+  {
+    "name": "historical-shallow-application",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 33 skipped (34)",
+      "AssertionError: expected { volume: +0, frequency: NaN } to deeply equal { waveform: 'sawtooth', …(4) }"
+    ]
+  },
+  {
+    "name": "historical-damaged-export",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 33 skipped (34)",
+      "AssertionError: expected +0 to be 3.9 // Object.is equality"
+    ]
+  },
+  {
+    "name": "historical-consumed-link-loss",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 21 skipped (22)",
+      "AssertionError: expected \"spy\" to be called 2 times, but got 1 times"
+    ]
+  },
+  {
+    "name": "missing-delay-defaults",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 33 skipped (34)",
+      "AssertionError: expected { Object (enabled, mix, ...) } to deeply equal { enabled: true, time: 2.5, …(2) }"
+    ]
+  },
+  {
+    "name": "external-input-admission",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 33 skipped (34)",
+      "AssertionError: expected { enabled: true, volume: +0 } to deeply equal { enabled: false, volume: +0 }"
+    ]
+  },
+  {
+    "name": "omit-successful-reset-reload",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 3 skipped (4)",
+      "AssertionError: expected \"spy\" to be called 1 times, but got 0 times"
+    ]
+  },
+  {
+    "name": "admit-wrong-option-types",
+    "rejected": true,
+    "assertions": [
+      "Tests  4 failed | 30 skipped (34)",
+      "AssertionError: expected null to be true // Object.is equality",
+      "AssertionError: expected null to be false // Object.is equality"
+    ]
+  },
+  {
+    "name": "admit-unknown-panels",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 33 skipped (34)",
+      "AssertionError: expected [ 'delay', 'unknown', 'reverb' ] to deeply equal [ 'delay', 'reverb' ]"
+    ]
+  },
+  {
+    "name": "skip-coordinate-finite-checks",
+    "rejected": true,
+    "assertions": [
+      "Tests  4 failed | 3 passed | 27 skipped (34)",
+      "AssertionError: expected { delay: { x: '1', y: 2 }, …(1) } to deeply equal { reverb: { x: 2.25, y: -5 } }",
+      "AssertionError: expected { delay: { x: null, y: 2 }, …(1) } to deeply equal { reverb: { x: 2.25, y: -5 } }",
+      "AssertionError: expected { delay: { x: null, y: +0 }, …(1) } to deeply equal { reverb: { x: 2.25, y: -5 } }"
+    ]
+  },
+  {
+    "name": "discard-preset-siblings",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 33 skipped (34)",
+      "AssertionError: expected { masterTune: +0, …(2) } to deeply equal { masterTune: +0, …(2) }"
+    ]
+  },
+  {
+    "name": "admit-runtime-fields",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 33 skipped (34)",
+      "AssertionError: expected { volume: +0, frequency: NaN } to deeply equal { waveform: 'sawtooth', …(4) }"
+    ]
+  },
+  {
+    "name": "retain-identity-after-edits",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 33 skipped (34)",
+      "AssertionError: expected 'solo-lead' to be null"
+    ]
+  },
+  {
+    "name": "mutate-factory-order",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 1 skipped (2)",
+      "AssertionError: expected [ 'cosmic-drone', 'solo-lead', …(33) ] to deeply equal [ 'solo-lead', 'warm-pad', …(33) ]"
+    ]
+  },
+  {
+    "name": "abort-partial-reset",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 1 passed | 32 skipped (34)",
+      "AssertionError: expected { settingsCleared: false, …(1) } to deeply equal { settingsCleared: false, …(1) }"
+    ]
+  },
+  {
+    "name": "drop-consumed-link-recovery",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 21 skipped (22)",
+      "AssertionError: expected \"spy\" to be called 2 times, but got 1 times"
+    ]
+  },
+  {
+    "name": "ignore-history-path",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 21 skipped (22)",
+      "AssertionError: expected \"spy\" to be called 2 times, but got 1 times"
+    ]
+  },
+  {
+    "name": "suppress-history-warnings",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 21 skipped (22)",
+      "AssertionError: expected false to be true // Object.is equality"
+    ]
+  },
+  {
+    "name": "clear-storage-on-recovery",
+    "rejected": true,
+    "assertions": [
+      "Tests  1 failed | 21 skipped (22)",
+      "AssertionError: expected \"spy\" to not be called at all, but actually been called 1 times"
+    ]
+  }
+]

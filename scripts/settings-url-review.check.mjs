@@ -234,6 +234,6 @@ try {
   throw error;
 } finally {
   await fs.writeFile(process.argv.find(x => x.endsWith('.json')) ?? '/tmp/settings-url-review.json', JSON.stringify({ browser: version.Browser, app, historical, failure, buildEntry: (await (await fetch(app)).text()).match(/src="([^"]*\/js\/index-[^"]+)"/)?.[1], rows }, null, 2) + '\n');
-  await send('Page.navigate', { url: 'about:blank' }); await send('Target.closeTarget', { targetId: target.id }); ws.close(); server.closeAllConnections(); server.close();
+  await send('Page.navigate', { url: 'about:blank' }); ws.close(); server.closeAllConnections(); server.close();
 }
 console.log(rows.length, 'native review observations');

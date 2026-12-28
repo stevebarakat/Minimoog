@@ -4,6 +4,7 @@ import { resetSynthSettingsResult } from "@/utils/typedStorage";
 interface ErrorBoundaryProps {
   children: React.ReactNode;
   fallback?: React.ReactNode;
+  reload?: () => void;
 }
 
 interface ErrorBoundaryState {
@@ -58,13 +59,13 @@ class ErrorBoundaryInner extends React.Component<
           >
             {this.state.error?.message}
           </div>
-          <button type="button" onClick={() => { const resetResult = resetSynthSettingsResult(); if (resetResult.settingsCleared && resetResult.identityCleared) window.location.reload(); else this.setState({ resetResult }); }}>Reset saved synth settings and reload</button>
+          <button type="button" onClick={() => { const resetResult = resetSynthSettingsResult(); if (resetResult.settingsCleared && resetResult.identityCleared) (this.props.reload ?? (() => window.location.reload()))(); else this.setState({ resetResult }); }}>Reset saved synth settings and reload</button>
           {this.state.resetResult && <p role="alert">{this.state.resetResult.settingsCleared
             ? "Saved synth settings were cleared, but the preset label could not be removed. You can reload to continue."
             : this.state.resetResult.identityCleared
               ? "The preset label was cleared, but saved synth settings could not be removed. Check browser storage access."
               : "Saved synth settings and the preset label could not be cleared. Check browser storage access."}</p>}
-          {this.state.resetResult?.settingsCleared && <button type="button" onClick={() => window.location.reload()}>Reload</button>}
+          {this.state.resetResult?.settingsCleared && <button type="button" onClick={() => (this.props.reload ?? (() => window.location.reload()))()}>Reload</button>}
           <p>
             Please try refreshing the page. If the problem persists, add an
             issue on{" "}

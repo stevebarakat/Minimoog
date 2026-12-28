@@ -22,7 +22,7 @@ import {
 } from "../types/synth";
 import { saveUserSettings, saveSynthSettings, savePresetIdentity } from "@/utils/data";
 
-import { validateSettingsPatch, sameSettings } from "@/utils/settingsContract";
+import { validateSettingsPatch } from "@/utils/settingsContract";
 import { validatePreferences } from "@/utils/uiSettingsContract";
 import { isPlainRecord } from "@/utils/settingsPrimitives";
 import { matchingPresetId } from "@/utils/presetIdentity";
@@ -30,7 +30,9 @@ import { matchingPresetId } from "@/utils/presetIdentity";
 function saveSynthState(state: SynthState) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { audioContext, activeKeys, options, presetId, ...synthSettings } = state;
-  saveSynthSettings(synthSettings);
+  // Consent is session-only; startup already forces this off. Persist that policy
+  // so a legitimate utility toggle does not masquerade as corrupted patch data.
+  saveSynthSettings({ ...synthSettings, mixer: { ...synthSettings.mixer, external: { ...synthSettings.mixer.external, enabled: false } } });
 }
 
 function setWithSave(
@@ -39,7 +41,7 @@ function setWithSave(
 ) {
   set((state: SynthState) => {
     const newState = { ...state, ...updater(state) };
-    if (!sameSettings(state, newState)) { newState.presetId = null; savePresetIdentity(null); }
+    if (state.presetId && matchingPresetId(state.presetId, newState) !== state.presetId) { newState.presetId = null; savePresetIdentity(null); }
     saveSynthState(newState);
     return newState;
   });
