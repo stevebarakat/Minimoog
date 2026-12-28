@@ -24,6 +24,7 @@ for(const rate of [44100,48000,96000]){
  test(`invalid time retains head/history and valid recovery at ${rate}`,()=>{
   const a=create(rate),b=create(rate);const input=new Float32Array(128).fill(.2);block(a,params(.1,.3),input);block(b,params(.1,.3),input);
   for(const bad of [NaN,Infinity,-Infinity,-1,0,.0009,2.0001,1e300]){assert.deepEqual(block(a,params(bad,.3)),block(b,params(.1,.3)));assert.equal(a.delayTime,.1);}
+  for(let n=0;n<rate*.5;n+=128)assert.deepEqual(block(a,params(.1,.3)),block(b,params(.1,.3)),"retained echo/history beyond first tap");
   assert.deepEqual(block(a,params(2,.3)),block(b,params(2,.3)));assert.equal(a.delayTime,2);
   for(const bad of [NaN,Infinity,0,3])assert.equal(create(rate,code,{delayTime:bad}).delayTime,.1);
  });
@@ -37,4 +38,9 @@ for(const rate of [44100,48000,96000]){
 test('valid 44.1k behavior is sample-identical to historical main',()=>{
  const a=create(44100),b=create(44100,historical);let seed=27;
  for(let n=0;n<4000;n++){const input=Float32Array.from({length:128},()=>{seed=(seed*1664525+1013904223)>>>0;return seed/2**32-.5;});const parameters=params([.001,.100013,1.9,2][Math.floor(n/1000)],.3,n%97!==0?1:0);assert.deepEqual(block(a,parameters,input),block(b,parameters,input));}
+});
+
+for(const rate of [44100,48000,96000])for(const [dry,wet]of [[1,0],[0,1],[.25,.75],[.4,.8]])test(`dry/wet mixing ${rate} ${dry}/${wet}`,()=>{
+ const p=create(rate),tap=Math.floor(.001*rate),parameters={...params(.001),dryLevel:[dry],wetLevel:[wet]};
+ for(let n=0;n<tap+128;n+=128){const input=new Float32Array(128);if(n===0)input[0]=1;const out=block(p,parameters,input);for(let i=0;i<128;i++){const f=n+i,expected=(f===0?dry:0)+(f===tap?wet:0);assert.ok(Math.abs(out[i]-expected)<2e-7,`mixed sample ${f}: ${out[i]} vs ${expected}`);}}
 });

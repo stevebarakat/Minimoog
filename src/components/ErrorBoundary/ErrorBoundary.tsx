@@ -1,4 +1,5 @@
 import React from "react";
+import { resetSynthSettings } from "@/utils/typedStorage";
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -8,6 +9,7 @@ interface ErrorBoundaryProps {
 interface ErrorBoundaryState {
   hasError: boolean;
   error: Error | null;
+  resetFailed?: boolean;
 }
 
 class ErrorBoundaryInner extends React.Component<
@@ -56,6 +58,8 @@ class ErrorBoundaryInner extends React.Component<
           >
             {this.state.error?.message}
           </div>
+          <button type="button" onClick={() => { if (resetSynthSettings()) window.location.reload(); else this.setState({ resetFailed: true }); }}>Reset saved synth settings and reload</button>
+          {this.state.resetFailed && <p role="alert">Saved settings could not be cleared. Check browser storage access.</p>}
           <p>
             Please try refreshing the page. If the problem persists, add an
             issue on{" "}

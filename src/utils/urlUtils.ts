@@ -174,7 +174,7 @@ export function loadStateFromURL(): Partial<SynthState> | null {
       noise: {
         enabled: params.get("mix_noise_enabled") === "true",
         volume: createNoiseVolumeRange(
-          parseFloat(params.get("mix_noise_vol") || "0")
+          parseOrDefault(params.get("mix_noise_vol"), 0)
         ),
         noiseType:
           (params.get("mix_noise_type") as "white" | "pink") || "white",
@@ -182,7 +182,7 @@ export function loadStateFromURL(): Partial<SynthState> | null {
       external: {
         enabled: false,
         volume: createExternalInputVolumeRange(
-          parseFloat(params.get("mix_ext_vol") || "0")
+          parseOrDefault(params.get("mix_ext_vol"), 0)
         ),
       },
     };

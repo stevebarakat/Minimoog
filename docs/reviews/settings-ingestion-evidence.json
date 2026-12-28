@@ -1,0 +1,141 @@
+[
+  {
+    "name": "delay-alone",
+    "query": "delay_time=50",
+    "state": {
+      "delay": {
+        "enabled": false,
+        "mix": 5,
+        "time": 2.5,
+        "feedback": 3
+      },
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 9.5
+      },
+      "noise": {
+        "enabled": false,
+        "volume": 0,
+        "noiseType": "white"
+      }
+    },
+    "url": "http://localhost:5204/?delay_time=50",
+    "body": "Save PresetOPEN STATS\nFork me on GitHub\nKey Map\nOptions\nPresets\nEffects\nSave Settings\nTUNE\n0\n+1\n+2\n-2\n-1\nGLIDE\n0\n2\n4\n6\n8\n10\nMODULATION MIX\nOSC. 3/\nFILTER EG\n2\n4\n6\n8\nNOISE/\nLFO\nSend to mod 1\nOSC. 3\nFILTER EG\nSend to mod 2\nNOISE\nLFO\nCONTROLLERS\nOSCILLATOR MODULATION\nOscillator Modulation\nON\nRANGE\nLO\n32\n16\n8\n4\n2\nOSCILLATOR - 1\nFREQUENCY\nWAVEFORM\nRange\nLO\n32\n16\n8\n4\n2\nOscillator 2 Frequency\nOSCILLATOR - 2\n1\n3\n5\n7\n-7\n-5\n-3\n-1\nWaveform\nOSC. 3 CONTROL\nOsc. 3 Control\nRange\nLO\n32\n16\n8\n4\n2\nOscillator 3 Frequency\nOSCILLATOR - 3\n1\n3\n5\n7\n-7\n-5\n-3\n-1\nWaveform\nOSCILLATOR BANK\nOscillator 1 Volume\nVOLUME\n0\n2\n4\n6\n8\n10\nOscillator 1\nON\nOscillator 2 Volume\n0\n2\n4\n6\n8\n10\nOscillator 2\nON\nOscillator 3 Volume\n0\n2\n4\n6\n8\n10\nOscillator 3\nON\nExternal Input\nON\nExternal Input Volume\nEXTERNAL\nINPUT VOLUME\n0\n2\n4\n6\n8\n10\nOVER",
+    "power": true,
+    "saved": null,
+    "decoded": {}
+  },
+  {
+    "name": "delay-group",
+    "query": "delay_enabled=true&delay_time=50",
+    "state": {
+      "delay": {
+        "enabled": false,
+        "mix": 5,
+        "time": 2.5,
+        "feedback": 3
+      },
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 9.5
+      },
+      "noise": {
+        "enabled": false,
+        "volume": 0,
+        "noiseType": "white"
+      }
+    },
+    "url": "http://localhost:5204/?delay_enabled=true&delay_time=50",
+    "body": "Something went wrong.\nFilter envelope must be between 0 and 10, got 50\n\nPlease try refreshing the page. If the problem persists, add an issue on GitHub.",
+    "power": false,
+    "saved": null,
+    "decodeError": "Error: Filter envelope must be between 0 and 10, got 50"
+  },
+  {
+    "name": "noise-nan",
+    "query": "mix_noise_enabled=true&mix_noise_vol=NaN",
+    "state": {
+      "delay": {
+        "enabled": false,
+        "mix": 5,
+        "time": 2.5,
+        "feedback": 3
+      },
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 9.5
+      },
+      "noise": {
+        "enabled": true,
+        "volume": null,
+        "noiseType": "white"
+      }
+    },
+    "url": "http://localhost:5204/?mix_noise_enabled=true&mix_noise_vol=NaN",
+    "body": "Save PresetOPEN STATS\nFork me on GitHub\nKey Map\nOptions\nPresets\nEffects\nSave Settings\nTUNE\n0\n+1\n+2\n-2\n-1\nGLIDE\n0\n2\n4\n6\n8\n10\nMODULATION MIX\nOSC. 3/\nFILTER EG\n2\n4\n6\n8\nNOISE/\nLFO\nSend to mod 1\nOSC. 3\nFILTER EG\nSend to mod 2\nNOISE\nLFO\nCONTROLLERS\nOSCILLATOR MODULATION\nOscillator Modulation\nON\nRANGE\nLO\n32\n16\n8\n4\n2\nOSCILLATOR - 1\nFREQUENCY\nWAVEFORM\nRange\nLO\n32\n16\n8\n4\n2\nOscillator 2 Frequency\nOSCILLATOR - 2\n1\n3\n5\n7\n-7\n-5\n-3\n-1\nWaveform\nOSC. 3 CONTROL\nOsc. 3 Control\nRange\nLO\n32\n16\n8\n4\n2\nOscillator 3 Frequency\nOSCILLATOR - 3\n1\n3\n5\n7\n-7\n-5\n-3\n-1\nWaveform\nOSCILLATOR BANK\nOscillator 1 Volume\nVOLUME\n0\n2\n4\n6\n8\n10\nOscillator 1\nON\nOscillator 2 Volume\n0\n2\n4\n6\n8\n10\nOscillator 2\nON\nOscillator 3 Volume\n0\n2\n4\n6\n8\n10\nOscillator 3\nON\nExternal Input\nON\nExternal Input Volume\nEXTERNAL\nINPUT VOLUME\n0\n2\n4\n6\n8\n10\nOVER",
+    "power": true,
+    "saved": "{\"pitchWheel\":50,\"masterTune\":0,\"oscillator1\":{\"waveform\":\"sawtooth\",\"frequency\":0,\"range\":\"8\",\"enabled\":true,\"volume\":9.5},\"oscillator2\":{\"waveform\":\"sawtooth\",\"frequency\":0,\"range\":\"4\",\"enabled\":true,\"volume\":5.5},\"oscillator3\":{\"waveform\":\"triangle\",\"frequency\":0,\"range\":\"8\",\"enabled\":true,\"volume\":6},\"mixer\":{\"noise\":{\"enabled\":true,\"volume\":null,\"noiseType\":\"white\"},\"external\":{\"enabled\":false,\"volume\":0}},\"mainVolume\":5,\"isMainActive\":true,\"glideOn\":true,\"glideTime\":2.9,\"filterType\":\"huovilainen\",\"filterAttack\":1,\"filterDecay\":3,\"filterSustain\":4,\"filterCutoff\":0.15,\"filterEmphasis\":8.04,\"filterContourAmount\":6.38,\"keyboardControl1\":true,\"keyboardControl2\":true,\"loudnessAttack\":0,\"loudnessDecay\":0,\"loudnessSustain\":10,\"oscillatorModulationOn\":false,\"lfoWaveform\":\"triangle\",\"lfoRate\":3.5,\"osc3Control\":true,\"modMix\":0,\"osc3FilterEgSwitch\":false,\"noiseLfoSwitch\":true,\"modWheel\":0,\"filterModulationOn\":false,\"auxOutput\":{\"enabled\":false,\"volume\":0},\"effectsEnabled\":true,\"effectsVolume\":7,\"delay\":{\"enabled\":false,\"mix\":5,\"time\":2.5,\"feedback\":3},\"reverb\":{\"enabled\":true,\"mix\":4,\"tone\":5},\"tunerOn\":false,\"decaySwitchOn\":false}",
+    "decoded": {
+      "mixer": {
+        "noise": {
+          "enabled": true,
+          "volume": null,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      },
+      "effectsEnabled": true
+    }
+  },
+  {
+    "name": "saved-null-volume",
+    "query": "",
+    "state": {
+      "delay": {
+        "enabled": true,
+        "mix": 5,
+        "time": 2.5,
+        "feedback": 3
+      },
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": null
+      },
+      "noise": {
+        "enabled": false,
+        "volume": 0,
+        "noiseType": "white"
+      }
+    },
+    "url": "http://localhost:5204/?",
+    "body": "Save PresetOPEN STATS\nFork me on GitHub\nKey Map\nOptions\nPresets\nEffects\nSave Settings\nTUNE\n0\n+1\n+2\n-2\n-1\nGLIDE\n0\n2\n4\n6\n8\n10\nMODULATION MIX\nOSC. 3/\nFILTER EG\n2\n4\n6\n8\nNOISE/\nLFO\nSend to mod 1\nOSC. 3\nFILTER EG\nSend to mod 2\nNOISE\nLFO\nCONTROLLERS\nOSCILLATOR MODULATION\nOscillator Modulation\nON\nRANGE\nLO\n32\n16\n8\n4\n2\nOSCILLATOR - 1\nFREQUENCY\nWAVEFORM\nRange\nLO\n32\n16\n8\n4\n2\nOscillator 2 Frequency\nOSCILLATOR - 2\n1\n3\n5\n7\n-7\n-5\n-3\n-1\nWaveform\nOSC. 3 CONTROL\nOsc. 3 Control\nRange\nLO\n32\n16\n8\n4\n2\nOscillator 3 Frequency\nOSCILLATOR - 3\n1\n3\n5\n7\n-7\n-5\n-3\n-1\nWaveform\nOSCILLATOR BANK\nOscillator 1 Volume\nVOLUME\n0\n2\n4\n6\n8\n10\nOscillator 1\nON\nOscillator 2 Volume\n0\n2\n4\n6\n8\n10\nOscillator 2\nON\nOscillator 3 Volume\n0\n2\n4\n6\n8\n10\nOscillator 3\nON\nExternal Input\nON\nExternal Input Volume\nEXTERNAL\nINPUT VOLUME\n0\n2\n4\n6\n8\n10\nOVER",
+    "power": true,
+    "saved": "{\"pitchWheel\":50,\"masterTune\":0,\"oscillator1\":{\"waveform\":\"sawtooth\",\"frequency\":0,\"range\":\"8\",\"enabled\":true,\"volume\":null},\"oscillator2\":{\"waveform\":\"sawtooth\",\"frequency\":0,\"range\":\"8\",\"enabled\":false,\"volume\":5.5},\"oscillator3\":{\"waveform\":\"triangle\",\"frequency\":0,\"range\":\"8\",\"enabled\":false,\"volume\":6},\"mixer\":{\"noise\":{\"enabled\":false,\"volume\":0,\"noiseType\":\"white\"},\"external\":{\"enabled\":false,\"volume\":5}},\"mainVolume\":5,\"isMainActive\":true,\"glideOn\":true,\"glideTime\":1,\"filterType\":\"huovilainen\",\"filterAttack\":0.3,\"filterDecay\":0,\"filterSustain\":4.5,\"filterCutoff\":3.9,\"filterEmphasis\":0,\"filterContourAmount\":4.71,\"keyboardControl1\":true,\"keyboardControl2\":true,\"loudnessAttack\":0,\"loudnessDecay\":0,\"loudnessSustain\":10,\"oscillatorModulationOn\":false,\"lfoWaveform\":\"triangle\",\"lfoRate\":3.5,\"osc3Control\":true,\"modMix\":10,\"osc3FilterEgSwitch\":false,\"noiseLfoSwitch\":true,\"modWheel\":0,\"filterModulationOn\":true,\"auxOutput\":{\"enabled\":false,\"volume\":0},\"effectsEnabled\":true,\"effectsVolume\":7,\"delay\":{\"enabled\":true,\"mix\":5,\"time\":2.5,\"feedback\":3},\"reverb\":{\"enabled\":true,\"mix\":7,\"tone\":5},\"tunerOn\":false,\"decaySwitchOn\":false}",
+    "decoded": null
+  },
+  {
+    "name": "partial-saved",
+    "query": "",
+    "storeError": "TypeError: Cannot read properties of undefined (reading 'external')",
+    "url": "http://localhost:5204/?",
+    "body": "",
+    "power": false,
+    "saved": "{}",
+    "decoded": null
+  }
+]

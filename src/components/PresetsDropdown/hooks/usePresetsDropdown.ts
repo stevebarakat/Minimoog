@@ -20,7 +20,8 @@ export function usePresetsDropdown() {
     () => {
       // Load from localStorage on initialization
       if (typeof window !== "undefined") {
-        return localStorage.getItem("lastLoadedPresetId");
+        try { return localStorage.getItem("lastLoadedPresetId"); }
+        catch (error) { logger.warn("Unable to read preset identity:", error); }
       }
       return null;
     }

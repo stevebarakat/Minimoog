@@ -3,6 +3,9 @@ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'delay-mutations-')),source=awa
 const old=await fs.readFile('scripts/fixtures/historical-delay-processor.txt','utf8');
 for(const [name,code,pattern]of [
  ['historical',old,'delay echoes at 96000'],
+ ['clear-invalid',source.replace('    // Update delay time if changed','    if(!Number.isFinite(currentDelayTime)||currentDelayTime<.001||currentDelayTime>2)this.delayBuffer.fill(0);\n    // Update delay time if changed'),'invalid time retains'],
+ ['reposition-invalid',source.replace('    // Update delay time if changed','    if(!Number.isFinite(currentDelayTime)||currentDelayTime<.001||currentDelayTime>2)this.readIndex=0;\n    // Update delay time if changed'),'invalid time retains'],
+ ['omit-wet',source.replace('drySignal + wetSignal','drySignal'),'dry/wet mixing'],
  ['fixed-allocation',source.replace('Math.ceil(sampleRate * 2)','44100 * 2'),'delay echoes at 96000'],
  ['signed-wrap',source.replace('((this.writeIndex - delaySamples) % this.bufferSize + this.bufferSize) % this.bufferSize','(this.writeIndex - delaySamples) % this.bufferSize'),'delay echoes at 48000'],
  ['fractional-tap',source.replace('Math.floor(this.delayTime * sampleRate)','this.delayTime * sampleRate'),'delay echoes at 44100'],

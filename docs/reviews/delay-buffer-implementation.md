@@ -1,6 +1,6 @@
 # Delay-buffer safety implementation
 
-Baseline main `6687c31` (merged PR #36), following explicit approval of the [delay proposal](delay-buffer-proposal.md). Implementation awaits independent PR review. Retains the permitted PR #36 tests/documentation follow-ups from that proposal branch.
+Baseline main `6687c31` (merged PR #36), following explicit approval of the [delay proposal](delay-buffer-proposal.md). Merged in independently approved PR #37 (`d940cf9`). [Subsequent independent review and test-only follow-ups](settings-validation-proposal.md#phase-6-closure-and-pr-37-review). Retains the permitted PR #36 tests/documentation follow-ups from that proposal branch.
 
 ## Production change and compatibility
 

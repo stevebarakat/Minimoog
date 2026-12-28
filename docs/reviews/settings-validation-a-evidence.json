@@ -1,0 +1,1255 @@
+{
+  "baseline": "d940cf9",
+  "browser": "Chrome for Testing 143.0.7499.4 macOS",
+  "scope": "PR A production persisted startup/repair, actual-rate graph state, reset/reload and storage containment; not listening or URL validation",
+  "gate": {
+    "applicationTests": 1105,
+    "applicationFiles": 68,
+    "dspRuntimeChecks": 179,
+    "offlineChecks": 10
+  },
+  "mutations": [
+    {
+      "name": "historical-unchecked-storage",
+      "rejected": true,
+      "summary": [
+        "Tests  2 failed | 46 skipped (48)"
+      ]
+    },
+    {
+      "name": "comparison-only-number",
+      "rejected": true,
+      "summary": [
+        "Tests  1 failed | 2 passed | 45 skipped (48)"
+      ]
+    },
+    {
+      "name": "shallow-reconstruction",
+      "rejected": true,
+      "summary": [
+        "Tests  1 failed | 47 skipped (48)"
+      ]
+    },
+    {
+      "name": "drop-falsy",
+      "rejected": true,
+      "summary": [
+        "Tests  1 failed | 47 skipped (48)"
+      ]
+    },
+    {
+      "name": "rewrite-every-read",
+      "rejected": true,
+      "summary": [
+        "Tests  1 failed | 47 skipped (48)"
+      ]
+    },
+    {
+      "name": "admit-runtime",
+      "rejected": true,
+      "summary": [
+        "Tests  1 failed | 47 skipped (48)"
+      ]
+    },
+    {
+      "name": "broad-reset",
+      "rejected": true,
+      "summary": [
+        "Tests  1 failed | 47 skipped (48)"
+      ]
+    }
+  ],
+  "startup": [
+    {
+      "kind": "absent",
+      "requestedRate": 44100,
+      "actualRate": 44100,
+      "writes": 0,
+      "power": true,
+      "finiteParams": true,
+      "saved": null,
+      "scope": "Native production startup and AudioParam state; not listening"
+    },
+    {
+      "kind": "valid",
+      "requestedRate": 44100,
+      "actualRate": 44100,
+      "writes": 0,
+      "power": true,
+      "finiteParams": true,
+      "legacyFrequency": -12,
+      "saved": {
+        "pitchWheel": 50,
+        "masterTune": 0,
+        "oscillator1": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": true,
+          "volume": 9.5
+        },
+        "oscillator2": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 5.5
+        },
+        "oscillator3": {
+          "waveform": "triangle",
+          "frequency": -12,
+          "range": "8",
+          "enabled": false,
+          "volume": 6
+        },
+        "mixer": {
+          "noise": {
+            "enabled": false,
+            "volume": 0,
+            "noiseType": "white"
+          },
+          "external": {
+            "enabled": false,
+            "volume": 5
+          }
+        },
+        "mainVolume": 0,
+        "isMainActive": true,
+        "glideOn": true,
+        "glideTime": 1,
+        "filterType": "huovilainen",
+        "filterAttack": 0.3,
+        "filterDecay": 0,
+        "filterSustain": 4.5,
+        "filterCutoff": 3.9,
+        "filterEmphasis": 0,
+        "filterContourAmount": 4.71,
+        "keyboardControl1": true,
+        "keyboardControl2": true,
+        "loudnessAttack": 0,
+        "loudnessDecay": 0,
+        "loudnessSustain": 10,
+        "oscillatorModulationOn": false,
+        "lfoWaveform": "triangle",
+        "lfoRate": 3.5,
+        "osc3Control": true,
+        "modMix": 10,
+        "osc3FilterEgSwitch": false,
+        "noiseLfoSwitch": true,
+        "modWheel": 0,
+        "filterModulationOn": true,
+        "auxOutput": {
+          "enabled": false,
+          "volume": 0
+        },
+        "effectsEnabled": false,
+        "effectsVolume": 7,
+        "delay": {
+          "enabled": true,
+          "mix": 5,
+          "time": 2.5,
+          "feedback": 0
+        },
+        "reverb": {
+          "enabled": true,
+          "mix": 7,
+          "tone": 5
+        },
+        "tunerOn": false,
+        "decaySwitchOn": false
+      },
+      "scope": "Native production startup and AudioParam state; not listening",
+      "reload": {
+        "writes": 0,
+        "power": true
+      }
+    },
+    {
+      "kind": "damaged",
+      "requestedRate": 44100,
+      "actualRate": 44100,
+      "writes": 1,
+      "power": true,
+      "finiteParams": true,
+      "saved": {
+        "pitchWheel": 50,
+        "masterTune": 0,
+        "oscillator1": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": true,
+          "volume": 9.5
+        },
+        "oscillator2": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 5.5
+        },
+        "oscillator3": {
+          "waveform": "triangle",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 6
+        },
+        "mixer": {
+          "noise": {
+            "enabled": false,
+            "volume": 0,
+            "noiseType": "white"
+          },
+          "external": {
+            "enabled": false,
+            "volume": 5
+          }
+        },
+        "mainVolume": 0,
+        "isMainActive": true,
+        "glideOn": true,
+        "glideTime": 1,
+        "filterType": "huovilainen",
+        "filterAttack": 0.3,
+        "filterDecay": 0,
+        "filterSustain": 4.5,
+        "filterCutoff": 3.9,
+        "filterEmphasis": 0,
+        "filterContourAmount": 4.71,
+        "keyboardControl1": true,
+        "keyboardControl2": true,
+        "loudnessAttack": 0,
+        "loudnessDecay": 0,
+        "loudnessSustain": 10,
+        "oscillatorModulationOn": false,
+        "lfoWaveform": "triangle",
+        "lfoRate": 3.5,
+        "osc3Control": true,
+        "modMix": 10,
+        "osc3FilterEgSwitch": false,
+        "noiseLfoSwitch": true,
+        "modWheel": 0,
+        "filterModulationOn": true,
+        "auxOutput": {
+          "enabled": false,
+          "volume": 0
+        },
+        "effectsEnabled": true,
+        "effectsVolume": 7,
+        "delay": {
+          "enabled": true,
+          "mix": 5,
+          "time": 2.5,
+          "feedback": 3
+        },
+        "reverb": {
+          "enabled": true,
+          "mix": 7,
+          "tone": 5
+        },
+        "tunerOn": false,
+        "decaySwitchOn": false
+      },
+      "scope": "Native production startup and AudioParam state; not listening",
+      "reload": {
+        "writes": 0,
+        "power": true
+      }
+    },
+    {
+      "kind": "partial",
+      "requestedRate": 44100,
+      "actualRate": 44100,
+      "writes": 1,
+      "power": true,
+      "finiteParams": true,
+      "saved": {
+        "pitchWheel": 50,
+        "masterTune": 0,
+        "oscillator1": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": true,
+          "volume": 9.5
+        },
+        "oscillator2": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 5.5
+        },
+        "oscillator3": {
+          "waveform": "triangle",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 6
+        },
+        "mixer": {
+          "noise": {
+            "enabled": false,
+            "volume": 0,
+            "noiseType": "white"
+          },
+          "external": {
+            "enabled": false,
+            "volume": 5
+          }
+        },
+        "mainVolume": 5,
+        "isMainActive": true,
+        "glideOn": true,
+        "glideTime": 1,
+        "filterType": "huovilainen",
+        "filterAttack": 0.3,
+        "filterDecay": 0,
+        "filterSustain": 4.5,
+        "filterCutoff": 3.9,
+        "filterEmphasis": 0,
+        "filterContourAmount": 4.71,
+        "keyboardControl1": true,
+        "keyboardControl2": true,
+        "loudnessAttack": 0,
+        "loudnessDecay": 0,
+        "loudnessSustain": 10,
+        "oscillatorModulationOn": false,
+        "lfoWaveform": "triangle",
+        "lfoRate": 3.5,
+        "osc3Control": true,
+        "modMix": 10,
+        "osc3FilterEgSwitch": false,
+        "noiseLfoSwitch": true,
+        "modWheel": 0,
+        "filterModulationOn": true,
+        "auxOutput": {
+          "enabled": false,
+          "volume": 0
+        },
+        "effectsEnabled": true,
+        "effectsVolume": 7,
+        "delay": {
+          "enabled": true,
+          "mix": 5,
+          "time": 2.5,
+          "feedback": 3
+        },
+        "reverb": {
+          "enabled": true,
+          "mix": 7,
+          "tone": 5
+        },
+        "tunerOn": false,
+        "decaySwitchOn": false
+      },
+      "scope": "Native production startup and AudioParam state; not listening",
+      "reload": {
+        "writes": 0,
+        "power": true
+      }
+    },
+    {
+      "kind": "malformed",
+      "requestedRate": 44100,
+      "actualRate": 44100,
+      "writes": 1,
+      "power": true,
+      "finiteParams": true,
+      "saved": {
+        "pitchWheel": 50,
+        "masterTune": 0,
+        "oscillator1": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": true,
+          "volume": 9.5
+        },
+        "oscillator2": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 5.5
+        },
+        "oscillator3": {
+          "waveform": "triangle",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 6
+        },
+        "mixer": {
+          "noise": {
+            "enabled": false,
+            "volume": 0,
+            "noiseType": "white"
+          },
+          "external": {
+            "enabled": false,
+            "volume": 5
+          }
+        },
+        "mainVolume": 5,
+        "isMainActive": true,
+        "glideOn": true,
+        "glideTime": 1,
+        "filterType": "huovilainen",
+        "filterAttack": 0.3,
+        "filterDecay": 0,
+        "filterSustain": 4.5,
+        "filterCutoff": 3.9,
+        "filterEmphasis": 0,
+        "filterContourAmount": 4.71,
+        "keyboardControl1": true,
+        "keyboardControl2": true,
+        "loudnessAttack": 0,
+        "loudnessDecay": 0,
+        "loudnessSustain": 10,
+        "oscillatorModulationOn": false,
+        "lfoWaveform": "triangle",
+        "lfoRate": 3.5,
+        "osc3Control": true,
+        "modMix": 10,
+        "osc3FilterEgSwitch": false,
+        "noiseLfoSwitch": true,
+        "modWheel": 0,
+        "filterModulationOn": true,
+        "auxOutput": {
+          "enabled": false,
+          "volume": 0
+        },
+        "effectsEnabled": true,
+        "effectsVolume": 7,
+        "delay": {
+          "enabled": true,
+          "mix": 5,
+          "time": 2.5,
+          "feedback": 3
+        },
+        "reverb": {
+          "enabled": true,
+          "mix": 7,
+          "tone": 5
+        },
+        "tunerOn": false,
+        "decaySwitchOn": false
+      },
+      "scope": "Native production startup and AudioParam state; not listening",
+      "reload": {
+        "writes": 0,
+        "power": true
+      }
+    },
+    {
+      "kind": "denied",
+      "requestedRate": 44100,
+      "actualRate": 44100,
+      "writes": 0,
+      "power": true,
+      "finiteParams": true,
+      "saved": null,
+      "scope": "Native production startup and AudioParam state; not listening"
+    },
+    {
+      "kind": "absent",
+      "requestedRate": 48000,
+      "actualRate": 48000,
+      "writes": 0,
+      "power": true,
+      "finiteParams": true,
+      "saved": null,
+      "scope": "Native production startup and AudioParam state; not listening"
+    },
+    {
+      "kind": "valid",
+      "requestedRate": 48000,
+      "actualRate": 48000,
+      "writes": 0,
+      "power": true,
+      "finiteParams": true,
+      "legacyFrequency": 12,
+      "saved": {
+        "pitchWheel": 50,
+        "masterTune": 0,
+        "oscillator1": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": true,
+          "volume": 9.5
+        },
+        "oscillator2": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 5.5
+        },
+        "oscillator3": {
+          "waveform": "triangle",
+          "frequency": 12,
+          "range": "8",
+          "enabled": false,
+          "volume": 6
+        },
+        "mixer": {
+          "noise": {
+            "enabled": false,
+            "volume": 0,
+            "noiseType": "white"
+          },
+          "external": {
+            "enabled": false,
+            "volume": 5
+          }
+        },
+        "mainVolume": 0,
+        "isMainActive": true,
+        "glideOn": true,
+        "glideTime": 1,
+        "filterType": "huovilainen",
+        "filterAttack": 0.3,
+        "filterDecay": 0,
+        "filterSustain": 4.5,
+        "filterCutoff": 3.9,
+        "filterEmphasis": 0,
+        "filterContourAmount": 4.71,
+        "keyboardControl1": true,
+        "keyboardControl2": true,
+        "loudnessAttack": 0,
+        "loudnessDecay": 0,
+        "loudnessSustain": 10,
+        "oscillatorModulationOn": false,
+        "lfoWaveform": "triangle",
+        "lfoRate": 3.5,
+        "osc3Control": true,
+        "modMix": 10,
+        "osc3FilterEgSwitch": false,
+        "noiseLfoSwitch": true,
+        "modWheel": 0,
+        "filterModulationOn": true,
+        "auxOutput": {
+          "enabled": false,
+          "volume": 0
+        },
+        "effectsEnabled": false,
+        "effectsVolume": 7,
+        "delay": {
+          "enabled": true,
+          "mix": 5,
+          "time": 2.5,
+          "feedback": 0
+        },
+        "reverb": {
+          "enabled": true,
+          "mix": 7,
+          "tone": 5
+        },
+        "tunerOn": false,
+        "decaySwitchOn": false
+      },
+      "scope": "Native production startup and AudioParam state; not listening",
+      "reload": {
+        "writes": 0,
+        "power": true
+      }
+    },
+    {
+      "kind": "damaged",
+      "requestedRate": 48000,
+      "actualRate": 48000,
+      "writes": 1,
+      "power": true,
+      "finiteParams": true,
+      "saved": {
+        "pitchWheel": 50,
+        "masterTune": 0,
+        "oscillator1": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": true,
+          "volume": 9.5
+        },
+        "oscillator2": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 5.5
+        },
+        "oscillator3": {
+          "waveform": "triangle",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 6
+        },
+        "mixer": {
+          "noise": {
+            "enabled": false,
+            "volume": 0,
+            "noiseType": "white"
+          },
+          "external": {
+            "enabled": false,
+            "volume": 5
+          }
+        },
+        "mainVolume": 0,
+        "isMainActive": true,
+        "glideOn": true,
+        "glideTime": 1,
+        "filterType": "huovilainen",
+        "filterAttack": 0.3,
+        "filterDecay": 0,
+        "filterSustain": 4.5,
+        "filterCutoff": 3.9,
+        "filterEmphasis": 0,
+        "filterContourAmount": 4.71,
+        "keyboardControl1": true,
+        "keyboardControl2": true,
+        "loudnessAttack": 0,
+        "loudnessDecay": 0,
+        "loudnessSustain": 10,
+        "oscillatorModulationOn": false,
+        "lfoWaveform": "triangle",
+        "lfoRate": 3.5,
+        "osc3Control": true,
+        "modMix": 10,
+        "osc3FilterEgSwitch": false,
+        "noiseLfoSwitch": true,
+        "modWheel": 0,
+        "filterModulationOn": true,
+        "auxOutput": {
+          "enabled": false,
+          "volume": 0
+        },
+        "effectsEnabled": true,
+        "effectsVolume": 7,
+        "delay": {
+          "enabled": true,
+          "mix": 5,
+          "time": 2.5,
+          "feedback": 3
+        },
+        "reverb": {
+          "enabled": true,
+          "mix": 7,
+          "tone": 5
+        },
+        "tunerOn": false,
+        "decaySwitchOn": false
+      },
+      "scope": "Native production startup and AudioParam state; not listening",
+      "reload": {
+        "writes": 0,
+        "power": true
+      }
+    },
+    {
+      "kind": "partial",
+      "requestedRate": 48000,
+      "actualRate": 48000,
+      "writes": 1,
+      "power": true,
+      "finiteParams": true,
+      "saved": {
+        "pitchWheel": 50,
+        "masterTune": 0,
+        "oscillator1": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": true,
+          "volume": 9.5
+        },
+        "oscillator2": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 5.5
+        },
+        "oscillator3": {
+          "waveform": "triangle",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 6
+        },
+        "mixer": {
+          "noise": {
+            "enabled": false,
+            "volume": 0,
+            "noiseType": "white"
+          },
+          "external": {
+            "enabled": false,
+            "volume": 5
+          }
+        },
+        "mainVolume": 5,
+        "isMainActive": true,
+        "glideOn": true,
+        "glideTime": 1,
+        "filterType": "huovilainen",
+        "filterAttack": 0.3,
+        "filterDecay": 0,
+        "filterSustain": 4.5,
+        "filterCutoff": 3.9,
+        "filterEmphasis": 0,
+        "filterContourAmount": 4.71,
+        "keyboardControl1": true,
+        "keyboardControl2": true,
+        "loudnessAttack": 0,
+        "loudnessDecay": 0,
+        "loudnessSustain": 10,
+        "oscillatorModulationOn": false,
+        "lfoWaveform": "triangle",
+        "lfoRate": 3.5,
+        "osc3Control": true,
+        "modMix": 10,
+        "osc3FilterEgSwitch": false,
+        "noiseLfoSwitch": true,
+        "modWheel": 0,
+        "filterModulationOn": true,
+        "auxOutput": {
+          "enabled": false,
+          "volume": 0
+        },
+        "effectsEnabled": true,
+        "effectsVolume": 7,
+        "delay": {
+          "enabled": true,
+          "mix": 5,
+          "time": 2.5,
+          "feedback": 3
+        },
+        "reverb": {
+          "enabled": true,
+          "mix": 7,
+          "tone": 5
+        },
+        "tunerOn": false,
+        "decaySwitchOn": false
+      },
+      "scope": "Native production startup and AudioParam state; not listening",
+      "reload": {
+        "writes": 0,
+        "power": true
+      }
+    },
+    {
+      "kind": "malformed",
+      "requestedRate": 48000,
+      "actualRate": 48000,
+      "writes": 1,
+      "power": true,
+      "finiteParams": true,
+      "saved": {
+        "pitchWheel": 50,
+        "masterTune": 0,
+        "oscillator1": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": true,
+          "volume": 9.5
+        },
+        "oscillator2": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 5.5
+        },
+        "oscillator3": {
+          "waveform": "triangle",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 6
+        },
+        "mixer": {
+          "noise": {
+            "enabled": false,
+            "volume": 0,
+            "noiseType": "white"
+          },
+          "external": {
+            "enabled": false,
+            "volume": 5
+          }
+        },
+        "mainVolume": 5,
+        "isMainActive": true,
+        "glideOn": true,
+        "glideTime": 1,
+        "filterType": "huovilainen",
+        "filterAttack": 0.3,
+        "filterDecay": 0,
+        "filterSustain": 4.5,
+        "filterCutoff": 3.9,
+        "filterEmphasis": 0,
+        "filterContourAmount": 4.71,
+        "keyboardControl1": true,
+        "keyboardControl2": true,
+        "loudnessAttack": 0,
+        "loudnessDecay": 0,
+        "loudnessSustain": 10,
+        "oscillatorModulationOn": false,
+        "lfoWaveform": "triangle",
+        "lfoRate": 3.5,
+        "osc3Control": true,
+        "modMix": 10,
+        "osc3FilterEgSwitch": false,
+        "noiseLfoSwitch": true,
+        "modWheel": 0,
+        "filterModulationOn": true,
+        "auxOutput": {
+          "enabled": false,
+          "volume": 0
+        },
+        "effectsEnabled": true,
+        "effectsVolume": 7,
+        "delay": {
+          "enabled": true,
+          "mix": 5,
+          "time": 2.5,
+          "feedback": 3
+        },
+        "reverb": {
+          "enabled": true,
+          "mix": 7,
+          "tone": 5
+        },
+        "tunerOn": false,
+        "decaySwitchOn": false
+      },
+      "scope": "Native production startup and AudioParam state; not listening",
+      "reload": {
+        "writes": 0,
+        "power": true
+      }
+    },
+    {
+      "kind": "denied",
+      "requestedRate": 48000,
+      "actualRate": 48000,
+      "writes": 0,
+      "power": true,
+      "finiteParams": true,
+      "saved": null,
+      "scope": "Native production startup and AudioParam state; not listening"
+    },
+    {
+      "kind": "absent",
+      "requestedRate": 96000,
+      "actualRate": 96000,
+      "writes": 0,
+      "power": true,
+      "finiteParams": true,
+      "saved": null,
+      "scope": "Native production startup and AudioParam state; not listening"
+    },
+    {
+      "kind": "valid",
+      "requestedRate": 96000,
+      "actualRate": 96000,
+      "writes": 0,
+      "power": true,
+      "finiteParams": true,
+      "legacyFrequency": 9,
+      "saved": {
+        "pitchWheel": 50,
+        "masterTune": 0,
+        "oscillator1": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": true,
+          "volume": 9.5
+        },
+        "oscillator2": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 5.5
+        },
+        "oscillator3": {
+          "waveform": "triangle",
+          "frequency": 9,
+          "range": "8",
+          "enabled": false,
+          "volume": 6
+        },
+        "mixer": {
+          "noise": {
+            "enabled": false,
+            "volume": 0,
+            "noiseType": "white"
+          },
+          "external": {
+            "enabled": false,
+            "volume": 5
+          }
+        },
+        "mainVolume": 0,
+        "isMainActive": true,
+        "glideOn": true,
+        "glideTime": 1,
+        "filterType": "huovilainen",
+        "filterAttack": 0.3,
+        "filterDecay": 0,
+        "filterSustain": 4.5,
+        "filterCutoff": 3.9,
+        "filterEmphasis": 0,
+        "filterContourAmount": 4.71,
+        "keyboardControl1": true,
+        "keyboardControl2": true,
+        "loudnessAttack": 0,
+        "loudnessDecay": 0,
+        "loudnessSustain": 10,
+        "oscillatorModulationOn": false,
+        "lfoWaveform": "triangle",
+        "lfoRate": 3.5,
+        "osc3Control": true,
+        "modMix": 10,
+        "osc3FilterEgSwitch": false,
+        "noiseLfoSwitch": true,
+        "modWheel": 0,
+        "filterModulationOn": true,
+        "auxOutput": {
+          "enabled": false,
+          "volume": 0
+        },
+        "effectsEnabled": false,
+        "effectsVolume": 7,
+        "delay": {
+          "enabled": true,
+          "mix": 5,
+          "time": 2.5,
+          "feedback": 0
+        },
+        "reverb": {
+          "enabled": true,
+          "mix": 7,
+          "tone": 5
+        },
+        "tunerOn": false,
+        "decaySwitchOn": false
+      },
+      "scope": "Native production startup and AudioParam state; not listening",
+      "reload": {
+        "writes": 0,
+        "power": true
+      }
+    },
+    {
+      "kind": "damaged",
+      "requestedRate": 96000,
+      "actualRate": 96000,
+      "writes": 1,
+      "power": true,
+      "finiteParams": true,
+      "saved": {
+        "pitchWheel": 50,
+        "masterTune": 0,
+        "oscillator1": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": true,
+          "volume": 9.5
+        },
+        "oscillator2": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 5.5
+        },
+        "oscillator3": {
+          "waveform": "triangle",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 6
+        },
+        "mixer": {
+          "noise": {
+            "enabled": false,
+            "volume": 0,
+            "noiseType": "white"
+          },
+          "external": {
+            "enabled": false,
+            "volume": 5
+          }
+        },
+        "mainVolume": 0,
+        "isMainActive": true,
+        "glideOn": true,
+        "glideTime": 1,
+        "filterType": "huovilainen",
+        "filterAttack": 0.3,
+        "filterDecay": 0,
+        "filterSustain": 4.5,
+        "filterCutoff": 3.9,
+        "filterEmphasis": 0,
+        "filterContourAmount": 4.71,
+        "keyboardControl1": true,
+        "keyboardControl2": true,
+        "loudnessAttack": 0,
+        "loudnessDecay": 0,
+        "loudnessSustain": 10,
+        "oscillatorModulationOn": false,
+        "lfoWaveform": "triangle",
+        "lfoRate": 3.5,
+        "osc3Control": true,
+        "modMix": 10,
+        "osc3FilterEgSwitch": false,
+        "noiseLfoSwitch": true,
+        "modWheel": 0,
+        "filterModulationOn": true,
+        "auxOutput": {
+          "enabled": false,
+          "volume": 0
+        },
+        "effectsEnabled": true,
+        "effectsVolume": 7,
+        "delay": {
+          "enabled": true,
+          "mix": 5,
+          "time": 2.5,
+          "feedback": 3
+        },
+        "reverb": {
+          "enabled": true,
+          "mix": 7,
+          "tone": 5
+        },
+        "tunerOn": false,
+        "decaySwitchOn": false
+      },
+      "scope": "Native production startup and AudioParam state; not listening",
+      "reload": {
+        "writes": 0,
+        "power": true
+      }
+    },
+    {
+      "kind": "partial",
+      "requestedRate": 96000,
+      "actualRate": 96000,
+      "writes": 1,
+      "power": true,
+      "finiteParams": true,
+      "saved": {
+        "pitchWheel": 50,
+        "masterTune": 0,
+        "oscillator1": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": true,
+          "volume": 9.5
+        },
+        "oscillator2": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 5.5
+        },
+        "oscillator3": {
+          "waveform": "triangle",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 6
+        },
+        "mixer": {
+          "noise": {
+            "enabled": false,
+            "volume": 0,
+            "noiseType": "white"
+          },
+          "external": {
+            "enabled": false,
+            "volume": 5
+          }
+        },
+        "mainVolume": 5,
+        "isMainActive": true,
+        "glideOn": true,
+        "glideTime": 1,
+        "filterType": "huovilainen",
+        "filterAttack": 0.3,
+        "filterDecay": 0,
+        "filterSustain": 4.5,
+        "filterCutoff": 3.9,
+        "filterEmphasis": 0,
+        "filterContourAmount": 4.71,
+        "keyboardControl1": true,
+        "keyboardControl2": true,
+        "loudnessAttack": 0,
+        "loudnessDecay": 0,
+        "loudnessSustain": 10,
+        "oscillatorModulationOn": false,
+        "lfoWaveform": "triangle",
+        "lfoRate": 3.5,
+        "osc3Control": true,
+        "modMix": 10,
+        "osc3FilterEgSwitch": false,
+        "noiseLfoSwitch": true,
+        "modWheel": 0,
+        "filterModulationOn": true,
+        "auxOutput": {
+          "enabled": false,
+          "volume": 0
+        },
+        "effectsEnabled": true,
+        "effectsVolume": 7,
+        "delay": {
+          "enabled": true,
+          "mix": 5,
+          "time": 2.5,
+          "feedback": 3
+        },
+        "reverb": {
+          "enabled": true,
+          "mix": 7,
+          "tone": 5
+        },
+        "tunerOn": false,
+        "decaySwitchOn": false
+      },
+      "scope": "Native production startup and AudioParam state; not listening",
+      "reload": {
+        "writes": 0,
+        "power": true
+      }
+    },
+    {
+      "kind": "malformed",
+      "requestedRate": 96000,
+      "actualRate": 96000,
+      "writes": 1,
+      "power": true,
+      "finiteParams": true,
+      "saved": {
+        "pitchWheel": 50,
+        "masterTune": 0,
+        "oscillator1": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": true,
+          "volume": 9.5
+        },
+        "oscillator2": {
+          "waveform": "sawtooth",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 5.5
+        },
+        "oscillator3": {
+          "waveform": "triangle",
+          "frequency": 0,
+          "range": "8",
+          "enabled": false,
+          "volume": 6
+        },
+        "mixer": {
+          "noise": {
+            "enabled": false,
+            "volume": 0,
+            "noiseType": "white"
+          },
+          "external": {
+            "enabled": false,
+            "volume": 5
+          }
+        },
+        "mainVolume": 5,
+        "isMainActive": true,
+        "glideOn": true,
+        "glideTime": 1,
+        "filterType": "huovilainen",
+        "filterAttack": 0.3,
+        "filterDecay": 0,
+        "filterSustain": 4.5,
+        "filterCutoff": 3.9,
+        "filterEmphasis": 0,
+        "filterContourAmount": 4.71,
+        "keyboardControl1": true,
+        "keyboardControl2": true,
+        "loudnessAttack": 0,
+        "loudnessDecay": 0,
+        "loudnessSustain": 10,
+        "oscillatorModulationOn": false,
+        "lfoWaveform": "triangle",
+        "lfoRate": 3.5,
+        "osc3Control": true,
+        "modMix": 10,
+        "osc3FilterEgSwitch": false,
+        "noiseLfoSwitch": true,
+        "modWheel": 0,
+        "filterModulationOn": true,
+        "auxOutput": {
+          "enabled": false,
+          "volume": 0
+        },
+        "effectsEnabled": true,
+        "effectsVolume": 7,
+        "delay": {
+          "enabled": true,
+          "mix": 5,
+          "time": 2.5,
+          "feedback": 3
+        },
+        "reverb": {
+          "enabled": true,
+          "mix": 7,
+          "tone": 5
+        },
+        "tunerOn": false,
+        "decaySwitchOn": false
+      },
+      "scope": "Native production startup and AudioParam state; not listening",
+      "reload": {
+        "writes": 0,
+        "power": true
+      }
+    },
+    {
+      "kind": "denied",
+      "requestedRate": 96000,
+      "actualRate": 96000,
+      "writes": 0,
+      "power": true,
+      "finiteParams": true,
+      "saved": null,
+      "scope": "Native production startup and AudioParam state; not listening"
+    }
+  ],
+  "recovery": {
+    "recovery": {
+      "patch": null,
+      "identity": null,
+      "options": "{\"tooltips\":false}",
+      "panels": "[\"delay\"]"
+    },
+    "cleanStartupAfterReset": true,
+    "deniedFeedback": "Saved settings could not be cleared. Check browser storage access.",
+    "urlRetainedForDeferredPRB": true
+  },
+  "verificationBuild": "Isolated git archive of PR content, excluding concurrent workspace branding edits"
+}

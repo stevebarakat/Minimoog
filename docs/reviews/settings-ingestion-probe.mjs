@@ -1,0 +1,15 @@
+// Independent pages; exercise unchanged source through Vite, without proposing behavior fixes.
+import fs from 'node:fs';
+const endpoint=process.env.VOICE_BROWSER_URL??'http://127.0.0.1:9266',app=process.env.VOICE_APP_URL??'http://localhost:5204',rows=[];
+for(const [name,query,seed]of [['delay-alone','delay_time=50',null],['delay-group','delay_enabled=true&delay_time=50',null],['noise-nan','mix_noise_enabled=true&mix_noise_vol=NaN',null],['saved-null-volume','','null'],['partial-saved','','partial']]){
+ const t=await(await fetch(endpoint+'/json/new?about:blank',{method:'PUT'})).json(),w=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>w.addEventListener('open',r,{once:true}));let id=0;const pending=new Map();w.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){pending.get(m.id)(m.result);pending.delete(m.id);}};const send=(method,params={})=>new Promise(r=>{const k=++id;pending.set(k,r);w.send(JSON.stringify({id:k,method,params}));});
+ const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,timeout:20000});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value;};
+ await send('Page.enable');await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:app+'/manifest.json'});await new Promise(r=>setTimeout(r,300));
+ const defaults=await evaluate("(async()=>{const {DEFAULT_SYNTH_STATE:s}=await import('/src/config/constants.ts');return s;})()");
+ if(seed==='null')defaults.oscillator1.volume=null;
+ await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.clear();${seed?`localStorage.setItem('minimoog:synth-settings',${JSON.stringify(JSON.stringify(seed==='partial'?{}:defaults))});`:''}`});
+ await send('Page.navigate',{url:app+'/?'+query});await new Promise(r=>setTimeout(r,400));
+ const data=await evaluate(`(async()=>{const o={};try{const {useSynthStore:s}=await import('/src/store/synthStore.ts');const end=performance.now()+12000;while(!document.body.innerText.trim()&&performance.now()<end)await new Promise(r=>setTimeout(r,50));await new Promise(r=>setTimeout(r,300));const state=s.getState();o.state={delay:state.delay,oscillator1:state.oscillator1,noise:state.mixer?.noise};}catch(e){o.storeError=String(e);}o.url=location.href;o.body=document.body.innerText.slice(0,800);o.power=!!document.querySelector('[data-testid="power-button"]');o.saved=localStorage.getItem('minimoog:synth-settings');try{const u=await import('/src/utils/urlUtils.ts');o.decoded=u.loadStateFromURL();}catch(e){o.decodeError=String(e);}return o;})()`);
+ rows.push({name,query,...data});fs.writeFileSync(process.argv[2]??'/tmp/settings-ingestion.json',JSON.stringify(rows,null,2)+'\n');await send('Page.navigate',{url:'about:blank'});w.close();await fetch(endpoint+'/json/close/'+t.id);
+}
+console.log(JSON.stringify(rows.map(r=>({name:r.name,power:r.power,body:r.body.slice(0,120),error:r.storeError,decodeError:r.decodeError,state:r.state})),null,2));
