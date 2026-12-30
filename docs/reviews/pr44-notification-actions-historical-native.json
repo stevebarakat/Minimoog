@@ -1,0 +1,47 @@
+{
+  "historical": true,
+  "rows": [
+    {
+      "rate": 44100,
+      "type": "microphone",
+      "actualRate": 44100,
+      "repeatedFailureSuppressed": true,
+      "independentlyReproduced": true
+    },
+    {
+      "rate": 44100,
+      "type": "clipboard",
+      "actualRate": 44100,
+      "repeatedFailureSuppressed": true,
+      "independentlyReproduced": true
+    },
+    {
+      "rate": 48000,
+      "type": "microphone",
+      "actualRate": 48000,
+      "repeatedFailureSuppressed": true,
+      "independentlyReproduced": true
+    },
+    {
+      "rate": 48000,
+      "type": "clipboard",
+      "actualRate": 48000,
+      "repeatedFailureSuppressed": true,
+      "independentlyReproduced": true
+    },
+    {
+      "rate": 96000,
+      "type": "microphone",
+      "actualRate": 96000,
+      "repeatedFailureSuppressed": true,
+      "independentlyReproduced": true
+    },
+    {
+      "rate": 96000,
+      "type": "clipboard",
+      "actualRate": 96000,
+      "repeatedFailureSuppressed": true,
+      "independentlyReproduced": true
+    }
+  ]
+}

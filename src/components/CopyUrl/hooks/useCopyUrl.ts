@@ -5,12 +5,13 @@ import { useToast } from "@/components/Toast/hooks/useToast";
 
 export function useCopyUrl() {
   const [showCopiedMessage, setShowCopiedMessage] = useState(false);
-  const { showToast } = useToast();
+  const { showToast, removeToast } = useToast();
 
   const handleCopyURL = async () => {
     try {
       // The URL adapter selects and validates persistent leaves before formatting.
       await copyURLToClipboard(useSynthStore.getState());
+      removeToast("copy-url-error");
       setShowCopiedMessage(true);
       setTimeout(() => setShowCopiedMessage(false), 2000);
     } catch (error) {
@@ -18,7 +19,8 @@ export function useCopyUrl() {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error";
       const msg = `Failed to copy preset URL: ${errorMessage}`;
-      showToast({ title: "Preset Error", description: msg, variant: "error" });
+      removeToast("copy-url-error");
+      showToast({ id: "copy-url-error", title: "Preset Error", description: msg, variant: "error" });
     }
   };
 

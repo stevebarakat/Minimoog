@@ -1,0 +1,65 @@
+{
+  "historical": false,
+  "rows": [
+    {
+      "rate": 44100,
+      "type": "microphone",
+      "actualRate": 44100,
+      "repeatVisible": true,
+      "renewedVisibleMs": 4995.39999961853,
+      "reannounced": true,
+      "successCleared": true,
+      "unrelatedRecoveryRetained": true
+    },
+    {
+      "rate": 44100,
+      "type": "clipboard",
+      "actualRate": 44100,
+      "repeatVisible": true,
+      "renewedVisibleMs": 4997.799999713898,
+      "reannounced": true,
+      "successCleared": true,
+      "unrelatedRecoveryRetained": true
+    },
+    {
+      "rate": 48000,
+      "type": "microphone",
+      "actualRate": 48000,
+      "repeatVisible": true,
+      "renewedVisibleMs": 4989.300000190735,
+      "reannounced": true,
+      "successCleared": true,
+      "unrelatedRecoveryRetained": true
+    },
+    {
+      "rate": 48000,
+      "type": "clipboard",
+      "actualRate": 48000,
+      "repeatVisible": true,
+      "renewedVisibleMs": 4998.300000190735,
+      "reannounced": true,
+      "successCleared": true,
+      "unrelatedRecoveryRetained": true
+    },
+    {
+      "rate": 96000,
+      "type": "microphone",
+      "actualRate": 96000,
+      "repeatVisible": true,
+      "renewedVisibleMs": 4993.5,
+      "reannounced": true,
+      "successCleared": true,
+      "unrelatedRecoveryRetained": true
+    },
+    {
+      "rate": 96000,
+      "type": "clipboard",
+      "actualRate": 96000,
+      "repeatVisible": true,
+      "renewedVisibleMs": 5002.900000095367,
+      "reannounced": true,
+      "successCleared": true,
+      "unrelatedRecoveryRetained": true
+    }
+  ]
+}

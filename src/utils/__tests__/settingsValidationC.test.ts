@@ -178,23 +178,23 @@ it('preserves valid legacy persistent fields and precedence in the broad oscilla
   expect(convertPresetToStoreFormat({ controllers: { tune: 1 }, mainVolume: 2, oscillators: { masterTune: -9, mainVolume: 0, isMainActive: false, audioContext: { context: 'bad' }, presetId: 'bad' } })).toEqual({ masterTune: -9, mainVolume: 0, isMainActive: false });
 });
 
-it('all 1225 ordered transitions and 35 fresh selections preserve partial-patch identities', () => {
+// One independently timed row per origin retains all 35 × 35 transitions without
+// giving the entire matrix a single five-second budget under concurrent CI load.
+it.each(presets)('all 35 transitions and a fresh selection preserve partial-patch identity from $id', p => {
   expect(presets).toHaveLength(35);
-  for (const p of presets) {
-    records.clear();
-    const fresh = rig(createInitialState()); fresh.actions.loadPreset(convertPresetToStoreFormat(p, fresh.get()), p.id);
-    expect(fresh.get().presetId, p.id).toBe(p.id);
-    expect(matchingPresetId(p.id, fresh.get()), p.id).toBe(p.id);
-    fresh.actions.loadPreset(convertPresetToStoreFormat(p, fresh.get()), p.id);
-    expect(fresh.get().presetId).toBe(p.id);
-    for (const next of presets) {
-      const r = rig(); r.actions.loadPreset(convertPresetToStoreFormat(p,r.get()),p.id);
-      r.actions.setReverb({mix:9,tone:1});
-      r.actions.setTunerOn(true); r.actions.setAuxOutput({enabled:true,volume:8});
-      r.actions.loadPreset(convertPresetToStoreFormat(next,r.get()),next.id);
-      expect(r.get().presetId, p.id+' → '+next.id).toBe(next.id);
-      expect(matchingPresetId(next.id, r.get()), p.id+' → '+next.id).toBe(next.id);
-    }
+  records.clear();
+  const fresh = rig(createInitialState()); fresh.actions.loadPreset(convertPresetToStoreFormat(p, fresh.get()), p.id);
+  expect(fresh.get().presetId, p.id).toBe(p.id);
+  expect(matchingPresetId(p.id, fresh.get()), p.id).toBe(p.id);
+  fresh.actions.loadPreset(convertPresetToStoreFormat(p, fresh.get()), p.id);
+  expect(fresh.get().presetId).toBe(p.id);
+  for (const next of presets) {
+    const r = rig(); r.actions.loadPreset(convertPresetToStoreFormat(p,r.get()),p.id);
+    r.actions.setReverb({mix:9,tone:1});
+    r.actions.setTunerOn(true); r.actions.setAuxOutput({enabled:true,volume:8});
+    r.actions.loadPreset(convertPresetToStoreFormat(next,r.get()),next.id);
+    expect(r.get().presetId, p.id+' → '+next.id).toBe(next.id);
+    expect(matchingPresetId(next.id, r.get()), p.id+' → '+next.id).toBe(next.id);
   }
 });
 it('performance utilities and unchanged writes preserve matching; sound edits retain origin and can revert', () => {

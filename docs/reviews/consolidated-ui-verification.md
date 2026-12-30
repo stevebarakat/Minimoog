@@ -78,3 +78,11 @@ then play another key by pointer and verify the persistent yellow focus outline
 does not remain after pointer release. Keyboard Tab focus remains visible.
 
 Nothing is merged. Original source worktrees and local changes are preserved.
+
+## Independent review follow-up on `a866ece`
+
+The maintainer-supplied independent review requested a narrow correction for
+identical failed explicit actions suppressed after expiry, plus the single-budget
+1,225-transition test timeout. See [reproduction, implementation and final
+validation](pr44-notification-actions-follow-up.md). Earlier measurements above
+remain historical; the review follow-up baseline is 1,421 tests / 83 files.

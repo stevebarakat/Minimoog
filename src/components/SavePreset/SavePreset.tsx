@@ -10,7 +10,7 @@ type SavePresetProps = {
 };
 
 function SavePreset({ disabled = false }: SavePresetProps) {
-  const { showToast } = useToast();
+  const { showToast, removeToast } = useToast();
 
   const handleSavePreset = useCallback(async () => {
     try {
@@ -128,6 +128,7 @@ function SavePreset({ disabled = false }: SavePresetProps) {
       // Copy to clipboard
       await navigator.clipboard.writeText(presetJs);
 
+      removeToast("preset-save-error");
       showToast({
         title: "Preset Saved",
         description: "Current settings copied to clipboard as preset",
@@ -135,13 +136,15 @@ function SavePreset({ disabled = false }: SavePresetProps) {
       });
     } catch (error) {
       logger.error("Failed to save preset:", error);
+      removeToast("preset-save-error");
       showToast({
+        id: "preset-save-error",
         title: "Error",
         description: "Failed to save preset to clipboard",
         variant: "error",
       });
     }
-  }, [showToast]);
+  }, [showToast, removeToast]);
 
   return (
     <button

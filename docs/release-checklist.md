@@ -221,3 +221,18 @@ Approximate LO mapping: [PR #32](https://github.com/stevebarakat/Minimoog/pull/3
 
 
 Powered-off MIDI policy: [PR #33](https://github.com/stevebarakat/Minimoog/pull/33), implementation `1cb8c8a`, merged as `0b27b77`.
+
+## PR #44 focused independent-review follow-up
+
+- [x] Renew visible and accessible feedback for each failed explicit microphone,
+  copy-link, preset-load and preset-export attempt. Clear obsolete operation-local
+  errors after recovery; preserve passive deduplication, deferral and unrelated
+  retained actions. [Evidence and limitations](reviews/pr44-notification-actions-follow-up.md).
+- [x] Retain all 1,225 ordered preset transitions and 35 fresh selections while
+  giving each originating-preset row its own ordinary test budget.
+
+Local complete gate: **1,421 application tests / 83 files**, **179 DSP/runtime
+checks**, ten audio/offline checks, four security checks and three metadata checks.
+Build, lint/CSS, app/config/test types, distribution/licensing and byte-identical
+WASM verification pass. Independent re-review and all previously pending manual
+release checks remain open. No merge or release qualification is implied.

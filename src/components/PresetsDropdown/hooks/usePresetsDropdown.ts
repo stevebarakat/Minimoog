@@ -15,7 +15,7 @@ export function usePresetsDropdown() {
   const isModified = useSynthStore(state => Boolean(state.presetId && matchingPresetId(state.presetId, state) !== state.presetId));
   const [error, setError] = useState<string | null>(null);
   const loadPreset = useSynthStore((state) => state.loadPreset);
-  const { showToast } = useToast();
+  const { showToast, removeToast } = useToast();
 
   const filteredPresets: Preset[] = (() => {
     const filtered =
@@ -48,12 +48,14 @@ export function usePresetsDropdown() {
 
       setIsOpen(false);
       setError(null);
+      removeToast("preset-load-error");
     } catch (error) {
       logger.error("Preset loading error:", error);
       const msg =
         "Failed to load preset. Please try another preset or reload the page.";
       setError(msg);
-      showToast({ title: "Preset Error", description: msg, variant: "error" });
+      removeToast("preset-load-error");
+      showToast({ id: "preset-load-error", title: "Preset Error", description: msg, variant: "error" });
     }
   };
 
