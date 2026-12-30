@@ -1,0 +1,27 @@
+[
+  {
+    "mutation": "historical-edit-clears-origin",
+    "rejected": true,
+    "assertion": "preset selection, true edits"
+  },
+  {
+    "mutation": "historical-reload-drops-modified-origin",
+    "rejected": true,
+    "assertion": "preset selection, true edits"
+  },
+  {
+    "mutation": "status-always-active",
+    "rejected": true,
+    "assertion": "derives Active, Modified"
+  },
+  {
+    "mutation": "mod-wheel-incorrectly-excluded",
+    "rejected": true,
+    "assertion": "performance utilities and unchanged writes"
+  },
+  {
+    "mutation": "variable-trigger-copy",
+    "rejected": true,
+    "assertion": "keeps the trigger compact"
+  }
+]

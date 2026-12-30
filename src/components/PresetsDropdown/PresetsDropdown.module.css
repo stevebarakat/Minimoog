@@ -48,3 +48,9 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
+
+.modifiedLabel {
+  background: #ffc857;
+  border-color: #ffc857;
+  color: #222;
+}

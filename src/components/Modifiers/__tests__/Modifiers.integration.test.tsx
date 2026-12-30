@@ -172,7 +172,8 @@ describe("Modifiers - Integration Tests", () => {
     });
 
     // Check that all switches have current states
-    const allSwitches = screen.getAllByRole("button");
+    const allSwitches = screen.getAllByRole("button").filter(button => button.closest('[data-onboarding="envelopes"]'));
+    expect(allSwitches).not.toHaveLength(0);
     allSwitches.forEach((switch_) => {
       expect(switch_).toHaveAttribute("aria-pressed");
     });

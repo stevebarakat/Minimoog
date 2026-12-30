@@ -1,6 +1,6 @@
 # Minimoog release checklist
 
-Repository release plan for Codrops Discover. Reconciled on 2026-12-28 against `main` at `5193bb8` after merged PR #42 (1,344 ordinary tests / 80 files, no expected failures) and the maintainer's reported phase 3 browser verification.
+Repository release plan for Codrops Discover. Reconciled on 2026-12-28 against `main` at `8812e6c` after merged PR #43 (merged baseline: 1,344 ordinary tests / 80 files, no expected failures). All nine implementation phases, including both parts of Phase 9, are complete; release qualification remains open. The approved notification UX, preset-origin feedback and piano-focus correction are consolidated for review on `feat/consolidated-ui`; see [combined verification](reviews/consolidated-ui-verification.md). Release qualification and separate maintenance cleanup remain open.
 
 ## Current status
 
@@ -16,12 +16,12 @@ Repository release plan for Codrops Discover. Reconciled on 2026-12-28 against `
 | Phase 7 · Data boundaries | Complete following independent approval and merged PR #40 | [A/B/C evidence](reviews/settings-validation-c-implementation.md) |
 | Phase 8 · Lifecycle | Complete following independent approval and merged PR #41 | [Lifecycle audit and verification](reviews/phase-8-lifecycle.md) |
 | Phase 9A · Interaction and accessibility | Complete following independently approved 29080f7 and merged PR #42 | [Inspection and verification](reviews/phase-9a-interaction-accessibility.md) |
-| Phase 9B · Policy, configuration and metadata | Implemented; awaiting independent review | [Implementation and verification](reviews/phase-9b-policy-metadata.md) |
+| Phase 9B · Policy, configuration and metadata | Complete following maintainer-supplied independent approval of 5f1dbab and merged PR #43 | [Implementation and verification](reviews/phase-9b-policy-metadata.md) |
 | Release testing | Outstanding | All manual and separately deferred qualification below remains open |
 
 Keep this file aligned with implementation: mark tasks complete with a commit or PR and record automated and manual verification separately. The numbers, letter codes and line references below come from the original audit; line numbers may have moved. Unchecked findings in later phases are retained planning items, not a claim that every one was re-audited during this reconciliation.
 
-Current merged PR #42 baseline: **1,344 application tests / 80 files, 179 DSP/runtime checks and ten audio/offline checks**. **PHASE 9A — COMPLETE**, following the maintainer-supplied independent approval of `29080f7` and merged PR #42 (`5193bb8`). [Phase 9A report](reviews/phase-9a-interaction-accessibility.md). Phase 9B adds configuration type checking, authoritative HTTP CSP and generated metadata checks; [measured verification](reviews/phase-9b-policy-metadata.md). Manual release qualification remains open.
+Historical merged PR #42 baseline: **1,344 application tests / 80 files, 179 DSP/runtime checks and ten audio/offline checks**. **PHASE 9A — COMPLETE**, following the maintainer-supplied independent approval of `29080f7` and merged PR #42 (`5193bb8`). [Phase 9A report](reviews/phase-9a-interaction-accessibility.md). Merged Phase 9B added configuration type checking, authoritative HTTP CSP and generated metadata checks; [measured verification](reviews/phase-9b-policy-metadata.md). Manual release qualification remains open.
 
 Historical closing/removal milestones: Merged PR #34 (`62656c9`) closes **PHASE 5 — COMPLETE**, following independent approval. Baseline: **1,057 application tests / 67 files**, **86 DSP/runtime checks**. [Closing audit](reviews/phase-5-closing-audit.md). The focused unused-processor cleanup retains all optimized-processor coverage with **82 DSP/runtime checks** (four obsolete duplicate cases removed), **seven audio/offline checks**, and unchanged application tests. [Removal and verification](reviews/unused-filter-processor-removal.md). Listening, physical MIDI, Firefox/Safari and deferred tasks remain open.
 
@@ -37,7 +37,7 @@ _Merged to main (PR #4). Each fix has a regression test that fails without it._
 
 ## Phase 1 · Guardrails
 
-_Merged to main (PR #5): commits 2a3d53d (g1–g6) and 029f85a (g4b). CI now gates lint, Stylelint, app and test type checks, Vitest, filter validation and the build. Configuration type checking remains deferred to the single-CSP work in Phase 9; its task below is still open._
+_Merged to main (PR #5): commits 2a3d53d (g1–g6) and 029f85a (g4b). CI gates lint, Stylelint, app and test type checks, Vitest, filter validation and the build. The then-deferred configuration type checking was completed in merged PR #43._
 
 - [x] **Delete the dead LFO and vibrato path (don't add the missing import)** (C, High) — useModulation.ts calls getPooledNode and releaseNode without importing them. The ReferenceError is swallowed, so the LFO node is never created and useVibratoEffect never runs. Adding the import would start a second vibrato writer on detune, alongside the modulation manager. Files: `useModulation.ts`, `useOscillatorModulation.ts`, `useVibratoEffect.ts`
 - [x] **Delete demo components and stale code** (#25, Low) — Demo components, backup files and the stale filter-type union all produce type errors and maintenance noise. Files: `AudioBufferOptimizationDemo`, `AudioWorkletOptimizationDemo`, `AudioParamOptimizationDemo`, `FilterTypeList.tsx`
@@ -167,11 +167,16 @@ Current PR #42 correction gate: **1,344 application tests / 80 files, 179 DSP/ru
 
 ## Phase 9B · Remaining release polish
 
-_Implemented, awaiting independent review. This does not close manual release qualification. [Policy authority, compatibility and measured results](reviews/phase-9b-policy-metadata.md)._
+_Complete following maintainer-supplied independent approval of `5f1dbab` and merged PR #43. Raw independent-review artifacts were not supplied. This does not close manual release qualification. [Policy authority, compatibility and measured results](reviews/phase-9b-policy-metadata.md)._
 
 - [x] **Complete configuration type checking** — All 11 errors resolved; `typecheck:config` gates local production builds and CI.
 - [x] **Use one CSP** (#22, Medium) — `vercel.json` is authoritative; Vite production preview derives its response headers, Apache is generated/checked, and HTML has no CSP meta/nonce injection. `frame-ancestors none`, same-origin workers and `wasm-unsafe-eval` preserve current WASM behavior without JavaScript eval/inline permission. HMR/HTTP differences are development-only. [Compatibility boundaries and tests](reviews/phase-9b-policy-metadata.md).
 - [x] **Fix SEO and manifest metadata** (#23, Low) — Canonical/OG URL is https://www.minimoog.app/; social images use absolute production URLs. Existing PNG icon is accurately declared 513×513; existing WebP screenshot 1645×936. Obsolete Play C4 shortcut removed; useful noscript fallback added. Original install identity/assets retained; generated-byte metadata checks and Chromium installability pass.
+
+## Approved pre-release notification UX
+
+- [x] **Implement the approved floating notification presentation locally** — Dedicated `feat/floating-notifications` branch; verified local checkpoint **`2bfc095`**, unpushed. Quiet-offline-success checkpoint **`460362b`** is also committed locally; the approved compact-card/detail-dialog redesign remains uncommitted pending maintainer review. One extended Toast provider, compact upper-right stack, retained shared-link/update recovery, quiet normal MIDI, routine held-note deferral with immediate actionable errors, stable Retry focus and primary-action onboarding focus. The icon-only bell/count is absent when empty; all cards hide after five visible seconds, with unresolved errors/recovery/update actions retained behind the bell and routine successes removed. Hover/focus/background/offscreen presentation pauses the timer. The stack uses available viewport height and scrolls only for real overflow; uniform 80 px cards now open full-message Radix dialogs only on user activation. Contextual actions are dialog-only; Escape restores card focus, timers pause without resetting and no new state store is added. [Compact-card/dialog browser evidence](reviews/notification-ux-dialog-native.json). Initial onboarding is decided before notification presentation, with one shared hook owner and no delayed opening; queued cards acquire visibility tracking when their portal nodes mount. [Fresh-profile first-frame evidence](reviews/notification-ux-onboarding-startup.json). The GitHub ribbon is removed and its single footer link is visible at all widths, with upstream ribbon credit preserved. Existing service worker, versioning/caching/activation and audio/input owners remain authoritative. Routine offline preparation/status and update-completion success cards are suppressed without bell contributions; actionable update approval and existing setup failures remain. [Quiet-success browser evidence](reviews/notification-ux-quiet-offline-native.json). [Implementation and automated evidence](reviews/notification-ux-implementation.md); [approved policy](reviews/notification-ux-proposal.md). Prior complete gate: **1,357 application tests / 82 files, 179 DSP/runtime checks, ten audio/offline checks, four security checks and three metadata checks**. Timing/layout/first-render follow-up: **1,365 application tests / 82 files**, focused type/lint/build checks, twelve native production cases and four real-worker dialog cases; DSP/service-worker implementations remain unchanged. This is not another implementation phase or the dead-code cleanup.
+- [ ] **Maintainer review and manual browser qualification** — Follow the [notification checklist](reviews/notification-ux-implementation.md#manual-browser-verification-checklist). Physical MIDI/microphone/touch, Firefox/Safari, VoiceOver/NVDA, listening and existing final-candidate release tasks remain open. No commit, push or release approval is implied.
 
 ## Separate sonic-fidelity work
 
@@ -192,6 +197,8 @@ _Measure first._
 ## Release testing
 
 _Manual passes before calling it ready._
+
+- [ ] **Retain PR #43 non-blocking release observations** — Qualify noscript readability, local HTTP production-preview compatibility, user-facing browser minimum-version documentation and security-policy regression gaps. Implementation-phase closure and the notification UX do not complete these checks.
 
 - [ ] **Listen to factory presets affected by PR #31** — **Space Mod, Dream Pad and Watery Lead: all pending manual listening verification.** Each enables OSC3 with keyboard control off and nonzero mixer volume, so PR #31 adds its fixed-pitch contribution. Check balance, intervals, modulation and release/effects behavior without changing preset settings. These are the only three affected factory definitions; none of the 35 production presets selects LO. [Preset inventory and pending checks](reviews/lo-range-proposal.md#factory-presets-and-saved-patches).
 - [ ] **Custom LO listening** — Verify user-created audible LO patches and OSC3 fixed/tracked behavior; approximate mapping is not hardware calibration. No manual result claimed.

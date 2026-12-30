@@ -5,12 +5,14 @@ import { convertPresetToStoreFormat } from "@/utils/data";
 import { logger } from "@/utils/core";
 import { useToast } from "@/components/Toast/hooks/useToast";
 import { track } from "@vercel/analytics";
+import { matchingPresetId } from "@/utils/presetIdentity";
 
 export function usePresetsDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const presetId = useSynthStore(state => state.presetId);
   const currentPreset = presets.find(preset => preset.id === presetId)?.name ?? null;
+  const isModified = useSynthStore(state => Boolean(state.presetId && matchingPresetId(state.presetId, state) !== state.presetId));
   const [error, setError] = useState<string | null>(null);
   const loadPreset = useSynthStore((state) => state.loadPreset);
   const { showToast } = useToast();
@@ -24,8 +26,8 @@ export function usePresetsDropdown() {
     // Sort to put current preset at the top
     if (currentPreset) {
       return filtered.sort((a, b) => {
-        if (a.name === currentPreset) return -1;
-        if (b.name === currentPreset) return 1;
+        if (a.id === presetId) return -1;
+        if (b.id === presetId) return 1;
         return 0;
       });
     }
@@ -67,6 +69,8 @@ export function usePresetsDropdown() {
     selectedCategory,
     setSelectedCategory: handleCategoryChange,
     currentPreset,
+    presetId,
+    isModified,
     filteredPresets,
     handlePresetSelect,
     clearActivePreset,

@@ -48,7 +48,10 @@ export function createInitialState(): SynthState {
   }
 
   const result = withExternalInputOff(initialState);
-  result.presetId = savedSynthSettings ? (repaired ? null : matchingPresetId(loadPresetIdentity(), result)) : matchingPresetId(DEFAULT_PRESET_ID, result);
+  const savedOrigin = savedSynthSettings && !repaired ? loadPresetIdentity() : null;
+  result.presetId = savedSynthSettings
+    ? (typeof savedOrigin === "string" ? getPresetById(savedOrigin)?.id ?? null : null)
+    : matchingPresetId(DEFAULT_PRESET_ID, result);
   if (savedSynthSettings && !result.presetId) savePresetIdentity(null);
   return result;
 }

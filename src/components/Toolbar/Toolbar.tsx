@@ -1,4 +1,3 @@
-import Ribbon from "../Ribbon";
 import { Suspense } from "react";
 import Row from "../Row";
 import LazyKeymap from "../KeyMap";
@@ -14,7 +13,7 @@ import { isDevMode } from "@/config";
 import { useSynthStore } from "@/store/synthStore";
 import { useState } from "react";
 
-function Toolbar({ midiStatusRef }: { midiStatusRef?: React.Ref<HTMLDivElement> }) {
+function Toolbar() {
   const isInitialized = useIsSynthReady();
   const isMobile = useIsMobile();
   const devMode = isDevMode();
@@ -44,17 +43,12 @@ function Toolbar({ midiStatusRef }: { midiStatusRef?: React.Ref<HTMLDivElement> 
     <div data-testid="toolbar">
       <Suspense fallback={<div className="loader"></div>}>
         {conditionalControls}
-        <Ribbon
-          url="https://github.com/stevebarakat/minimoog"
-          text="Fork me on GitHub"
-        />
         <Row justify="center" gap="var(--spacing-md)" wrap>
           <LazyKeymap />
           <LazyOptionsDropdown disabled={!isInitialized} maxWidth="14rem" />
           <LazyPresetsDropdown disabled={!isInitialized} />
           <LazyEffectsDropdown disabled={!isInitialized} />
           <LazyCopyUrl disabled={!isInitialized} />
-          <div ref={midiStatusRef} />
         </Row>
       </Suspense>
     </div>

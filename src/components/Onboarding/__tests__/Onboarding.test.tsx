@@ -31,6 +31,6 @@ describe("Onboarding", () => {
       resetOnboarding: vi.fn(),
       hasCompletedOnboarding: false,
     });
-    renderWithProviders(<Onboarding />);
+    renderWithProviders(<Onboarding onboarding={mockUseOnboarding()} />);
   });
 });

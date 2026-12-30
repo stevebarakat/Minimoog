@@ -4,6 +4,7 @@ import type { OnboardingStep, TooltipPosition } from "../types";
 import { OnboardingNavigation } from "./OnboardingNavigation";
 import styles from "../Onboarding.module.css";
 import { useLayoutEffect, useRef, useState } from "react";
+import { useToastModalPause } from "@/components/Toast/hooks/useToast";
 
 type OnboardingTooltipProps = {
   step: OnboardingStep;
@@ -24,7 +25,12 @@ type OnboardingTooltipProps = {
 export function OnboardingTooltip(props: OnboardingTooltipProps) {
   const { step, tooltipPosition, currentStep, totalSteps, isFirstStep, isLastStep, isOnboardingEnabled, onSkip, onPrevious, onNext, onComplete, onGoToStep, onToggleOnboarding } = props;
   const opener = useRef(document.activeElement);
-  const title = useRef<HTMLHeadingElement>(null);
+  const primaryAction = useRef<HTMLButtonElement>(null);
+  const pauseNotifications = useToastModalPause();
+  useLayoutEffect(() => {
+    pauseNotifications?.(true);
+    return () => pauseNotifications?.(false);
+  }, [pauseNotifications]);
   const [content, setContent] = useState<HTMLDivElement | null>(null);
   const [position, setPosition] = useState({ top: 20, left: 20 });
   useLayoutEffect(() => {
@@ -41,12 +47,12 @@ export function OnboardingTooltip(props: OnboardingTooltipProps) {
     });
   }, [content, tooltipPosition, isFirstStep, currentStep, step.position]);
 
-  useLayoutEffect(() => { title.current?.focus(); }, [currentStep]);
+  useLayoutEffect(() => { primaryAction.current?.focus(); }, [currentStep]);
 
   return <Dialog.Root open onOpenChange={open => { if (!open) onSkip(); }}>
     <Dialog.Portal>
       <Dialog.Content ref={setContent} className={styles.tooltip} style={{ position: "fixed", ...position }}
-        onOpenAutoFocus={event => { event.preventDefault(); title.current?.focus(); }}
+        onOpenAutoFocus={event => { event.preventDefault(); primaryAction.current?.focus(); }}
         onCloseAutoFocus={event => {
           event.preventDefault();
           const previous = opener.current;
@@ -57,9 +63,9 @@ export function OnboardingTooltip(props: OnboardingTooltipProps) {
         onInteractOutside={event => event.preventDefault()}>
         <button type="button" className={styles.closeButton} onClick={onSkip} aria-label="Skip onboarding"><X width={24} height={24} /></button>
         <div className={styles.content}>
-          <Dialog.Title asChild><h3 ref={title} tabIndex={-1} className={styles.title}>{step.title}</h3></Dialog.Title>
+          <Dialog.Title asChild><h3 className={styles.title}>{step.title}</h3></Dialog.Title>
           <Dialog.Description asChild><p className={styles.description}>{step.description}</p></Dialog.Description>
-          <OnboardingNavigation totalSteps={totalSteps} currentStep={currentStep} isFirstStep={isFirstStep} isLastStep={isLastStep} isOnboardingEnabled={isOnboardingEnabled} onPrevious={onPrevious} onNext={onNext} onComplete={onComplete} onGoToStep={onGoToStep} onToggleOnboarding={onToggleOnboarding} />
+          <OnboardingNavigation primaryActionRef={primaryAction} totalSteps={totalSteps} currentStep={currentStep} isFirstStep={isFirstStep} isLastStep={isLastStep} isOnboardingEnabled={isOnboardingEnabled} onPrevious={onPrevious} onNext={onNext} onComplete={onComplete} onGoToStep={onGoToStep} onToggleOnboarding={onToggleOnboarding} />
         </div>
       </Dialog.Content>
     </Dialog.Portal>

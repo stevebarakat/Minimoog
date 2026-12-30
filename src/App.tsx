@@ -1,4 +1,3 @@
-import { useState } from "react";
 import Minimoog from "./components/Minimoog";
 import Toolbar from "./components/Toolbar";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -8,18 +7,22 @@ import * as RadixTooltip from "@radix-ui/react-tooltip";
 import Footer from "./components/Footer";
 import MobileMessage from "./components/MobileMessage";
 import OfflineStatus from "./components/OfflineStatus";
+import { useOnboarding } from "./components/Onboarding";
+import { ONBOARDING_STEPS } from "./components/Onboarding/data";
+import { useIsMobile } from "./hooks/useMediaQuery";
 
 function App() {
-  const [midiStatusTarget, setMidiStatusTarget] = useState<HTMLDivElement | null>(null);
+  const onboarding = useOnboarding(ONBOARDING_STEPS.length);
+  const isMobile = useIsMobile();
   return (
     <RadixTooltip.Provider>
-      <ToastProvider>
+      <ToastProvider presentationPaused={onboarding.isVisible && !isMobile}>
         <ErrorBoundary>
           <OfflineStatus />
-          <Toolbar midiStatusRef={setMidiStatusTarget} />
-          <Minimoog midiStatusTarget={midiStatusTarget} />
+          <Toolbar />
+          <Minimoog />
           <Footer />
-          <Onboarding />
+          <Onboarding onboarding={onboarding} />
         </ErrorBoundary>
         <MobileMessage />
       </ToastProvider>

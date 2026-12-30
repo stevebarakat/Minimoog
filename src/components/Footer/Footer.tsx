@@ -13,15 +13,13 @@ function Footer() {
         >
           Filter &copy; 2004 Victor Lazzarini · Licenses
         </a>
-        <span className={styles.link}>
-          <a
-            href="https://github.com/stevebarakat/minimoog"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            View project on GitHub
-          </a>
-        </span>
+        <a
+          href="https://github.com/stevebarakat/minimoog"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          View project on GitHub
+        </a>
       </Row>
     </div>
   );

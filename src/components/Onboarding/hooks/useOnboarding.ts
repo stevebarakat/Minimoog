@@ -3,19 +3,14 @@ import { useSynthStore } from "@/store/synthStore";
 
 export function useOnboarding(totalSteps: number = 14) {
   const [currentStep, setCurrentStep] = useState(0);
-  const [isVisible, setIsVisible] = useState(false);
-
   const welcomeTour = useSynthStore((state) => state.options.welcomeTour);
+  const [isVisible, setIsVisible] = useState(welcomeTour);
   const setOptions = useSynthStore((state) => state.setOptions);
 
   useEffect(() => {
     if (welcomeTour) {
-      const timer = setTimeout(() => {
-        setIsVisible(true);
-        setOptions({ onboardingVisible: true });
-      }, 500);
-
-      return () => clearTimeout(timer);
+      setIsVisible(true);
+      setOptions({ onboardingVisible: true });
     } else {
       setIsVisible(false);
     }

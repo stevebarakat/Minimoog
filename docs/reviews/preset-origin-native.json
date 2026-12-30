@@ -1,0 +1,61 @@
+{
+  "rows": [
+    {
+      "rate": 44100,
+      "actualRate": 44100,
+      "factories": 35,
+      "triggerWidth": 138.109375,
+      "triggerText": "Presets",
+      "activeModifiedReverted": true,
+      "modifiedReload": true,
+      "utilityExclusions": true,
+      "visibleAuxIsSound": true,
+      "categoryFilter": true,
+      "desktopTabletWidths": [
+        1440,
+        1024,
+        800
+      ],
+      "unknownIdRejected": true,
+      "repairAndURLClearOrigin": true
+    },
+    {
+      "rate": 48000,
+      "actualRate": 48000,
+      "factories": 35,
+      "triggerWidth": 138.109375,
+      "triggerText": "Presets",
+      "activeModifiedReverted": true,
+      "modifiedReload": true,
+      "utilityExclusions": true,
+      "visibleAuxIsSound": true,
+      "categoryFilter": true,
+      "desktopTabletWidths": [
+        1440,
+        1024,
+        800
+      ],
+      "unknownIdRejected": true,
+      "repairAndURLClearOrigin": true
+    },
+    {
+      "rate": 96000,
+      "actualRate": 96000,
+      "factories": 35,
+      "triggerWidth": 138.109375,
+      "triggerText": "Presets",
+      "activeModifiedReverted": true,
+      "modifiedReload": true,
+      "utilityExclusions": true,
+      "visibleAuxIsSound": true,
+      "categoryFilter": true,
+      "desktopTabletWidths": [
+        1440,
+        1024,
+        800
+      ],
+      "unknownIdRejected": true,
+      "repairAndURLClearOrigin": true
+    }
+  ]
+}

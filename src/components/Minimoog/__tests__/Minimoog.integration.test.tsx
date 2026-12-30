@@ -170,9 +170,10 @@ describe("Minimoog - Integration Tests", () => {
     vi.mocked(useIsMobile).mockReturnValue(isMobile);
     vi.mocked(useURLSync).mockReturnValue({ status: "unsupported", historyWarning: false, persistenceWarning: false, usingSavedEdits: false, openWithoutLink });
     customRender(<Minimoog />, { withToast: true });
-    expect(screen.getByText(/no settings from this link were applied/i)).toBeInTheDocument();
+    expect(screen.getByRole("listitem", {name:"Shared settings link"})).toHaveTextContent(/no settings from this link were applied/i);
+    fireEvent.click(screen.getByRole("button", { name: "Open Shared settings link details" }));
     const button = screen.getByRole("button", { name: "Open without this link" });
-    expect(within(screen.getByRole("complementary", { name: "Shared settings link" })).getByRole("status")).not.toContainElement(button);
+    expect(within(screen.getByRole("dialog", { name: "Shared settings link" })).getByRole("status")).not.toContainElement(button);
     fireEvent.click(button);
     expect(openWithoutLink).toHaveBeenCalledTimes(1);
   });
@@ -180,9 +181,12 @@ describe("Minimoog - Integration Tests", () => {
   it("renders explicit history and persistence warnings outside the recovery button", () => {
     vi.mocked(useURLSync).mockReturnValue({ status: "ok", historyWarning: true, persistenceWarning: true, usingSavedEdits: false, openWithoutLink: vi.fn() });
     customRender(<Minimoog />, { withToast: true });
-    expect(within(screen.getByRole("complementary", { name: "Shared settings link" })).getByRole("status")).toHaveTextContent("Reload protection is unavailable");
-    expect(within(screen.getByRole("complementary", { name: "Shared settings link" })).getByRole("status")).toHaveTextContent("Edits may be lost after leaving");
-    expect(within(screen.getByRole("complementary", { name: "Shared settings link" })).getByRole("status")).not.toContainElement(screen.getByRole("button", { name: "Open without this link" }));
+    expect(screen.getByRole("listitem", { name: "Shared settings link" })).toHaveTextContent("Edits may not survive reload");
+    fireEvent.click(screen.getByRole("button", { name: "Open Shared settings link details" }));
+    const dialog = screen.getByRole("dialog", { name: "Shared settings link" });
+    expect(dialog).toHaveTextContent("Reload protection is unavailable");
+    expect(dialog).toHaveTextContent("Edits may be lost after leaving");
+    expect(within(dialog).getByRole("status")).not.toContainElement(screen.getByRole("button", { name: "Open without this link" }));
   });
 
   it("suspends and releases the existing graph when the instrument becomes hidden", () => {
@@ -222,7 +226,7 @@ describe("Minimoog - Integration Tests", () => {
       engineError: "The filter is unavailable. Sound is playing without filtering; reload the app to retry.",
     });
     customRender(<Minimoog />, { withToast: true });
-    expect(screen.getByRole("alert")).toHaveTextContent("filter is unavailable");
+    expect(screen.getByRole("listitem", {name:"Audio engine"})).toHaveTextContent("filter is unavailable");
   });
 
   it("renders the complete Minimoog synthesizer", () => {

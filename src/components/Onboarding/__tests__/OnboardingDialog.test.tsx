@@ -14,11 +14,11 @@ function DialogFixture({closed=vi.fn(),last=false,step=0,first=true,position={to
  return open?<OnboardingTooltip step={{id:"test",title:step?"Next step":"Welcome",description:"Tour description",position:last?"top":"bottom"}} tooltipPosition={position} currentStep={step} totalSteps={2} isFirstStep={first} isLastStep={last} isOnboardingEnabled onSkip={close} onComplete={close} onNext={vi.fn()} onPrevious={vi.fn()} onGoToStep={vi.fn()} onToggleOnboarding={vi.fn()}/>:null;
 }
 afterEach(()=>{vi.mocked(useIsMobile).mockReturnValue(false);});
-it("has dialog name/description, focuses its heading, traps Tab and restores the opener on Escape",async()=>{
+it("has dialog name/description, focuses its primary action, traps Tab and restores the opener on Escape",async()=>{
  const opener=document.createElement("button");opener.textContent="Open tour";document.body.append(opener);opener.focus();
  const closed=vi.fn();render(<DialogFixture closed={closed}/>);
  const dialog=await screen.findByRole("dialog",{name:"Welcome"});expect(dialog).toHaveAccessibleDescription("Tour description");
- await waitFor(()=>expect(screen.getByRole("heading",{name:"Welcome"})).toHaveFocus());
+ await waitFor(()=>expect(screen.getByRole("button",{name:"Next"})).toHaveFocus());
  const user=userEvent.setup();for(let i=0;i<8;i++){await user.tab();expect(dialog).toContainElement(document.activeElement as HTMLElement);}
  await user.keyboard("{Escape}");expect(closed).toHaveBeenCalledTimes(1);await waitFor(()=>expect(opener).toHaveFocus());opener.remove();
 });
@@ -29,7 +29,7 @@ it.each([false,true])("completes synchronously from the gesture (last step %s), 
 it("does not mount a dialog or complete onboarding on unsupported widths",()=>{
  vi.mocked(useIsMobile).mockReturnValue(true);const close=vi.fn();
  vi.mocked(useOnboarding).mockReturnValue({isVisible:true,currentStep:0,isOnboardingEnabled:true,toggleOnboarding:vi.fn(),nextStep:vi.fn(),previousStep:vi.fn(),closeOnboarding:close,goToStep:vi.fn(),resetOnboarding:vi.fn(),hasCompletedOnboarding:false});
- act(()=>{render(<Onboarding/>);});expect(screen.queryByRole("dialog")).toBeNull();expect(close).not.toHaveBeenCalled();
+ act(()=>{render(<Onboarding onboarding={useOnboarding()}/>);});expect(screen.queryByRole("dialog")).toBeNull();expect(close).not.toHaveBeenCalled();
 });
 
 it("restores the focusable power label when startup had no explicit opener",async()=>{
@@ -38,10 +38,10 @@ it("restores the focusable power label when startup had no explicit opener",asyn
  fireEvent.click(screen.getByRole("button",{name:"Skip onboarding"}));await waitFor(()=>expect(label).toHaveFocus());label.remove();
 });
 
-it("focuses the new step heading after navigation without moving focus on ordinary rerenders",async()=>{
- const h=render(<DialogFixture/>);const next=screen.getByRole("button",{name:"Next"});next.focus();
- h.rerender(<DialogFixture step={1}/>);expect(screen.getByRole("heading",{name:"Next step"})).toHaveFocus();
- next.focus();h.rerender(<DialogFixture step={1}/>);expect(next).toHaveFocus();
+it("focuses the new step primary action after navigation without moving focus on ordinary rerenders",async()=>{
+ const h=render(<DialogFixture/>);const dot=screen.getByRole("button",{name:"Go to step 1"});dot.focus();
+ h.rerender(<DialogFixture step={1}/>);expect(screen.getByRole("button",{name:"Next"})).toHaveFocus();
+ dot.focus();h.rerender(<DialogFixture step={1}/>);expect(dot).toHaveFocus();
 });
 
 it("uses viewport-relative percentage coordinates for the final unanchored step",async()=>{
@@ -54,7 +54,6 @@ it("uses viewport-relative percentage coordinates for the final unanchored step"
 });
 it("places primary navigation before progress buttons in keyboard order",async()=>{
  render(<DialogFixture/>);const user=userEvent.setup();
- await waitFor(()=>expect(screen.getByRole("heading")).toHaveFocus());
- await user.tab();expect(screen.getByRole("button",{name:"Next"})).toHaveFocus();
+ await waitFor(()=>expect(screen.getByRole("button",{name:"Next"})).toHaveFocus());
  await user.tab();expect(screen.getByRole("button",{name:"Go to step 1"})).toHaveFocus();
 });

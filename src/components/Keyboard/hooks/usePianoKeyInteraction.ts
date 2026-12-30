@@ -57,8 +57,8 @@ export function usePianoKeyInteraction(container: RefObject<HTMLDivElement | nul
       const key = keyAt(event.target instanceof Element ? event.target : null);
       const note = key?.dataset.note;
       if (!key || !note) return;
-      event.preventDefault();
-      key.focus({ preventScroll: true });
+      // Let native pointer focus update :focus-visible modality. Programmatic
+      // focus after preventDefault can retain a keyboard-only focus outline.
       // Capture stays on the original native button to retain its disabled-click
       // behavior. Contact ownership is keyboard-wide and keyed only by ID.
       const pointer = { note: null as string | null, capture: key };

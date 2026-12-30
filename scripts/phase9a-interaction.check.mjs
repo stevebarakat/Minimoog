@@ -66,7 +66,7 @@ await send('Page.enable');await send('Runtime.enable');await send('Network.enabl
 try{for(const rate of [44100,48000,96000]){
  const injection=await send('Page.addScriptToEvaluateOnNewDocument',{source:instrument(rate)+`localStorage.clear();localStorage.setItem('minimoog:options',JSON.stringify({welcomeTour:true,tooltips:false,magnifyKnobs:false,onboardingVisible:false}));window.port={id:'test',name:'Test',type:'input',state:'connected',onmidimessage:null};window.access={inputs:new Map([['test',port]]),onstatechange:null};window.requests=0;Object.defineProperty(navigator,'midi',{value:{requestAccess:()=>{requests++;if(requests===1)return Promise.reject(new Error('Test MIDI failure'));return new Promise(resolve=>window.allowMidi=()=>resolve(access));}}});`});
  try{
-  phase='onboarding '+rate;await resize(1440,789);await navigate(app);await until(`!!document.querySelector('[role="dialog"] h3') && document.activeElement===document.querySelector('[role="dialog"] h3')`);
+  phase='onboarding '+rate;await resize(1440,789);await navigate(app);await until(`!!document.querySelector('[role="dialog"]') && document.activeElement.textContent==='Next'`);
   await usableDialog();assert.equal(await evaluate('!!urlReview.context'),false);
   const bounds=await hit('[role="dialog"]');assert.ok(bounds.visible);
   const count=await evaluate(`document.querySelectorAll('[role="dialog"] button,[role="dialog"] input').length`);
@@ -74,12 +74,13 @@ try{for(const rate of [44100,48000,96000]){
   await key('Tab','Tab',9,8);assert.ok(await evaluate(`!!document.activeElement.closest('[role="dialog"]')`),'reverse focus containment');
   await key('Escape','Escape',27);await until(`!document.querySelector('[role="dialog"]')&&urlReview.context?.state==='running'&&urlReview.ready`);
   assert.ok(await evaluate('urlReview.creationGesture'),'prior Tab input supplied activation before Escape');await until(`document.activeElement?.contains(document.querySelector('[data-testid="power-button"]'))`);assert.equal(await evaluate('urlReview.context.sampleRate'),rate);
-  phase='MIDI toolbar '+rate;await until(`!!document.querySelector('[aria-label="MIDI status"] button')`);
-  assert.ok(await evaluate(`document.querySelector('[aria-label="MIDI status"]').closest('[data-testid="toolbar"]')!==null`));
-  await pointer('[aria-label="MIDI status"] button');await until(`document.querySelector('[aria-label="MIDI status"]').textContent.includes('Connecting')&&!!window.allowMidi`);
-  assert.ok(await evaluate(`document.activeElement===document.querySelector('[aria-label="MIDI status"] button')`));await evaluate('allowMidi()');await until(`document.querySelector('[aria-label="MIDI status"]').textContent.includes('1 input(s)')`);
-  assert.ok(await evaluate(`document.activeElement===document.querySelector('[aria-label="MIDI status"] button')`));
-  await key('Enter','Enter',13);await until(`document.querySelector('[aria-label="MIDI status"]').textContent.includes('Connecting')`);assert.ok(await evaluate(`document.activeElement===document.querySelector('[aria-label="MIDI status"] button')`));await evaluate('allowMidi()');await until(`document.querySelector('[aria-label="MIDI status"]').textContent.includes('1 input(s)')`);
+  phase='MIDI toolbar '+rate;await until(`!!document.querySelector('[data-notification-open="midi-access"]')`);
+  assert.ok(await evaluate(`document.querySelector('[data-notification-id="midi-access"]').closest('[data-notification-viewport]')!==null`));
+  await pointer('[data-notification-open="midi-access"]');await pointer('[data-notification-action="midi-access"]');await until(`document.querySelector('[data-notification-id="midi-access"]').textContent.includes('Connecting')&&!!window.allowMidi`);
+  assert.ok(await evaluate(`document.activeElement===document.querySelector('[data-notification-action="midi-access"]')`));await evaluate('allowMidi()');await until(`document.querySelector('[data-notification-id="midi-access"]').textContent.includes('is ready')`);
+  assert.ok(await evaluate(`document.activeElement===document.querySelector('[data-notification-action="midi-access"]')`));
+  await key('Enter','Enter',13);await until(`document.querySelector('[data-notification-id="midi-access"]').textContent.includes('Connecting')`);assert.ok(await evaluate(`document.activeElement===document.querySelector('[data-notification-action="midi-access"]')`));await evaluate('allowMidi()');await until(`document.querySelector('[data-notification-id="midi-access"]').textContent.includes('is ready')`);
+  await pointer('[aria-label="Close MIDI access details"]');
   phase='captured wheels '+rate;
   const wheel=await hit('#pitch');await send('Input.dispatchMouseEvent',{type:'mousePressed',x:wheel.x,y:wheel.y,button:'left',clickCount:1});
   assert.ok(await evaluate(`document.querySelector('#pitch').hasPointerCapture(1)`));
@@ -108,8 +109,9 @@ try{await navigate(app);await until(`document.body.innerText.includes('screens w
 phase='compact shared-link recovery';
 const layout=await send('Page.addScriptToEvaluateOnNewDocument',{source:instrument(48000)+`if(location.search){localStorage.setItem('minimoog:options',JSON.stringify({welcomeTour:false,tooltips:false,magnifyKnobs:false,onboardingVisible:false}));localStorage.setItem('phase9a:canary','preserve');}`});
 try{for(const [width,height]of [[1440,789],[1366,768],[1280,720],[1024,768],[800,600],[1920,1080],[390,844]]){
- await resize(width,height);await navigate(app+'?v=999');await until(`!!document.querySelector('[aria-label="Shared settings link"] button')`);
- const measure=await evaluate(`(()=>{const a=document.querySelector('[aria-label="Shared settings link"]'),b=a.querySelector('button'),r=a.getBoundingClientRect(),br=b.getBoundingClientRect(),font=getComputedStyle(a).fontSize;const compact=r.height;a.style.padding='16px';a.style.gap='12px';const old=a.getBoundingClientRect().height;a.style.removeProperty('padding');a.style.removeProperty('gap');return {height:compact,historicalPaddingHeight:old,font,buttonHeight:br.height};})()`);assert.ok(measure.height<=measure.historicalPaddingHeight);assert.ok(parseFloat(measure.font)>=16);assert.ok(measure.buttonHeight>=44);
- const stored=await evaluate(`localStorage.getItem('minimoog:synth-settings')`);await pointer('[aria-label="Shared settings link"] button');await until(`!location.search`);assert.equal(await evaluate(`localStorage.getItem('minimoog:synth-settings')`),stored);assert.equal(await evaluate(`localStorage.getItem('phase9a:canary')`),'preserve');rows.push({viewportWidth:width,viewportHeight:height,sharedLinkRecovery:true,...measure});
+ await resize(width,height);await navigate(app+'?v=999');await until(`!!document.querySelector('[data-notification-open="shared-link"]')`);
+ const measure=await evaluate(`(()=>{const a=document.querySelector('[data-notification-id="shared-link"]'),b=a.querySelector('[data-notification-open]');return {height:a.getBoundingClientRect().height,font:getComputedStyle(a).fontSize,buttonHeight:b.getBoundingClientRect().height};})()`);assert.equal(measure.height,80);assert.ok(parseFloat(measure.font)>=14);assert.ok(measure.buttonHeight>=44);
+ await pointer('[data-notification-open="shared-link"]');
+ const stored=await evaluate(`localStorage.getItem('minimoog:synth-settings')`);await pointer('[data-notification-action="shared-link"]');await until(`!location.search`);assert.equal(await evaluate(`localStorage.getItem('minimoog:synth-settings')`),stored);assert.equal(await evaluate(`localStorage.getItem('phase9a:canary')`),'preserve');rows.push({viewportWidth:width,viewportHeight:height,sharedLinkRecovery:true,...measure});
 }}finally{await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:layout.identifier});}
 }catch(error){failure={message:String(error),phase};throw error;}finally{await fs.writeFile(process.argv.find(x=>x.endsWith('.json'))??'/tmp/phase9a.json',JSON.stringify({browser:version.Browser,rows,failure},null,2)+'\n');await send('Page.close');ws.close();}console.log(rows.length,'interaction checks');

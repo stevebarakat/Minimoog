@@ -4,6 +4,7 @@ import { DEFAULT_SYNTH_STATE, DEFAULT_USER_SETTINGS } from '@/config/constants';
 import { presets } from '@/data/presets';
 import { convertPresetToStoreFormat, convertStateToPresetFormat } from '../presetConversionUtils';
 import { validateSettingsPatch } from '../settingsContract';
+import { matchingPresetId } from '../presetIdentity';
 import { createSynthActions } from '@/store/actions/synthActions';
 import { createInitialState } from '@/store/initialState';
 import { createMockStore } from '@/test/testHelpers';
@@ -22,6 +23,7 @@ beforeEach(() => {
   vi.mocked(dataAPI.savePresetIdentity).mockImplementation(storage.savePresetIdentity);
   vi.mocked(utilsAPI.loadSynthSettings).mockImplementation(storage.loadSynthSettings);
   vi.mocked(utilsAPI.loadPresetIdentity).mockImplementation(storage.loadPresetIdentity);
+  vi.mocked(utilsAPI.savePresetIdentity).mockImplementation(storage.savePresetIdentity);
   vi.spyOn(console, 'warn').mockImplementation(() => {});
 });
 afterEach(() => { vi.restoreAllMocks(); vi.mocked(utilsAPI.loadSynthSettings).mockReturnValue(null); });
@@ -63,10 +65,16 @@ it('preset selection, true edits, URL application and reload reconcile one ident
   expect(records.get('lastLoadedPresetId')).toBe(p.id);
   r.actions.setMainVolume(r.get().mainVolume);
   expect(r.get().presetId).toBe(p.id); // no-op is not an edit
-  r.actions.setMainVolume(r.get().mainVolume === 0 ? 1 : 0);
-  expect(r.get().presetId).toBeNull();
-  expect(records.has('lastLoadedPresetId')).toBe(false);
-  expect(createInitialState().presetId).toBeNull();
+  const originalVolume = r.get().mainVolume;
+  r.actions.setMainVolume(originalVolume === 0 ? 1 : 0);
+  expect(r.get().presetId).toBe(p.id);
+  expect(records.get('lastLoadedPresetId')).toBe(p.id);
+  expect(matchingPresetId(p.id, r.get())).toBeNull();
+  const reloaded = createInitialState();
+  expect(reloaded.presetId).toBe(p.id); expect(matchingPresetId(p.id, reloaded)).toBeNull();
+  r.actions.setMainVolume(originalVolume);
+  expect(matchingPresetId(p.id, r.get())).toBe(p.id);
+  expect(matchingPresetId(p.id, createInitialState())).toBe(p.id);
   r.actions.loadPreset(convertPresetToStoreFormat(p), p.id);
   expect(createInitialState().presetId).toBe(p.id);
   r.actions.loadPreset({ mainVolume: r.get().mainVolume }); // even an equal URL has no asserted preset identity
@@ -176,6 +184,7 @@ it('all 1225 ordered transitions and 35 fresh selections preserve partial-patch 
     records.clear();
     const fresh = rig(createInitialState()); fresh.actions.loadPreset(convertPresetToStoreFormat(p, fresh.get()), p.id);
     expect(fresh.get().presetId, p.id).toBe(p.id);
+    expect(matchingPresetId(p.id, fresh.get()), p.id).toBe(p.id);
     fresh.actions.loadPreset(convertPresetToStoreFormat(p, fresh.get()), p.id);
     expect(fresh.get().presetId).toBe(p.id);
     for (const next of presets) {
@@ -184,17 +193,21 @@ it('all 1225 ordered transitions and 35 fresh selections preserve partial-patch 
       r.actions.setTunerOn(true); r.actions.setAuxOutput({enabled:true,volume:8});
       r.actions.loadPreset(convertPresetToStoreFormat(next,r.get()),next.id);
       expect(r.get().presetId, p.id+' → '+next.id).toBe(next.id);
+      expect(matchingPresetId(next.id, r.get()), p.id+' → '+next.id).toBe(next.id);
     }
   }
 });
-it('performance utilities and unchanged writes preserve identity; preset sound changes invalidate', () => {
+it('performance utilities and unchanged writes preserve matching; sound edits retain origin and can revert', () => {
  const r=rig(),p=presets[0];r.actions.loadPreset(convertPresetToStoreFormat(p,r.get()),p.id);
  for(const value of [0,100,50])r.actions.setPitchWheel(value);
  r.actions.setTunerOn(true);r.actions.setAuxOutput({enabled:true,volume:8});r.actions.setIsMainActive(false);r.actions.setMixerExternal({enabled:true,volume:createExternalInputVolumeRange(8)});
  expect(r.get().presetId).toBe(p.id);
  expect(createInitialState().presetId).toBe(p.id);
- r.actions.setModWheel(r.get().modWheel!);expect(r.get().presetId).toBe(p.id);
- r.actions.setModWheel(r.get().modWheel===0?1:0);expect(r.get().presetId).toBeNull();
+ const originalWheel=r.get().modWheel!;
+ r.actions.setModWheel(originalWheel);expect(matchingPresetId(p.id,r.get())).toBe(p.id);
+ r.actions.setModWheel(originalWheel===0?1:0);expect(r.get().presetId).toBe(p.id);expect(matchingPresetId(p.id,r.get())).toBeNull();
+ expect(createInitialState().presetId).toBe(p.id);
+ r.actions.setModWheel(originalWheel);expect(matchingPresetId(p.id,r.get())).toBe(p.id);
 });
 it('historical missing delay defaults and external admission are observable assertions',()=>{
  const p={...presets[0],effects:{delay:{enabled:true}}};
@@ -210,8 +223,28 @@ it.each(['pitch bend and release','tuner enabled','main output disabled','sound 
  if(kind==='tuner enabled')r.actions.setTunerOn(true);
  if(kind==='main output disabled')r.actions.setIsMainActive(false);
  if(kind==='sound edit')r.actions.setMainVolume(r.get().mainVolume===0?1:0);
- const expected=kind==='sound edit'?null:initial.presetId;
+ const expected=initial.presetId;
  expect(r.get().presetId).toBe(expected);
  expect(records.get('lastLoadedPresetId')??null).toBe(expected);
- expect(createInitialState().presetId).toBe(expected);
+ const reloaded=createInitialState();expect(reloaded.presetId).toBe(expected);
+ expect(matchingPresetId(expected,reloaded)).toBe(kind==='sound edit'?null:expected);
+});
+
+it.each(['', 'unknown', '__proto__', 'constructor', 'null', '123', ' classic-minimoog-lead ', '{"id":"classic-minimoog-lead"}'])('rejects invalid saved origin %j without changing the patch', id => {
+ const r=rig(),p=presets[0];r.actions.loadPreset(convertPresetToStoreFormat(p,r.get()),p.id);
+ records.set('lastLoadedPresetId',id);const saved=JSON.parse(records.get('minimoog:synth-settings')!);
+ const state=createInitialState();expect(state.presetId).toBeNull();expect(state.mainVolume).toBe(saved.mainVolume);
+ expect(records.has('lastLoadedPresetId')).toBe(false);
+});
+it('does not infer a previously cleared origin even when a saved patch matches a factory',()=>{
+ const r=rig(),p=presets[0];r.actions.loadPreset(convertPresetToStoreFormat(p,r.get()),p.id);
+ records.delete('lastLoadedPresetId');const state=createInitialState();
+ expect(matchingPresetId(p.id,state)).toBe(p.id);expect(state.presetId).toBeNull();
+});
+it('keeps the visible Aux Output switch classified as sound and separate auxOutput fields excluded',()=>{
+ const r=rig(),p=presets[0];r.actions.loadPreset(convertPresetToStoreFormat(p,r.get()),p.id);
+ const original=r.get().effectsEnabled!;r.actions.setEffectsEnabled(!original);
+ expect(r.get().presetId).toBe(p.id);expect(matchingPresetId(p.id,r.get())).toBeNull();
+ r.actions.setEffectsEnabled(original);r.actions.setAuxOutput({enabled:true,volume:3.25});
+ expect(matchingPresetId(p.id,r.get())).toBe(p.id);
 });

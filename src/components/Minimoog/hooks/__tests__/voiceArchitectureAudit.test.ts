@@ -327,7 +327,7 @@ async function switchPower(h: ReturnType<typeof setup>, change: () => Promise<vo
 
 async function powerControls(h: ReturnType<typeof setup>) {
   vi.mocked(globalThis.AudioContext).mockImplementationOnce(() => h.context);
-  const control = renderHook(useAudioContextManagement, { wrapper: ({ children }) => createElement(ToastContext.Provider, { value: { showToast: vi.fn(), closeToast: vi.fn() } }, children) });
+  const control = renderHook(useAudioContextManagement, { wrapper: ({ children }) => createElement(ToastContext.Provider, { value: { showToast: vi.fn(), closeToast: vi.fn(), removeToast: vi.fn(), setPresentationPaused: vi.fn() } }, children) });
   await switchPower(h, () => control.result.current.onInitialize());
   expect(control.result.current.audioContext).toBe(h.context);
   return control;
@@ -960,7 +960,7 @@ it("unsupported viewport rejects initialization before allocating an AudioContex
   vi.mocked(window.matchMedia).mockReturnValue({ ...window.matchMedia(""), matches: true });
   const constructor = vi.mocked(globalThis.AudioContext);
   constructor.mockClear();
-  const control = renderHook(useAudioContextManagement, { wrapper: ({ children }) => createElement(ToastContext.Provider, { value: { showToast: vi.fn(), closeToast: vi.fn() } }, children) });
+  const control = renderHook(useAudioContextManagement, { wrapper: ({ children }) => createElement(ToastContext.Provider, { value: { showToast: vi.fn(), closeToast: vi.fn(), removeToast: vi.fn(), setPresentationPaused: vi.fn() } }, children) });
   await act(async () => { await control.result.current.initialize(); });
   expect(constructor).not.toHaveBeenCalled();
   expect(control.result.current.audioContext).toBeNull();

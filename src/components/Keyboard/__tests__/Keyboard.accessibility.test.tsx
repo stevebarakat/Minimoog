@@ -7,6 +7,39 @@ vi.mock("@/store/selectors",()=>({useIsSynthDisabled:vi.fn(()=>false)}));
 const synth={triggerAttack:vi.fn(),triggerRelease:vi.fn(),noteOn:vi.fn<(note: string, source: string) => null>(()=>null),noteOff:vi.fn<(note: string, source: string) => null>(()=>null)};
 beforeEach(()=>{vi.clearAllMocks();vi.mocked(useIsSynthDisabled).mockReturnValue(false);});
 function setup(){return render(<Keyboard synth={synth} octaveRange={{min:3,max:5}} extraKeys={0}/>);}
+it.each(["mouse", "touch"])("leaves %s key focus to the browser without suppressing its default", pointerType => {
+  setup();
+  for (const name of ["Piano key C4", "Piano key C sharp 4"]) {
+    const button = screen.getByRole("button", { name });
+    const focus = vi.spyOn(button, "focus");
+    const event = new Event("pointerdown", { bubbles: true, cancelable: true });
+    Object.assign(event, { pointerId: 41, button: 0, pointerType });
+    // JSDOM has no native pointer-focus default. Real modality/outline behavior
+    // is verified in Chromium; here reject both causes of forced focus-visible.
+    expect(fireEvent(button, event)).toBe(true);
+    expect(focus).not.toHaveBeenCalled();
+    contact("pointerup", button, 41);
+    focus.mockRestore();
+  }
+  expect(synth.noteOn.mock.calls).toEqual([["C4", "pointer"], ["C#4", "pointer"]]);
+  expect(synth.noteOff.mock.calls).toEqual([["C4", "pointer"], ["C#4", "pointer"]]);
+});
+
+it("keeps the selected musical note independent of keyboard focus", () => {
+  const h = setup();
+  const focused = screen.getByRole("button", { name: "Piano key C sharp 4" });
+  const sounding = screen.getByRole("button", { name: "Piano key D4" });
+  focused.focus();
+  fireEvent.keyDown(window, { key: "a", code: "KeyA" });
+  expect(synth.noteOn).toHaveBeenCalledExactlyOnceWith("C4", "keyboard");
+  expect(focused).toHaveFocus();
+  fireEvent.keyUp(window, { key: "a", code: "KeyA" });
+  h.rerender(<Keyboard synth={synth} activeKeys="D4" octaveRange={{min:3,max:5}} extraKeys={0}/>);
+  expect(focused).toHaveFocus();
+  expect(focused).toHaveAttribute("aria-pressed", "false");
+  expect(sounding).toHaveAttribute("aria-pressed", "true");
+});
+
 it.each(["Enter"," "])("names white/sharp keys and holds %s until keyup, ignoring repeats",key=>{
   setup();const button=screen.getByTestId("key-C4");expect(button).toHaveAccessibleName("Piano key C4");expect(screen.getByRole("button",{name:"Piano key C sharp 4"})).toBeInTheDocument();
   button.focus();fireEvent.keyDown(button,{key,code:key==="Enter"?"Enter":"Space"});fireEvent.keyDown(button,{key,code:key==="Enter"?"Enter":"Space",repeat:true});

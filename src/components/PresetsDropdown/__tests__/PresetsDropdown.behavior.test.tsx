@@ -6,10 +6,13 @@ Object.defineProperty(navigator, "clipboard", {
 });
 
 import { createMockStore, customRender } from "@/test";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import userEvent from "@testing-library/user-event";
 import PresetsDropdown from "../PresetsDropdown";
+import { presets } from "@/data/presets";
+import { DEFAULT_SYNTH_STATE } from "@/config/constants";
+import { convertPresetToStoreFormat as convertFactory } from "@/utils/presetConversionUtils";
 
 // Mock the store
 vi.mock("@/store/synthStore", () => ({
@@ -281,4 +284,26 @@ describe("PresetsDropdown - User Behavior Tests", () => {
 
     expect(screen.getByText("Presets")).toBeInTheDocument();
   });
+});
+
+it('keeps the trigger compact while exposing origin/status and the selected row badge', async()=>{
+ const p=presets[0];let state=createMockStore({...DEFAULT_SYNTH_STATE,...convertFactory(p,DEFAULT_SYNTH_STATE),presetId:p.id});
+ vi.mocked(useSynthStore).mockImplementation(selector=>selector?selector(state):state);
+ const user=userEvent.setup();const h=customRender(<PresetsDropdown disabled={false}/>,{withToast:true});
+ const trigger=screen.getByRole('button',{name:`Select a preset: ${p.name}, Active`});
+ expect(trigger.textContent?.trim()).toBe('Presets');await user.click(trigger);
+ let origin=within(screen.getByRole('listbox')).getByRole('option',{selected:true});expect(origin).toHaveTextContent(p.name);expect(within(origin).getByText('Active')).toHaveClass('active-label');
+ expect(screen.getByRole('listbox').querySelector('[role="option"]')).toBe(origin);
+ const original=state.mainVolume;state={...state,mainVolume:createVolumeRange(original===0?1:0)};h.rerender(<PresetsDropdown disabled={false}/>);
+ expect(trigger.textContent?.trim()).toBe('Presets');expect(trigger).toHaveAccessibleName(`Select a preset: ${p.name}, Modified`);
+ origin=within(screen.getByRole('listbox')).getByRole('option',{selected:true});expect(within(origin).getByText('Modified')).toHaveClass('inactive-label');
+ state={...state,mainVolume:original};h.rerender(<PresetsDropdown disabled={false}/>);
+ expect(trigger).toHaveAccessibleName(`Select a preset: ${p.name}, Active`);expect(within(origin).getByText('Active')).toBeVisible();
+});
+it('does not badge or invent an origin for a matching custom patch',async()=>{
+ const p=presets[0],state=createMockStore({...DEFAULT_SYNTH_STATE,...convertFactory(p,DEFAULT_SYNTH_STATE),presetId:null});
+ vi.mocked(useSynthStore).mockImplementation(selector=>selector?selector(state):state);
+ customRender(<PresetsDropdown disabled={false}/>,{withToast:true});
+ const trigger=screen.getByRole('button',{name:'Select a preset: Custom patch'});expect(trigger.textContent?.trim()).toBe('Presets');
+ await userEvent.setup().click(trigger);expect(within(screen.getByRole('listbox')).queryByRole('option',{selected:true})).toBeNull();expect(screen.queryByText('Active')).toBeNull();expect(screen.queryByText('Modified')).toBeNull();
 });

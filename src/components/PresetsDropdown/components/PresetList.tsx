@@ -5,13 +5,15 @@ import styles from "../PresetsDropdown.module.css";
 
 type PresetListProps = {
   presets: Preset[];
-  currentPreset: string | null;
+  presetId: string | null | undefined;
+  isModified: boolean;
   onSelect: (preset: Preset) => void;
 };
 
 export function PresetList({
   presets,
-  currentPreset,
+  presetId,
+  isModified,
   onSelect,
 }: PresetListProps) {
   return (
@@ -23,7 +25,7 @@ export function PresetList({
         <Dropdown.Item
           key={preset.id}
           role="option"
-          aria-selected={currentPreset === preset.name}
+          aria-selected={presetId === preset.id}
           className="dropdown-option"
         >
           <Dropdown.ItemButton
@@ -31,7 +33,7 @@ export function PresetList({
             className={cn(
               styles.presetButton,
               "dropdown-button",
-              currentPreset === preset.name && "selected"
+              presetId === preset.id && "selected"
             )}
           >
             <div className={styles.presetHeader}>
@@ -39,8 +41,8 @@ export function PresetList({
                 <span className={cn(styles.presetName, "dropdown-label")}>
                   {preset.name}
                 </span>
-                {currentPreset === preset.name && (
-                  <span className="active-label">Active</span>
+                {presetId === preset.id && (
+                  <span className={isModified ? cn("inactive-label", styles.modifiedLabel) : "active-label"}>{isModified ? "Modified" : "Active"}</span>
                 )}
               </div>
               <span className={cn(styles.presetCategory, "dropdown-label")}>

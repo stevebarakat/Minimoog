@@ -11,6 +11,8 @@ function PresetsDropdown({ disabled }: { disabled: boolean }) {
     selectedCategory,
     setSelectedCategory,
     currentPreset,
+    presetId,
+    isModified,
     handlePresetSelect,
     categories,
     filteredPresets,
@@ -21,7 +23,7 @@ function PresetsDropdown({ disabled }: { disabled: boolean }) {
       <Dropdown.Root
         isOpen={isOpen}
         onToggle={() => setIsOpen(!isOpen)}
-        ariaLabel={`Select a preset: ${currentPreset ?? "Modified patch"}`}
+        ariaLabel={`Select a preset: ${currentPreset ? `${currentPreset}, ${isModified ? "Modified" : "Active"}` : "Custom patch"}`}
         ariaExpanded={isOpen}
         ariaHasPopup="listbox"
         className="dropdown-wrapper"
@@ -31,7 +33,7 @@ function PresetsDropdown({ disabled }: { disabled: boolean }) {
           segmented={true}
           icon={<SlidersHorizontal />}
         >
-          <span>Presets</span> · {currentPreset ?? "Modified patch"}
+          <span>Presets</span>
         </Dropdown.Trigger>
         <Dropdown.Content>
           <CategoryFilter
@@ -46,7 +48,8 @@ function PresetsDropdown({ disabled }: { disabled: boolean }) {
           >
             <PresetList
               presets={filteredPresets}
-              currentPreset={currentPreset}
+              presetId={presetId}
+              isModified={isModified}
               onSelect={handlePresetSelect}
             />
           </Dropdown.Listbox>
