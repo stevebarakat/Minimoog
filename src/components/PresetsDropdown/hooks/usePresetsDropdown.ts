@@ -5,15 +5,17 @@ import { convertPresetToStoreFormat } from "@/utils/data";
 import { logger } from "@/utils/core";
 import { useToast } from "@/components/Toast/hooks/useToast";
 import { track } from "@vercel/analytics";
+import { matchingPresetId } from "@/utils/presetIdentity";
 
 export function usePresetsDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const presetId = useSynthStore(state => state.presetId);
   const currentPreset = presets.find(preset => preset.id === presetId)?.name ?? null;
+  const isModified = useSynthStore(state => Boolean(state.presetId && matchingPresetId(state.presetId, state) !== state.presetId));
   const [error, setError] = useState<string | null>(null);
   const loadPreset = useSynthStore((state) => state.loadPreset);
-  const { showToast } = useToast();
+  const { showToast, removeToast } = useToast();
 
   const filteredPresets: Preset[] = (() => {
     const filtered =
@@ -24,8 +26,8 @@ export function usePresetsDropdown() {
     // Sort to put current preset at the top
     if (currentPreset) {
       return filtered.sort((a, b) => {
-        if (a.name === currentPreset) return -1;
-        if (b.name === currentPreset) return 1;
+        if (a.id === presetId) return -1;
+        if (b.id === presetId) return 1;
         return 0;
       });
     }
@@ -46,12 +48,14 @@ export function usePresetsDropdown() {
 
       setIsOpen(false);
       setError(null);
+      removeToast("preset-load-error");
     } catch (error) {
       logger.error("Preset loading error:", error);
       const msg =
         "Failed to load preset. Please try another preset or reload the page.";
       setError(msg);
-      showToast({ title: "Preset Error", description: msg, variant: "error" });
+      removeToast("preset-load-error");
+      showToast({ id: "preset-load-error", title: "Preset Error", description: msg, variant: "error" });
     }
   };
 
@@ -67,6 +71,8 @@ export function usePresetsDropdown() {
     selectedCategory,
     setSelectedCategory: handleCategoryChange,
     currentPreset,
+    presetId,
+    isModified,
     filteredPresets,
     handlePresetSelect,
     clearActivePreset,

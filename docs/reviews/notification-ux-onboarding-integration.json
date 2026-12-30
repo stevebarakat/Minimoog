@@ -1,0 +1,208 @@
+{
+  "browser": "Chrome/143.0.7499.4",
+  "entry": "http://127.0.0.1:5284/js/index-twv1Poa8.js",
+  "rows": [
+    {
+      "rate": 44100,
+      "actualRate": 44100,
+      "retryFocus": true,
+      "routineDeferred": true,
+      "errorDuringHeldNote": true,
+      "geometry": {
+        "x": 230.875,
+        "y": 502.984375,
+        "width": 1088.234375,
+        "height": 220
+      },
+      "high": 0.029671662414034183,
+      "fallback": 0.056693755452715815,
+      "retainedSharedRecovery": true,
+      "preservedStorage": true
+    },
+    {
+      "rate": 48000,
+      "actualRate": 48000,
+      "retryFocus": true,
+      "routineDeferred": true,
+      "errorDuringHeldNote": true,
+      "geometry": {
+        "x": 230.875,
+        "y": 502.984375,
+        "width": 1088.234375,
+        "height": 220
+      },
+      "high": 0.0457529709289249,
+      "fallback": 0.07901748439033285,
+      "retainedSharedRecovery": true,
+      "preservedStorage": true
+    },
+    {
+      "rate": 96000,
+      "actualRate": 96000,
+      "retryFocus": true,
+      "routineDeferred": true,
+      "errorDuringHeldNote": true,
+      "geometry": {
+        "x": 230.875,
+        "y": 502.984375,
+        "width": 1088.234375,
+        "height": 220
+      },
+      "high": 0.04708993748265481,
+      "fallback": 0.10389753872489814,
+      "retainedSharedRecovery": true,
+      "preservedStorage": true
+    },
+    {
+      "onboardingPrimary": true,
+      "focusContainment": true,
+      "modalDeferral": true,
+      "trustedCompletion": true,
+      "actualRate": 48000
+    },
+    {
+      "width": 1440,
+      "height": 789,
+      "physicalHit": true,
+      "keyboardRecovery": true,
+      "actionHeight": 44,
+      "unsupportedNoAudio": false,
+      "iconOnlyBell": true,
+      "bellWidth": 44,
+      "retainedRecoveryAfterDismiss": true,
+      "singleVisibleFooterGitHub": true,
+      "stack": {
+        "height": 356.75,
+        "scrollHeight": 357,
+        "clientHeight": 357,
+        "maxHeight": 709,
+        "available": 709
+      }
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "physicalHit": true,
+      "keyboardRecovery": true,
+      "actionHeight": 44,
+      "unsupportedNoAudio": false,
+      "iconOnlyBell": true,
+      "bellWidth": 44,
+      "retainedRecoveryAfterDismiss": true,
+      "singleVisibleFooterGitHub": true,
+      "stack": {
+        "height": 356.75,
+        "scrollHeight": 357,
+        "clientHeight": 357,
+        "maxHeight": 688,
+        "available": 688
+      }
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "physicalHit": true,
+      "keyboardRecovery": true,
+      "actionHeight": 44,
+      "unsupportedNoAudio": false,
+      "iconOnlyBell": true,
+      "bellWidth": 44,
+      "retainedRecoveryAfterDismiss": true,
+      "singleVisibleFooterGitHub": true,
+      "stack": {
+        "height": 356.75,
+        "scrollHeight": 357,
+        "clientHeight": 357,
+        "maxHeight": 640,
+        "available": 640
+      }
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "physicalHit": true,
+      "keyboardRecovery": true,
+      "actionHeight": 44,
+      "unsupportedNoAudio": false,
+      "iconOnlyBell": true,
+      "bellWidth": 44,
+      "retainedRecoveryAfterDismiss": true,
+      "singleVisibleFooterGitHub": true,
+      "stack": {
+        "height": 356.75,
+        "scrollHeight": 357,
+        "clientHeight": 357,
+        "maxHeight": 688,
+        "available": 688
+      }
+    },
+    {
+      "width": 800,
+      "height": 600,
+      "physicalHit": true,
+      "keyboardRecovery": true,
+      "actionHeight": 44,
+      "unsupportedNoAudio": false,
+      "iconOnlyBell": true,
+      "bellWidth": 44,
+      "retainedRecoveryAfterDismiss": true,
+      "singleVisibleFooterGitHub": true,
+      "stack": {
+        "height": 356.75,
+        "scrollHeight": 357,
+        "clientHeight": 357,
+        "maxHeight": 520,
+        "available": 520
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "physicalHit": true,
+      "keyboardRecovery": true,
+      "actionHeight": 44,
+      "unsupportedNoAudio": false,
+      "iconOnlyBell": true,
+      "bellWidth": 44,
+      "retainedRecoveryAfterDismiss": true,
+      "singleVisibleFooterGitHub": true,
+      "stack": {
+        "height": 356.75,
+        "scrollHeight": 357,
+        "clientHeight": 357,
+        "maxHeight": 1000,
+        "available": 1000
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "physicalHit": true,
+      "keyboardRecovery": true,
+      "actionHeight": 44,
+      "unsupportedNoAudio": true,
+      "iconOnlyBell": true,
+      "bellWidth": 44,
+      "retainedRecoveryAfterDismiss": true,
+      "singleVisibleFooterGitHub": true,
+      "stack": {
+        "height": 225.265625,
+        "scrollHeight": 225,
+        "clientHeight": 225,
+        "maxHeight": 764,
+        "available": 764
+      }
+    },
+    {
+      "width": 390,
+      "height": 180,
+      "genuineOverflow": true,
+      "trustedScrolling": true,
+      "clientHeight": 100,
+      "scrollHeight": 144,
+      "x": 21,
+      "y": 84,
+      "bottom": 164
+    }
+  ]
+}

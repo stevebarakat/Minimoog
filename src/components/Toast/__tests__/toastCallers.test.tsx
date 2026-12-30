@@ -15,7 +15,7 @@ const closeToast = vi.fn();
 
 function ToastSpy({ children }: { children: ReactNode }) {
   return (
-    <ToastContext.Provider value={{ showToast, closeToast }}>
+    <ToastContext.Provider value={{ showToast, closeToast, removeToast: vi.fn(), setPresentationPaused: vi.fn() }}>
       {children}
     </ToastContext.Provider>
   );

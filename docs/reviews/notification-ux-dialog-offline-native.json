@@ -1,0 +1,71 @@
+{
+  "rows": [
+    {
+      "scenario": "confirmed initial offline readiness is silent",
+      "acknowledgements": 1,
+      "registrationCalls": 1,
+      "loads": 1,
+      "observedIds": [],
+      "cards": [],
+      "bell": null,
+      "entry": "http://localhost:5292/js/index-BTS3zug0.js"
+    },
+    {
+      "scenario": "dismissed update remains actionable; repeated success acknowledgement adds no count or activation",
+      "acknowledgements": 2,
+      "registrationCalls": 1,
+      "loads": 1,
+      "observedIds": [
+        "app-update"
+      ],
+      "cards": [],
+      "bell": "Notifications (1)",
+      "entry": "http://localhost:5292/js/index-BTS3zug0.js"
+    },
+    {
+      "scenario": "explicitly approved update reload completes silently",
+      "acknowledgements": 1,
+      "registrationCalls": 1,
+      "loads": 2,
+      "observedIds": [],
+      "cards": [],
+      "bell": null,
+      "entry": "http://localhost:5292/js/index-BTS3zug0.js"
+    },
+    {
+      "scenario": "meaningful setup failure remains retained after card expiry without retrying registration",
+      "acknowledgements": 0,
+      "registrationCalls": 1,
+      "loads": 1,
+      "observedIds": [
+        "offline-setup"
+      ],
+      "cards": [
+        "offline-setup"
+      ],
+      "bell": "Notifications (1)",
+      "entry": "http://localhost:5293/js/index-BTS3zug0.js"
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Refused to execute script from 'http://localhost:5292/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Refused to execute script from 'http://localhost:5292/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Refused to execute script from 'http://localhost:5293/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled."
+  ],
+  "diagnostics": {
+    "acknowledgements": 0,
+    "registrationCalls": 1,
+    "loads": 1,
+    "observedIds": [
+      "offline-setup"
+    ],
+    "cards": [
+      "offline-setup"
+    ],
+    "bell": "Notifications (1)",
+    "entry": "http://localhost:5293/js/index-BTS3zug0.js"
+  }
+}

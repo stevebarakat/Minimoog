@@ -1,84 +1,197 @@
-.toast {
+.launcher {
   position: fixed;
-  position: relative;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  width: 44px;
+  min-height: 44px;
+  background: #222;
+  border: 1px solid #888;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 14px;
+}
+
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  padding: 1px 4px;
+  min-width: 18px;
+  background: #ffc857;
+  border-radius: 10px;
+  color: #222;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.viewport {
+  position: fixed;
+  top: max(64px, calc(env(safe-area-inset-top) + 52px));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 9999;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  margin: 8px;
-  padding: 16px 32px 16px 16px;
-  width: 100%;
-  min-width: 280px;
-  max-width: 400px;
-  height: fit-content;
-  min-height: 100px;
-  background: var(--color-info);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  width: min(360px, calc(100vw - 32px));
+  max-height: calc(100dvh - max(64px, calc(env(safe-area-inset-top) + 52px)) - max(16px, env(safe-area-inset-bottom)));
+  overflow-y: auto;
+  list-style: none;
+  pointer-events: none;
+}
+
+.toast {
+  position: relative;
+  flex-shrink: 0;
+  height: 80px;
+  overflow: hidden;
+  background: #222;
+  border: 1px solid #888;
+  border-left: 4px solid #aab8d1;
   border-radius: 8px;
-  box-shadow: 0 2px 10px hsl(0deg 0% 0% / 75%);
-  color: hsl(0deg 0% 100%);
-  font-size: 16px;
-  inset: 0;
+  box-shadow: 0 2px 10px hsl(0deg 0% 0% / 60%);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.45;
   pointer-events: auto;
+}
 
-  ul {
-    margin: 4px 0 0;
-    padding: 0;
-    list-style: none;
-  }
+.openCard {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 52px 12px 12px;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
 
-  li {
-    margin-bottom: 8px;
-  }
+.copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
 
-  .title {
-    font-weight: 600;
-  }
+.title,
+.description {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 
-  .description {
-    margin-top: 4px;
-    font-weight: 300;
-  }
+.title {
+  font-size: 16px;
+  font-weight: 600;
+}
 
-  &.error {
-    background: var(--color-error);
-  }
+.description {
+  font-weight: 400;
+}
 
-  &.success {
-    background: var(--color-success);
-  }
+.error {
+  border-left-color: #ff9c89;
+}
 
-  &.info {
-    background: var(--color-info);
-  }
+.success {
+  border-left-color: #9ad4a3;
+}
+
+.info {
+  border-left-color: #aab8d1;
+}
+
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dialogActions button,
+.close,
+.dialogClose {
+  padding: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  color: inherit;
+  font: inherit;
+}
+
+.dialogActions button {
+  margin-top: 6px;
+  border: 1px solid #888;
+  border-radius: 4px;
+}
+
+.dialogActions button[aria-disabled="true"] {
+  cursor: wait;
 }
 
 .close {
   position: absolute;
+  top: 50%;
+  right: 4px;
+  font-size: 24px;
+  transform: translateY(-50%);
+}
+
+.dialogOverlay {
+  position: fixed;
+  z-index: 10000;
+  background: hsl(0deg 0% 0% / 60%);
+  inset: 0;
+}
+
+.dialogContent {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 10001;
+  padding: 24px;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: #222;
+  border: 1px solid #888;
+  border-radius: 8px;
+  box-shadow: 0 4px 24px hsl(0deg 0% 0% / 60%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  transform: translate(-50%, -50%);
+  overflow-wrap: anywhere;
+}
+
+.dialogTitle {
+  margin: 0 36px 16px 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.dialogMessage p {
+  margin: 0 0 12px;
+}
+
+.dialogClose {
+  position: absolute;
   top: 8px;
   right: 8px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 4px;
-  width: 24px;
-  height: 24px;
-  background: none;
-  border: none;
-  border-radius: 4px;
-  color: inherit;
-  font-size: 20px;
-  font-weight: bold;
-  line-height: 1;
-  cursor: pointer;
-  opacity: 0.7;
-  transition: opacity 0.2s ease;
 }
 
-.close:hover {
-  background: rgb(255 255 255 / 10%);
-  opacity: 1;
-}
-
-.close:focus {
-  outline: 2px solid rgb(255 255 255 / 50%);
-  outline-offset: 2px;
+.toast:focus-visible,
+.toast button:focus-visible,
+.launcher:focus-visible,
+.dialogContent button:focus-visible {
+  outline: 3px solid #ffc857;
+  outline-offset: -3px;
 }

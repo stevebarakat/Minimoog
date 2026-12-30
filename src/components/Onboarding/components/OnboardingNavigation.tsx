@@ -4,6 +4,7 @@ import styles from "../Onboarding.module.css";
 import buttonStyles from "@/components/Button/Button.module.css";
 
 type OnboardingNavigationProps = {
+  primaryActionRef?: React.Ref<HTMLButtonElement>;
   totalSteps: number;
   currentStep: number;
   isFirstStep: boolean;
@@ -17,6 +18,7 @@ type OnboardingNavigationProps = {
 };
 
 export function OnboardingNavigation({
+  primaryActionRef,
   totalSteps,
   currentStep,
   isFirstStep,
@@ -49,6 +51,7 @@ export function OnboardingNavigation({
           <Button
             className={cn(buttonStyles.button, buttonStyles.secondary)}
             onClick={onComplete}
+            ref={primaryActionRef}
           >
             Get Started
           </Button>
@@ -56,6 +59,7 @@ export function OnboardingNavigation({
           <Button
             className={cn(buttonStyles.button, buttonStyles.secondary)}
             onClick={onNext}
+            ref={primaryActionRef}
           >
             Next
           </Button>

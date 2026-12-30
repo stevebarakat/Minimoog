@@ -1,0 +1,137 @@
+{
+  "fromMergedMain": [
+    {
+      "security": {
+        "offlineCsp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+        "noMeta": true
+      },
+      "origin": "http://localhost:5290",
+      "legacy": false,
+      "oldActivePreserved": true,
+      "failedInstallRejected": true,
+      "notificationUpdateDismissalVerified": false,
+      "oldWindowReloaded": true,
+      "actualRate": 48000,
+      "high": 0.05190471400655387,
+      "low": 0.0007197700609583744,
+      "url": "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js?v=e4fc4fb291bcebcd",
+      "registration": [
+        "overload-meter-processor",
+        "overload-meter-processor",
+        "pink-noise-processor",
+        "white-noise-processor",
+        "white-noise-processor",
+        "white-noise-processor",
+        "delay-processor",
+        "huovilainen-worklet-processor-optimized"
+      ],
+      "ready": true,
+      "caches": [
+        "minimoog-release-bfcbaea0a02bcf1e",
+        "minimoog-release-6f423bfbb77b2a7e"
+      ],
+      "offline": true,
+      "delayEvidence": null
+    },
+    {
+      "security": {
+        "offlineCsp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+        "noMeta": true
+      },
+      "origin": "http://localhost:5291",
+      "legacy": true,
+      "oldActivePreserved": true,
+      "failedInstallRejected": true,
+      "notificationUpdateDismissalVerified": false,
+      "oldWindowReloaded": true,
+      "actualRate": 48000,
+      "high": 0.045474851984315036,
+      "low": 0.0003862931949157582,
+      "url": "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js?v=e4fc4fb291bcebcd",
+      "registration": [
+        "overload-meter-processor",
+        "overload-meter-processor",
+        "pink-noise-processor",
+        "white-noise-processor",
+        "white-noise-processor",
+        "white-noise-processor",
+        "delay-processor",
+        "huovilainen-worklet-processor-optimized"
+      ],
+      "ready": true,
+      "caches": [
+        "minimoog-release-6f423bfbb77b2a7e"
+      ],
+      "offline": true,
+      "delayEvidence": null
+    }
+  ],
+  "fromCurrentNotificationUIFixture": [
+    {
+      "security": {
+        "offlineCsp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+        "noMeta": true
+      },
+      "origin": "http://localhost:5300",
+      "legacy": false,
+      "oldActivePreserved": true,
+      "failedInstallRejected": true,
+      "notificationUpdateDismissalVerified": true,
+      "oldWindowReloaded": true,
+      "actualRate": 48000,
+      "high": 0.062335285610673676,
+      "low": 0.0007650791239725676,
+      "url": "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js?v=e4fc4fb291bcebcd",
+      "registration": [
+        "overload-meter-processor",
+        "overload-meter-processor",
+        "pink-noise-processor",
+        "white-noise-processor",
+        "white-noise-processor",
+        "white-noise-processor",
+        "delay-processor",
+        "huovilainen-worklet-processor-optimized"
+      ],
+      "ready": true,
+      "caches": [
+        "minimoog-release-a69b8c5f49c370ac",
+        "minimoog-release-6f423bfbb77b2a7e"
+      ],
+      "offline": true,
+      "delayEvidence": null
+    },
+    {
+      "security": {
+        "offlineCsp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+        "noMeta": true
+      },
+      "origin": "http://localhost:5301",
+      "legacy": true,
+      "oldActivePreserved": true,
+      "failedInstallRejected": true,
+      "notificationUpdateDismissalVerified": true,
+      "oldWindowReloaded": true,
+      "actualRate": 48000,
+      "high": 0.04591427855244297,
+      "low": 0.0003681373102792072,
+      "url": "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js?v=e4fc4fb291bcebcd",
+      "registration": [
+        "overload-meter-processor",
+        "overload-meter-processor",
+        "pink-noise-processor",
+        "white-noise-processor",
+        "white-noise-processor",
+        "white-noise-processor",
+        "delay-processor",
+        "huovilainen-worklet-processor-optimized"
+      ],
+      "ready": true,
+      "caches": [
+        "minimoog-release-6f423bfbb77b2a7e"
+      ],
+      "offline": true,
+      "delayEvidence": null
+    }
+  ],
+  "fixtureNote": "The current-UI fixture copies the final built app and changes only its generated worker release identity. Production worker source/algorithm is unchanged; the candidate serves the genuine final release manifest."
+}

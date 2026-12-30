@@ -1,5 +1,5 @@
-import { createPortal } from "react-dom";
 import { MidiStatus } from "@/components/Toolbar/components/MidiStatus";
+import { StatusNotifications } from "./components/StatusNotifications";
 import { memo, useEffect, useLayoutEffect } from "react";
 import { useKeyboardState } from "@/store/selectors";
 import Container from "../Container";
@@ -18,7 +18,7 @@ import styles from "./Minimoog.module.css";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { useFirstClickDetection } from "@/hooks/useFirstClickDetection";
 
-const Minimoog = memo(function Minimoog({ midiStatusTarget }: { midiStatusTarget?: HTMLDivElement | null }) {
+const Minimoog = memo(function Minimoog() {
   const isMobile = useIsMobile();
   const { activeKeys } = useKeyboardState();
 
@@ -84,39 +84,16 @@ const Minimoog = memo(function Minimoog({ midiStatusTarget }: { midiStatusTarget
   const safeActiveKeys =
     typeof activeKeys === "string" ? activeKeys : activeKeys?.note || null;
 
-  const sharedLinkNotice = (
-    sharedLink.status !== "none" && (
-      <aside aria-label="Shared settings link" className={styles.sharedLink}>
-        <div role="status" aria-live="polite" aria-atomic="true" className={styles.sharedLinkMessage}>
-          <p>
-            {sharedLink.status === "unsupported"
-              ? "This link version is not supported. No settings from this link were applied."
-              : sharedLink.usingSavedEdits
-                ? "Loaded saved settings that differ from the original patch in this link. Later edits are saved when browser storage is available; Save Settings shares the current patch."
-                : "This link represents the original patch. Later edits are saved separately in this browser when storage is available."}
-          </p>
-          {sharedLink.historyWarning && <p>Reload protection is unavailable. Reloading may restore the original patch. Copy your edits with Save Settings before leaving.</p>}
-          {sharedLink.persistenceWarning && <p>Your current patch could not be verified in browser storage. Edits may be lost after leaving. Copy your edits with Save Settings.</p>}
-        </div>
-        <button type="button" onClick={event => {
-          event.stopPropagation();
-          sharedLink.openWithoutLink();
-        }}>
-          Open without this link
-        </button>
-      </aside>
-    )
-  );
+  const notifications = <StatusNotifications link={sharedLink} engineError={engineError}/>;
 
   // Keep link recovery available even where the instrument is hidden (width <= 760px)
   // Tablets (761px-979px) and desktop (980px+) are supported
-  if (isMobile) return sharedLinkNotice;
+  if (isMobile) return notifications;
 
   return (
     <>
-      {engineError && <p role="alert" className={styles.engineError}>{engineError}</p>}
-      {sharedLinkNotice}
-      {midi && midiStatusTarget && createPortal(<MidiStatus {...midi} />, midiStatusTarget)}
+      {notifications}
+      {midi && <MidiStatus {...midi}/>}
       <Container className={styles.container}>
         <Side />
         <div className={styles.synth}>

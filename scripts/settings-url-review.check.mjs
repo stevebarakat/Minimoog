@@ -27,7 +27,12 @@ async function until(expression) {
   while (Date.now() < end) { try { if (await evaluate(expression)) return; } catch { /* navigation can destroy an old execution context */ } await wait(25); }
   throw Error('Native readiness timeout: ' + expression);
 }
-const ready = () => until(`document.readyState==='complete' && !!document.querySelector('[aria-label="Shared settings link"]')`);
+const ready = async () => {
+ if(historical) return until(`document.readyState==='complete' && !!document.querySelector('[aria-label="Shared settings link"]')`);
+ await until(`document.readyState==='complete' && !!document.querySelector('[aria-label^="Notifications ("]')`);
+ if(!await evaluate(`!!document.querySelector('[aria-label="Shared settings link"]')`)) await pointer('[aria-label^="Notifications ("]');
+ await until(`!!document.querySelector('[aria-label="Shared settings link"]')`);
+};
 async function navigate(url) {
   // Invalidate the old DOM before asking the browser to commit another document.
   await evaluate('document.documentElement.dataset.leaving="true"');
@@ -39,7 +44,7 @@ async function reload() {
   await send('Page.reload');
   await until(`!document.documentElement.dataset.leaving && document.readyState==='complete'`);
 }
-const recovery = `[aria-label="Shared settings link"] button`;
+const recovery = historical ? `[aria-label="Shared settings link"] button` : `[data-notification-action="shared-link"]`;
 async function key(key, code, virtual, modifiers = 0) {
   await send('Page.bringToFront');
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: virtual, modifiers, ...(key === 'Enter' || key === ' ' ? {text:key==='Enter'?'\r':' ',unmodifiedText:key==='Enter'?'\r':' '} : {}) });
@@ -48,7 +53,11 @@ async function key(key, code, virtual, modifiers = 0) {
 async function hit(selector, scroll = true) {
   return evaluate(`(()=>{const b=document.querySelector(${JSON.stringify(selector)});if(!b)throw Error('missing target');${scroll ? "b.scrollIntoView({block:'center'});" : ''}const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,h=document.elementFromPoint(x,y),s=getComputedStyle(b);return {x,y,width:r.width,height:r.height,hit:b===h||b.contains(h),hitTag:h?.tagName,font:s.fontSize,outline:s.outlineStyle,outlineWidth:s.outlineWidth,visible:x>=0&&y>=0&&x<innerWidth&&y<innerHeight};})()`);
 }
+async function openRecovery() {
+  if (!historical && !await evaluate(`!!document.querySelector('[data-notification-detail="shared-link"]')`)) await pointer('[data-notification-open="shared-link"]');
+}
 async function pointer(selector, scroll = true) {
+  if (!historical && selector === recovery) await openRecovery();
   const rect = await hit(selector, scroll);
   assert.ok(rect.hit && rect.visible, 'physical hit target ' + JSON.stringify(rect));
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: rect.x, y: rect.y });
@@ -159,16 +168,16 @@ try {
         await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 761 });
         for (const query of historical ? ['?v=99'] : ['?v=1&main_volume=0', '?v=99']) {
           await fresh(app + '/' + query);
-          const rect = await hit(recovery, false);
-          const layout = await evaluate(`(()=>{const b=document.querySelector(${JSON.stringify(recovery)}),n=b.closest('aside'),r=n.getBoundingClientRect(),footer=[...document.querySelectorAll('a')].find(a=>a.href.includes('NOTICE.html'))?.parentElement?.parentElement?.getBoundingClientRect(),instrument=document.querySelector('[data-testid="power-button"]')?n.nextElementSibling?.getBoundingClientRect():null;return {font:getComputedStyle(n).fontSize,notice:{top:r.top,bottom:r.bottom},live:!!n.querySelector('[role="status"][aria-live="polite"]'),buttonOutsideLive:!b.closest('[role="status"]'),footerTop:footer?.top,instrumentTop:instrument?.top};})()`);
-          if (historical) { rows.push({ kind: 'historical-layout', rate, width, height, rect, layout }); continue; }
-          assert.ok(rect.hit && rect.visible && rect.height >= 44 && parseFloat(rect.font) >= 16);
-          assert.ok(layout.live && layout.buttonOutsideLive && layout.notice.bottom <= layout.footerTop);
-          if(layout.instrumentTop!==undefined)assert.ok(layout.notice.bottom <= layout.instrumentTop);
+          await openRecovery();
+          const rect = await hit(recovery);
+          const layout = await evaluate(`(()=>{const b=document.querySelector(${JSON.stringify(recovery)}),n=b.closest('[data-notification-detail]')??b.closest('[data-notification-id]')??b.closest('aside'),v=document.querySelector('[data-notification-viewport]'),r=n.getBoundingClientRect();return {font:getComputedStyle(n).fontSize,notice:{top:r.top,bottom:r.bottom},live:!!n.querySelector('[role="status"]'),buttonOutsideLive:!b.closest('[role="status"]'),floating:!!v&&getComputedStyle(v).position==='fixed'};})()`);
+          assert.ok(rect.hit && rect.visible && rect.height >= 44 && parseFloat(rect.font) >= (historical?16:14));
+          assert.ok(layout.live && layout.buttonOutsideLive && (historical||layout.floating));
           for (const action of ['pointer', 'Enter', 'Space']) {
             phase = JSON.stringify({rate,width,height,query,action});
             console.log('Input', phase);
             if (action !== 'pointer') { await fresh(app + '/' + query); }
+            await openRecovery();
             await evaluate(`{const b=document.querySelector(${JSON.stringify(recovery)});for(const type of ['pointerdown','click','keydown']) b.addEventListener(type,e=>reportInteraction(JSON.stringify({type:e.type,trusted:e.isTrusted,key:e.key})));}`);
             let focus;
             const storageBefore = await evaluate(`Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))`);
@@ -211,8 +220,9 @@ try {
         const edited = await edit(rate), before = await evaluate('history.state');
         serveOld = false;
         await evaluate(`navigator.serviceWorker.getRegistration().then(r=>r.update()).then(()=>true)`);
-        await until(`!![...document.querySelectorAll('button')].find(b=>b.textContent==='Update and reload')`);
-        const update = `[aria-label="App updates"] button`;
+        await until(`!!document.querySelector('[data-notification-open="app-update"]')||!![...document.querySelectorAll('button')].find(b=>b.textContent==='Update and reload')`);
+        if(await evaluate(`!!document.querySelector('[data-notification-open="app-update"]')`))await pointer('[data-notification-open="app-update"]');
+        const update = `[data-notification-action="app-update"], [aria-label="App updates"] button`;
         await pointer(update);
         await until(`!!navigator.serviceWorker.controller && !!document.querySelector('[aria-label="Shared settings link"]') && performance.getEntriesByType('navigation')[0].type==='reload'`);
         assert.equal((await saved()).mainVolume, edited);

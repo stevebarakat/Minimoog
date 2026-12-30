@@ -1,0 +1,120 @@
+{
+  "base": "a866ece",
+  "rows": [
+    {
+      "mutation": "historical-callers-and-provider",
+      "exitCode": 1,
+      "failedAssertions": [
+        {
+          "title": "'Copy link' reannounces expired failures, renews visible failures and clears only its own error on success",
+          "messages": [
+            "Error: expect(received).toBeVisible()\n\nreceived value must be an HTMLElement or an SVGElement.\nReceived has type:  Null\nReceived has value: null\n    at Proxy.expectWrapper (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1734:36)\n    at Proxy.<anonymous> (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1029:14)\n    at Proxy.methodWrapper (file:///Users/sb/Dev/Minimoog/node_modules/chai/index.js:1686:25)\n    at /private/tmp/minimoog-consolidated/src/components/Toast/__tests__/explicitActionNotifications.test.tsx:71:43\n    at file:///Users/sb/Dev/Minimoog/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+          ]
+        },
+        {
+          "title": "'Load preset' reannounces expired failures, renews visible failures and clears only its own error on success",
+          "messages": [
+            "Error: expect(received).toBeVisible()\n\nreceived value must be an HTMLElement or an SVGElement.\nReceived has type:  Null\nReceived has value: null\n    at Proxy.expectWrapper (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1734:36)\n    at Proxy.<anonymous> (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1029:14)\n    at Proxy.methodWrapper (file:///Users/sb/Dev/Minimoog/node_modules/chai/index.js:1686:25)\n    at /private/tmp/minimoog-consolidated/src/components/Toast/__tests__/explicitActionNotifications.test.tsx:71:43\n    at file:///Users/sb/Dev/Minimoog/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+          ]
+        },
+        {
+          "title": "'Save current state as preset' reannounces expired failures, renews visible failures and clears only its own error on success",
+          "messages": [
+            "Error: expect(received).toBeVisible()\n\nreceived value must be an HTMLElement or an SVGElement.\nReceived has type:  Null\nReceived has value: null\n    at Proxy.expectWrapper (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1734:36)\n    at Proxy.<anonymous> (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1029:14)\n    at Proxy.methodWrapper (file:///Users/sb/Dev/Minimoog/node_modules/chai/index.js:1686:25)\n    at /private/tmp/minimoog-consolidated/src/components/Toast/__tests__/explicitActionNotifications.test.tsx:71:43\n    at file:///Users/sb/Dev/Minimoog/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+          ]
+        },
+        {
+          "title": "'External Input' reannounces expired failures, renews visible failures and clears only its own error on success",
+          "messages": [
+            "Error: expect(received).toBeVisible()\n\nreceived value must be an HTMLElement or an SVGElement.\nReceived has type:  Null\nReceived has value: null\n    at Proxy.expectWrapper (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1734:36)\n    at Proxy.<anonymous> (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1029:14)\n    at Proxy.methodWrapper (file:///Users/sb/Dev/Minimoog/node_modules/chai/index.js:1686:25)\n    at /private/tmp/minimoog-consolidated/src/components/Toast/__tests__/explicitActionNotifications.test.tsx:71:43\n    at file:///Users/sb/Dev/Minimoog/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+          ]
+        },
+        {
+          "title": "copy and preset-load errors have separate ownership despite sharing a title",
+          "messages": [
+            "AssertionError: expected [ <li tabindex=\"0\" \u2026(7)>\u2026(3)</li> ] to have a length of 2 but got 1\n    at Proxy.<anonymous> (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1257:20)\n    at Proxy.<anonymous> (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1029:14)\n    at Proxy.methodWrapper (file:///Users/sb/Dev/Minimoog/node_modules/chai/index.js:1686:25)\n    at /private/tmp/minimoog-consolidated/src/components/Toast/__tests__/explicitActionNotifications.test.tsx:88:69\n    at file:///Users/sb/Dev/Minimoog/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+          ]
+        }
+      ]
+    },
+    {
+      "mutation": "reuse-cleared-card-key",
+      "exitCode": 1,
+      "failedAssertions": [
+        {
+          "title": "'Copy link' reannounces expired failures, renews visible failures and clears only its own error on success",
+          "messages": [
+            "Error: expect(received).toBeVisible()\n\nreceived value must be an HTMLElement or an SVGElement.\nReceived has type:  Null\nReceived has value: null\n    at Proxy.expectWrapper (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1734:36)\n    at Proxy.<anonymous> (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1029:14)\n    at Proxy.methodWrapper (file:///Users/sb/Dev/Minimoog/node_modules/chai/index.js:1686:25)\n    at /private/tmp/minimoog-consolidated/src/components/Toast/__tests__/explicitActionNotifications.test.tsx:74:35\n    at file:///Users/sb/Dev/Minimoog/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+          ]
+        },
+        {
+          "title": "'Load preset' reannounces expired failures, renews visible failures and clears only its own error on success",
+          "messages": [
+            "Error: expect(received).toBeVisible()\n\nreceived value must be an HTMLElement or an SVGElement.\nReceived has type:  Null\nReceived has value: null\n    at Proxy.expectWrapper (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1734:36)\n    at Proxy.<anonymous> (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1029:14)\n    at Proxy.methodWrapper (file:///Users/sb/Dev/Minimoog/node_modules/chai/index.js:1686:25)\n    at /private/tmp/minimoog-consolidated/src/components/Toast/__tests__/explicitActionNotifications.test.tsx:74:35\n    at file:///Users/sb/Dev/Minimoog/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+          ]
+        },
+        {
+          "title": "'Save current state as preset' reannounces expired failures, renews visible failures and clears only its own error on success",
+          "messages": [
+            "Error: expect(received).toBeVisible()\n\nreceived value must be an HTMLElement or an SVGElement.\nReceived has type:  Null\nReceived has value: null\n    at Proxy.expectWrapper (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1734:36)\n    at Proxy.<anonymous> (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1029:14)\n    at Proxy.methodWrapper (file:///Users/sb/Dev/Minimoog/node_modules/chai/index.js:1686:25)\n    at /private/tmp/minimoog-consolidated/src/components/Toast/__tests__/explicitActionNotifications.test.tsx:74:35\n    at file:///Users/sb/Dev/Minimoog/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+          ]
+        }
+      ]
+    },
+    {
+      "mutation": "copy-success-stale-error",
+      "exitCode": 1,
+      "failedAssertions": [
+        {
+          "title": "'Copy link' reannounces expired failures, renews visible failures and clears only its own error on success",
+          "messages": [
+            "AssertionError: expected <li tabindex=\"0\" \u2026(7)>\u2026(3)</li> to be null\n    at /private/tmp/minimoog-consolidated/src/components/Toast/__tests__/explicitActionNotifications.test.tsx:79:23\n    at file:///Users/sb/Dev/Minimoog/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+          ]
+        },
+        {
+          "title": "copy and preset-load errors have separate ownership despite sharing a title",
+          "messages": [
+            "AssertionError: expected [ \u2026(2) ] to have a length of 1 but got 2\n    at Proxy.<anonymous> (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1257:20)\n    at Proxy.<anonymous> (file:///Users/sb/Dev/Minimoog/node_modules/@vitest/expect/dist/index.js:1029:14)\n    at Proxy.methodWrapper (file:///Users/sb/Dev/Minimoog/node_modules/chai/index.js:1686:25)\n    at /private/tmp/minimoog-consolidated/src/components/Toast/__tests__/explicitActionNotifications.test.tsx:90:69\n    at file:///Users/sb/Dev/Minimoog/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+          ]
+        }
+      ]
+    },
+    {
+      "mutation": "load-success-stale-error",
+      "exitCode": 1,
+      "failedAssertions": [
+        {
+          "title": "'Load preset' reannounces expired failures, renews visible failures and clears only its own error on success",
+          "messages": [
+            "AssertionError: expected <li tabindex=\"0\" \u2026(7)>\u2026(3)</li> to be null\n    at /private/tmp/minimoog-consolidated/src/components/Toast/__tests__/explicitActionNotifications.test.tsx:79:23\n    at file:///Users/sb/Dev/Minimoog/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+          ]
+        }
+      ]
+    },
+    {
+      "mutation": "save-success-stale-error",
+      "exitCode": 1,
+      "failedAssertions": [
+        {
+          "title": "'Save current state as preset' reannounces expired failures, renews visible failures and clears only its own error on success",
+          "messages": [
+            "AssertionError: expected <li tabindex=\"0\" \u2026(7)>\u2026(3)</li> to be null\n    at /private/tmp/minimoog-consolidated/src/components/Toast/__tests__/explicitActionNotifications.test.tsx:79:23\n    at file:///Users/sb/Dev/Minimoog/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+          ]
+        }
+      ]
+    },
+    {
+      "mutation": "microphone-retry-stale-error",
+      "exitCode": 1,
+      "failedAssertions": [
+        {
+          "title": "'External Input' reannounces expired failures, renews visible failures and clears only its own error on success",
+          "messages": [
+            "AssertionError: expected <li tabindex=\"0\" \u2026(7)>\u2026(3)</li> to be null\n    at /private/tmp/minimoog-consolidated/src/components/Toast/__tests__/explicitActionNotifications.test.tsx:79:23\n    at file:///Users/sb/Dev/Minimoog/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+          ]
+        }
+      ]
+    }
+  ],
+  "restoredByteForByte": true
+}

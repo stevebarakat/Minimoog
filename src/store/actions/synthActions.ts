@@ -41,7 +41,7 @@ function setWithSave(
 ) {
   set((state: SynthState) => {
     const newState = { ...state, ...updater(state) };
-    if (state.presetId && matchingPresetId(state.presetId, newState) !== state.presetId) { newState.presetId = null; }
+    // presetId records the origin; sound matching is derived by the display.
     savePresetIdentity(newState.presetId ?? null);
     saveSynthState(newState);
     return newState;

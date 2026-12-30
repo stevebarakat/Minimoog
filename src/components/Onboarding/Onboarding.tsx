@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { useOnboarding } from "./hooks/useOnboarding";
+import type { useOnboarding } from "./hooks/useOnboarding";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { useTargetElement } from "./hooks/useTargetElement";
 import { useViewportTracking } from "./hooks/useViewportTracking";
@@ -8,7 +8,7 @@ import { OnboardingHighlight } from "./components/OnboardingHighlight";
 import { ONBOARDING_STEPS } from "./data";
 import { calculateTooltipPosition } from "./utils";
 
-export function Onboarding() {
+export function Onboarding({ onboarding }: { onboarding: ReturnType<typeof useOnboarding> }) {
   const {
     isVisible,
     currentStep,
@@ -18,7 +18,7 @@ export function Onboarding() {
     previousStep,
     closeOnboarding,
     goToStep,
-  } = useOnboarding(ONBOARDING_STEPS.length);
+  } = onboarding;
 
   const step = ONBOARDING_STEPS[currentStep];
   const isFirstStep = currentStep === 0;

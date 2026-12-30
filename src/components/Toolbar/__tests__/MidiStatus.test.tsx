@@ -1,19 +1,33 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { ToastProvider } from "@/components/Toast/ToastProvider";
 import { MidiStatus } from "../components/MidiStatus";
 const base={permissionState:"granted" as const,error:null,isRetrying:false,connectedInputs:2,resetMidiState:vi.fn()};
-it("reports connected, disconnected and unsupported MIDI without a retry until an error",()=>{
-  const h=render(<MidiStatus {...base}/>);expect(screen.getByRole("status")).toHaveTextContent("2 input(s)");
-  h.rerender(<MidiStatus {...base} connectedInputs={0}/>);expect(screen.getByRole("status")).toHaveTextContent("0 input(s)");
-  h.rerender(<MidiStatus {...base} permissionState="unsupported"/>);expect(screen.getByRole("status")).toHaveTextContent("not supported");expect(screen.queryByRole("button")).toBeNull();
+const view=(props: React.ComponentProps<typeof MidiStatus>)=><ToastProvider><MidiStatus {...props}/></ToastProvider>;
+it("keeps normal connected and zero-device status quiet; unsupported is informational",()=>{
+ const h=render(view(base));expect(screen.queryByRole("listitem")).toBeNull();
+ h.rerender(view({...base,connectedInputs:0}));
+ expect(screen.getByRole("listitem",{name:"MIDI"})).toHaveTextContent("disconnected");
+ h.unmount();
+ const fresh=render(view({...base,connectedInputs:0}));
+ expect(screen.queryByRole("listitem")).toBeNull();
+ fresh.rerender(view({...base,permissionState:"unsupported",connectedInputs:0}));
+ expect(screen.getByRole("listitem",{name:"MIDI"})).toHaveTextContent("not supported");
+ expect(screen.queryByRole("button",{name:"Retry MIDI access"})).toBeNull();
 });
 it("keeps retry focused through pending, error and success and ignores duplicate pending attempts",()=>{
-  const retry=vi.fn(),h=render(<MidiStatus {...base} error="Access denied" resetMidiState={retry}/>);
-  const button=screen.getByRole("button",{name:"Retry MIDI access"});button.focus();fireEvent.click(button);expect(retry).toHaveBeenCalledTimes(1);
-  h.rerender(<MidiStatus {...base} isRetrying resetMidiState={retry}/>);
-  expect(screen.getByRole("status")).toHaveTextContent("Connecting");expect(button).toHaveFocus();expect(button).toHaveAttribute("aria-disabled","true");
-  fireEvent.click(button);expect(retry).toHaveBeenCalledTimes(1);
-  h.rerender(<MidiStatus {...base} error="Retry failed" resetMidiState={retry}/>);expect(button).toHaveFocus();expect(screen.getByRole("status")).toHaveTextContent("Retry failed");
-  h.rerender(<MidiStatus {...base} resetMidiState={retry}/>);expect(button).toHaveFocus();expect(button).toHaveAttribute("aria-disabled","false");
-  expect(screen.getByRole("status")).not.toContainElement(button);
+ const retry=vi.fn(),h=render(view({...base,error:"Access denied",resetMidiState:retry}));
+ fireEvent.click(screen.getByRole("button",{name:"Open MIDI access details"}));
+ const dialog=screen.getByRole("dialog",{name:"MIDI access"});
+ const button=screen.getByRole("button",{name:"Retry MIDI access"});button.focus();fireEvent.click(button);expect(retry).toHaveBeenCalledTimes(1);
+ h.rerender(view({...base,permissionState:"unknown",resetMidiState:retry}));
+ expect(button).toHaveAttribute("aria-disabled","true");fireEvent.click(button);expect(retry).toHaveBeenCalledTimes(1);
+ h.rerender(view({...base,isRetrying:true,resetMidiState:retry}));
+ expect(dialog).toHaveTextContent("Connecting");expect(button).toHaveFocus();expect(button).toHaveAttribute("aria-disabled","true");
+ fireEvent.click(button);expect(retry).toHaveBeenCalledTimes(1);
+ h.rerender(view({...base,error:"Retry failed",resetMidiState:retry}));
+ expect(dialog).toHaveTextContent("Retry failed");expect(button).toHaveFocus();
+ h.rerender(view({...base,resetMidiState:retry}));
+ expect(button).toHaveFocus();expect(button).toHaveAttribute("aria-disabled","false");
+ expect(within(dialog).getByRole("status")).not.toContainElement(button);
 });

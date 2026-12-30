@@ -83,13 +83,17 @@ try {for(const rate of [44100,48000,96000]){const i=await send('Page.addScriptTo
  const name=await evaluate(`document.querySelector('[aria-label^="Select a preset"]').getAttribute('aria-label')`);assert.ok(!name.includes('Modified'));
  assert.equal(await evaluate(`localStorage.getItem('lastLoadedPresetId')`),null);await power(rate);
  if(kind==='pitch'){
- const p=await hit('[role="slider"][aria-label="Pitch"]');await send('Input.dispatchMouseEvent',{type:'mousePressed',x:p.x,y:p.y,button:'left',clickCount:1});
- await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:p.x,y:p.y-30,buttons:1});await until(`JSON.parse(localStorage.getItem('minimoog:synth-settings')).pitchWheel!==50`);
- await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:p.x,y:p.y-30,button:'left',clickCount:1});await until(`JSON.parse(localStorage.getItem('minimoog:synth-settings')).pitchWheel===50`);
+ // Exercise the supported keyboard bend/release path; the old drag fixture
+ // could remain centered without ever generating a nonzero bend.
+ await evaluate(`(async()=>{const p=document.querySelector('[role="slider"][aria-label="Pitch"]');p.focus();await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);p.focus();return true;})()`);
+ await send('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowUp',code:'ArrowUp',windowsVirtualKeyCode:38});
+ await until(`JSON.parse(localStorage.getItem('minimoog:synth-settings')).pitchWheel!==50`);
+ await send('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowUp',code:'ArrowUp',windowsVirtualKeyCode:38});
+ await until(`JSON.parse(localStorage.getItem('minimoog:synth-settings')).pitchWheel===50`);
  }else if(kind==='tuner')await pointer('[role="button"][aria-label="Tuner"]');else if(kind==='main-output')await pointer('[role="button"][aria-label="Main Output"]');else await edit(rate);
- const expected=kind==='sound'?'Select a preset: Modified patch':name;
+ const expected=kind==='sound'?name.replace(/, Active$/,', Modified'):name;
  await until(`document.querySelector('[aria-label^="Select a preset"]').getAttribute('aria-label')===${JSON.stringify(expected)}`);
- const id=await evaluate(`localStorage.getItem('lastLoadedPresetId')`);assert.equal(id===null,kind==='sound');
+ const id=await evaluate(`localStorage.getItem('lastLoadedPresetId')`);assert.ok(id,'startup origin persists for utility and sound writes');
  await reload();await ready();assert.equal(await evaluate(`document.querySelector('[aria-label^="Select a preset"]').getAttribute('aria-label')`),expected);
  rows.push({kind,rate,persistedId:id,name:expected,reload:true});
  }}finally{await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:i.identifier});}}}

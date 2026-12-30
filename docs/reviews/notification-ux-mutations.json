@@ -1,0 +1,17 @@
+[
+  {
+    "mutation": "defer-actionable-errors",
+    "rejected": true,
+    "test": "defers routine messages"
+  },
+  {
+    "mutation": "lose-dismissed-shared-link",
+    "rejected": true,
+    "test": "retains shared-patch"
+  },
+  {
+    "mutation": "activate-update-without-consent",
+    "rejected": true,
+    "test": "never activates a dismissed update"
+  }
+]

@@ -34,7 +34,7 @@ export function useAudioContext() {
   );
   const [error, setError] = useState<string | null>(null);
   const setAudioContext = useSynthStore((state) => state.setAudioContext);
-  const { showToast } = useToast();
+  const { showToast, removeToast } = useToast();
 
   const initialize = async () => {
     if (window.matchMedia("(max-width: 760px)").matches) return;
@@ -115,12 +115,15 @@ export function useAudioContext() {
         context: audioContextRef.current,
       });
       setError(null);
+      removeToast("audio-context");
     } catch (error) {
       logger.error("Error initializing AudioContext:", error);
       const msg =
         "Failed to initialize audio engine. Please check your browser settings and try again.";
       setError(msg);
-      showToast({ title: "Audio Error", description: msg, variant: "error" });
+      // A fresh explicit initialization attempt may fail with the same message.
+      removeToast("audio-context");
+      showToast({ id: "audio-context", title: "Audio Error", description: msg, variant: "error" });
       setAudioContext({
         isReady: false,
         error: msg,

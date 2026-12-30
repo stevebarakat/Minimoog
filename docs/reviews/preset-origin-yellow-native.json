@@ -1,0 +1,23 @@
+{
+  "rows": [
+    {
+      "rate": 48000,
+      "actualRate": 48000,
+      "factories": 1,
+      "triggerWidth": 138.109375,
+      "triggerText": "Presets",
+      "activeModifiedReverted": true,
+      "modifiedReload": true,
+      "utilityExclusions": true,
+      "visibleAuxIsSound": true,
+      "categoryFilter": true,
+      "desktopTabletWidths": [
+        1440,
+        1024,
+        800
+      ],
+      "unknownIdRejected": true,
+      "repairAndURLClearOrigin": true
+    }
+  ]
+}

@@ -101,6 +101,7 @@ export type Options = {
 
 export type SynthState = {
   // Runtime display metadata; excluded from every settings ingress/export/persistence schema.
+  /** Originating factory preset metadata; matching/modified status is derived. */
   presetId?: string | null;
   // ============================================================================
   // AUDIO CONTEXT STATE

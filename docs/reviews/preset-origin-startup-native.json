@@ -1,0 +1,89 @@
+{
+  "browser": "Chrome/143.0.7499.4",
+  "rows": [
+    {
+      "kind": "pitch",
+      "rate": 44100,
+      "persistedId": "classic-minimoog-lead",
+      "name": "Select a preset: Classic Minimoog Lead, Active",
+      "reload": true
+    },
+    {
+      "kind": "tuner",
+      "rate": 44100,
+      "persistedId": "classic-minimoog-lead",
+      "name": "Select a preset: Classic Minimoog Lead, Active",
+      "reload": true
+    },
+    {
+      "kind": "main-output",
+      "rate": 44100,
+      "persistedId": "classic-minimoog-lead",
+      "name": "Select a preset: Classic Minimoog Lead, Active",
+      "reload": true
+    },
+    {
+      "kind": "sound",
+      "rate": 44100,
+      "persistedId": "classic-minimoog-lead",
+      "name": "Select a preset: Classic Minimoog Lead, Modified",
+      "reload": true
+    },
+    {
+      "kind": "pitch",
+      "rate": 48000,
+      "persistedId": "classic-minimoog-lead",
+      "name": "Select a preset: Classic Minimoog Lead, Active",
+      "reload": true
+    },
+    {
+      "kind": "tuner",
+      "rate": 48000,
+      "persistedId": "classic-minimoog-lead",
+      "name": "Select a preset: Classic Minimoog Lead, Active",
+      "reload": true
+    },
+    {
+      "kind": "main-output",
+      "rate": 48000,
+      "persistedId": "classic-minimoog-lead",
+      "name": "Select a preset: Classic Minimoog Lead, Active",
+      "reload": true
+    },
+    {
+      "kind": "sound",
+      "rate": 48000,
+      "persistedId": "classic-minimoog-lead",
+      "name": "Select a preset: Classic Minimoog Lead, Modified",
+      "reload": true
+    },
+    {
+      "kind": "pitch",
+      "rate": 96000,
+      "persistedId": "classic-minimoog-lead",
+      "name": "Select a preset: Classic Minimoog Lead, Active",
+      "reload": true
+    },
+    {
+      "kind": "tuner",
+      "rate": 96000,
+      "persistedId": "classic-minimoog-lead",
+      "name": "Select a preset: Classic Minimoog Lead, Active",
+      "reload": true
+    },
+    {
+      "kind": "main-output",
+      "rate": 96000,
+      "persistedId": "classic-minimoog-lead",
+      "name": "Select a preset: Classic Minimoog Lead, Active",
+      "reload": true
+    },
+    {
+      "kind": "sound",
+      "rate": 96000,
+      "persistedId": "classic-minimoog-lead",
+      "name": "Select a preset: Classic Minimoog Lead, Modified",
+      "reload": true
+    }
+  ]
+}

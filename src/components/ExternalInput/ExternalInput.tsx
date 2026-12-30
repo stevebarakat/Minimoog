@@ -25,11 +25,12 @@ export default function ExternalInput({
   const mixerExternal = useMixerExternalState();
   const { setMixerExternal } = useSynthStore();
   const isDisabled = useIsSynthDisabled();
-  const { showToast } = useToast();
+  const { showToast, removeToast } = useToast();
 
   function handleMicrophoneError(feedback: MicrophoneErrorFeedback) {
     setMixerExternal({ enabled: false });
-    showToast({ ...feedback, variant: "error" });
+    removeToast("external-input-error");
+    showToast({ id: "external-input-error", ...feedback, variant: "error" });
   }
 
   const { audioLevel, isOverloaded } = useExternalInput(
@@ -45,9 +46,10 @@ export default function ExternalInput({
           <RockerSwitch
             theme="blue"
             checked={mixerExternal.enabled}
-            onCheckedChange={(checked) =>
-              setMixerExternal({ enabled: checked })
-            }
+            onCheckedChange={(checked) => {
+              if (checked) removeToast("external-input-error");
+              setMixerExternal({ enabled: checked });
+            }}
             label="External Input"
             bottomLabelRight="On"
             style={{

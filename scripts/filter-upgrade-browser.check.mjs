@@ -46,8 +46,35 @@ try{
    await fetch('/__unfail',{method:'POST'});await reg.update();await until(()=>reg.waiting);
    return {oldActivePreserved:true,failedInstallRejected:true};
   });
-  // The app reloads after explicit controller acceptance; evaluation can be destroyed by that reload.
-  await evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();r.waiting.postMessage({type:'ACTIVATE_UPDATE'});return true;});
+  // Exercise the current notification's dismissal/recovery before accepting.
+  const notificationUpdate=await evaluate(()=>!!document.querySelector('[data-notification-action="app-update"], [data-notification-open="app-update"]'));
+  if(notificationUpdate){
+   await evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();window.waitingBeforeDismiss=r.waiting;window.controllerBeforeDismiss=navigator.serviceWorker.controller;});
+   for(const selector of ['[aria-label="Dismiss Update available"]','[aria-label^="Notifications ("]']){
+    const point=await evaluate(selector=>{const b=document.querySelector(selector);b.scrollIntoView({block:'nearest'});const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(!b.contains(document.elementFromPoint(x,y)))throw Error('notification action obstructed');return{x,y};},selector);
+    await send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});
+    await send('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1});
+    const intact=await evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return r.waiting===waitingBeforeDismiss&&navigator.serviceWorker.controller===controllerBeforeDismiss;});
+    if(!intact)throw Error('notification dismissal/open activated an update');
+   }
+  }
+  // The compact card opens its dialog; historical inline actions remain supported.
+  if(await evaluate(()=>!!document.querySelector('[data-notification-open="app-update"]'))){
+   const point=await evaluate(()=>{const b=document.querySelector('[data-notification-open="app-update"]'),r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(!b.contains(document.elementFromPoint(x,y)))throw Error('update card obstructed');return{x,y};});
+   for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,...point,button:'left',clickCount:1});
+  }
+  // Accept through the real application UI, never by directly activating its worker.
+  const accept=await evaluate(async()=>{
+   const end=performance.now()+15000;
+   let button;
+   while(!(button=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Update and reload'))){
+    if(performance.now()>end)throw Error('update action unavailable');await new Promise(r=>setTimeout(r,20));
+   }
+   button.scrollIntoView({block:'nearest'});const r=button.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+   if(document.elementFromPoint(x,y)!==button)throw Error('update action obstructed');return {x,y};
+  });
+  await send('Input.dispatchMouseEvent',{type:'mousePressed',...accept,button:'left',clickCount:1});
+  await send('Input.dispatchMouseEvent',{type:'mouseReleased',...accept,button:'left',clickCount:1});
   await new Promise(r=>setTimeout(r,1200));await waitPage();
   const other=await send('Runtime.evaluate',{expression:'[...document.scripts].map(s=>s.src)',returnByValue:true},attached.sessionId);
   const current=await evaluate(()=>[...document.scripts].map(s=>s.src));
@@ -57,7 +84,6 @@ try{
    const proof=await send('Runtime.evaluate',{expression:check,awaitPromise:true,returnByValue:true},attached.sessionId);
    if(proof.exceptionDetails||!proof.result.value.oldDocumentRetired||proof.result.value.canonical!=='https://www.minimoog.app/'||proof.result.value.meta)throw Error('old window did not load new metadata document');
   }else if(!other.result.value.includes(index)||oldWindow.result.value.includes(index))throw Error('old window did not reload to new release');
-  await send('Target.closeTarget',{targetId:second.targetId});
   await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   await send('Page.navigate',{url:origin+'/?filter_type=huovilainen&filter_contour=0&filter_mod_on=false&osc_mod_on=false&loudness_attack=0&loudness_sustain=10&osc1_enabled=true&osc2_enabled=false&osc3_enabled=false&effects_enabled=false'+(delayMode?'&delay_enabled=true&delay_mix=10&delay_time=10&delay_feedback=0':'')});
   await new Promise(r=>setTimeout(r,500));await waitPage();
@@ -78,7 +104,8 @@ try{
    if(policy!==expected||document.querySelector('meta[http-equiv="Content-Security-Policy"]'))throw Error('offline HTML policy drift');
    return {offlineCsp:policy,noMeta:true};
   },expectedCsp):null;
-  rows.push({security,origin,legacy:port===ports[1],...failedInstall,oldWindowReloaded:true,...result});
+  rows.push({security,origin,legacy:port===ports[1],...failedInstall,notificationUpdateDismissalVerified:notificationUpdate,oldWindowReloaded:true,...result});
+  await send('Target.closeTarget',{targetId:second.targetId});
   await send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
  }
 }finally{await fs.writeFile(process.argv[2]??'/tmp/filter-upgrade-native.json',JSON.stringify(rows,null,2));await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:injection.identifier});await send('Page.close');ws.close();}
