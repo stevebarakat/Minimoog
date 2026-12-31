@@ -9,14 +9,14 @@ export function MidiStatus({ permissionState, error, isRetrying, connectedInputs
   const previousInputs = useRef<number | null>(null);
   useEffect(() => {
     if (error) retry.current = true;
-    if (permissionState === "unsupported" && !error && !isRetrying) {
+    if (permissionState === "unsupported") {
       retry.current = false;
       removeToast("midi-access");
-      showToast({ id: "midi-unsupported", title: "MIDI", description: "MIDI is not supported in this browser." });
+      removeToast("midi-unsupported");
     } else if (retry.current) {
       // resetMidiState clears the error before its new effect sets isRetrying.
       // An unknown/prompt render is still pending, never a successful retry.
-      const pending = isRetrying || (!error && permissionState !== "granted" && permissionState !== "unsupported" && permissionState !== "denied");
+      const pending = isRetrying || (!error && permissionState !== "granted" && permissionState !== "denied");
       showToast({ id: "midi-access", title: "MIDI access",
         description: error ? "MIDI access needs attention." : pending ? "Connecting to MIDI…" : "MIDI access is ready.",
         details: error ? [error] : undefined, variant: error ? "error" : pending ? "info" : "success",
