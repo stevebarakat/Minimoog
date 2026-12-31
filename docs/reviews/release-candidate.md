@@ -99,17 +99,58 @@ to merged main `fde0889`, using the same installed dependency tree:
 
 These are artifact-size observations, not performance measurements or claims.
 
-## Remaining manual release qualification
+## Release qualification status
 
 Use the Vercel HTTPS branch preview linked from the PR. Do not infer a production
-release from a passing automated gate. Full Safari and Firefox manual testing,
-VoiceOver/NVDA, physical MIDI/microphone, listening/hardware calibration, OS PWA
-installation/standalone reopen and all existing deferred fidelity/timing/harness
-work remain open. Chromium's `PWA.install` command is unavailable (`-32601`);
+release from a passing automated gate. The maintainer reports manual release
+testing complete on 2026-12-31; this is attributed confirmation rather than new
+repository-run browser/device evidence. Individual run logs and browser versions
+were not supplied. Screen-reader qualification (VoiceOver/NVDA) is intentionally
+deferred and is not recorded as passed. Existing separately deferred fidelity,
+timing, calibration and harness work remains deferred. Chromium's `PWA.install` command is unavailable (`-32601`);
 manifest installability and browser offline reload pass, but OS installation is
-not claimed. Local HTTP production CSP upgrading is a separate existing limitation;
+not claimed by the automated probe. Local HTTP production CSP upgrading is a separate existing limitation;
 no browser settings or production policy were weakened to accommodate it.
 
 The dormant legacy logo and hardware-photo asset URLs, retained preset wording,
 and the current red icon remain explicit public-facing decisions rather than
 unilateral cleanup targets.
+
+
+## Final public title adjustment and manual testing
+
+2026-12-31, maintainer-approved follow-up on PR #46. Browser title, Open Graph
+`title` / `site_name`, Twitter title and manifest `name` are now **Minimoog Model D
+(Unofficial)**. Manifest `short_name` and Apple web-app title are **Minimoog
+(Unofficial)**. The metadata checks pin these values independently; the current
+native browser probe expects the new page/manifest title. Earlier retained JSON
+captures and build measurements describe the pre-adjustment candidate and are not
+rewritten. About's title, exact disclaimer, README, visual assets/design and both
+committed and locally edited Welcome content are untouched.
+
+The maintainer confirms completed manual release testing. Screen-reader
+qualification is expressly deferred, not passed. No additional browser/device
+measurements or individual manual checks are invented from that confirmation.
+
+An already-installed macOS web app can retain its installed name; changing HTML
+and manifest metadata does not promise an immediate Dock rename. Reinstallation
+is **not generally required**:
+
+- Safari: open the installed app, choose its application menu → Settings →
+  General → Application Name. Apple documents that this controls the menu-bar and
+  Dock name. [Apple web-app settings](https://support.apple.com/guide/safari/change-general-settings-for-a-web-app-on-mac-ibrwcb937bc5/mac).
+- Chrome 144+: name/identity changes await user approval through the app menu's
+  **Review app update** action; they are not silently forced. Older browser
+  versions may behave differently. [Chrome manifest update policy](https://developer.chrome.com/blog/improvements-to-web-app-updates).
+
+Renaming/reviewing the installed app is preferable to requiring reinstall; a
+reinstall remains an optional fallback if that browser version cannot refresh its
+installed name. No installed app or website data is removed or changed by this PR.
+
+Title-adjustment validation: isolated production build (application/configuration
+TypeScript included), four source metadata checks, four generated metadata checks,
+ten Footer/onboarding component tests and ten audio/offline asset checks pass.
+The generated manifest has the exact approved full/short names and unchanged
+start URL, scope, icon and screenshots. The isolated build excludes the
+maintainer's uncommitted Welcome and formatting edits. No new OS-install or
+screen-reader result is claimed.

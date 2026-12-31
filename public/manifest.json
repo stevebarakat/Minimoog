@@ -1,6 +1,6 @@
 {
-  "name": "Unofficial Minimoog Model D Recreation",
-  "short_name": "Model D (Unofficial)",
+  "name": "Minimoog Model D (Unofficial)",
+  "short_name": "Minimoog (Unofficial)",
   "description": "Independent, noncommercial, open-source browser recreation inspired by the Minimoog Model D. Unofficial and unaffiliated.",
   "start_url": "/",
   "display": "standalone",

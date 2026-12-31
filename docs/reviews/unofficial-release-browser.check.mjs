@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const endpoint=process.env.VOICE_BROWSER_URL??'http://127.0.0.1:9288',origin=process.env.VOICE_APP_URL??'http://127.0.0.1:5341',title='Unofficial Minimoog Model D Recreation';
+const endpoint=process.env.VOICE_BROWSER_URL??'http://127.0.0.1:9288',origin=process.env.VOICE_APP_URL??'http://127.0.0.1:5341',title='Minimoog Model D (Unofficial)';
 const disclaimer='This is an independent, noncommercial, open-source recreation inspired by the Minimoog Model D. It is not affiliated with, endorsed by, or sponsored by Moog Music or inMusic. All trademarks belong to their respective owners.';
 const t=await(await fetch(endpoint+'/json/new?about:blank',{method:'PUT'})).json();const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.addEventListener('open',r,{once:true}));let id=0,failure,phase='startup',installed=false;const p=new Map(),rows=[];
 ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const q=p.get(m.id);p.delete(m.id);m.error?q.reject(m.error):q.resolve(m.result);}};
