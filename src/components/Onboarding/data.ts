@@ -3,16 +3,16 @@ import type { OnboardingStep } from "./types";
 export const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     id: "welcome",
-    title: "Welcome to the Minimoog!",
+    title: "Welcome!",
     description:
-      "This is a faithful recreation of the legendary Minimoog Model D synthesizer. Let's take a quick tour to get you started.",
+      "This is an independent, open-source recreation of the Minimoog Model D. It is not affiliated with or endorsed by Moog Music or inMusic.",
     position: "bottom",
   },
   {
     id: "oscillators",
     title: "Oscillators",
     description:
-      "These three oscillators are the heart of the Minimoog. Each can produce different waveforms and frequencies to create rich, complex sounds.",
+      "These three oscillators are the heart of the instrument. Each can produce different waveforms and frequencies to create rich, complex sounds.",
     target: "[data-onboarding='oscillators']",
     position: "bottom",
   },
@@ -28,7 +28,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     id: "filter",
     title: "Filter",
     description:
-      "The legendary Moog filter shapes the synth's tone. Cutoff controls the brightness, while emphasis adds resonance.",
+      "The ladder filter shapes the synth's tone. Cutoff controls the brightness, while emphasis adds resonance.",
     target: "[data-onboarding='filter']",
     position: "bottom",
   },
@@ -68,7 +68,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     id: "keyboard",
     title: "Keyboard",
     description:
-      "Hook up a MIDI keyboard or use the computer's keyboard to play the Minimoog. Use the pitch and modulation wheels for expressive control.",
+      "Hook up a MIDI keyboard or use the computer's keyboard to play the instrument. Use the pitch and modulation wheels for expressive control.",
     target: "[data-onboarding='keyboard']",
     position: "top",
   },
@@ -84,7 +84,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     id: "presets",
     title: "Presets",
     description:
-      "Load classic Minimoog presets to get you started. Choose from a variety of iconic sounds that showcase the synthesizer's capabilities.",
+      "Load presets inspired by classic synthesizer sounds to get you started. Choose from a variety of iconic sounds that showcase the synthesizer's capabilities.",
     target: "[data-onboarding='presets']",
     position: "bottom",
   },
@@ -108,7 +108,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     id: "power",
     title: "You're Ready!",
     description:
-      "You now know the basics of the Minimoog. Start exploring and creating your own unique sounds!",
+      "You now know the basics of this recreation. Start exploring and creating your own unique sounds!",
     position: "top",
   },
 ];

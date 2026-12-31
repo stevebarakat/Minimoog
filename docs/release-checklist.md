@@ -1,6 +1,6 @@
 # Minimoog release checklist
 
-Repository release plan for Codrops Discover. Cleanup baseline: latest main `5f4ff53` after merged PR #44 (1,421 application tests / 83 files, 179 DSP/runtime checks). All nine implementation phases are complete; release qualification remains open. The approved notification UX, preset-origin feedback and piano-focus correction are merged. Only the bounded approved maintenance inventory is being implemented; see [cleanup evidence](reviews/approved-maintenance-cleanup.md).
+Repository release plan for Codrops Discover. Release-candidate baseline: merged PR #45 (`fde0889`), plus the separate unsupported-MIDI notification correction (`be2ba75`) and approved unofficial presentation. Current automated verification: **1,431 application tests / 85 files, 179 DSP/runtime checks**. All nine implementation phases and the approved maintenance cleanup are complete; manual release qualification remains open. [Release-candidate evidence](reviews/release-candidate.md).
 
 ## Current status
 
@@ -250,3 +250,20 @@ release checks remain open. No merge or release qualification is implied.
 
 [Exact removal inventory, retained candidates, build measurements and verification](reviews/approved-maintenance-cleanup.md).
 Manual release tasks and deferred DSP/timing/sonic/harness work above remain open.
+
+## Approved unofficial release candidate
+
+- [x] Prepare descriptive unofficial metadata, Welcome/About disclaimer, README
+  and current unbranded screenshots while preserving internal compatibility and
+  the maintainer's wooden-panel/logo-removal changes. Current icon retained by
+  explicit decision. [Preview inventory and verification](reviews/unofficial-release-preview.md).
+- [x] Maintainer visual/text approval; retain the current icon and approved
+  unbranded wooden enclosure. Commit/push a release-candidate branch for independent
+  review and HTTPS Safari/Firefox testing. Do not merge or deploy to production.
+- [x] Reproduce and correct Safari short-window reachability and Options Escape.
+  Welcome is self-contained and does not require access to About. Unsupported MIDI
+  remains silent; supported-browser actionable errors remain available.
+- [ ] OS install/standalone reopen and full manual release qualification. Legacy
+  logo/hardware-photo URL retirement and preserved preset wording remain separate
+  decisions. Local HTTP production-preview CSP compatibility remains separate;
+  validate Safari/Firefox production policy using the HTTPS candidate preview.

@@ -10,3 +10,19 @@
   font-size: 0.85rem;
   font-weight: 400;
 }
+
+.aboutButton {
+  padding: 0;
+  min-height: 24px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.aboutButton:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 3px;
+}

@@ -1,4 +1,4 @@
-import Logo from "@/components/Logo";
+// import Logo from "@/components/Logo";
 import Row from "@/components/Row";
 import styles from "../Panels.module.css";
 import Hinge from "@/components/Hinge";
@@ -11,10 +11,11 @@ const MidPanel = () => {
         justify="flex-end"
         style={{
           padding: "var(--spacing-md)",
+          height: "2.5rem",
         }}
         className={styles.midPanel}
       >
-        <Logo />
+        {/* <Logo /> */}
       </Row>
     </>
   );

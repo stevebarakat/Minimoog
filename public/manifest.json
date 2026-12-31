@@ -1,7 +1,7 @@
 {
-  "name": "Model D Synthesizer",
-  "short_name": "Model D",
-  "description": "Authentic Minimoog Model D synthesizer emulation",
+  "name": "Unofficial Minimoog Model D Recreation",
+  "short_name": "Model D (Unofficial)",
+  "description": "Independent, noncommercial, open-source browser recreation inspired by the Minimoog Model D. Unofficial and unaffiliated.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "hsl(0deg 0% 10%)",
@@ -25,9 +25,10 @@
   "screenshots": [
     {
       "src": "/images/minimoog-screenshot.webp",
-      "sizes": "1645x936",
+      "sizes": "1257x654",
       "type": "image/webp",
-      "form_factor": "wide"
+      "form_factor": "wide",
+      "label": "Unbranded interface of the unofficial Minimoog Model D recreation"
     }
   ],
   "prefer_related_applications": false,

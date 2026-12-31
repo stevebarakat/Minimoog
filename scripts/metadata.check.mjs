@@ -26,8 +26,20 @@ test('all declared icon/screenshot sizes and MIME types match actual bytes',()=>
  assert.ok(manifest.icons.some(i=>{const d=dimensions(path.join(root,i.src));return d.width>=512&&d.height>=512;}));
 });
 test('offline/install identity remains rooted, obsolete shortcut gone, noscript useful',()=>{
- assert.equal(manifest.start_url,'/');assert.equal(manifest.scope,'/');assert.equal(manifest.display,'standalone');assert.equal(manifest.name,'Model D Synthesizer');
+ assert.equal(manifest.start_url,'/');assert.equal(manifest.scope,'/');assert.equal(manifest.display,'standalone');assert.equal(manifest.name,'Unofficial Minimoog Model D Recreation');
+ assert.equal(manifest.short_name,'Model D (Unofficial)');
  assert.equal(manifest.icons[0].purpose,'any maskable');
  assert.ok(!manifest.shortcuts);assert.match(document.querySelector('noscript').textContent,/JavaScript.*Web Audio/);assert.match(document.querySelector('noscript').textContent,/reload/);
  assert.equal(document.querySelectorAll('meta[http-equiv="Content-Security-Policy"]').length,0);
+});
+
+test('release-facing identity is explicit and preserves the approved icon and domain',()=>{
+ const title='Unofficial Minimoog Model D Recreation';
+ assert.equal(document.title,title);
+ for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]','meta[property="og:site_name"]'])assert.equal(document.querySelector(selector).content,title);
+ for(const selector of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]']){const value=document.querySelector(selector).content;assert.match(value,/independent/i);assert.match(value,/unofficial/i);assert.doesNotMatch(value,/authentic|legendary Moog sound/i);}
+ assert.equal(document.querySelector('link[rel="icon"]').getAttribute('href'),'/images/minimoog-icon.png');
+ assert.equal(manifest.icons[0].src,'/images/minimoog-icon.png');
+ assert.match(manifest.description,/independent/i);assert.match(manifest.description,/unofficial/i);
+ for(const selector of ['meta[property="og:image:alt"]','meta[name="twitter:image:alt"]'])assert.match(document.querySelector(selector).content,/unbranded.*unofficial/i);
 });
