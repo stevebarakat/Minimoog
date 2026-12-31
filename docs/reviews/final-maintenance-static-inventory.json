@@ -1,0 +1,1701 @@
+{
+  "baseline": "8812e6c09193269697a55d4396ead4cff7350dd4",
+  "knipVersion": "6.59.0",
+  "passes": {
+    "default": {
+      "files": 48,
+      "exports": 116,
+      "types": 48,
+      "duplicates": 3
+    },
+    "production": {
+      "files": 79,
+      "dependencies": 1,
+      "duplicates": 3,
+      "exports": 127,
+      "types": 52
+    },
+    "contextual": {
+      "binaries": 1,
+      "exports": 114,
+      "types": 48,
+      "duplicates": 3
+    }
+  },
+  "contextualConfig": {
+    "entry": [
+      "src/main.tsx",
+      "src/**/*.test.{ts,tsx}",
+      "src/test/setup.ts",
+      "scripts/**/*.mjs",
+      "docs/reviews/*.mjs",
+      "public/**/*.js",
+      "vite*.ts",
+      "security.config.ts",
+      "postcss.config.js",
+      "eslint.config.js"
+    ],
+    "project": [
+      "src/**/*.{ts,tsx}",
+      "scripts/**/*.mjs",
+      "docs/reviews/*.mjs",
+      "public/**/*.js",
+      "*.{ts,js}"
+    ]
+  },
+  "flags": [
+    {
+      "file": "scripts/filter-rate-mutations.mjs",
+      "kind": "binaries",
+      "symbol": "emcc",
+      "classification": "Intentionally retained",
+      "scope": "External pinned Emscripten toolchain, not an npm package."
+    },
+    {
+      "file": "src/config/index.ts",
+      "kind": "exports",
+      "symbol": "FILTER_MAPPING",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/config/index.ts",
+      "kind": "exports",
+      "symbol": "EXTERNAL_INPUT",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/config/index.ts",
+      "kind": "exports",
+      "symbol": "ENV",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useFilterCutoff",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useFilterEmphasis",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useFilterContourAmount",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useFilterAttack",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useFilterDecay",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useFilterSustain",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useKeyboardControl1",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useKeyboardControl2",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useLoudnessAttack",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useLoudnessDecay",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useLoudnessSustain",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useDecaySwitchOn",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useGlideOn",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useGlideTime",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useMasterTune",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "usePitchWheel",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useMainVolume",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useIsMainActive",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useActiveKeys",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useAudioContext",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useAudioContextError",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useAuxOutput",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useOutputState",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useUserSettings",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useWelcomeTour",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/store/selectors.ts",
+      "kind": "exports",
+      "symbol": "useReverbState",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Many primitive selectors are used by grouped selectors in this file; six unconsumed standalone hooks are named in the report. No module-wide deletion justified."
+    },
+    {
+      "file": "src/components/Knob/utils/index.ts",
+      "kind": "exports",
+      "symbol": "getKnobSensitivity",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/Knob/utils/index.ts",
+      "kind": "exports",
+      "symbol": "toLogarithmic",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/components/Knob/utils/index.ts",
+      "kind": "exports",
+      "symbol": "fromLogarithmic",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/components/Knob/utils/knobCalculations.ts",
+      "kind": "exports",
+      "symbol": "toLogarithmic",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/components/Knob/utils/knobCalculations.ts",
+      "kind": "exports",
+      "symbol": "fromLogarithmic",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/components/Knob/utils/knobCalculations.ts",
+      "kind": "exports",
+      "symbol": "getKnobSensitivity",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/hooks/useMediaQuery.ts",
+      "kind": "exports",
+      "symbol": "useMediaQuery",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/hooks/useMediaQuery.ts",
+      "kind": "exports",
+      "symbol": "useIsTablet",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/hooks/useMediaQuery.ts",
+      "kind": "exports",
+      "symbol": "useIsDesktop",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/hooks/useMediaQuery.ts",
+      "kind": "types",
+      "symbol": "UseMediaQueryOptions",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/types/branded.ts",
+      "kind": "exports",
+      "symbol": "createOctaveRange",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/types/branded.ts",
+      "kind": "types",
+      "symbol": "OctaveRange",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/utils/urlUtils.ts",
+      "kind": "exports",
+      "symbol": "URL_FIELDS",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/utils/urlUtils.ts",
+      "kind": "exports",
+      "symbol": "updateURLWithState",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Onboarding/Onboarding.tsx",
+      "kind": "duplicates",
+      "symbol": "[{'name': 'Onboarding', 'line': 11, 'col': 17, 'pos': 530}, {'name': 'default', 'line': 72, 'col': 16, 'pos': 2104}]",
+      "classification": "Intentionally retained",
+      "scope": "Alternate named/default export of the same used implementation; duplicate export is not duplicate runtime code."
+    },
+    {
+      "file": "src/components/Onboarding/Onboarding.tsx",
+      "kind": "exports",
+      "symbol": "Onboarding",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/data/presets.ts",
+      "kind": "exports",
+      "symbol": "getPresetsByCategory",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/Toast/ToastProvider.tsx",
+      "kind": "duplicates",
+      "symbol": "[{'name': 'ToastProvider', 'line': 32, 'col': 17, 'pos': 747}, {'name': 'default', 'line': 87, 'col': 16, 'pos': 2181}]",
+      "classification": "Intentionally retained",
+      "scope": "Alternate named/default export of the same used implementation; duplicate export is not duplicate runtime code."
+    },
+    {
+      "file": "src/components/Toast/ToastProvider.tsx",
+      "kind": "exports",
+      "symbol": "default",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/utils/keyboardUtils.ts",
+      "kind": "exports",
+      "symbol": "BROWSER_SHORTCUT_KEYS",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/utils/keyboardUtils.ts",
+      "kind": "exports",
+      "symbol": "SAFE_SYNTH_KEYS",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/utils/audioBufferOptimization.ts",
+      "kind": "exports",
+      "symbol": "DEFAULT_BUFFER_OPTIMIZATION_CONFIG",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/utils/audioParamOptimization.ts",
+      "kind": "exports",
+      "symbol": "DEFAULT_AUDIO_PARAM_CONFIG",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/utils/audioParamOptimization.ts",
+      "kind": "exports",
+      "symbol": "getAudioParamOptimizer",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/utils/audioParamOptimization.ts",
+      "kind": "exports",
+      "symbol": "isAudioParamOptimizationAvailable",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/utils/audioParamOptimization.ts",
+      "kind": "exports",
+      "symbol": "isAudioParamOptimizationReady",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/utils/audioWorkletOptimization.ts",
+      "kind": "exports",
+      "symbol": "DEFAULT_WORKLET_OPTIMIZATION_CONFIG",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/utils/audioWorkletOptimization.ts",
+      "kind": "exports",
+      "symbol": "getAudioWorkletOptimizer",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/utils/paramMappingUtils.ts",
+      "kind": "exports",
+      "symbol": "mapCutoff",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/utils/uiSettingsContract.ts",
+      "kind": "exports",
+      "symbol": "EFFECT_IDS",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/components/ExternalInput/hooks/microphone.ts",
+      "kind": "exports",
+      "symbol": "requestMicrophone",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/components/Toast/index.ts",
+      "kind": "exports",
+      "symbol": "default",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/utils/midiUtils.ts",
+      "kind": "exports",
+      "symbol": "midiToNoteName",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/utils/midiUtils.ts",
+      "kind": "exports",
+      "symbol": "noteToMidiNote",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/utils/knobMappingUtils.ts",
+      "kind": "exports",
+      "symbol": "attackDecayStops",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/utils/knobMappingUtils.ts",
+      "kind": "exports",
+      "symbol": "msToEnvelopeRange",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/utils/knobMappingUtils.ts",
+      "kind": "exports",
+      "symbol": "envelopeRangeToMs",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/components/Knob/hooks/index.ts",
+      "kind": "exports",
+      "symbol": "useKnob",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Minimoog/hooks/index.ts",
+      "kind": "exports",
+      "symbol": "useUIState",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Minimoog/hooks/index.ts",
+      "kind": "exports",
+      "symbol": "useAudioContextManagement",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Minimoog/hooks/index.ts",
+      "kind": "exports",
+      "symbol": "useScrollControls",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Minimoog/hooks/index.ts",
+      "kind": "exports",
+      "symbol": "usePerformanceMonitoring",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Minimoog/hooks/index.ts",
+      "kind": "exports",
+      "symbol": "useURLSync",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Minimoog/hooks/index.ts",
+      "kind": "exports",
+      "symbol": "useCountdownToast",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Minimoog/hooks/index.ts",
+      "kind": "exports",
+      "symbol": "useCoreAudioNodes",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Minimoog/hooks/index.ts",
+      "kind": "exports",
+      "symbol": "useEffectsNodes",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Minimoog/hooks/index.ts",
+      "kind": "exports",
+      "symbol": "useFilterNode",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Minimoog/hooks/index.ts",
+      "kind": "exports",
+      "symbol": "useAudioNodeCreation",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/utils/audioWorkletPerformance.ts",
+      "kind": "exports",
+      "symbol": "getAudioWorkletPerformanceHandler",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/utils/audioWorkletPerformance.ts",
+      "kind": "exports",
+      "symbol": "getAudioWorkletOptimizationStats",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/utils/audioWorkletPerformance.ts",
+      "kind": "types",
+      "symbol": "PerformanceMetrics",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/utils/audioWorkletPerformance.ts",
+      "kind": "types",
+      "symbol": "PerformanceStats",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/OscillatorBank/oscillatorRegistry.ts",
+      "kind": "exports",
+      "symbol": "registerOscillator",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/components/OscillatorBank/oscillatorRegistry.ts",
+      "kind": "exports",
+      "symbol": "getOscillatorTypes",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/OscillatorBank/oscillatorRegistry.ts",
+      "kind": "exports",
+      "symbol": "getOscillatorRegistry",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/OscillatorBank/oscillatorRegistry.ts",
+      "kind": "types",
+      "symbol": "OscillatorRegistryEntry",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/utils/stateConversionUtils.ts",
+      "kind": "exports",
+      "symbol": "parseAndClamp",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/utils/stateConversionUtils.ts",
+      "kind": "exports",
+      "symbol": "parseOrDefault",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/utils/memoryUtils.ts",
+      "kind": "exports",
+      "symbol": "monitorMemoryUsage",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/utils/presetIdentity.ts",
+      "kind": "exports",
+      "symbol": "IDENTITY_EXCLUDED",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/components/Onboarding/index.ts",
+      "kind": "exports",
+      "symbol": "useOnboarding",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Onboarding/index.ts",
+      "kind": "types",
+      "symbol": "OnboardingStep",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Onboarding/index.ts",
+      "kind": "types",
+      "symbol": "TooltipPosition",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Onboarding/index.ts",
+      "kind": "types",
+      "symbol": "ViewportSize",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/CountdownToast/CountdownToast.tsx",
+      "kind": "exports",
+      "symbol": "CountdownToast",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/CountdownToast/index.ts",
+      "kind": "exports",
+      "symbol": "CountdownToast",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/Keyboard/components/BlackKey.tsx",
+      "kind": "exports",
+      "symbol": "default",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Keyboard/components/WhiteKey.tsx",
+      "kind": "exports",
+      "symbol": "default",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/LazyImage/LazyImage.tsx",
+      "kind": "exports",
+      "symbol": "LazyImage",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/LfoWaveformSwitch/LfoWaveformSwitch.tsx",
+      "kind": "exports",
+      "symbol": "default",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/LfoWaveformSwitch/index.ts",
+      "kind": "exports",
+      "symbol": "default",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/Minimoog/hooks/useCountdownToast.ts",
+      "kind": "exports",
+      "symbol": "useCountdownToast",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/Minimoog/hooks/useLfo.ts",
+      "kind": "exports",
+      "symbol": "useLfo",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/Minimoog/utils/synthUtils.ts",
+      "kind": "exports",
+      "symbol": "mapOscillatorType",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/utils/tooltipUtils.ts",
+      "kind": "exports",
+      "symbol": "getTooltipTitle",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/utils/tooltipUtils.ts",
+      "kind": "exports",
+      "symbol": "hasTooltipData",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/OscillatorBank/icons/index.ts",
+      "kind": "exports",
+      "symbol": "triangle",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/OscillatorBank/icons/index.ts",
+      "kind": "exports",
+      "symbol": "sawtooth",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/OscillatorBank/icons/index.ts",
+      "kind": "exports",
+      "symbol": "pulse1",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/OscillatorBank/icons/index.ts",
+      "kind": "exports",
+      "symbol": "pulse2",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/OscillatorBank/icons/index.ts",
+      "kind": "exports",
+      "symbol": "pulse3",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/OscillatorBank/icons/index.ts",
+      "kind": "exports",
+      "symbol": "tri_saw",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/PowerButton/index.ts",
+      "kind": "exports",
+      "symbol": "default",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/components/PresetsDropdown/hooks/index.ts",
+      "kind": "exports",
+      "symbol": "usePresetsDropdown",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/hooks/useMemoizedSelector.ts",
+      "kind": "exports",
+      "symbol": "useMemoizedSelector",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/hooks/useMemoizedSelector.ts",
+      "kind": "exports",
+      "symbol": "useMemoizedOscillatorState",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/hooks/useMemoizedSelector.ts",
+      "kind": "exports",
+      "symbol": "useMemoizedFilterState",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/hooks/useMemoizedSelector.ts",
+      "kind": "exports",
+      "symbol": "useMemoizedModulationState",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/utils/audioWorkletPerformanceHandler.ts",
+      "kind": "exports",
+      "symbol": "AudioWorkletPerformanceHandler",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/utils/audioWorkletPerformanceHandler.ts",
+      "kind": "exports",
+      "symbol": "initializeAudioWorkletPerformanceHandler",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/utils/audioWorkletPerformanceHandler.ts",
+      "kind": "exports",
+      "symbol": "getAudioWorkletPerformanceHandler",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/utils/audioWorkletPerformanceHandler.ts",
+      "kind": "exports",
+      "symbol": "disposeAudioWorkletPerformanceHandler",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/utils/audioWorkletPerformanceHandler.ts",
+      "kind": "exports",
+      "symbol": "handleWorkletPerformanceMetrics",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/utils/signalUtils.ts",
+      "kind": "exports",
+      "symbol": "linearToLogGain",
+      "classification": "Confirmed unused \u2014 safe removal supported by evidence",
+      "scope": "Exact symbol or whole-file scope described in audit report; dependent barrels/docs must be handled atomically."
+    },
+    {
+      "file": "src/utils/touchDetection.ts",
+      "kind": "exports",
+      "symbol": "isTouchDevice",
+      "classification": "Intentionally retained",
+      "scope": "Called/read within its own module or active helper composition. At most the export modifier is redundant."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "VolumeRange",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "FilterCutoffRange",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "FilterEmphasisRange",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "FilterContourRange",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "FilterEnvelopeRange",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "LfoRateRange",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "ModMixRange",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "ModWheelRange",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "PitchWheelRange",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "MasterTuneRange",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "GlideTimeRange",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "ExternalInputVolumeRange",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "NoiseVolumeRange",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "FrequencyRange",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "MixerSourceState",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/store/types/synth.ts",
+      "kind": "types",
+      "symbol": "MixerState",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/types/note.ts",
+      "kind": "types",
+      "symbol": "NoteString",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/types/note.ts",
+      "kind": "types",
+      "symbol": "NoteObject",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/types/oscillator.ts",
+      "kind": "types",
+      "symbol": "OscillatorType",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/types/oscillator.ts",
+      "kind": "types",
+      "symbol": "OscillatorParams",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/types/audio.ts",
+      "kind": "types",
+      "symbol": "SimpleOscillator",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/types/audio.ts",
+      "kind": "types",
+      "symbol": "ComplexSynthObject",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/types/audio.ts",
+      "kind": "types",
+      "symbol": "AudioNodeParametersProps",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/types/audio.ts",
+      "kind": "types",
+      "symbol": "FilterEnvelope",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/types/index.ts",
+      "kind": "types",
+      "symbol": "Preset",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/utils/audioUtils.ts",
+      "kind": "types",
+      "symbol": "ErrorContext",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/utils/audioUtils.ts",
+      "kind": "types",
+      "symbol": "AudioError",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Keyboard/types.ts",
+      "kind": "types",
+      "symbol": "Minimoog",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Keyboard/types.ts",
+      "kind": "types",
+      "symbol": "KeyboardMap",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Knob/types.ts",
+      "kind": "types",
+      "symbol": "KnobSize",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Minimoog/hooks/utils/types.ts",
+      "kind": "types",
+      "symbol": "EnvelopeStage",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Minimoog/hooks/utils/types.ts",
+      "kind": "types",
+      "symbol": "ModulationSources",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Minimoog/hooks/utils/types.ts",
+      "kind": "types",
+      "symbol": "ModulationConfig",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Keyboard/hooks/types.ts",
+      "kind": "types",
+      "symbol": "UseKeyboardHandlersReturn",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/VintageLED/index.ts",
+      "kind": "types",
+      "symbol": "VintageLEDProps",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/VintageLED/index.ts",
+      "kind": "types",
+      "symbol": "LEDSize",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/data/tooltipDescriptions.ts",
+      "kind": "types",
+      "symbol": "TooltipKey",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/OscillatorBank/components/OscillatorPanel.tsx",
+      "kind": "types",
+      "symbol": "OscillatorPanelProps",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/VintageLED/VintageLED.tsx",
+      "kind": "types",
+      "symbol": "LEDSize",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/VintageLED/VintageLED.tsx",
+      "kind": "types",
+      "symbol": "VintageLEDProps",
+      "classification": "Probably unused \u2014 requires further verification",
+      "scope": "Unused export/type surface; do not infer the implementation is dead. See audit report."
+    },
+    {
+      "file": "src/components/Keyboard/Keyboard.tsx",
+      "kind": "duplicates",
+      "symbol": "[{'name': 'Keyboard', 'line': 27, 'col': 17, 'pos': 927}, {'name': 'default', 'line': 369, 'col': 16, 'pos': 11750}]",
+      "classification": "Intentionally retained",
+      "scope": "Alternate named/default export of the same used implementation; duplicate export is not duplicate runtime code."
+    }
+  ],
+  "cssCandidates": [
+    {
+      "file": "src/components/Button/Button.module.css",
+      "importers": [
+        "src/components/Button/Button.tsx",
+        "src/components/Onboarding/components/OnboardingNavigation.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "minWidth"
+      ]
+    },
+    {
+      "file": "src/components/Column/Column.module.css",
+      "importers": [
+        "src/components/Column/Column.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/Container/Container.module.css",
+      "importers": [
+        "src/components/Container/Container.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/CopyUrl/CopyUrl.module.css",
+      "importers": [],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "copySettings"
+      ]
+    },
+    {
+      "file": "src/components/CountdownToast/CountdownToast.module.css",
+      "importers": [
+        "src/components/CountdownToast/CountdownToast.tsx"
+      ],
+      "dynamic": true,
+      "unreferencedClasses": [
+        "error",
+        "success",
+        "info"
+      ]
+    },
+    {
+      "file": "src/components/DevStatsPanel/DevStatsPanel.module.css",
+      "importers": [
+        "src/components/DevStatsPanel/DevStatsPanel.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "react-rnd-handle",
+        "react-rnd-handle-se",
+        "react-rnd-handle-sw",
+        "react-rnd-handle-ne",
+        "react-rnd-handle-nw"
+      ]
+    },
+    {
+      "file": "src/components/DraggablePanel/DraggablePanel.module.css",
+      "importers": [
+        "src/components/DraggablePanel/DraggablePanel.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "react-rnd-handle",
+        "react-rnd-handle-se",
+        "react-rnd-handle-sw",
+        "react-rnd-handle-ne",
+        "react-rnd-handle-nw"
+      ]
+    },
+    {
+      "file": "src/components/Dropdown/Dropdown.module.css",
+      "importers": [
+        "src/components/Dropdown/Dropdown.tsx",
+        "src/components/Dropdown/components/DropdownContent.tsx",
+        "src/components/Dropdown/components/DropdownGroup.tsx",
+        "src/components/Dropdown/components/DropdownItem.tsx",
+        "src/components/Dropdown/components/DropdownItemButton.tsx",
+        "src/components/Dropdown/components/DropdownLabel.tsx",
+        "src/components/Dropdown/components/DropdownListbox.tsx",
+        "src/components/Dropdown/components/DropdownSeparator.tsx",
+        "src/components/Dropdown/components/DropdownTrigger.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "selected"
+      ]
+    },
+    {
+      "file": "src/components/Footer/Footer.module.css",
+      "importers": [
+        "src/components/Footer/Footer.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/Hinge/Hinge.module.css",
+      "importers": [
+        "src/components/Hinge/Hinge.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/KeyMap/KeyMap.module.css",
+      "importers": [
+        "src/components/KeyMap/KeyMap.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/Keyboard/Keyboard.module.css",
+      "importers": [
+        "src/components/Keyboard/Keyboard.tsx",
+        "src/components/Keyboard/components/BlackKey.tsx",
+        "src/components/Keyboard/components/WhiteKey.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "octaveIndicator"
+      ]
+    },
+    {
+      "file": "src/components/Knob/Knob.module.css",
+      "importers": [
+        "src/components/Knob/Knob.tsx",
+        "src/components/Knob/__tests__/Knob.behavior.test.tsx",
+        "src/components/Knob/components/KnobLabels.tsx",
+        "src/components/Knob/components/KnobRing.tsx",
+        "src/components/Knob/components/KnobTicks.tsx"
+      ],
+      "dynamic": true,
+      "unreferencedClasses": [
+        "knobContainerSmall",
+        "knobContainerMedium",
+        "knobContainerLarge",
+        "titleMedium",
+        "labelMedium",
+        "labelLarge",
+        "titleLarge"
+      ]
+    },
+    {
+      "file": "src/components/Line/Line.module.css",
+      "importers": [
+        "src/components/Line/Line.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/Logo/Logo.module.css",
+      "importers": [
+        "src/components/Logo/Logo.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/Minimoog/Minimoog.module.css",
+      "importers": [
+        "src/components/Minimoog/Minimoog.tsx",
+        "src/components/Minimoog/components/ControlsContainer.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "mobile",
+        "mobileControls",
+        "mobileWelcome"
+      ]
+    },
+    {
+      "file": "src/components/MobileMessage/MobileMessage.module.css",
+      "importers": [
+        "src/components/MobileMessage/MobileMessage.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/Modifiers/Modifiers.module.css",
+      "importers": [
+        "src/components/Modifiers/Modifiers.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/OfflineStatus.module.css",
+      "importers": [
+        "src/components/OfflineStatus.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/Onboarding/Onboarding.module.css",
+      "importers": [
+        "src/components/Onboarding/components/OnboardingHighlight.tsx",
+        "src/components/Onboarding/components/OnboardingNavigation.tsx",
+        "src/components/Onboarding/components/OnboardingTooltip.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "exiting",
+        "transitioning",
+        "arrow",
+        "button",
+        "primary",
+        "skip",
+        "centeredTooltip"
+      ]
+    },
+    {
+      "file": "src/components/OscillatorBank/components/OscillatorModulation.module.css",
+      "importers": [
+        "src/components/OscillatorBank/components/OscillatorModulation.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "oscillatorPanel"
+      ]
+    },
+    {
+      "file": "src/components/OverloadIndicator/OverloadIndicator.module.css",
+      "importers": [
+        "src/components/OverloadIndicator/OverloadIndicator.tsx"
+      ],
+      "dynamic": true,
+      "unreferencedClasses": [
+        "vintageLed",
+        "vintageLedSmall",
+        "vintageLedMedium",
+        "vintageLedLarge",
+        "vintageLedYellow",
+        "vintageLedOn",
+        "vintageLedRed"
+      ]
+    },
+    {
+      "file": "src/components/Panels/Panels.module.css",
+      "importers": [
+        "src/components/Panels/components/BackPanel.tsx",
+        "src/components/Panels/components/FrontPanel.tsx",
+        "src/components/Panels/components/MidPanel.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "control"
+      ]
+    },
+    {
+      "file": "src/components/PowerButton/PowerButton.module.css",
+      "importers": [],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "powerButton",
+        "icon"
+      ]
+    },
+    {
+      "file": "src/components/PresetsDropdown/PresetsDropdown.module.css",
+      "importers": [
+        "src/components/PresetsDropdown/components/CategoryFilter.tsx",
+        "src/components/PresetsDropdown/components/PresetList.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/Ribbon/Ribbon.module.css",
+      "importers": [
+        "src/components/Ribbon/Ribbon.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "leftTop",
+        "leftBottom",
+        "rightBottom"
+      ]
+    },
+    {
+      "file": "src/components/RockerSwitch/RockerSwitch.module.css",
+      "importers": [
+        "src/components/RockerSwitch/RockerSwitch.tsx"
+      ],
+      "dynamic": true,
+      "unreferencedClasses": [
+        "horizontal",
+        "black",
+        "vertical",
+        "orange",
+        "blue",
+        "white",
+        "verticalLabel"
+      ]
+    },
+    {
+      "file": "src/components/Row/Row.module.css",
+      "importers": [
+        "src/components/Row/Row.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/SavePreset/SavePreset.module.css",
+      "importers": [
+        "src/components/SavePreset/SavePreset.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/Screw/Screw.module.css",
+      "importers": [
+        "src/components/Screw/Screw.tsx"
+      ],
+      "dynamic": true,
+      "unreferencedClasses": [
+        "light",
+        "dark",
+        "small",
+        "medium",
+        "large"
+      ]
+    },
+    {
+      "file": "src/components/Section/Section.module.css",
+      "importers": [
+        "src/components/Section/Section.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/Side/Side.module.css",
+      "importers": [
+        "src/components/Side/Side.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/SidePanel/SidePanel.module.css",
+      "importers": [
+        "src/components/SidePanel/SidePanel.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "mobileSidePanel"
+      ]
+    },
+    {
+      "file": "src/components/Title/Title.module.css",
+      "importers": [
+        "src/components/Title/Title.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/Toast/Toast.module.css",
+      "importers": [
+        "src/components/Toast/ToastProvider.tsx"
+      ],
+      "dynamic": true,
+      "unreferencedClasses": [
+        "error",
+        "success",
+        "info"
+      ]
+    },
+    {
+      "file": "src/components/Toolbar/components/MidiStatus.module.css",
+      "importers": [
+        "src/components/Toolbar/components/MidiStatus.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/components/Tooltip/Tooltip.module.css",
+      "importers": [
+        "src/components/Tooltip/Tooltip.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "title"
+      ]
+    },
+    {
+      "file": "src/components/VintageLED/VintageLED.module.css",
+      "importers": [
+        "src/components/VintageLED/VintageLED.tsx"
+      ],
+      "dynamic": true,
+      "unreferencedClasses": [
+        "vintageLed",
+        "vintageLedSmall",
+        "vintageLedMedium",
+        "vintageLedLarge",
+        "vintageLedRed",
+        "vintageLedWhite",
+        "vintageLedOn",
+        "vintageLedWarmedUp"
+      ]
+    },
+    {
+      "file": "src/components/Wheel/Wheel.module.css",
+      "importers": [
+        "src/components/Wheel/Wheel.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/styles/dropdown-shared.css",
+      "importers": [
+        "src/components/EffectsDropdown/EffectsDropdown.tsx",
+        "src/components/OptionsDropdown/OptionsDropdown.tsx",
+        "src/components/PresetsDropdown/PresetsDropdown.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "dropdown-container",
+        "dropdown-wrapper",
+        "dropdown-scrollable-list",
+        "dropdown-option",
+        "dropdown-button",
+        "dropdown-content",
+        "dropdown-label",
+        "dropdown-label-container",
+        "dropdown-description",
+        "active-label",
+        "inactive-label"
+      ]
+    },
+    {
+      "file": "src/styles/fonts.css",
+      "importers": [
+        "src/main.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/styles/global.css",
+      "importers": [
+        "src/main.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": [
+        "sr-only",
+        "disabled",
+        "dev-controls",
+        "dev-stats-toggle",
+        "loading",
+        "loader"
+      ]
+    },
+    {
+      "file": "src/styles/reset.css",
+      "importers": [
+        "src/main.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    },
+    {
+      "file": "src/styles/tokens.css",
+      "importers": [
+        "src/main.tsx"
+      ],
+      "dynamic": false,
+      "unreferencedClasses": []
+    }
+  ],
+  "limitations": [
+    "Knip raw-source test glob reaches every TS/TSX file as text. File reachability is not execution.",
+    "CSS candidates are scanner observations, not deletion approvals; dynamic/helper/global cases are classified in the prose report.",
+    "No new exhaustive symbol/property or runtime coverage claim."
+  ]
+}

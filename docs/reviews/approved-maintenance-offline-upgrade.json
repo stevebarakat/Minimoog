@@ -1,0 +1,67 @@
+[
+  {
+    "security": {
+      "offlineCsp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+      "noMeta": true
+    },
+    "origin": "http://localhost:5332",
+    "legacy": false,
+    "oldActivePreserved": true,
+    "failedInstallRejected": true,
+    "notificationUpdateDismissalVerified": true,
+    "oldWindowReloaded": true,
+    "actualRate": 48000,
+    "high": 0.04618113821029657,
+    "low": 0.0006905916165234709,
+    "url": "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js?v=e4fc4fb291bcebcd",
+    "registration": [
+      "overload-meter-processor",
+      "overload-meter-processor",
+      "pink-noise-processor",
+      "white-noise-processor",
+      "white-noise-processor",
+      "white-noise-processor",
+      "delay-processor",
+      "huovilainen-worklet-processor-optimized"
+    ],
+    "ready": true,
+    "caches": [
+      "minimoog-release-4e8b8e3eb9fc2ea3",
+      "minimoog-release-d21cb4c6f99c125a"
+    ],
+    "offline": true,
+    "delayEvidence": null
+  },
+  {
+    "security": {
+      "offlineCsp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+      "noMeta": true
+    },
+    "origin": "http://localhost:5333",
+    "legacy": true,
+    "oldActivePreserved": true,
+    "failedInstallRejected": true,
+    "notificationUpdateDismissalVerified": true,
+    "oldWindowReloaded": true,
+    "actualRate": 48000,
+    "high": 0.04748554366408663,
+    "low": 0.00034734427439934415,
+    "url": "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js?v=e4fc4fb291bcebcd",
+    "registration": [
+      "overload-meter-processor",
+      "overload-meter-processor",
+      "pink-noise-processor",
+      "white-noise-processor",
+      "white-noise-processor",
+      "white-noise-processor",
+      "delay-processor",
+      "huovilainen-worklet-processor-optimized"
+    ],
+    "ready": true,
+    "caches": [
+      "minimoog-release-d21cb4c6f99c125a"
+    ],
+    "offline": true,
+    "delayEvidence": null
+  }
+]

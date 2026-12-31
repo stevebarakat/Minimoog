@@ -90,46 +90,6 @@ export function safePreventDefault(
 }
 
 /**
- * Keys that are commonly used in browser shortcuts and should be handled carefully
- */
-export const BROWSER_SHORTCUT_KEYS = [
-  "F5",
-  "F11",
-  "F12", // Browser functions
-  "Tab",
-  "Escape", // Navigation
-  "Enter", // Form submission (context dependent)
-  "Backspace",
-  "Delete", // Navigation in some contexts
-];
-
-/**
- * Keys that are safe to intercept for synth functionality
- */
-export const SAFE_SYNTH_KEYS = [
-  "a",
-  "w",
-  "s",
-  "e",
-  "d",
-  "f",
-  "t",
-  "g",
-  "y",
-  "h",
-  "u",
-  "j",
-  "k",
-  "o",
-  "l",
-  "p",
-  ";",
-  "'",
-  "z",
-  "x",
-];
-
-/**
  * Generate keyboard keys for visual display
  * @param {Object} octaveRange - The range of octaves to generate keys for
  * @param {number} octaveRange.min - Minimum octave number

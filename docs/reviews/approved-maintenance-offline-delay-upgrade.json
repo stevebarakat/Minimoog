@@ -1,0 +1,77 @@
+[
+  {
+    "security": {
+      "offlineCsp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+      "noMeta": true
+    },
+    "origin": "http://localhost:5334",
+    "legacy": false,
+    "oldActivePreserved": true,
+    "failedInstallRejected": true,
+    "notificationUpdateDismissalVerified": true,
+    "oldWindowReloaded": true,
+    "actualRate": 48000,
+    "high": 0.0810989207742718,
+    "low": 0.00043851731794241033,
+    "url": "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js?v=e4fc4fb291bcebcd",
+    "registration": [
+      "overload-meter-processor",
+      "overload-meter-processor",
+      "pink-noise-processor",
+      "white-noise-processor",
+      "white-noise-processor",
+      "white-noise-processor",
+      "delay-processor",
+      "huovilainen-worklet-processor-optimized"
+    ],
+    "ready": true,
+    "caches": [
+      "minimoog-release-4e8b8e3eb9fc2ea3",
+      "minimoog-release-d21cb4c6f99c125a"
+    ],
+    "offline": true,
+    "delayEvidence": {
+      "url": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63",
+      "rms": 0.2575218857203872,
+      "seconds": 2,
+      "finite": true
+    }
+  },
+  {
+    "security": {
+      "offlineCsp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+      "noMeta": true
+    },
+    "origin": "http://localhost:5335",
+    "legacy": true,
+    "oldActivePreserved": true,
+    "failedInstallRejected": true,
+    "notificationUpdateDismissalVerified": true,
+    "oldWindowReloaded": true,
+    "actualRate": 48000,
+    "high": 0.04770955095496703,
+    "low": 0.0003444224842407854,
+    "url": "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js?v=e4fc4fb291bcebcd",
+    "registration": [
+      "overload-meter-processor",
+      "overload-meter-processor",
+      "pink-noise-processor",
+      "white-noise-processor",
+      "white-noise-processor",
+      "white-noise-processor",
+      "delay-processor",
+      "huovilainen-worklet-processor-optimized"
+    ],
+    "ready": true,
+    "caches": [
+      "minimoog-release-d21cb4c6f99c125a"
+    ],
+    "offline": true,
+    "delayEvidence": {
+      "url": "/audio/audio-processors/delay-processor.js?v=c11c412dc5aa6a63",
+      "rms": 0.3034175762004681,
+      "seconds": 2,
+      "finite": true
+    }
+  }
+]

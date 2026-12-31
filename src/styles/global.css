@@ -73,15 +73,6 @@ a {
   transform: translateY(1px);
 }
 
-.loading {
-  display: flex;
-  align-items: center;
-  margin: 0 auto;
-  width: fit-content;
-  height: 51px;
-  font-size: var(--font-size-xl);
-}
-
 .loader::before {
   content: "Loading controls...";
 }

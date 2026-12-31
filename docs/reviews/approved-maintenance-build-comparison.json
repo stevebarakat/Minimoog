@@ -1,0 +1,47 @@
+{
+  "baseline": "5f4ff53",
+  "method": "Both builds use isolated npm ci installations of their respective committed lockfiles; gzip is the sum of per-file gzip level-9 bytes, not a network-performance measurement.",
+  "build": [
+    {
+      "type": ".js",
+      "baseline": {
+        "files": 16,
+        "bytes": 624166,
+        "gzipBytes": 188301
+      },
+      "candidate": {
+        "files": 16,
+        "bytes": 623849,
+        "gzipBytes": 188236
+      },
+      "delta": {
+        "files": 0,
+        "bytes": -317,
+        "gzipBytes": -65
+      }
+    },
+    {
+      "type": ".css",
+      "baseline": {
+        "files": 2,
+        "bytes": 63245,
+        "gzipBytes": 14246
+      },
+      "candidate": {
+        "files": 2,
+        "bytes": 59878,
+        "gzipBytes": 13556
+      },
+      "delta": {
+        "files": 0,
+        "bytes": -3367,
+        "gzipBytes": -690
+      }
+    }
+  ],
+  "removedPackages": [
+    "node_modules/@radix-ui/react-progress"
+  ],
+  "remainingLockEntriesIdentical": true,
+  "unchangedPublicFiles": 27
+}

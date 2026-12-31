@@ -1,0 +1,103 @@
+{
+  "capturedAt": "2026-12-28",
+  "action": "Read-only identification; no processes terminated. PID reuse possible after capture.",
+  "roots": [
+    {
+      "pid": 6492,
+      "ppid": 87980,
+      "elapsed": "01-02:34:39",
+      "command": "/Users/sb/Library/Caches/ms-playwright/chromium-1200/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing --headless --remote-debugging-port=9244 --user-data-dir=/tmp/minimoog-review-followup-chrome --autoplay-policy=no-user-gesture-required about:blank"
+    },
+    {
+      "pid": 37632,
+      "ppid": 37607,
+      "elapsed": "54:16",
+      "command": "node /Users/sb/Dev/Minimoog/node_modules/.bin/vite preview --host 127.0.0.1 --port 5224 --strictPort"
+    },
+    {
+      "pid": 38359,
+      "ppid": 87980,
+      "elapsed": "49:44",
+      "command": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python scripts/filter-upgrade-server.py /tmp/minimoog-9b-baseline 5240"
+    },
+    {
+      "pid": 38707,
+      "ppid": 87980,
+      "elapsed": "47:19",
+      "command": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python scripts/filter-upgrade-server.py /tmp/minimoog-9b-baseline 5250"
+    },
+    {
+      "pid": 38809,
+      "ppid": 38783,
+      "elapsed": "46:49",
+      "command": "node /Users/sb/Dev/Minimoog/node_modules/.bin/vite --host --host 127.0.0.1 --port 5225 --strictPort"
+    },
+    {
+      "pid": 39047,
+      "ppid": 87980,
+      "elapsed": "45:46",
+      "command": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python scripts/filter-upgrade-server.py /tmp/minimoog-9b-baseline 5260"
+    },
+    {
+      "pid": 47287,
+      "ppid": 47286,
+      "elapsed": "23:09:35",
+      "command": "node /Users/sb/Dev/Minimoog/node_modules/.bin/vite preview --host 127.0.0.1 --port 5194"
+    },
+    {
+      "pid": 47288,
+      "ppid": 47287,
+      "elapsed": "23:09:35",
+      "command": "node /Users/sb/Dev/Minimoog/node_modules/.bin/vite preview --host 127.0.0.1 --port 5194"
+    },
+    {
+      "pid": 84169,
+      "ppid": 87980,
+      "elapsed": "20:43:19",
+      "command": "/Users/sb/Library/Caches/ms-playwright/chromium-1200/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing --headless=new --remote-debugging-port=9271 --user-data-dir=/tmp/minimoog-settings-b --no-first-run --no-default-browser-check --autoplay-policy=no-user-gesture-required about:blank"
+    },
+    {
+      "pid": 84314,
+      "ppid": 84289,
+      "elapsed": "20:43:13",
+      "command": "node /Users/sb/Dev/Minimoog/node_modules/.bin/vite preview --host 127.0.0.1 --port 5214 --strictPort"
+    },
+    {
+      "pid": 91456,
+      "ppid": 91431,
+      "elapsed": "01-03:42:44",
+      "command": "node /Users/sb/Dev/Minimoog/node_modules/.bin/vite --host --port 5191"
+    },
+    {
+      "pid": 91462,
+      "ppid": 87980,
+      "elapsed": "01-03:42:41",
+      "command": "/Users/sb/Library/Caches/ms-playwright/chromium-1200/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing --headless --remote-debugging-port=9241 --user-data-dir=/tmp/footage-chrome --autoplay-policy=no-user-gesture-required about:blank"
+    },
+    {
+      "pid": 92737,
+      "ppid": 92661,
+      "elapsed": "20:21:38",
+      "command": "node /private/tmp/minimoog-pr39-old/node_modules/.bin/vite preview --host 127.0.0.1 --port 5215 --strictPort"
+    },
+    {
+      "pid": 96208,
+      "ppid": 96180,
+      "elapsed": "01-03:22:25",
+      "command": "node /Users/sb/Dev/Minimoog/node_modules/.bin/vite preview --port 5192 --host 127.0.0.1"
+    },
+    {
+      "pid": 96243,
+      "ppid": 87980,
+      "elapsed": "01-03:22:22",
+      "command": "/Users/sb/Library/Caches/ms-playwright/chromium-1200/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing --headless --remote-debugging-port=9242 --user-data-dir=/tmp/immediate-filter-chrome --autoplay-policy=no-user-gesture-required about:blank"
+    },
+    {
+      "pid": 88182,
+      "ppid": 88157,
+      "elapsed": "01-03:50:16",
+      "command": "node /Users/sb/Dev/Minimoog/node_modules/.bin/vite --host"
+    }
+  ],
+  "listenerSnapshot": "p6492\nf53\nPTCP\nn127.0.0.1:9244\np37632\nf16\nPTCP\nn127.0.0.1:5224\np38359\nf3\nPTCP\nn127.0.0.1:5240\nf4\nPTCP\nn127.0.0.1:5241\np38707\nf3\nPTCP\nn127.0.0.1:5250\nf4\nPTCP\nn127.0.0.1:5251\np38809\nf16\nPTCP\nn127.0.0.1:5225\np39047\nf3\nPTCP\nn127.0.0.1:5260\nf4\nPTCP\nn127.0.0.1:5261\np47288\nf16\nPTCP\nn127.0.0.1:5194\np84169\nf43\nPTCP\nn127.0.0.1:9271\np84314\nf16\nPTCP\nn127.0.0.1:5214\np88182\nf18\nPTCP\nn*:5173\np91456\nf16\nPTCP\nn*:5191\np91462\nf55\nPTCP\nn127.0.0.1:9241\np92737\nf16\nPTCP\nn127.0.0.1:5215\np96208\nf16\nPTCP\nn127.0.0.1:5192\np96243\nf55\nPTCP\nn127.0.0.1:9242\n"
+}

@@ -1,0 +1,293 @@
+{
+  "rows": [
+    {
+      "origin": "http://127.0.0.1:5331",
+      "name": "baseline",
+      "actualRate": 48000,
+      "primaryFocus": true,
+      "keyboardFocusPreserved": true,
+      "pointerFocusCleared": true,
+      "presetOrigin": true,
+      "panelOpenClose": true,
+      "snapshots": {
+        "dialog": {
+          "x": 553.75,
+          "y": 388.46875,
+          "width": 350,
+          "height": 234.78125,
+          "padding": "10px",
+          "fontSize": "7.8px",
+          "color": "rgb(224, 224, 224)",
+          "background": "rgb(15, 15, 15)",
+          "border": "2px",
+          "outline": "0px"
+        },
+        "primary": {
+          "x": 695.9375,
+          "y": 557.25,
+          "width": 65.625,
+          "height": 34,
+          "padding": "8px",
+          "fontSize": "14px",
+          "color": "rgb(224, 224, 224)",
+          "background": "rgb(26, 26, 26)",
+          "border": "2px",
+          "outline": "1px"
+        },
+        "whiteKey": {
+          "x": 401.125,
+          "y": 502.984375,
+          "width": 39.8125,
+          "height": 220,
+          "padding": "0px",
+          "fontSize": "7.8px",
+          "color": "rgb(191, 191, 191)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px 0px 2px",
+          "outline": "0px"
+        },
+        "blackKey": {
+          "x": 422.5625,
+          "y": 502.984375,
+          "width": 29.296875,
+          "height": 143,
+          "padding": "0px",
+          "fontSize": "7.8px",
+          "color": "rgb(191, 191, 191)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px",
+          "outline": "0px"
+        },
+        "backPanel": {
+          "x": 120.875,
+          "y": 56,
+          "width": 1198.234375,
+          "height": 44,
+          "padding": "8px 0px 0px 64px",
+          "fontSize": "7.8px",
+          "color": "rgb(191, 191, 191)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "2px 2px 0px 1px",
+          "outline": "0px"
+        },
+        "midPanel": {
+          "x": 120.875,
+          "y": 417.984375,
+          "width": 1198.234375,
+          "height": 85,
+          "padding": "8px",
+          "fontSize": "7.8px",
+          "color": "rgb(191, 191, 191)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px 1px 0px 0px",
+          "outline": "0px"
+        },
+        "presetsTrigger": {
+          "x": 641.5625,
+          "y": 0,
+          "width": 138.109375,
+          "height": 52,
+          "padding": "0px",
+          "fontSize": "14px",
+          "color": "rgb(224, 224, 224)",
+          "background": "rgb(26, 26, 26)",
+          "border": "2px",
+          "outline": "0px"
+        },
+        "presetList": {
+          "x": 643.5625,
+          "y": 119,
+          "width": 350,
+          "height": 300,
+          "padding": "0px",
+          "fontSize": "7.8px",
+          "color": "rgb(191, 191, 191)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px",
+          "outline": "0px"
+        },
+        "activeBadge": {
+          "x": 827.8125,
+          "y": 139.5,
+          "width": 48.078125,
+          "height": 14,
+          "padding": "2px 6px",
+          "fontSize": "10px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(41, 163, 41)",
+          "border": "0px",
+          "outline": "0px"
+        },
+        "panel": {
+          "x": 807.671875,
+          "y": 20,
+          "width": 188,
+          "height": 226,
+          "padding": "0px 8px",
+          "fontSize": "7.8px",
+          "color": "rgb(224, 224, 224)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px",
+          "outline": "0px"
+        },
+        "panelClose": {
+          "x": 947.671875,
+          "y": 32,
+          "width": 24,
+          "height": 24,
+          "padding": "0px",
+          "fontSize": "24px",
+          "color": "rgb(128, 128, 128)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px",
+          "outline": "0px"
+        }
+      }
+    },
+    {
+      "origin": "http://127.0.0.1:5330",
+      "name": "candidate",
+      "actualRate": 48000,
+      "primaryFocus": true,
+      "keyboardFocusPreserved": true,
+      "pointerFocusCleared": true,
+      "presetOrigin": true,
+      "panelOpenClose": true,
+      "snapshots": {
+        "dialog": {
+          "x": 553.75,
+          "y": 388.46875,
+          "width": 350,
+          "height": 234.78125,
+          "padding": "10px",
+          "fontSize": "7.8px",
+          "color": "rgb(224, 224, 224)",
+          "background": "rgb(15, 15, 15)",
+          "border": "2px",
+          "outline": "0px"
+        },
+        "primary": {
+          "x": 695.9375,
+          "y": 557.25,
+          "width": 65.625,
+          "height": 34,
+          "padding": "8px",
+          "fontSize": "14px",
+          "color": "rgb(224, 224, 224)",
+          "background": "rgb(26, 26, 26)",
+          "border": "2px",
+          "outline": "1px"
+        },
+        "whiteKey": {
+          "x": 401.125,
+          "y": 502.984375,
+          "width": 39.8125,
+          "height": 220,
+          "padding": "0px",
+          "fontSize": "7.8px",
+          "color": "rgb(191, 191, 191)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px 0px 2px",
+          "outline": "0px"
+        },
+        "blackKey": {
+          "x": 422.5625,
+          "y": 502.984375,
+          "width": 29.296875,
+          "height": 143,
+          "padding": "0px",
+          "fontSize": "7.8px",
+          "color": "rgb(191, 191, 191)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px",
+          "outline": "0px"
+        },
+        "backPanel": {
+          "x": 120.875,
+          "y": 56,
+          "width": 1198.234375,
+          "height": 44,
+          "padding": "8px 0px 0px 64px",
+          "fontSize": "7.8px",
+          "color": "rgb(191, 191, 191)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "2px 2px 0px 1px",
+          "outline": "0px"
+        },
+        "midPanel": {
+          "x": 120.875,
+          "y": 417.984375,
+          "width": 1198.234375,
+          "height": 85,
+          "padding": "8px",
+          "fontSize": "7.8px",
+          "color": "rgb(191, 191, 191)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px 1px 0px 0px",
+          "outline": "0px"
+        },
+        "presetsTrigger": {
+          "x": 641.5625,
+          "y": 0,
+          "width": 138.109375,
+          "height": 52,
+          "padding": "0px",
+          "fontSize": "14px",
+          "color": "rgb(224, 224, 224)",
+          "background": "rgb(26, 26, 26)",
+          "border": "2px",
+          "outline": "0px"
+        },
+        "presetList": {
+          "x": 643.5625,
+          "y": 119,
+          "width": 350,
+          "height": 300,
+          "padding": "0px",
+          "fontSize": "7.8px",
+          "color": "rgb(191, 191, 191)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px",
+          "outline": "0px"
+        },
+        "activeBadge": {
+          "x": 827.8125,
+          "y": 139.5,
+          "width": 48.078125,
+          "height": 14,
+          "padding": "2px 6px",
+          "fontSize": "10px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(41, 163, 41)",
+          "border": "0px",
+          "outline": "0px"
+        },
+        "panel": {
+          "x": 807.671875,
+          "y": 20,
+          "width": 188,
+          "height": 226,
+          "padding": "0px 8px",
+          "fontSize": "7.8px",
+          "color": "rgb(224, 224, 224)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px",
+          "outline": "0px"
+        },
+        "panelClose": {
+          "x": 947.671875,
+          "y": 32,
+          "width": 24,
+          "height": 24,
+          "padding": "0px",
+          "fontSize": "24px",
+          "color": "rgb(128, 128, 128)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px",
+          "outline": "0px"
+        }
+      }
+    }
+  ],
+  "equal": true
+}

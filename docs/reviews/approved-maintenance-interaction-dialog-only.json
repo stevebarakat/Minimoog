@@ -1,0 +1,8 @@
+{
+  "browser": "Chrome/143.0.7499.4",
+  "rows": [],
+  "failure": {
+    "message": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n50 !== 100\n",
+    "phase": "captured wheels 44100"
+  }
+}

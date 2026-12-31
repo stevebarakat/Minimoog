@@ -18,8 +18,8 @@ The audio processors provide real-time audio processing capabilities for the Min
 
 For complete audio processing capabilities, see also:
 
-- **Moog Filters**: `/audio/moog-filters/huovilainen/` (including optimized versions)
-- **Noise Generators**: `/audio/noise-generators/` (including optimized versions)
+- **Moog Filter**: `/audio/moog-filters/huovilainen/` (one supported processor, with corresponding C/WASM source and licenses)
+- **Noise Generators**: `/audio/noise-generators/` (one white-noise and one pink-noise processor)
 
 ## 🚀 **Usage**
 

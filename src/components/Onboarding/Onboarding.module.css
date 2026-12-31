@@ -18,14 +18,6 @@
   scrollbar-color: var(--color-text) var(--color-off-black);
 }
 
-.tooltip.exiting {
-  animation: fade-out 0.2s ease-in forwards;
-}
-
-.tooltip.transitioning {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 .closeButton {
   position: absolute;
   top: 8px;
@@ -54,21 +46,9 @@
   outline-offset: 2px;
 }
 
-.arrow {
-  position: absolute;
-  z-index: 1;
-  transform: scale(2.5);
-  fill: var(--color-black, hsl(0deg 0% 0%));
-  pointer-events: none;
-}
-
 .content {
   padding: 20px;
   transition: opacity 0.2s ease;
-}
-
-.content.transitioning {
-  opacity: 0.7;
 }
 
 .title {
@@ -168,44 +148,6 @@
   gap: 8px;
 }
 
-.button {
-  padding: 8px 16px;
-  background: var(--color-off-black);
-  border: 2px solid var(--color-text);
-  color: var(--color-text);
-  font-size: 0.875rem;
-  font-weight: bold;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  letter-spacing: 0.5px;
-}
-
-.button:hover {
-  background: var(--color-text);
-  color: var(--color-off-black);
-}
-
-.button.primary {
-  background: var(--color-text);
-  color: var(--color-off-black);
-}
-
-.button.primary:hover {
-  background: var(--color-off-black);
-  color: var(--color-text);
-}
-
-.button.skip {
-  padding: 6px 12px;
-  font-size: 10px;
-  opacity: 0.7;
-}
-
-.button.skip:hover {
-  opacity: 1;
-}
-
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -215,30 +157,6 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes fade-out {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
-  to {
-    opacity: 0;
-    transform: translateY(-10px) scale(0.95);
-  }
-}
-
-@keyframes slide-out {
-  from {
-    opacity: 1;
-    transform: translateX(0);
-  }
-
-  to {
-    opacity: 0;
-    transform: translateX(-20px);
   }
 }
 
@@ -268,12 +186,6 @@
 /* Responsive adjustments */
 @media (width <= 760px) {
   .tooltip {
-    margin: 0 16px;
-    min-width: 280px;
-    max-width: 90vw;
-  }
-
-  .centeredTooltip {
     margin: 0 16px;
     min-width: 280px;
     max-width: 90vw;

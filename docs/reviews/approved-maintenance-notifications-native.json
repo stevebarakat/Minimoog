@@ -1,0 +1,326 @@
+{
+  "browser": "Chrome/143.0.7499.4",
+  "entry": "http://127.0.0.1:5330/js/index-BRKDq5qZ.js",
+  "rows": [
+    {
+      "rate": 44100,
+      "actualRate": 44100,
+      "retryFocus": true,
+      "routineDeferred": true,
+      "errorDuringHeldNote": true,
+      "geometry": {
+        "x": 230.875,
+        "y": 502.984375,
+        "width": 1088.234375,
+        "height": 220
+      },
+      "high": 0.04603282911142767,
+      "fallback": 0.07746531682011021,
+      "retainedSharedRecovery": true,
+      "preservedStorage": true,
+      "dialogPreservesHeldMidi": true,
+      "dialogQwertyRelease": true
+    },
+    {
+      "rate": 48000,
+      "actualRate": 48000,
+      "retryFocus": true,
+      "routineDeferred": true,
+      "errorDuringHeldNote": true,
+      "geometry": {
+        "x": 230.875,
+        "y": 502.984375,
+        "width": 1088.234375,
+        "height": 220
+      },
+      "high": 0.04603041258742338,
+      "fallback": 0.07289260317567567,
+      "retainedSharedRecovery": true,
+      "preservedStorage": true,
+      "dialogPreservesHeldMidi": true,
+      "dialogQwertyRelease": true
+    },
+    {
+      "rate": 96000,
+      "actualRate": 96000,
+      "retryFocus": true,
+      "routineDeferred": true,
+      "errorDuringHeldNote": true,
+      "geometry": {
+        "x": 230.875,
+        "y": 502.984375,
+        "width": 1088.234375,
+        "height": 220
+      },
+      "high": 0.04619283142341773,
+      "fallback": 0.10385249435487057,
+      "retainedSharedRecovery": true,
+      "preservedStorage": true,
+      "dialogPreservesHeldMidi": true,
+      "dialogQwertyRelease": true
+    },
+    {
+      "onboardingPrimary": true,
+      "focusContainment": true,
+      "modalDeferral": true,
+      "trustedCompletion": true,
+      "actualRate": 48000
+    },
+    {
+      "width": 1440,
+      "height": 789,
+      "physicalHit": true,
+      "keyboardRecovery": true,
+      "actionHeight": 44,
+      "unsupportedNoAudio": false,
+      "compact": [
+        {
+          "height": 80,
+          "buttons": 2,
+          "inlineActions": 0,
+          "summaryWhiteSpace": "nowrap",
+          "icon": true
+        },
+        {
+          "height": 80,
+          "buttons": 2,
+          "inlineActions": 0,
+          "summaryWhiteSpace": "nowrap",
+          "icon": true
+        }
+      ],
+      "dialogFocusContainment": true,
+      "escapeRestoresCard": true,
+      "keyboardOpensDialog": true,
+      "retainedRecoveryAfterDismiss": true,
+      "singleVisibleFooterGitHub": true,
+      "stack": {
+        "height": 168,
+        "scrollHeight": 168,
+        "clientHeight": 168,
+        "maxHeight": 709,
+        "available": 709
+      }
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "physicalHit": true,
+      "keyboardRecovery": true,
+      "actionHeight": 44,
+      "unsupportedNoAudio": false,
+      "compact": [
+        {
+          "height": 80,
+          "buttons": 2,
+          "inlineActions": 0,
+          "summaryWhiteSpace": "nowrap",
+          "icon": true
+        },
+        {
+          "height": 80,
+          "buttons": 2,
+          "inlineActions": 0,
+          "summaryWhiteSpace": "nowrap",
+          "icon": true
+        }
+      ],
+      "dialogFocusContainment": true,
+      "escapeRestoresCard": true,
+      "keyboardOpensDialog": true,
+      "retainedRecoveryAfterDismiss": true,
+      "singleVisibleFooterGitHub": true,
+      "stack": {
+        "height": 168,
+        "scrollHeight": 168,
+        "clientHeight": 168,
+        "maxHeight": 688,
+        "available": 688
+      }
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "physicalHit": true,
+      "keyboardRecovery": true,
+      "actionHeight": 44,
+      "unsupportedNoAudio": false,
+      "compact": [
+        {
+          "height": 80,
+          "buttons": 2,
+          "inlineActions": 0,
+          "summaryWhiteSpace": "nowrap",
+          "icon": true
+        },
+        {
+          "height": 80,
+          "buttons": 2,
+          "inlineActions": 0,
+          "summaryWhiteSpace": "nowrap",
+          "icon": true
+        }
+      ],
+      "dialogFocusContainment": true,
+      "escapeRestoresCard": true,
+      "keyboardOpensDialog": true,
+      "retainedRecoveryAfterDismiss": true,
+      "singleVisibleFooterGitHub": true,
+      "stack": {
+        "height": 168,
+        "scrollHeight": 168,
+        "clientHeight": 168,
+        "maxHeight": 640,
+        "available": 640
+      }
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "physicalHit": true,
+      "keyboardRecovery": true,
+      "actionHeight": 44,
+      "unsupportedNoAudio": false,
+      "compact": [
+        {
+          "height": 80,
+          "buttons": 2,
+          "inlineActions": 0,
+          "summaryWhiteSpace": "nowrap",
+          "icon": true
+        },
+        {
+          "height": 80,
+          "buttons": 2,
+          "inlineActions": 0,
+          "summaryWhiteSpace": "nowrap",
+          "icon": true
+        }
+      ],
+      "dialogFocusContainment": true,
+      "escapeRestoresCard": true,
+      "keyboardOpensDialog": true,
+      "retainedRecoveryAfterDismiss": true,
+      "singleVisibleFooterGitHub": true,
+      "stack": {
+        "height": 168,
+        "scrollHeight": 168,
+        "clientHeight": 168,
+        "maxHeight": 688,
+        "available": 688
+      }
+    },
+    {
+      "width": 800,
+      "height": 600,
+      "physicalHit": true,
+      "keyboardRecovery": true,
+      "actionHeight": 44,
+      "unsupportedNoAudio": false,
+      "compact": [
+        {
+          "height": 80,
+          "buttons": 2,
+          "inlineActions": 0,
+          "summaryWhiteSpace": "nowrap",
+          "icon": true
+        },
+        {
+          "height": 80,
+          "buttons": 2,
+          "inlineActions": 0,
+          "summaryWhiteSpace": "nowrap",
+          "icon": true
+        }
+      ],
+      "dialogFocusContainment": true,
+      "escapeRestoresCard": true,
+      "keyboardOpensDialog": true,
+      "retainedRecoveryAfterDismiss": true,
+      "singleVisibleFooterGitHub": true,
+      "stack": {
+        "height": 168,
+        "scrollHeight": 168,
+        "clientHeight": 168,
+        "maxHeight": 520,
+        "available": 520
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "physicalHit": true,
+      "keyboardRecovery": true,
+      "actionHeight": 44,
+      "unsupportedNoAudio": false,
+      "compact": [
+        {
+          "height": 80,
+          "buttons": 2,
+          "inlineActions": 0,
+          "summaryWhiteSpace": "nowrap",
+          "icon": true
+        },
+        {
+          "height": 80,
+          "buttons": 2,
+          "inlineActions": 0,
+          "summaryWhiteSpace": "nowrap",
+          "icon": true
+        }
+      ],
+      "dialogFocusContainment": true,
+      "escapeRestoresCard": true,
+      "keyboardOpensDialog": true,
+      "retainedRecoveryAfterDismiss": true,
+      "singleVisibleFooterGitHub": true,
+      "stack": {
+        "height": 168,
+        "scrollHeight": 168,
+        "clientHeight": 168,
+        "maxHeight": 1000,
+        "available": 1000
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "physicalHit": true,
+      "keyboardRecovery": true,
+      "actionHeight": 44,
+      "unsupportedNoAudio": true,
+      "compact": [
+        {
+          "height": 80,
+          "buttons": 2,
+          "inlineActions": 0,
+          "summaryWhiteSpace": "nowrap",
+          "icon": true
+        }
+      ],
+      "dialogFocusContainment": true,
+      "escapeRestoresCard": true,
+      "keyboardOpensDialog": true,
+      "retainedRecoveryAfterDismiss": true,
+      "singleVisibleFooterGitHub": true,
+      "stack": {
+        "height": 80,
+        "scrollHeight": 80,
+        "clientHeight": 80,
+        "maxHeight": 764,
+        "available": 764
+      }
+    },
+    {
+      "width": 390,
+      "height": 130,
+      "genuineOverflow": true,
+      "trustedScrolling": true,
+      "clientHeight": 50,
+      "scrollHeight": 80,
+      "x": 21,
+      "y": 84,
+      "bottom": 114
+    }
+  ]
+}

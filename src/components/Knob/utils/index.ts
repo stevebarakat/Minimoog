@@ -1,7 +1,6 @@
 export {
   getRotation,
   getDisplayValue,
-  getKnobSensitivity,
   calculateValueFromDelta,
   calculateLabelPosition,
   calculateTickAngle,

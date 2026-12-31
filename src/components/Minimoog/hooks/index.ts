@@ -5,7 +5,6 @@ export { useAudioContextManagement } from "./useAudioContextManagement";
 export { useScrollControls } from "./useScrollControls";
 export { usePerformanceMonitoring } from "./usePerformanceMonitoring";
 export { useURLSync } from "./useURLSync";
-export { useCountdownToast } from "./useCountdownToast";
 export { useCoreAudioNodes } from "./useCoreAudioNodes";
 export { useEffectsNodes } from "./useEffectsNodes";
 export { useFilterNode } from "./useFilterNode";

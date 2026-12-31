@@ -83,32 +83,12 @@ const Knob = React.memo(function Knob({ value, onChange, ... }) {
 - ✅ Improves performance for frequently used components
 - ✅ Reduces CPU usage during parameter changes
 
-### 3. **Memoized Selector Hooks**
+### 3. **State Selector Boundaries**
 
-Created `src/hooks/useMemoizedSelector.ts` for organized state access:
-
-```typescript
-// Organized state selectors for better component structure
-const oscillatorState = useMemoizedOscillatorState("oscillator1", true);
-const filterState = useMemoizedFilterState(true);
-const modulationState = useMemoizedModulationState(true);
-```
-
-**Available Hooks**:
-
-- ✅ `useMemoizedOscillatorState()` - Oscillator state with optional calculation data
-- ✅ `useMemoizedFilterState()` - Filter state with optional modulation data
-- ✅ `useMemoizedModulationState()` - Modulation state with optional LFO calculations
-
-**Implementation Note**:
-
-The `useMemoizedSelector` is a wrapper around `useSynthStore` that provides organized state access rather than complex memoization logic. This simplifies component code while maintaining good performance.
-
-**Benefits**:
-
-- ✅ Organized state access for better component structure
-- ✅ Optional calculation data to avoid unnecessary computations
-- ✅ Cleaner component code with focused state selectors
+The unused `useMemoizedSelector` wrappers were removed by the approved maintenance
+cleanup. They were not adopted by the application. Current components use the
+existing hooks in `src/store/selectors.ts` and direct Zustand primitive selectors;
+no selector/store architecture changes are part of the cleanup.
 
 ### 4. **Component-Level Memoization for Pure Components**
 
@@ -159,8 +139,8 @@ import {
 } from "@/utils/nodePoolingUtils";
 
 // Get pooled audio nodes
-const delayNode = getPooledNode(audioContext, "delay");
-const workletNode = getPooledWorkletNode(audioContext, "huovilainen");
+const delayNode = getPooledNode("delay", audioContext);
+const workletNode = getPooledWorkletNode(audioContext, "overload-meter-processor");
 
 // Release when done
 releaseNode(delayNode);
@@ -197,7 +177,7 @@ const Reverb = lazy(() => import("@/components/Reverb"));
 
 - ✅ `Delay` - Effect component loaded on demand
 - ✅ `Reverb` - Effect component loaded on demand
-- ✅ `LazyImage` - Image loading with intersection observer
+- Ordinary `img` elements remain in use; the unused LazyImage component was removed.
 
 **Benefits**:
 
@@ -604,7 +584,7 @@ Use React DevTools Profiler to monitor:
 - [x] Audio worklets with parameter batching and memory pooling
 - [x] Node pooling system for efficient audio node management
 - [x] Lazy loading for effect components (Delay, Reverb)
-- [x] Lazy image loading with intersection observer
+- [ ] Image lazy-loading claims require actual caller evidence; the unused LazyImage wrapper was removed.
 - [x] Audio worklet performance monitoring
 - [x] Filter singleton pattern for efficient filter management
 - [x] Organized state selectors for better component structure
@@ -644,17 +624,14 @@ function Oscillator1Controls() {
 }
 ```
 
-### Using Memoized Selectors
+### Using Existing Selectors
 
 ```typescript
-// In a component that needs organized state access
-import { useMemoizedOscillatorState } from "@/hooks/useMemoizedSelector";
+import { useOscillator1State } from "@/store/selectors";
 
 function OscillatorDisplay() {
-  const oscillatorState = useMemoizedOscillatorState("oscillator1", true);
-
-  // Organized state access with optional calculation data
-  return <div>...</div>;
+  const oscillator = useOscillator1State();
+  return <span>{oscillator.waveform}</span>;
 }
 ```
 
@@ -681,8 +658,8 @@ import {
 prewarmPool(audioContext);
 
 // Get pooled audio nodes
-const delayNode = getPooledNode(audioContext, "delay");
-const biquadFilter = getPooledNode(audioContext, "biquadFilter");
+const delayNode = getPooledNode("delay", audioContext);
+const biquadFilter = getPooledNode("biquadFilter", audioContext);
 
 // Use nodes in audio graph
 // ... audio processing ...
@@ -694,22 +671,15 @@ releaseNode(biquadFilter);
 
 ### Using Audio Worklet Performance Monitoring
 
+The audio-context owner initializes the retained metrics singleton in
+`src/utils/audioWorkletPerformance.ts`. Read its exported accessor rather than
+constructing an unexported class or overwriting worklet message ownership:
+
 ```typescript
-// Monitor audio worklet performance
-import { AudioWorkletPerformanceHandler } from "@/utils/audioWorkletPerformance";
+import { getAudioWorkletOptimizationStats } from "@/utils/audioWorkletPerformance";
 
-const performanceHandler = new AudioWorkletPerformanceHandler();
-
-// Record performance metrics from worklet
-workletNode.port.onmessage = (e) => {
-  if (e.data.type === "performance-metrics") {
-    performanceHandler.recordMetrics(e.data.metrics);
-  }
-};
-
-// Get performance statistics
-const stats = performanceHandler.getStats();
-console.log("Average processing time:", stats.averageProcessingTime);
+const stats = getAudioWorkletOptimizationStats(); // null before owner initialization
+console.log(stats?.averageBatchEfficiency);
 ```
 
 ## 🔮 Future Enhancements

@@ -4,7 +4,6 @@ import { track } from "@vercel/analytics";
 import type { NoteSource } from "@/types/audio";
 
 export function useKeyboardHandlers({
-  isMouseDown,
   setIsMouseDown,
   setPressedKeys,
   synth,
@@ -79,41 +78,11 @@ export function useKeyboardHandlers({
     onMouseUp();
   }, [onMouseUp, setIsMouseDown]);
 
-  const handleMouseLeave = useCallback((): void => {
-    setIsMouseDown(false);
-  }, [setIsMouseDown]);
-
-  const handleKeyInteraction = useCallback(
-    (note: string): void => {
-      if (isMouseDown && !held.current.has(`pointer:${note}`)) {
-        handleKeyPress(note);
-      } else if (!isMouseDown && held.current.has(`pointer:${note}`)) {
-        handleKeyRelease(note);
-      }
-    },
-    [isMouseDown, handleKeyPress, handleKeyRelease]
-  );
-
-  const handleKeyLeave = useCallback(
-    (note: string): void => {
-      if (!isMouseDown) return;
-
-      // Only release if this note is currently pressed
-      if (held.current.has(`pointer:${note}`)) {
-        handleKeyRelease(note);
-      }
-    },
-    [isMouseDown, handleKeyRelease]
-  );
-
   return {
     handleKeyPress,
     handleKeyRelease,
     handleMouseDown,
     handleMouseUp,
-    handleMouseLeave,
-    handleKeyInteraction,
-    handleKeyLeave,
     cleanupStuckKeys,
   };
 }

@@ -1,0 +1,41 @@
+--- a/phase9a-interaction.check.mjs
++++ b/phase9a-interaction.check.mjs
+@@ -81,8 +81,9 @@
+   assert.ok(await evaluate(`document.activeElement===document.querySelector('[data-notification-action="midi-access"]')`));
+   await key('Enter','Enter',13);await until(`document.querySelector('[data-notification-id="midi-access"]').textContent.includes('Connecting')`);assert.ok(await evaluate(`document.activeElement===document.querySelector('[data-notification-action="midi-access"]')`));await evaluate('allowMidi()');await until(`document.querySelector('[data-notification-id="midi-access"]').textContent.includes('is ready')`);
+   await pointer('[aria-label="Close MIDI access details"]');
++  await until(`!document.querySelector('[role="dialog"]') && document.activeElement===document.querySelector('[data-notification-open="midi-access"]')`);
+   phase='captured wheels '+rate;
+-  const wheel=await hit('#pitch');await send('Input.dispatchMouseEvent',{type:'mousePressed',x:wheel.x,y:wheel.y,button:'left',clickCount:1});
++  const wheel=await hit('#pitch');assert.ok(wheel.hit&&wheel.visible,'wheel hit target after dialog close');await send('Input.dispatchMouseEvent',{type:'mousePressed',x:wheel.x,y:wheel.y,button:'left',clickCount:1});
+   assert.ok(await evaluate(`document.querySelector('#pitch').hasPointerCapture(1)`));
+   await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:wheel.x+150,y:wheel.y-180,button:'left',buttons:1});assert.equal(await evaluate(`Number(document.querySelector('#pitch').getAttribute('aria-valuenow'))`),100);
+   await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:wheel.x+150,y:wheel.y-180,button:'left',clickCount:1});await until(`Number(document.querySelector('#pitch').getAttribute('aria-valuenow'))===50`);
+--- a/filter-upgrade-browser.check.mjs
++++ b/filter-upgrade-browser.check.mjs
+@@ -87,10 +87,15 @@
+   await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+   await send('Page.navigate',{url:origin+'/?filter_type=huovilainen&filter_contour=0&filter_mod_on=false&osc_mod_on=false&loudness_attack=0&loudness_sustain=10&osc1_enabled=true&osc2_enabled=false&osc3_enabled=false&effects_enabled=false'+(delayMode?'&delay_enabled=true&delay_mix=10&delay_time=10&delay_feedback=0':'')});
+   await new Promise(r=>setTimeout(r,500));await waitPage();
++  const powerPoint=await evaluate(()=>{const b=document.querySelector('[role="button"][aria-label="Power Switch"]'),r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(!b.contains(document.elementFromPoint(x,y)))throw Error('power obstructed');return{x,y};});
++  for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,...powerPoint,button:'left',clickCount:1});
++  await evaluate(async()=>{const end=performance.now()+20000;while(!upgradeProbe.ready){if(performance.now()>end)throw Error('trusted audio ready timeout');await new Promise(r=>setTimeout(r,10));}});
++  const notePoint=await evaluate(()=>{const b=document.querySelector('[data-testid="key-C4"]'),r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height*.8;if(!b.contains(document.elementFromPoint(x,y)))throw Error('note obstructed');return{x,y};});
++  await send('Input.dispatchMouseEvent',{type:'mousePressed',...notePoint,button:'left',clickCount:1});
+   const result=await evaluate(async delayMode=>{
+    const wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async f=>{const end=performance.now()+20000;while(!f()){if(performance.now()>end)throw Error('audio ready timeout');await wait(10);}};
+-   document.querySelector('[data-testid="power-button"]').click();await until(()=>upgradeProbe.ready);
+-   const p=upgradeProbe;const key=document.querySelector('[data-testid="key-C4"]');key.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}));
++   await until(()=>upgradeProbe.ready);
++   const p=upgradeProbe;
+    const level=()=>{const a=new Float32Array(p.meter.fftSize);p.meter.getFloatTimeDomainData(a);if(!a.every(Number.isFinite))throw Error('nonfinite offline audio');return Math.sqrt(a.reduce((s,v)=>s+v*v,0)/a.length);};
+    p.node.port.postMessage({filterControls:{cutoff:5,contour:0,keyboardControl1:false,keyboardControl2:false}});await wait(500);const high=level();
+    p.node.port.postMessage({filterControls:{cutoff:-5,contour:0,keyboardControl1:false,keyboardControl2:false}});await wait(500);const low=level();
+@@ -99,6 +104,7 @@
+    const bytes=await(await fetch(url)).text();if(!bytes.includes('exports.setSampleRate(sampleRate)')||!bytes.includes('huovilainen-worklet-processor-optimized'))throw Error('stale basic bytes');
+    let delayEvidence=null;if(delayMode){if(!p.delay)throw Error('delay unavailable');p.delay.parameters.get('delayTime').setValueAtTime(2,p.context.currentTime);p.delay.parameters.get('feedback').setValueAtTime(0,p.context.currentTime);p.delay.parameters.get('wetLevel').setValueAtTime(1,p.context.currentTime);p.delay.parameters.get('dryLevel').setValueAtTime(0,p.context.currentTime);p.node.port.postMessage({filterControls:{cutoff:5,contour:0,keyboardControl1:false,keyboardControl2:false}});await wait(2300);const a=new Float32Array(4096);p.delayMeter.getFloatTimeDomainData(a);const rms=Math.sqrt(a.reduce((s,v)=>s+v*v,0)/a.length);if(!a.every(Number.isFinite)||!(rms>1e-6))throw Error('offline 2s delay');const delayUrl=p.urls.find(u=>u.includes('/delay-processor.js?v=')),text=await(await fetch(delayUrl)).text();if(!text.includes('Math.ceil(sampleRate * 2)')||!text.includes('Number.isFinite(currentDelayTime)'))throw Error('old delay bytes');delayEvidence={url:delayUrl,rms,seconds:2,finite:true};}const cachesNow=await caches.keys();return {actualRate:p.context.sampleRate,high,low,url,registration:p.names,ready:p.ready,caches:cachesNow,offline:true,delayEvidence};
+   },delayMode);
++  await send('Input.dispatchMouseEvent',{type:'mouseReleased',...notePoint,button:'left',clickCount:1});
+   const security=securityMode?await evaluate(async expected=>{
+    const response=await fetch('/index.html');const policy=response.headers.get('content-security-policy');
+    if(policy!==expected||document.querySelector('meta[http-equiv="Content-Security-Policy"]'))throw Error('offline HTML policy drift');

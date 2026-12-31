@@ -25,8 +25,5 @@ export type UseKeyboardHandlersReturn = {
   handleKeyRelease: (note: string) => void;
   handleMouseDown: () => void;
   handleMouseUp: () => void;
-  handleMouseLeave: () => void;
-  handleKeyInteraction: (note: string) => void;
-  handleKeyLeave: (note: string) => void;
   cleanupStuckKeys: () => void;
 };

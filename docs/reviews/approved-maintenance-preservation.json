@@ -1,0 +1,25 @@
+{
+  "baseline": "5f4ff53",
+  "unchangedFiles": {
+    "src/components/Keyboard/hooks/usePianoKeyInteraction.ts": "f485d8ec17dc9b4c18486f3218265d5ff1a9889148208d0874dd65d473288ae7",
+    "src/components/Toast/ToastProvider.tsx": "ba5340722b5352d93ccd0acdf0279d6235b17e9e45624e3aa050b71e5ab8371c",
+    "src/components/Toast/NotificationCard.tsx": "afc1f8c78388e9dd866b8c0dedd76608805a5b1ff25ff3d813a0ee7becdd87db",
+    "src/components/Toast/NotificationDetailsDialog.tsx": "947c73903a671d4dfeb6a67eefb0039a0341a132c6c37569c8c36bca8c0343ff",
+    "src/components/Onboarding/components/OnboardingNavigation.tsx": "ccd8fabe34231a120c08ee6e970fb6b4a8be330e19eeda684f3c11c78897f6c9",
+    "src/components/PresetsDropdown/hooks/usePresetsDropdown.ts": "208dd240e1a2be98b1b99c8e4b8d28e4f90b459da701dab28fda17326ffb6175",
+    "src/utils/presetIdentity.ts": "5f3f3490733aecfc0a60422717adeb4ca9dc7ce0f617af53573921bfca8df3af",
+    "src/store/actions/synthActions.ts": "8d0426c801e4399eb6bad7510ecae491236d6734558ad8ef5b5b97b12ebf7851",
+    "src/store/initialState.ts": "194700a81f423dd439890d539ed62defe3dc0fa54c35f236f2420c20caf37404",
+    "src/utils/audioWorkletPerformance.ts": "78331a52e712260717cb7e4ff98760ec08f9b7977b7ff1cb9989426630e6818e",
+    "src/utils/nodePoolingUtils.ts": "04dcfec3e54ca05fe8b34193435057e73d34034f5ad43e8f79b96fcddd4aa005",
+    "src/utils/audioWorkletOptimization.ts": "53eaa568f5bb51f81a38a5650a2b670a873c05c0587003b667e62fbd1821461d",
+    "src/utils/serviceWorker.ts": "d06d5d28787b748c33299a7f401cbf9a8a24139cce48e58c8d350efcf871ff3f",
+    "src/utils/settingsContract.ts": "f78c95bc3ae9440d57b239cec4f309548fb1e90f563654832b062ec11faa11d5",
+    "src/utils/settingsPrimitives.ts": "90d57ff5410e6034d5c9c7216302b77fc07939b0184fb0dab131d5c221e57dd0",
+    "vite-audio-assets-plugin.ts": "c2ede2f2fb84471c255010516a4b8c14fe6155c8da5494b96d3b809e5755d0a1",
+    "THIRD_PARTY_NOTICES.md": "13eb4b79944760dd2df94c465f646afc650039671cf678cde1edf922d6184f8a",
+    "LICENSE": "c1ef5fef5c481fd79a80608250fcebd4d1394389661fe369f99252569556b5ea"
+  },
+  "unchangedTestHarnessAndFixtureFiles": 153,
+  "presetDefinitionsUnchanged": true
+}

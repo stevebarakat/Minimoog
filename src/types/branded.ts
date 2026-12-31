@@ -29,7 +29,6 @@ export type ExternalInputVolumeRange = number & {
 export type NoiseVolumeRange = number & {
   readonly __brand: "NoiseVolumeRange";
 };
-export type OctaveRange = number & { readonly __brand: "OctaveRange" };
 
 // Utility functions to safely create branded types
 export const createFrequencyRange = (value: number): FrequencyRange => {
@@ -122,10 +121,4 @@ export const createNoiseVolumeRange = (value: number): NoiseVolumeRange => {
   if (!numberInRange(value, SETTING_RANGES.noiseVolume))
     throw new Error(`Noise volume must be between 0 and 10, got ${value}`);
   return value as NoiseVolumeRange;
-};
-
-export const createOctaveRange = (value: number): OctaveRange => {
-  if (!numberInRange(value, SETTING_RANGES.octave))
-    throw new Error(`Octave range must be between 0 and 3, got ${value}`);
-  return value as OctaveRange;
 };

@@ -56,10 +56,6 @@
   border-left: 2px solid var(--color-border);
 }
 
-.minWidth {
-  min-width: 10rem;
-}
-
 /* Effect is active and open */
 .active {
   color: var(--color-text-active);
