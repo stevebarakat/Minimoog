@@ -1,0 +1,47 @@
+{
+  "baseline": "fde0889",
+  "candidate": {
+    "js": {
+      "files": 16,
+      "bytes": 623896,
+      "gzipBytes": 188961
+    },
+    "css": {
+      "files": 2,
+      "bytes": 59620,
+      "gzipBytes": 13570
+    },
+    "screenshots": [
+      {
+        "path": "images/minimoog-screenshot.webp",
+        "bytes": 101428
+      },
+      {
+        "path": "images/minimoog-screenshot-sm.webp",
+        "bytes": 49342
+      }
+    ]
+  },
+  "old": {
+    "js": {
+      "files": 16,
+      "bytes": 622794,
+      "gzipBytes": 188698
+    },
+    "css": {
+      "files": 2,
+      "bytes": 59896,
+      "gzipBytes": 13628
+    },
+    "screenshots": [
+      {
+        "path": "images/minimoog-screenshot.webp",
+        "bytes": 80168
+      },
+      {
+        "path": "images/minimoog-screenshot-sm.webp",
+        "bytes": 35188
+      }
+    ]
+  }
+}

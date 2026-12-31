@@ -28,8 +28,9 @@ archive, binary patch and hashes were saved under `/tmp/minimoog-before-release-
 The 24 `src/utils` formatting files, formatting-only Panels stylesheet change and
 pre-existing historical Phase 9B closure note stay outside the candidate commits.
 They are neither discarded nor overwritten. The initial MIDI-only commit remains
-separate. A clean candidate worktree is used for final verification without those
-local formatting changes.
+separate. A clean candidate worktree at `5912f07` passed the same complete gate and native
+production probe without those local formatting changes; its working tree stayed
+clean. Subsequent candidate commits only record this verification evidence.
 
 ## Reproduced Safari corrections
 
@@ -75,7 +76,7 @@ and is covered by `be2ba75`'s tests; supported permission/initialization failure
 remain actionable. Routine readiness notifications remain suppressed.
 
 [Candidate current-main and legacy pre-PR #7 service-worker upgrades](release-candidate-upgrades.json)
-pass with production headers: failed-install rollback, dismissed/reopened explicit
+pass against the clean committed build with production headers: failed-install rollback, dismissed/reopened explicit
 update approval, two-window replacement, actual 48 kHz filter readiness and filtered
 offline audio, exact current screenshots and unchanged icon. The
 [driver patch](release-candidate-upgrade-driver.diff) adds branding assertions and
@@ -84,6 +85,19 @@ timed out waiting for readiness and is not counted as a pass. No application
 activation/reload behavior changed. Earlier retained
 [upgrade evidence](unofficial-release-upgrades.json) remains historical evidence,
 not a substitute for candidate verification.
+
+## Measured production build differences
+
+[Exact clean-build comparison](release-candidate-build-comparison.json), relative
+to merged main `fde0889`, using the same installed dependency tree:
+
+| Shipped files | Main bytes (gzip) | Candidate bytes (gzip) | Raw difference |
+| --- | ---: | ---: | ---: |
+| JavaScript, 16 files including worker assets | 622,794 (188,698) | 623,896 (188,961) | +1,102 |
+| CSS, 2 files | 59,896 (13,628) | 59,620 (13,570) | −276 |
+| Promotional screenshots, 2 files | 115,356 | 150,770 | +35,414 |
+
+These are artifact-size observations, not performance measurements or claims.
 
 ## Remaining manual release qualification
 
