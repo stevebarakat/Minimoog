@@ -2,6 +2,11 @@
 
 ## Overview
 
+Current distribution: one supported module per role; there is no optimized/basic
+rollout to perform. Percentage improvement claims and illustrative optimization
+examples below predate the final release audit and are not new measurements or
+performance guarantees. See [release evidence](release-checklist.md).
+
 This guide explains how to integrate the optimized AudioWorklets with your existing synthesizer system to achieve maximum performance benefits.
 
 ## 🎯 **What We've Optimized**
@@ -14,13 +19,13 @@ This guide explains how to integrate the optimized AudioWorklets with your exist
 
 ### **2. White Noise Generator**
 
-- **File**: `public/audio/noise-generators/white-noise-processor-optimized.js`
+- **File**: `public/audio/noise-generators/white-noise-processor.js`
 - **Optimizations**: Memory pooling, pre-computed noise caching, performance monitoring
 - **Benefits**: 60-80% reduction in memory allocation overhead
 
 ### **3. Pink Noise Generator**
 
-- **File**: `public/audio/noise-generators/pink-noise-processor-optimized.js`
+- **File**: `public/audio/noise-generators/pink-noise-processor.js`
 - **Optimizations**: Memory pooling, pre-computed noise caching, performance monitoring
 - **Benefits**: 60-80% reduction in memory allocation overhead
 
@@ -30,14 +35,17 @@ This guide explains how to integrate the optimized AudioWorklets with your exist
 
 Use the retained processor module and its matching registered name. The former non-optimized module has been removed; there is no fallback alias.
 
+The application uses `filterSingleton.ts` for the filter's complete WASM/rate
+initialization and readiness protocol. Its registered identifier remains
+`huovilainen-worklet-processor-optimized`; that identifier is not a filename.
+For noise modules, use the existing content-versioned asset helper:
+
 ```typescript
-await audioContext.audioWorklet.addModule(
-  "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js"
-);
-const filterNode = new AudioWorkletNode(
-  audioContext,
-  "huovilainen-worklet-processor-optimized"
-);
+import { AUDIO_ASSET_PATHS, audioAssetUrl } from "@/utils/audioAssets";
+
+await audioContext.audioWorklet.addModule(audioAssetUrl(AUDIO_ASSET_PATHS.whiteNoise));
+await audioContext.audioWorklet.addModule(audioAssetUrl(AUDIO_ASSET_PATHS.pinkNoise));
+const whiteNoise = new AudioWorkletNode(audioContext, "white-noise-processor");
 ```
 
 ### **Step 3: Performance Monitoring**
@@ -273,8 +281,8 @@ class CustomOptimizedProcessor extends AudioWorkletProcessor {
 
 ### **Integration**
 
-- [ ] Replace AudioWorklet files with optimized versions
-- [ ] Update processor names in registration code
+- [ ] Use the one supported module per role through `AUDIO_ASSET_PATHS` / `audioAssetUrl`
+- [ ] Match each module to its actual registered processor name; preserve the filter readiness protocol
 - [ ] Verify performance handler initialization
 - [ ] Test parameter batching functionality
 - [ ] Validate memory pooling efficiency
@@ -291,7 +299,7 @@ class CustomOptimizedProcessor extends AudioWorkletProcessor {
 
 ### **Immediate Actions**
 
-1. **Deploy optimized worklets** to your synthesizer
+1. **Verify current versioned worklet loading** in the production build
 2. **Monitor performance metrics** in real-time
 3. **Validate audio quality** across different patches
 4. **Measure performance improvements** under load

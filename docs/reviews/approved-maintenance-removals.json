@@ -1,0 +1,224 @@
+{
+  "baseline": "5f4ff53",
+  "deletedFiles": [
+    {
+      "path": "src/components/CountdownToast/CountdownToast.tsx",
+      "bytes": 2453,
+      "sha256BeforeRemoval": "d4ed86ec567c02519c78d13f713433fbbd2c9151b941d89b7d0b16b5f5a07796"
+    },
+    {
+      "path": "src/components/CountdownToast/index.ts",
+      "bytes": 51,
+      "sha256BeforeRemoval": "6c11e572788fe2c428592ec3916bd97cc9673b9360efe726e4935f83d2fa6f21"
+    },
+    {
+      "path": "src/components/CountdownToast/CountdownToast.module.css",
+      "bytes": 1779,
+      "sha256BeforeRemoval": "a8ab8702361e276ebc988632589537ba45b420a916bdb9ac14dc813cbbf77ffa"
+    },
+    {
+      "path": "src/components/Minimoog/hooks/useCountdownToast.ts",
+      "bytes": 906,
+      "sha256BeforeRemoval": "1aae8ec1c93cae9d21c5cbdb73e7bbe8240db3dbf1609f33d04774e01b8b516b"
+    },
+    {
+      "path": "src/components/LazyImage/LazyImage.tsx",
+      "bytes": 1314,
+      "sha256BeforeRemoval": "bcc69feefabf25755b180c8aef50f421fd4cf983e61c847c1cb9c8ebbe4a18f2"
+    },
+    {
+      "path": "src/components/LfoWaveformSwitch/LfoWaveformSwitch.tsx",
+      "bytes": 844,
+      "sha256BeforeRemoval": "1983f77c0bf49dcd734ee0d0d69f1cafbe3f5e5760c3efc1e85232c7d43d160d"
+    },
+    {
+      "path": "src/components/LfoWaveformSwitch/index.ts",
+      "bytes": 47,
+      "sha256BeforeRemoval": "72dad4f63ec5f2ff9eb5200fcec3727ee3dee736de24b16ffa8c8294767c4756"
+    },
+    {
+      "path": "src/components/Minimoog/hooks/useLfo.ts",
+      "bytes": 1650,
+      "sha256BeforeRemoval": "a3a36d7b679c95b4140e0ea618917f61c2c6086cd6791cf887ded6078966a32f"
+    },
+    {
+      "path": "src/components/Minimoog/utils/synthUtils.ts",
+      "bytes": 304,
+      "sha256BeforeRemoval": "acbe7597bfc723fa2c0629b196cf2599b816f492f43e021d5ea64843507a388e"
+    },
+    {
+      "path": "src/hooks/useMemoizedSelector.ts",
+      "bytes": 6354,
+      "sha256BeforeRemoval": "79ba87937ac0b82686900b0ef76bbe1b26e00b1eb864f8f58a647fdd058b7c6d"
+    },
+    {
+      "path": "src/utils/audioWorkletPerformanceHandler.ts",
+      "bytes": 4320,
+      "sha256BeforeRemoval": "06c85bdfc6bc04c750f004c898fd41a86d82194e19d0fc5b7ff157819127dd87"
+    },
+    {
+      "path": "src/utils/signalUtils.ts",
+      "bytes": 402,
+      "sha256BeforeRemoval": "234357f1b5b6c4f7a3baded2427af0e53754c6d99b8fe7aac0d7ef553e2ea6ad"
+    },
+    {
+      "path": "src/utils/stateConversionUtils.ts",
+      "bytes": 640,
+      "sha256BeforeRemoval": "bf817af4ca78dbb4d4b3de7ca8cf65b74edf1efe4d4906504ab95f99656a1095"
+    },
+    {
+      "path": "src/components/Knob/utils/attackDecayMapping.ts",
+      "bytes": 114,
+      "sha256BeforeRemoval": "431d2934a3a3168abc7d362bd254c1dec382667415a146252c23842b4d48b447"
+    },
+    {
+      "path": "src/components/OscillatorBank/components/index.ts",
+      "bytes": 0,
+      "sha256BeforeRemoval": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/components/OscillatorBank/hooks/index.ts",
+      "bytes": 86,
+      "sha256BeforeRemoval": "7b86590c9086e540b348e622fa4bd1287eebba7cdff0ba3a33e1837787b7fdd2"
+    },
+    {
+      "path": "src/components/PowerButton/index.ts",
+      "bytes": 41,
+      "sha256BeforeRemoval": "e328d7587c0704ba253cf097d4c17a262723b715aadbeaa3f9abd01010e7bfbc"
+    },
+    {
+      "path": "src/components/PresetsDropdown/hooks/index.ts",
+      "bytes": 59,
+      "sha256BeforeRemoval": "99170f5f9cbd8dc6201e64cb581306246ced25745db08f7f8ce697fb65b09eac"
+    },
+    {
+      "path": "src/components/OscillatorBank/icons/index.ts",
+      "bytes": 310,
+      "sha256BeforeRemoval": "8bad5fc2791bdeb5ef37fbaa4838aca4bb72f134ef0e0ad59dfa726b9c86bc18"
+    },
+    {
+      "path": "src/components/CopyUrl/CopyUrl.module.css",
+      "bytes": 86,
+      "sha256BeforeRemoval": "a10b1cf3609b3e2a31b8e74d74da842e7f8102ec760b79318a0aa3dd314f01df"
+    },
+    {
+      "path": "src/components/PowerButton/PowerButton.module.css",
+      "bytes": 555,
+      "sha256BeforeRemoval": "94c02c901a12d0b502bc28ce35b0da3adec3cc006bba0df1f2abce2e3e23c99d"
+    },
+    {
+      "path": "src/components/Panels/images/back-panel-with-screws.png",
+      "bytes": 84765,
+      "sha256BeforeRemoval": "71fb6e42ab1f0e5467105e78ea30a52af0f18f8285aad3b5accfc718006dd995"
+    },
+    {
+      "path": "src/components/Panels/images/minimoog-logo.webp",
+      "bytes": 3788,
+      "sha256BeforeRemoval": "e7d788bb1c8f11f6bc1a8ec48470d5e8e62107af17b015c0e5f53be663fddc29"
+    },
+    {
+      "path": "src/components/RockerSwitch/images/vertical-gloss-black.svg",
+      "bytes": 204,
+      "sha256BeforeRemoval": "2b7fbf45de721a9ba12635e2b72a12d2de535c36aa7bed64f1c09a94fca080ae"
+    }
+  ],
+  "removedCss": [
+    {
+      "path": "src/components/Button/Button.module.css",
+      "selectors": [
+        ".minWidth"
+      ]
+    },
+    {
+      "path": "src/components/Dropdown/Dropdown.module.css",
+      "selectors": [
+        ".selected"
+      ]
+    },
+    {
+      "path": "src/components/Keyboard/Keyboard.module.css",
+      "selectors": [
+        ".octaveIndicator",
+        "@keyframes fade-in"
+      ]
+    },
+    {
+      "path": "src/components/Minimoog/Minimoog.module.css",
+      "selectors": [
+        "&.mobile",
+        ".mobileControls",
+        ".mobileWelcome",
+        ".mobileWelcome h1",
+        ".mobileWelcome p"
+      ]
+    },
+    {
+      "path": "src/components/Onboarding/Onboarding.module.css",
+      "selectors": [
+        ".tooltip.exiting",
+        ".tooltip.transitioning",
+        ".arrow",
+        ".content.transitioning",
+        ".button",
+        ".button:hover",
+        ".button.primary",
+        ".button.primary:hover",
+        ".button.skip",
+        ".button.skip:hover",
+        ".centeredTooltip",
+        "@keyframes fade-out",
+        "@keyframes slide-out"
+      ]
+    },
+    {
+      "path": "src/components/OscillatorBank/components/OscillatorModulation.module.css",
+      "selectors": [
+        ".oscillatorPanel"
+      ]
+    },
+    {
+      "path": "src/components/Panels/Panels.module.css",
+      "selectors": [
+        ".control label",
+        ".control input[type=\"range\"]",
+        ".control input[type=\"range\"]::-webkit-slider-thumb",
+        ".control input[type=\"range\"]::-moz-range-thumb",
+        ".control input[type=\"checkbox\"]",
+        ".control span"
+      ]
+    },
+    {
+      "path": "src/components/SidePanel/SidePanel.module.css",
+      "selectors": [
+        ".mobileSidePanel"
+      ]
+    },
+    {
+      "path": "src/components/Tooltip/Tooltip.module.css",
+      "selectors": [
+        ".title"
+      ]
+    },
+    {
+      "path": "src/styles/global.css",
+      "selectors": [
+        ".loading"
+      ]
+    }
+  ],
+  "retainedChangedCandidate": {
+    "path": "src/components/Button/Button.module.css",
+    "selector": ".secondary",
+    "reason": "PR #44 OnboardingNavigation.tsx uses buttonStyles.secondary for Prev, Next and Get Started."
+  },
+  "removedFileBytes": 111072,
+  "removedCssRuleCount": 32,
+  "assetBytes": 88757,
+  "referenceEvidence": "Bounded path/symbol search before removal; surviving matches are historical documentation or retained tests importing current mapping helpers. No supported consumer except the retained Button.secondary subset was found.",
+  "dependencies": {
+    "removed": "@radix-ui/react-progress@1.1.7",
+    "onlyConsumer": "CountdownToast (removed atomically)",
+    "otherVersionsAndEntriesUnchanged": true,
+    "developmentDependenciesRemoved": []
+  }
+}

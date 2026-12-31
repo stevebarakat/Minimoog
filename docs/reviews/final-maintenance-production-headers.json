@@ -1,0 +1,57 @@
+{
+  "observedAt": "2026-12-28T20:49Z",
+  "url": "https://www.minimoog.app/",
+  "baseline": "8812e6c09193269697a55d4396ead4cff7350dd4",
+  "responses": [
+    {
+      "path": "/",
+      "status": "HTTP/2 200",
+      "exactCommittedCsp": true,
+      "contentType": "text/html; charset=utf-8",
+      "sha256": "99e6005220b29db34c2c9f0ba9ae1bccc0f086eb3bcf3c0c7b9a3915a6b04765",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+        "x-frame-options": "DENY",
+        "permissions-policy": "camera=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload"
+      },
+      "cspMetaCount": 0,
+      "canonical": "https://www.minimoog.app/"
+    },
+    {
+      "path": "/sw.js",
+      "status": "HTTP/2 200",
+      "exactCommittedCsp": true,
+      "contentType": "application/javascript; charset=utf-8",
+      "sha256": "17a662e23533c74a350291dd0958d47d3810e7644ff4065cc1bd6e7fbc7b629b",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+        "x-frame-options": "DENY",
+        "permissions-policy": "camera=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload"
+      },
+      "hasGeneratedReleaseManifest": true
+    },
+    {
+      "path": "/manifest.json",
+      "status": "HTTP/2 200",
+      "exactCommittedCsp": true,
+      "contentType": "application/json; charset=utf-8",
+      "sha256": "a8183553a9a3043f2f7144b53866b6de6ba66e0e586d2e25053c417398a74a70",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://www.google-analytics.com https://va.vercel-scripts.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;",
+        "x-frame-options": "DENY",
+        "permissions-policy": "camera=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload"
+      },
+      "matchesCommittedManifest": true
+    }
+  ],
+  "limitations": [
+    "Read-only unauthenticated live HTTPS response verification; no deployment/promotion or new remote audio/browser qualification.",
+    "Previously cached HTML keeps its prior policy until the existing user-controlled update completes."
+  ]
+}

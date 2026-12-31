@@ -2,6 +2,28 @@
 
 This directory contains the centralized configuration system for the Minimoog synthesizer application. It replaces hard-coded values scattered throughout the codebase with organized, environment-aware constants.
 
+
+## Settings validation authority
+
+Phase 7 implemented external validation in [`settingsContract.ts`](../src/utils/settingsContract.ts)
+with primitive domains in [`settingsPrimitives.ts`](../src/utils/settingsPrimitives.ts).
+These descriptors, not older `SYNTH_CONFIG` examples, define accepted serialized
+settings. Persisted leaves fall back to canonical `DEFAULT_SYNTH_STATE` values;
+startup may then apply `DEFAULT_PRESET_ID`, and legacy URL group/default behavior
+is a separate compatibility contract. See [the approved proposal](reviews/settings-validation-proposal.md).
+
+Serialized oscillator waveforms are `triangle`, `tri_saw`, `sawtooth`, `rev_saw`,
+`pulse1`, `pulse2`, `pulse3`; `square` is a supported LFO waveform, not an
+oscillator-patch enum. All three oscillator frequency knobs accept finite
+−12…+12 saved values. Volume domains, including external input, are 0…10;
+valid zero, false and fractions are preserved. Cutoff is a −5…+5 knob value,
+not a serialized frequency in Hz. Delay time is a 0…10 knob value, distinct from
+the processor's physical .001…2 second range. Invalid external values use the
+field's compatibility fallback rather than clamping or throwing.
+
+The constant-reference examples below describe configuration members; some are
+legacy UI constants and must not be reused as an alternate validation system.
+
 ## 🗂️ Quick Overview
 
 ### Migration Status: Complete ✅
@@ -50,7 +72,7 @@ import { AUDIO, getEnvConfig, KEYBOARD } from "@/config";
 // Instead of hard-coded values
 const sampleRate = AUDIO.DEFAULT_SAMPLE_RATE;
 const a4Frequency = MIDI.A4_FREQUENCY;
-const maxVolume = SYNTH_CONFIG.VOLUME.max;
+const maxVolume = SYNTH_CONFIG.VOLUME.MAIN.MAX;
 
 // Use environment configuration
 const envConfig = getEnvConfig();
@@ -191,7 +213,7 @@ OSCILLATOR.GLIDE_TIME_POWER; // 5
 
 ```typescript
 // Oscillator 1
-SYNTH_CONFIG.OSCILLATORS.OSC1.WAVEFORM.VALUES; // ["sawtooth", "square", "triangle", "pulse1", "pulse2"]
+// Serialized oscillator waveform domain: see SETTINGS_FIELDS in settingsContract.ts.
 SYNTH_CONFIG.OSCILLATORS.OSC1.WAVEFORM.DEFAULT; // "sawtooth"
 SYNTH_CONFIG.OSCILLATORS.OSC1.FREQUENCY; // { MIN: -12, MAX: 12, DEFAULT: 0 }
 SYNTH_CONFIG.OSCILLATORS.OSC1.RANGE.VALUES; // ["lo", "32", "16", "8", "4", "2"]
@@ -200,7 +222,7 @@ SYNTH_CONFIG.OSCILLATORS.OSC1.VOLUME; // { MIN: 0, MAX: 10, DEFAULT: 9.5 }
 SYNTH_CONFIG.OSCILLATORS.OSC1.ENABLED.DEFAULT; // true
 
 // Oscillator 2
-SYNTH_CONFIG.OSCILLATORS.OSC2.WAVEFORM.VALUES; // ["sawtooth", "square", "triangle", "pulse1", "pulse2"]
+// Serialized oscillator waveform domain: see SETTINGS_FIELDS in settingsContract.ts.
 SYNTH_CONFIG.OSCILLATORS.OSC2.WAVEFORM.DEFAULT; // "sawtooth"
 SYNTH_CONFIG.OSCILLATORS.OSC2.FREQUENCY; // { MIN: -12, MAX: 12, DEFAULT: 0 }
 SYNTH_CONFIG.OSCILLATORS.OSC2.RANGE.VALUES; // ["lo", "32", "16", "8", "4", "2"]
@@ -209,7 +231,7 @@ SYNTH_CONFIG.OSCILLATORS.OSC2.VOLUME; // { MIN: 0, MAX: 10, DEFAULT: 5.5 }
 SYNTH_CONFIG.OSCILLATORS.OSC2.ENABLED.DEFAULT; // false
 
 // Oscillator 3
-SYNTH_CONFIG.OSCILLATORS.OSC3.WAVEFORM.VALUES; // ["sawtooth", "square", "triangle", "pulse1", "pulse2", "pulse3", "rev_saw"]
+// Serialized oscillator waveform domain: see SETTINGS_FIELDS in settingsContract.ts.
 SYNTH_CONFIG.OSCILLATORS.OSC3.WAVEFORM.DEFAULT; // "triangle"
 SYNTH_CONFIG.OSCILLATORS.OSC3.FREQUENCY; // { MIN: -12, MAX: 12, DEFAULT: 0 }
 SYNTH_CONFIG.OSCILLATORS.OSC3.RANGE.VALUES; // ["lo", "32", "16", "8", "4", "2"]
@@ -227,7 +249,7 @@ SYNTH_CONFIG.MIXER.NOISE.TYPE.DEFAULT; // "white"
 SYNTH_CONFIG.MIXER.NOISE.VOLUME; // { MIN: 0, MAX: 10, DEFAULT: 0 }
 
 // External input
-SYNTH_CONFIG.MIXER.EXTERNAL_INPUT.VOLUME; // { MIN: 0.001, MAX: 10, DEFAULT: 5 }
+SYNTH_CONFIG.MIXER.EXTERNAL_INPUT.VOLUME; // legacy UI constant; serialized domain is 0…10
 ```
 
 #### Filter Configuration
@@ -357,11 +379,9 @@ ENV.TEST.PERFORMANCE.ENABLE_PERFORMANCE_MONITORING; // false
 ### Parameter Validation
 
 ```typescript
-// Use constants for parameter validation
-const volume = Math.max(
-  SYNTH_CONFIG.VOLUME.MAIN.MIN,
-  Math.min(SYNTH_CONFIG.VOLUME.MAIN.MAX, userVolume)
-);
+// Validate external leaves using the shared contract rather than clamping.
+import { validateSettingsPatch } from "../src/utils/settingsContract";
+const { patch } = validateSettingsPatch({ mainVolume: userVolume }, currentState);
 
 // Use MIDI constants for note calculations
 const noteIndex = MIDI.NOTE_TO_MIDI_INDEX[noteName];
@@ -412,12 +432,12 @@ const osc1Enabled = SYNTH_CONFIG.OSCILLATORS.OSC1.ENABLED.DEFAULT;
 ### Current Limitations
 
 - **Basic utility functions**: Limited to environment detection
-- **No parameter validation**: Constants provide ranges but no validation helpers
+- **External settings validation**: Shared descriptors and source-specific persisted/URL/preset adapters validate before state admission.
 - **No dynamic configuration**: All values are static constants
 
 ### Planned Enhancements
 
-- **Parameter validation utilities**: Helper functions for value clamping
+- **Parameter validation**: Implemented in Phase 7; do not add a competing clamping/schema system.
 - **Dynamic configuration**: Runtime configuration changes
 - **Configuration validation**: Schema validation for configuration objects
 - **Performance monitoring**: Built-in performance tracking
@@ -452,4 +472,4 @@ The test file `config.test.ts` focuses on behavior and integration testing rathe
 
 The configuration system provides a solid foundation for centralized constant management in the Minimoog synthesizer. While currently focused on static constants and basic environment detection, it successfully centralizes all hard-coded values and provides a clean, type-safe interface for accessing configuration data.
 
-The system is designed for extensibility, allowing future enhancements like parameter validation utilities and dynamic configuration while maintaining the current benefits of centralized constants and environment-aware settings.
+External validation is already implemented. Preserve the shared contract and source-specific compatibility defaults when extending settings.

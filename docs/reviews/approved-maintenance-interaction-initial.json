@@ -1,0 +1,22 @@
+{
+  "browser": "Chrome/143.0.7499.4",
+  "rows": [
+    {
+      "rate": 44100,
+      "actualRate": 44100,
+      "dialogFocusTrap": true,
+      "escapeAfterPriorTabActivity": true,
+      "focusRestored": true,
+      "toolbarRetryFocus": true,
+      "wheelCaptureAndCenter": true,
+      "keyboardActivation": true,
+      "capturedSlideRelease": true,
+      "offTimePointerRelease": true,
+      "touchCancelMidiHandback": true
+    }
+  ],
+  "failure": {
+    "message": "AssertionError [ERR_ASSERTION]: false == true",
+    "phase": "captured wheels 48000"
+  }
+}

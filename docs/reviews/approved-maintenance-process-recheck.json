@@ -1,0 +1,89 @@
+{
+  "historicalPidRecheck": [
+    {
+      "pid": 6492,
+      "status": "preserved; prior test/development command still present"
+    },
+    {
+      "pid": 37632,
+      "status": "preserved; prior test/development command still present"
+    },
+    {
+      "pid": 38359,
+      "status": "preserved; prior test/development command still present"
+    },
+    {
+      "pid": 38707,
+      "status": "preserved; prior test/development command still present"
+    },
+    {
+      "pid": 38809,
+      "status": "preserved; prior test/development command still present"
+    },
+    {
+      "pid": 39047,
+      "status": "preserved; prior test/development command still present"
+    },
+    {
+      "pid": 47287,
+      "status": "preserved; prior test/development command still present"
+    },
+    {
+      "pid": 47288,
+      "status": "preserved; prior test/development command still present"
+    },
+    {
+      "pid": 84169,
+      "status": "preserved; prior test/development command still present"
+    },
+    {
+      "pid": 84314,
+      "status": "preserved; prior test/development command still present"
+    },
+    {
+      "pid": 91456,
+      "status": "preserved; prior test/development command still present"
+    },
+    {
+      "pid": 92737,
+      "status": "preserved; prior test/development command still present"
+    },
+    {
+      "pid": 96208,
+      "status": "preserved; prior test/development command still present"
+    },
+    {
+      "pid": 96243,
+      "status": "preserved; prior test/development command still present"
+    }
+  ],
+  "taskCreatedStopped": [
+    {
+      "pid": 9597,
+      "role": "completed upgrade fixture"
+    },
+    {
+      "pid": 9928,
+      "role": "completed baseline comparison preview"
+    },
+    {
+      "pid": 10759,
+      "role": "completed upgrade fixture"
+    }
+  ],
+  "retained": [
+    {
+      "pid": 9591,
+      "role": "candidate maintainer preview 5330"
+    }
+  ],
+  "ordinaryChromeTouched": false,
+  "cleanupCommandWrapperInterrupted": {
+    "pid": 11120,
+    "note": "The first process filter also matched its own command text and interrupted its own wrapper; the listed actual servers were stopped. No unrelated process was targeted. Subsequent closure uses browser-specific endpoints."
+  },
+  "taskCreatedBrowserProfilesClosed": [
+    9284,
+    9285
+  ]
+}

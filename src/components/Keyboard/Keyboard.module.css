@@ -122,34 +122,6 @@
   }
 }
 
-.octaveIndicator {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 30;
-  padding: 4px 8px;
-  background: hsl(0deg 0% 0% / 80%);
-  border-radius: 4px;
-  color: hsl(0deg 0% 100%);
-  font-family: var(--font-family-mono);
-  font-size: 12px;
-  font-weight: bold;
-  animation: fade-in 0.2s ease-in-out;
-  pointer-events: none;
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(-5px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .disabled {
   cursor: not-allowed;
 }

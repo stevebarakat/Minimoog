@@ -2,6 +2,13 @@
 
 Historical distribution note: references below to both/two shipped processor interfaces describe the PR #29/#30 checkpoint. PR #35 removed the non-optimized implementation; current main ships only `huovilainen-worklet-processor-optimized.js`. [Sample-rate and rename proposal](filter-sample-rate-proposal.md) awaits approval.
 
+**Superseded distribution status:** The preceding note describes the pre-PR #36
+checkpoint. PR #36 implemented the approved sample-rate correction and renamed the
+retained file to `huovilainen-worklet-processor.js`; its registered identifier
+remains `huovilainen-worklet-processor-optimized`. Only that processor is shipped.
+See [merged implementation evidence](filter-sample-rate-implementation.md).
+Historical interfaces and measurements below remain unchanged.
+
 
 Status: architecture and compatibility policy approved by the maintainer. The expanded correction merged in PR #29 as `72d836c` (980 Vitest tests / 66 files, 78 DSP/runtime checks). The investigation below describes historical `347d7e6`; see the implementation evidence appended below. GitHub returned no submitted reviews or inline threads at inspection; this independently investigates the blocking findings supplied in the task, rather than claiming access to an additional Claude review transcript.
 

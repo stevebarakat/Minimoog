@@ -42,12 +42,6 @@
   fill: var(--color-gray-xd);
 }
 
-.title {
-  margin-bottom: 0.5rem;
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-}
-
 @keyframes tooltip-fade-in {
   from {
     opacity: 0;

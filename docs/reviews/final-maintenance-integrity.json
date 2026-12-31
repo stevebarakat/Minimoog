@@ -1,0 +1,191 @@
+[
+  {
+    "file": "src/utils/audioAssets.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "ae0fd01fa28cd4093f48504da82c33c765ab3a5edddd868097543ae0a1568525"
+  },
+  {
+    "file": "src/utils/audioBufferOptimization.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "9faeb40b89161beb40b8e8589ae57f8d3ef58f4d6e923d36aa01d13a38a4d8aa"
+  },
+  {
+    "file": "src/utils/audioParamOptimization.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "ce155ab06eeb0b459eb106c85a4fd587316253c9d0570e0393005c871f15f611"
+  },
+  {
+    "file": "src/utils/audioPowerLifecycle.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "6827798267f124867fdd1db62339e3eac24528aba79da8c5258361edf7e8ead0"
+  },
+  {
+    "file": "src/utils/audioUtils.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "8d16d624a3e29211d98413e382bfa161f0cb80bb9449304f11570c293d6de066"
+  },
+  {
+    "file": "src/utils/audioWorkletOptimization.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "ac1b812dadeb8b0e5e1e608dfae9487c4a3e257ee0768e39bafcf297612aed26"
+  },
+  {
+    "file": "src/utils/audioWorkletPerformance.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "ba925d29caa9cb1fbac3da35f1981caa5b69c6c1bf38ddc66cdf2fa90926fd45"
+  },
+  {
+    "file": "src/utils/audioWorkletPerformanceHandler.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "542e5d44376ab5223cdc412314a13da64354f04467aeea589dd94cea114ed307"
+  },
+  {
+    "file": "src/utils/frequencyUtils.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "53dda8e067f2e7b9da3a1884c823a472ee05b0fbe6b7421708f8d5dabc3b103b"
+  },
+  {
+    "file": "src/utils/keyboardUtils.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "c915337a8aa4eec2ed6c444abc7e27c56bdaec22a85d7a1fcd0a43233d10e406"
+  },
+  {
+    "file": "src/utils/knobMappingUtils.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "31da01d07786f89a6423f373bda65124c86e3f396056200e4c98d524a0d9fdab"
+  },
+  {
+    "file": "src/utils/linearAutomation.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "5e1aabf4302145a42356de4f9806a155f946254bfe47afeab9f2d4f5cbebafbc"
+  },
+  {
+    "file": "src/utils/memoryUtils.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "466941bde80f6dc7315a25d0fd4cd4a2f3fa1491d1f553bd0304da9fdf2be71b"
+  },
+  {
+    "file": "src/utils/midiUtils.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "aa302460cabdfa9c31a01930500dae8bf7b7621a182eb1a8f052aeea3bc17d86"
+  },
+  {
+    "file": "src/utils/modulationUtils.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "4b46c05c9e44dd6c1bae60411f6266c28099b0cd788dc865385e65050a7f6e1a"
+  },
+  {
+    "file": "src/utils/nodePoolingUtils.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "2c966feec37d09593ac54cb1f982cafe425f16ec4ac49d1629f74bbe9de40ac1"
+  },
+  {
+    "file": "src/utils/paramMappingUtils.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "21155c2ff64265aa50758ae4f4490d017c151ee6b981fc331c75c6f822bbf856"
+  },
+  {
+    "file": "src/utils/presetConversionUtils.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "9febd8f2cd798a34a2b9f3a02676e2ae01cccafa9c81b8f9e49aaaa27b004da4"
+  },
+  {
+    "file": "src/utils/presetIdentity.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "77939b64ad75c6d34fd944d5708496c1039bf2e018bc580d2368a63288e2e676"
+  },
+  {
+    "file": "src/utils/serviceWorker.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "0f508b48a26556ba8c9c3703ff94e54884f8595cf9840f5ced5993382e7ceacc"
+  },
+  {
+    "file": "src/utils/settingsContract.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "07359e30a9e7015551330e67493f7ac79593f2107b97ef2aeb29610dcffd2b22"
+  },
+  {
+    "file": "src/utils/settingsPrimitives.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "fcefe11d9e08e8ea3c15e5282a20dfb79f388b517b037668ad86a2271a4967be"
+  },
+  {
+    "file": "src/utils/signalUtils.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "64a1d54bdcc3ef28a183469691bcbb3e20f4043f908dc27d8cfeef4be9d10d97"
+  },
+  {
+    "file": "src/utils/stateConversionUtils.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "3b33ab4e3899ff4d734eb8c154a02e9b4ce8a44cee3852ddbba57574d8e21497"
+  },
+  {
+    "file": "src/utils/typedStorage.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "9e2367d7871eb317a643582fe092634927d913f1a8ad7aa186f04a7627ed1ddb"
+  },
+  {
+    "file": "src/utils/uiSettingsContract.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "a0949dbef5b6cc0cc538a07ca8df05aed69340025c0d4cbe5df58d011165be98"
+  },
+  {
+    "file": "src/utils/urlUtils.ts",
+    "syntaxEqual": true,
+    "commentsEqual": true,
+    "parseErrors": 0,
+    "sha256": "8104c848b65b889c254ee87a552bf097150d94eb7fe8958001b3e6091cc86c39"
+  }
+]

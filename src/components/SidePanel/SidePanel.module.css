@@ -35,10 +35,3 @@
     content: "";
   }
 }
-
-.mobileSidePanel {
-  margin-bottom: -1.85rem;
-  padding: var(--spacing-sm);
-  padding-left: 5px;
-  height: 100%;
-}

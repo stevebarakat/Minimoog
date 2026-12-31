@@ -3090,10 +3090,6 @@ export const getPresetById = (id: string): Preset | undefined => {
   return presets.find((preset) => preset.id === id);
 };
 
-export const getPresetsByCategory = (category: string): Preset[] => {
-  return presets.filter((preset) => preset.category === category);
-};
-
 export const getCategories = (): string[] => {
   return [...new Set(presets.map((preset) => preset.category))];
 };
