@@ -34,6 +34,14 @@ const sourceFiles = import.meta.glob<string>(
   { query: "?raw", import: "default", eager: true }
 );
 
+// Legal/source anchors are user navigation or downloads, not runtime audio loads.
+function rawAudioLoads(source: string) {
+  const loadingSource = source.replace(/<a\b[^>]*>/g, (anchor) =>
+    anchor.replace(/\bhref=(?:"[^"]*"|'[^']*'|\{`[^`]*`\})/g, "")
+  );
+  return [...loadingSource.matchAll(/["'`](\/audio\/[^"'`]+)/g)].map(([, url]) => url);
+}
+
 describe("audio asset URLs", () => {
   it("versions every audio asset the app loads from the build's content hashes", () => {
     Object.values(AUDIO_ASSET_PATHS).forEach((path) => {
@@ -66,13 +74,25 @@ describe("audio asset URLs", () => {
     const rawAudioUrls = Object.entries(sourceFiles)
       .filter(([file]) => file !== "/src/utils/audioAssets.ts")
       .flatMap(([file, source]) =>
-        [...source.matchAll(/["'`](\/audio\/[^"'`]+)/g)].map(
-          ([, url]) => `${file}: ${url}`
-        )
-      )
-      .filter((entry) => !entry.endsWith("/audio/moog-filters/NOTICE.html"));
+        rawAudioLoads(source).map((url) => `${file}: ${url}`)
+      );
 
     expect(rawAudioUrls).toEqual([]);
+  });
+
+  it("exempts legal/download anchors while still rejecting raw worklet and WASM loads", () => {
+    const source = [
+      '<a href="/audio/moog-filters/COPYING.LESSER">License</a>',
+      '<a href={`/audio/moog-filters/${path}`} download>Source</a>',
+      'audioWorklet.addModule("/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js")',
+      'fetch("/audio/moog-filters/huovilainen/huovilainenFilterKernel.wasm")',
+      'const href="/audio/noise-generators/white-noise-processor.js"; audioWorklet.addModule(href)',
+    ].join("\n");
+    expect(rawAudioLoads(source)).toEqual([
+      "/audio/moog-filters/huovilainen/huovilainen-worklet-processor.js",
+      "/audio/moog-filters/huovilainen/huovilainenFilterKernel.wasm",
+      "/audio/noise-generators/white-noise-processor.js",
+    ]);
   });
 });
 

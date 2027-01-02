@@ -1,0 +1,35 @@
+.document {
+  margin-top: 1rem;
+}
+
+.document summary {
+  min-height: 24px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.text {
+  margin: 0.75rem 0;
+  font: inherit;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.text p {
+  margin: 0 0 0.75rem;
+  white-space: normal;
+}
+
+.downloads {
+  padding-left: 1.25rem;
+}
+
+.downloads li {
+  margin-bottom: 0.5rem;
+}
+
+.document summary:focus-visible,
+.downloads a:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 3px;
+}

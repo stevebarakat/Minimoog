@@ -11,18 +11,38 @@
   font-weight: 400;
 }
 
-.aboutButton {
+.footerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
   padding: 0;
   min-height: 24px;
   background: transparent;
   border: none;
-  color: inherit;
+  color: var(--color-text-primary);
   font: inherit;
-  text-decoration: underline;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.aboutButton:focus-visible {
+.footerLink:hover {
+  color: var(--color-error-light);
+}
+
+.footerLink:focus-visible {
   outline: 2px solid currentcolor;
   outline-offset: 3px;
+}
+
+.separator {
+  flex-shrink: 0;
+  width: 2px;
+  height: 12px;
+  background: var(--color-text-primary);
+  opacity: 0.4;
+
+  /* Narrow footers can wrap their links without leaving a separator alone. */
+  @media (width <= 760px) {
+    display: none;
+  }
 }

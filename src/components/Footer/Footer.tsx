@@ -1,35 +1,47 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useState } from "react";
+import { Github, Info, Scale } from "lucide-react";
 import { About } from "./About";
+import { Licenses } from "./Licenses";
 import Row from "../Row";
 import styles from "./Footer.module.css";
 
 function Footer() {
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [licensesOpen, setLicensesOpen] = useState(false);
   return (
-    <Dialog.Root open={aboutOpen} onOpenChange={setAboutOpen}>
     <div className={styles.footer}>
       <Row justify="center" gap="var(--spacing-md)" wrap>
-        <span>&copy; {new Date().getFullYear()} Steve Barakat</span>
+        <Dialog.Root open={aboutOpen} onOpenChange={setAboutOpen}>
+          <Dialog.Trigger
+            className={styles.footerLink}
+            aria-label="About this unofficial recreation"
+          >
+            <Info size={14} aria-hidden="true" focusable="false" />
+            About
+          </Dialog.Trigger>
+          {aboutOpen && <About />}
+        </Dialog.Root>
+        <span className={styles.separator} aria-hidden="true" />
+        <Dialog.Root open={licensesOpen} onOpenChange={setLicensesOpen}>
+          <Dialog.Trigger className={styles.footerLink}>
+            <Scale size={14} aria-hidden="true" focusable="false" />
+            Licenses and Credits
+          </Dialog.Trigger>
+          {licensesOpen && <Licenses />}
+        </Dialog.Root>
+        <span className={styles.separator} aria-hidden="true" />
         <a
-          href="/audio/moog-filters/NOTICE.html"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Filter &copy; 2004 Victor Lazzarini · Licenses
-        </a>
-        <a
+          className={styles.footerLink}
           href="https://github.com/stevebarakat/minimoog"
           target="_blank"
           rel="noopener noreferrer"
         >
-          View project on GitHub
+          <Github size={14} aria-hidden="true" focusable="false" />
+          Source Code
         </a>
-        <Dialog.Trigger className={styles.aboutButton} aria-label="About this unofficial recreation">About</Dialog.Trigger>
       </Row>
     </div>
-    {aboutOpen && <About />}
-    </Dialog.Root>
   );
 }
 
