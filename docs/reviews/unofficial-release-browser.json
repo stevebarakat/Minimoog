@@ -1,0 +1,145 @@
+{
+  "rows": [
+    {
+      "aboutWithoutAudio": true,
+      "exactDisclaimer": true,
+      "focusTrap": true,
+      "escapeRestoration": true,
+      "backdropWithoutAudio": true
+    },
+    {
+      "actualRate": 48000,
+      "heldQwertyReleasedInAbout": true,
+      "dialogDoesNotAdmitMusicalShortcuts": true
+    },
+    {
+      "width": 1440,
+      "height": 789,
+      "physicalAboutClick": true,
+      "dialogWithinViewport": {
+        "x": 480,
+        "y": 246.5,
+        "right": 960,
+        "bottom": 542.5,
+        "width": 480,
+        "height": 296,
+        "viewportWidth": 1440,
+        "viewportHeight": 789
+      },
+      "logoNotRendered": true
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "physicalAboutClick": true,
+      "dialogWithinViewport": {
+        "x": 443,
+        "y": 236,
+        "right": 923,
+        "bottom": 532,
+        "width": 480,
+        "height": 296,
+        "viewportWidth": 1366,
+        "viewportHeight": 768
+      },
+      "logoNotRendered": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "physicalAboutClick": true,
+      "dialogWithinViewport": {
+        "x": 400,
+        "y": 212,
+        "right": 880,
+        "bottom": 508,
+        "width": 480,
+        "height": 296,
+        "viewportWidth": 1280,
+        "viewportHeight": 720
+      },
+      "logoNotRendered": true
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "physicalAboutClick": true,
+      "dialogWithinViewport": {
+        "x": 272,
+        "y": 236,
+        "right": 752,
+        "bottom": 532,
+        "width": 480,
+        "height": 296,
+        "viewportWidth": 1024,
+        "viewportHeight": 768
+      },
+      "logoNotRendered": true
+    },
+    {
+      "width": 800,
+      "height": 600,
+      "physicalAboutClick": true,
+      "dialogWithinViewport": {
+        "x": 160,
+        "y": 152,
+        "right": 640,
+        "bottom": 448,
+        "width": 480,
+        "height": 296,
+        "viewportWidth": 800,
+        "viewportHeight": 600
+      },
+      "logoNotRendered": true
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "physicalAboutClick": true,
+      "dialogWithinViewport": {
+        "x": 720,
+        "y": 392,
+        "right": 1200,
+        "bottom": 688,
+        "width": 480,
+        "height": 296,
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "logoNotRendered": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "physicalAboutClick": true,
+      "dialogWithinViewport": {
+        "x": 16,
+        "y": 235,
+        "right": 374,
+        "bottom": 609,
+        "width": 358,
+        "height": 374,
+        "viewportWidth": 390,
+        "viewportHeight": 844
+      },
+      "logoNotRendered": true
+    },
+    {
+      "manifestValid": true,
+      "installabilityErrors": [],
+      "name": "Unofficial Minimoog Model D Recreation",
+      "startUrl": "/",
+      "iconUnchanged": true
+    },
+    {
+      "pwa": {
+        "installed": false,
+        "limitation": "{\"code\":-32601,\"message\":\"'PWA.install' wasn't found\"}"
+      }
+    },
+    {
+      "browserOfflineReload": true,
+      "offlineAbout": true
+    }
+  ]
+}

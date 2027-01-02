@@ -1,6 +1,6 @@
 # Minimoog release checklist
 
-Repository release plan for Codrops Discover. Cleanup baseline: latest main `5f4ff53` after merged PR #44 (1,421 application tests / 83 files, 179 DSP/runtime checks). All nine implementation phases are complete; release qualification remains open. The approved notification UX, preset-origin feedback and piano-focus correction are merged. Only the bounded approved maintenance inventory is being implemented; see [cleanup evidence](reviews/approved-maintenance-cleanup.md).
+Repository release plan for Codrops Discover. Release-candidate baseline: merged PR #45 (`fde0889`), plus the separate unsupported-MIDI notification correction (`be2ba75`) and approved unofficial presentation. Current automated verification: **1,431 application tests / 85 files, 179 DSP/runtime checks**. All nine implementation phases and the approved maintenance cleanup are complete. The maintainer reports manual release testing complete; screen-reader qualification is intentionally deferred, not passed. [Release-candidate evidence](reviews/release-candidate.md).
 
 ## Current status
 
@@ -17,7 +17,7 @@ Repository release plan for Codrops Discover. Cleanup baseline: latest main `5f4
 | Phase 8 · Lifecycle | Complete following independent approval and merged PR #41 | [Lifecycle audit and verification](reviews/phase-8-lifecycle.md) |
 | Phase 9A · Interaction and accessibility | Complete following independently approved 29080f7 and merged PR #42 | [Inspection and verification](reviews/phase-9a-interaction-accessibility.md) |
 | Phase 9B · Policy, configuration and metadata | Complete following maintainer-supplied independent approval of 5f1dbab and merged PR #43 | [Implementation and verification](reviews/phase-9b-policy-metadata.md) |
-| Release testing | Outstanding | All manual and separately deferred qualification below remains open |
+| Release testing | Maintainer-reported manual testing complete | Screen-reader qualification intentionally deferred, not passed; separately deferred work remains open |
 
 Keep this file aligned with implementation: mark tasks complete with a commit or PR and record automated and manual verification separately. The numbers, letter codes and line references below come from the original audit; line numbers may have moved. Unchecked findings in later phases are retained planning items, not a claim that every one was re-audited during this reconciliation.
 
@@ -250,3 +250,27 @@ release checks remain open. No merge or release qualification is implied.
 
 [Exact removal inventory, retained candidates, build measurements and verification](reviews/approved-maintenance-cleanup.md).
 Manual release tasks and deferred DSP/timing/sonic/harness work above remain open.
+
+## Approved unofficial release candidate
+
+- [x] Prepare descriptive unofficial metadata, Welcome/About disclaimer, README
+  and current unbranded screenshots while preserving internal compatibility and
+  the maintainer's wooden-panel/logo-removal changes. Current icon retained by
+  explicit decision. [Preview inventory and verification](reviews/unofficial-release-preview.md).
+- [x] Maintainer visual/text approval; retain the current icon and approved
+  unbranded wooden enclosure. Commit/push a release-candidate branch for independent
+  review and HTTPS Safari/Firefox testing. Do not merge or deploy to production.
+- [x] Reproduce and correct Safari short-window reachability and Options Escape.
+  Welcome is self-contained and does not require access to About. Unsupported MIDI
+  remains silent; supported-browser actionable errors remain available.
+- [x] Maintainer reports completed manual release testing (2026-12-31). This is
+  maintainer-supplied confirmation, not a new repository-run result; individual
+  browser/device run logs were not supplied.
+- [ ] Screen-reader qualification (VoiceOver/NVDA) — intentionally deferred, not
+  passed. Historical item-specific checks above are not newly asserted as measured
+  results by this confirmation. Separately deferred fidelity/timing work, legacy
+  logo/hardware-photo URL retirement and preserved preset wording remain separate
+  decisions. Local HTTP production-preview CSP compatibility remains separate.
+- [x] Final page, PWA and social titles: **Minimoog Model D (Unofficial)**; PWA
+  short name: **Minimoog (Unofficial)**. Welcome, About, disclaimer and README are
+  unchanged by this adjustment. [Installed-app name guidance](reviews/release-candidate.md#final-public-title-adjustment-and-manual-testing).

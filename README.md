@@ -1,6 +1,8 @@
-# Minimoog Model D Emulator
+# Unofficial Minimoog Model D Recreation
 
-A web-based emulation of the classic Minimoog Model D analog synthesizer
+An independent browser recreation inspired by the Minimoog Model D analog synthesizer.
+
+This is an independent, noncommercial, open-source recreation inspired by the Minimoog Model D. It is not affiliated with, endorsed by, or sponsored by Moog Music or inMusic. All trademarks belong to their respective owners.
 
 [![Node.js](https://img.shields.io/badge/Node.js-22.13+%20%7C%2024+-green.svg)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-19.1.0-blue.svg)](https://reactjs.org/)
@@ -13,19 +15,16 @@ A web-based emulation of the classic Minimoog Model D analog synthesizer
 
 ## Demo
 
-Experience the Minimoog Model D emulator in your browser:
+Explore this unofficial recreation in your browser:
 
 1. **Live Demo**: [minimoog.app](https://www.minimoog.app/)
-2. **Install as App**: Click the install button in your browser to download as a native app
+2. **Install as App**: Use a supporting browser’s install control to install this web app
+
+
 
 <p align="center">
-  <img src="public/images/minimoog-real.webp" alt="Original Minimoog Model D" width="100%"/><br/>
-  <em>Actual Minimoog Model D (hardware)</em>
-</p>
-
-<p align="center">
-  <img src="public/images/minimoog-screenshot.webp" alt="Minimoog Emulator Screenshot" width="100%"/><br/>
-  <em>Web-based Minimoog Model D Emulator (this project)</em>
+  <img src="public/images/minimoog-screenshot.webp" alt="Current unbranded interface of this unofficial recreation" width="100%"/><br/>
+  <em>Unofficial Minimoog Model D Recreation (this project)</em>
 </p>
 
 ---
@@ -46,9 +45,9 @@ Experience the Minimoog Model D emulator in your browser:
 
 ## Overview
 
-This project recreates the iconic Minimoog Model D synthesizer in the browser using modern web technologies. It provides an authentic recreation of the original instrument's sound and interface, making the legendary synthesizer accessible to anyone with a web browser.
+This independent project explores the Minimoog Model D's control layout and subtractive-synthesis approach in the browser. It is an unofficial recreation with an unbranded instrument panel; its digital implementation and application approximations are documented, and hardware-exact fidelity is not claimed.
 
-- **Authentic Sound**: Faithful recreation of the synthesizer's oscillator characteristics and filter behavior
+- **Subtractive Synthesis**: Three oscillators and a digital ladder filter inspired by the original instrument
 - **Real-time Performance**: Low-latency audio processing for live performance
 - **MIDI Enabled**: Works out of the box with most MIDI keyboards (plug and play).
 - **Installable**: Can be installed as an app from supporting browsers and used offline after the app confirms it is ready
@@ -60,9 +59,9 @@ This project recreates the iconic Minimoog Model D synthesizer in the browser us
 ### Core Synthesis
 
 - **Three-Oscillator Architecture**: Classic waveforms (sawtooth, triangle, square, reverse sawtooth, pulse)
-- **Authentic Mixer**: Individual volume controls for oscillators, noise, and external input
-- **4-Pole Ladder Filter**: Authentic Minimoog ladder filter using Huovilainen WASM implementation with resonance and key tracking
-- **Dual Envelope Generators**: Filter and loudness contours with authentic response curves
+- **Mixer**: Individual volume controls for oscillators, noise, and external input
+- **4-Pole Ladder Filter**: Digital ladder filter using the Huovilainen WASM implementation with resonance and key tracking
+- **Dual Envelope Generators**: Filter and loudness contours with adjustable response times
 
 ### Modulation & Control
 
@@ -89,7 +88,7 @@ This project recreates the iconic Minimoog Model D synthesizer in the browser us
 
 - **Installable**: Install as an app on desktop and mobile from supporting browsers
 - **Versioned audio**: Every release loads its own audio worklets, WASM filter and impulse response through content-versioned URLs, to identify the expected audio content
-- **Offline support**: A production service worker saves the complete app, including audio assets. Wait for “Ready to use offline” on the first online visit. Browser storage can be cleared or evicted, so offline availability depends on the saved data remaining available.
+- **Offline support**: A production service worker saves the complete app, including audio assets. Offline preparation runs quietly after an online visit; setup failures and available updates appear through Notifications. Verify a successful offline reopen before relying on offline use. Browser storage can be cleared or evicted, so offline availability depends on the saved data remaining available.
 - **Updates**: When online, the app downloads a complete new release in the background. An “Update and reload” button appears once it is ready; pressing it reloads all open Minimoog windows and interrupts any notes being played. Save a preset or shared URL first if needed. Closing every app window also allows a waiting update to activate.
 - **Development**: `npm run dev` does not register a worker. Test offline behavior with `npm run build` and `npm run preview` on a separate origin/port from development. Keep `/sw.js` deployed at its stable URL. See [offline behavior and verification](docs/offline-updates.md).
 
@@ -242,7 +241,7 @@ for scope, upstream evidence, and corresponding source/build instructions.
 
 ## License
 
-Original Minimoog application code is available under the [MIT License](LICENSE).
+This project's original application code is available under the [MIT License](LICENSE).
 The Huovilainen filter retains its LGPL-2.1-or-later terms; the MIT grant does
 not override them.
 

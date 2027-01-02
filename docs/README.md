@@ -1,4 +1,6 @@
-# 📚 Minimoog Documentation
+# Unofficial Minimoog Model D Recreation — Documentation
+
+This is an independent, noncommercial, open-source recreation inspired by the Minimoog Model D. It is not affiliated with, endorsed by, or sponsored by Moog Music or inMusic. All trademarks belong to their respective owners.
 
 ## Release planning
 
@@ -14,7 +16,7 @@
 
 ## Audio System
 
-- [Moog Filter Implementation](moog-filter-implementation.md) - Filter algorithms and authenticity
+- [Moog Filter Implementation](moog-filter-implementation.md) - Digital filter implementation and limitations
 - [Audio Processors](audio-processors-readme.md) - Audio processors
 - [Noise Generators](noise-generators-readme.md) - Noise generation
 - [Node Pooling Implementation](node-pooling-implementation.md) - Node pooling

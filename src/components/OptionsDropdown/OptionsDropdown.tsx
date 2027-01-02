@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useOptions } from "./hooks/useOptions";
 import { Dropdown } from "@/components/Dropdown";
 import { Settings } from "lucide-react";
@@ -11,6 +12,21 @@ type OptionsDropdownProps = {
 
 function OptionsDropdown({ disabled, maxWidth }: OptionsDropdownProps) {
   const { isOpen, setIsOpen, settings, handleToggleSetting } = useOptions();
+
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const dismissOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setIsOpen(false);
+      containerRef.current?.querySelector<HTMLButtonElement>("button[aria-haspopup]")?.focus();
+    };
+    // Safari pointer clicks can leave focus on the page rather than the trigger.
+    document.addEventListener("keydown", dismissOnEscape);
+    return () => document.removeEventListener("keydown", dismissOnEscape);
+  }, [isOpen, setIsOpen]);
 
   const settingOptions = [
     {
@@ -31,7 +47,7 @@ function OptionsDropdown({ disabled, maxWidth }: OptionsDropdownProps) {
   ];
 
   return (
-    <div className="dropdown-container" data-onboarding="options">
+    <div ref={containerRef} className="dropdown-container" data-onboarding="options">
       <Dropdown.Root
         isOpen={isOpen}
         onToggle={() => setIsOpen(!isOpen)}

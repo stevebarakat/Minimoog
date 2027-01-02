@@ -1,6 +1,6 @@
 # Onboarding Component
 
-The Onboarding component provides a step-by-step guided tour for new users to learn about the Minimoog synthesizer interface. It uses custom tooltip components with portal rendering for proper positioning and is automatically disabled on mobile devices.
+The Onboarding component provides a step-by-step guided tour for new users to learn this unofficial recreation’s interface. It uses custom tooltip components with portal rendering for proper positioning and is automatically disabled on mobile devices.
 
 ## 🗂️ Quick Overview
 
@@ -66,7 +66,7 @@ The component includes **14 comprehensive steps** that guide users through the e
 1. **Welcome** - Introduction to the Minimoog synthesizer
 2. **Oscillators** - Understanding the three oscillators and their waveforms
 3. **Mixer** - Balancing oscillator volumes, noise, and external input
-4. **Filter** - The legendary Moog filter with cutoff and emphasis controls
+4. **Filter** - The digital ladder filter with cutoff and emphasis controls
 5. **Filter Envelope** - Dynamic filter shaping with ADSR controls
 6. **Loudness Envelope** - Volume shaping over time
 7. **Controllers** - Fine-tuning with tune, glide, and modulation mix controls

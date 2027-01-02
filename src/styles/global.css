@@ -7,6 +7,8 @@
 /********************  */
 
 body {
+  /* Keep the last controls reachable above the fixed release footer. */
+  padding-bottom: 4rem;
   background-color: var(--color-background);
   color: var(--color-text-primary);
   font-family: var(--font-primary);

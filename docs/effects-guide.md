@@ -1,6 +1,6 @@
 # Effects Guide
 
-The Minimoog app includes two professional-grade effects using native Web Audio API that can be accessed via the Effects dropdown.
+This unofficial recreation includes two effects using the Web Audio API, accessible through the Effects dropdown.
 
 ## Effects
 
